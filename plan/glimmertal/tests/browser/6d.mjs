@@ -124,6 +124,9 @@ try {
   await early.evaluate(() => { window.game.stand('lotte'); window.game.open('lotte'); });
   await early.getByRole('dialog', { name: 'Lotte' }).waitFor();
   t.check('vor dem Finale: keine Nebengeschichte im Gespräch', await early.locator('.glim-village-side').count() === 0);
+  // Seit G22 beginnt Pims Geschichte schon nach dem Prolog
+  await early.evaluate(() => { window.game.stand('pim'); window.game.open('pim'); });
+  t.check('vor dem Finale: Pims Nebengeschichte ist schon offen', await early.locator('.glim-village-side').getByText('Glimmer Zwei').isVisible());
   await early.evaluate(() => { window.game.stand(null, { tick: window.game.tickAt(12, 12) }); window.game.open(null); });
   t.check('vor dem Finale: Blütenfest in der bisherigen Fassung', await early.getByText('Blütenfest', { exact: true }).isVisible()
     && await early.locator('[data-after="true"]').count() === 0);
@@ -147,6 +150,10 @@ try {
   await desk.getByRole('button', { name: 'Übergeben' }).click();
   await desk.waitForFunction(() => window.game.state().records.sideStory?.lotte?.step === 'tragen');
   t.check('Maus: drei Mehl übergeben', !(await items(desk))['item.flour']);
+  // „Das Tal leuchtet“ endet mit dem ersten Gespräch (G22)
+  t.check('ohne Gespräch bleibt das Folgejahr am Anfang', await desk.evaluate(() => window.game.state().records.story.folgejahr.step) === 'jahr');
+  await desk.getByRole('button', { name: 'Reden', exact: true }).click();
+  await desk.waitForFunction(() => window.game.state().records.story.folgejahr.step === 'geschichten');
   await desk.evaluate(() => window.game.stand('lotte', { far: true }));
   await desk.getByRole('button', { name: 'Mit anpacken' }).click();
   await desk.getByRole('status').filter({ hasText: 'Zu weit weg.' }).waitFor();
@@ -186,6 +193,7 @@ try {
   t.check('Dialog passt auf 390 × 720', box.x >= 0 && box.x + box.width <= 390 && box.y + box.height <= 720);
   await touch.locator('.glim-village-side').scrollIntoViewIfNeeded();
   await shot(touch, 'touch-1-gespraech');
+  await touch.getByRole('button', { name: 'Reden', exact: true }).tap();
   await touch.getByRole('button', { name: 'Zuhören' }).tap();
   await touch.waitForFunction(() => window.game.state().records.sideStory?.selma?.step === 'zeigen');
   await touch.locator('.glim-village-side').scrollIntoViewIfNeeded();
@@ -199,7 +207,7 @@ try {
   await touch.getByRole('button', { name: 'Dorf-Dialog schließen' }).tap();
   t.check('Touch: Schließen', await touch.getByRole('dialog').count() === 0);
   const results = await touch.evaluate(() => window.results);
-  t.check('Touch: genau zwei angenommene Aktionen', results.length === 2 && results.every((r) => r.accepted), JSON.stringify(results));
+  t.check('Touch: genau drei angenommene Aktionen', results.length === 3 && results.every((r) => r.accepted), JSON.stringify(results));
   await touch.close();
 } catch (err) {
   t.check('Ablauf ohne Ausnahme', false, err.stack?.split('\n').slice(0, 3).join(' | '));

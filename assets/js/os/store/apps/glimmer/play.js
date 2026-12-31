@@ -116,7 +116,7 @@ import { buffLight, buffOf } from './sim/crafting.js';
 import { BUFF_NAME } from './content/recipes.js';
 // 7M · Karte und Geschichte
 import { mapRules, createMapSystem, stoneGlow, storyPlace, GLOW_NEAR } from './sim/map.js';
-import { createBuildSystem, friendshipSystem, friendNews, friendRecipeLock, friendText, recipeNews } from './sim/village.js';
+import { createBuildSystem, friendshipSystem, paceSystem, friendNews, friendRecipeLock, friendText, recipeNews } from './sim/village.js';
 import { createFindSystem, findCircle } from './sim/finds.js';   // W8
 import { createValleyMap } from './ui/journal.js';
 import { LORE } from './content/lore.js';
@@ -142,7 +142,7 @@ const HAND = 1.15;              // Höhe eines gehaltenen Lichts über dem Fußp
 const SELF_HIDE = 1.2;           // rückt die Schulterkamera näher an den Kopf (Wand im Rücken), entfällt die eigene Figur im Bild
 const LOOK_RANGE = 48;          // so weit reicht der Blick für „Schau hier!“ (die Regel erlaubt 64)
 const EARNING = ['villageReputation', 'villageQuest', 'sideStory', 'story'];   // daraus leiten sich Freischaltungen und verdiente Rezepte ab
-const VILLAGE_RECORDS = ['villageReputation', 'villageDaily', 'villageTalk', 'villageQuest', 'villageFestival', 'villageHeard', 'sideStory', 'villageBuild'];
+const VILLAGE_RECORDS = ['villageReputation', 'villageDaily', 'villageTalk', 'villageQuest', 'villageFestival', 'villageHeard', 'sideStory', 'villageBuild', 'villagePace'];
 const COMBAT_RECORDS = ['creature', 'fight'];   // 7K: Wesen und Kampfstand der Figuren
 const PET_STEP = 0.05;           // 7F: Blöcke Weg, ab denen ein Glimmerwesen die Richtung seiner Figur übernimmt
 const MIRRORED = [...VILLAGE_RECORDS, 'inventory', 'look', 'gesture', 'ghost', 'thread', 'field', 'story', 'storySettings', 'ability',
@@ -237,7 +237,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const wet = wetOf(water);
   const sim = createSimulation({
     world, state: checkpoint, rules: withStory({ ...RULES, ...sceneRules.rules }, { ...CHAPTERS, ...STORY_CHAPTERS }, { anchor }), config, physics: { moveBody, BODY, raycast }, blocks,
-    systems: host ? [daySystem, createCreatureSystem({ marks: (records) => storyMarks(STORY_CHAPTERS, records, anchor) }), farmSystem, createFindSystem({ places }), tradeSystem, createMapSystem({ places }), friendshipSystem, createBuildSystem({ anchor })] : [], water,
+    systems: host ? [daySystem, createCreatureSystem({ marks: (records) => storyMarks(STORY_CHAPTERS, records, anchor) }), farmSystem, createFindSystem({ places }), paceSystem, tradeSystem, createMapSystem({ places }), friendshipSystem, createBuildSystem({ anchor })] : [], water,
   });
   const TICK = 1 / config.tickRate;
   const otherId = Object.keys(checkpoint.actors).find((id) => id !== actorId);
@@ -605,7 +605,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         ? (chestPlanUnlocked(rec) ? 'Bauplan für die Gemeinschaftstruhe freigeschaltet. Ihr baut sie an der Werkbank.' : CHEST_PLAN_HINT)
         : '';
       return {
-        conversation, blueprint, festival,
+        conversation, blueprint, festival, names: playerNames(state, actorId),
         festivalParticipated: !!festival && rec.villageFestival[festival.id]?.year === calendarOf(today()).year,
         shop: shopView({ state, world, actor: cur[actorId], config }, panel.personId),
         items: inventory().items, shared: sharedBag(), coins: rec.purse.main?.coins ?? 0, notice: dialogNotice, day: today(), records: rec, actorId, stalls: freeStalls(rec, allTroughs()),

@@ -21,9 +21,12 @@
 // festivalAhead(tick, records?, dayLength?) → Name oder null  Fest, das heute noch kommt oder läuft und das ihr dieses Jahr noch
 //                                                       nicht mitgefeiert habt (Hinweis am Bett, H17)
 // finaleDone(records) → boolean                          story.finale.done enthält 'abspann'
-// villageSideStory(state, personId) → SideView oder null  vor dem Finale und für Unbekannte null
+// villageSideStory(state, personId) → SideView oder null  null, solange die Geschichte noch nicht an der Reihe ist (opens, G22), und für
+//                                                       Unbekannte. Eine begonnene Geschichte schließt sich nie wieder
+// sideWait(records, personId, day) → '' oder worauf sie noch wartet: 'nach dem Spiegelsee', 'nach dem Finale', 'morgen', 'in 3 Tagen'
 //   SideView = { id, personId, title, stage: 'locked' | 'active' | 'completed', requiredReputation, reward, count,
-//                index (ab 1), step: { id, kind, text, label?, request? } oder null, text }
+//                index (ab 1), step: { id, kind, text, label?, request?, choices?, votes? } oder null, text }
+//   votes = { [actorId]: Wahl } bei kind 'choose'. villageConversation macht daraus mine und theirs (Wahl der eigenen und der anderen Figur)
 // villageConversation(state, id, actorId) → { …, text, talkOpen, side: SideView oder null }
 //   text      der letzte Satz dieser Person an actorId, solange er von heute ist, sonst ihr Gruß (am Fest die Festbeschreibung)
 //   talkOpen  ob „Reden“ noch etwas bringt: einmal je Tag, Person und Figur. Ein Anlass (Geschichte, Fest) öffnet es noch einmal.
@@ -34,10 +37,11 @@
 // Datensätze und Regeln halten die Texte unverändert mit Platzhaltern (villageTalk.text). Wer sie anzeigt, füllt sie mit
 // addressText(text, playerNames(state, actorId)).
 // villageRules: village.talk, village.gift, village.quest.accept, village.quest.complete, village.festival und
-//   village.side { personId, stepId }: führt den aktuellen Schritt der Nebengeschichte aus (talk, bring, together).
+//   village.side { personId, stepId, choice? }: führt den aktuellen Schritt der Nebengeschichte aus (talk, bring, together, choose).
+//   choice gehört zu choose: Der Schritt ist getan, sobald alle Figuren dasselbe gewählt haben. Umentscheiden geht bis dahin.
 //   Verlangtes nehmen Auftrag und Nebengeschichte zuerst aus der eigenen Tasche, den Rest aus der anderen (takeShared, H2).
-//   Ablehnungen: invalid, nothing_there, out_of_reach (auch: die andere Figur fehlt beim gemeinsamen Gang), locked (vor dem
-//   Finale oder zu wenig Ruf), not_needed (abgeschlossen oder veralteter Schritt), no_material.
+//   Ablehnungen: invalid, nothing_there, out_of_reach (auch: die andere Figur fehlt beim gemeinsamen Gang), locked (noch nicht
+//   an der Reihe oder zu wenig Ruf), not_needed (abgeschlossen oder veralteter Schritt), no_material.
 //
 // village.talk wählt den Satz (G8), der erste passende gilt. Zweites Gespräch am selben Tag ohne neuen Anlass: not_needed.
 //   1. Die Geschichte wartet auf diese Person: Schritt auftakt oder heimkehr (G4)       2. Fest
@@ -55,8 +59,15 @@
 //
 // villageFestival[id] = { year, day, first }   first: Jahr des ersten Fests nach dem Finale. Danach gelten die Sätze aus again (G19).
 //
+// Nebengeschichten (G22):
+//   sideStory[personId] = { step, done: [Schritt…], votes?, choice? }, abgeschlossen { step: SIDE_END, done, choice?, reward: { itemId, count, by, day } }
+//   villagePace.main = { day }              Spieltag des Abspanns. Fehlt er nach dem Finale (Welt aus 1.1), sind alle Geschichten offen
+//   villagePace.news = { day, fresh, known }   paceSystem: Personen, deren Geschichte an diesem Morgen neu offen steht, und alle bisherigen
+// storyThanks(state, out) → out             Ruf aus der Geschichte, in derselben Revision wie der Kapitelschritt (sim/story.js · withStory):
+//   heimkehr +HOME_REPUTATION bei der Person, die dankt; abspann hebt den Ruf bei allen auf mindestens FINALE_REPUTATION und merkt sich den Tag
+// paceNote(day, records) → Satz für die Morgenkarte oder ''
+//
 // Datensätze nach dem Finale:
-//   sideStory[personId] = { step, done: [Schritt…] }, abgeschlossen { step: SIDE_END, done, reward: { itemId, count, by, day } }
 //   story.folgejahr.done erhält beim ersten Besuch je Fest 'fest.<jahreszeit>', beide Figuren die gemeinsame Gabe.
 
 import { FABIUS_DAYS, FESTIVALS, FESTIVALS_AFTER, PEOPLE, ROUTINES_AFTER, SIDE_END, addressText, giftOf, personDef, sideStoryOf } from '../content/people/index.js';
@@ -360,20 +371,36 @@ export function villageReputation(state, id) {
   return Number.isSafeInteger(value) && value > 0 ? value : 0;
 }
 
-const sideStep = ({ id, kind, text, label, request }) => ({
-  id, kind, text, ...(label ? { label } : {}), ...(request ? { request: { ...request } } : {}),
+/** Schritt fürs Gespräch. until: ein Satz mehr, solange der genannte Kapitelschritt noch aussteht. */
+const sideStep = ({ id, kind, text, label, request, choices, until }, records, saved) => ({
+  id, kind, text: until && !finaleDone(records) && !doneOf(records.story?.[until.chapter]).includes(until.step) ? `${text} ${until.text}` : text,
+  ...(label ? { label } : {}), ...(request ? { request: { ...request } } : {}),
+  ...(choices ? { choices: choices.map((c) => ({ ...c })), votes: { ...saved?.votes } } : {}),
 });
+const sideDoneText = (story, records) => story.doneBy?.[records.sideStory?.[story.personId]?.choice] ?? story.done;
 
 /** Ist eine Nebengeschichte zu Ende erzählt (Datensatz aus sideStory)? */
 const sideTold = (saved) => isObj(saved) && (saved.step === SIDE_END || isObj(saved.reward));
 
-/** Stand der Nebengeschichte für Regel und Gespräch. Vor dem Finale gibt es keine. */
+const AFTER_CHAPTER = Object.freeze({ prolog: 'nach der Bruchlandung', altwald: 'nach dem Altwald', spiegelsee: 'nach dem Spiegelsee', kammgebirge: 'nach dem Kammgebirge', daemmermoor: 'nach dem Dämmermoor' });
+
+export function sideWait(records, personId, day) {
+  const { opens } = sideStoryOf(personId);
+  if (opens.chapter) return chapterDone(records, opens.chapter) || finaleDone(records) ? '' : AFTER_CHAPTER[opens.chapter];
+  if (!finaleDone(records)) return 'nach dem Finale';
+  const main = records.villagePace?.main?.day;
+  const left = Number.isSafeInteger(main) ? main + opens.after - day : 0;
+  return left <= 0 ? '' : left === 1 ? 'morgen' : `in ${left} Tagen`;
+}
+
+/** Stand der Nebengeschichte für Regel und Gespräch, null solange sie nicht an der Reihe ist. */
 export function villageSideStory(state, personId) {
   const records = state?.records;
   const story = personDef(personId) && sideStoryOf(personId);
-  if (!story || !finaleDone(records)) return null;
-  const { id, title, steps, reward, done } = story;
+  if (!story || !records) return null;
   const saved = isObj(records.sideStory?.[personId]) ? records.sideStory[personId] : null;
+  if (!saved && sideWait(records, personId, timeOf(state.clock?.tick ?? 0, dayLengthOf(records)).day)) return null;
+  const { id, title, steps, reward } = story, done = sideDoneText(story, records);
   const finished = doneOf(saved);
   const base = { id, personId, title, requiredReputation: story.reputation, reward: { ...reward }, count: steps.length };
   if (sideTold(saved)) {
@@ -385,7 +412,8 @@ export function villageSideStory(state, personId) {
   let index = saved ? steps.findIndex((step) => step.id === saved.step) : 0;
   if (index < 0) index = steps.findIndex((step) => !finished.includes(step.id));
   if (index < 0) return { ...base, stage: 'completed', index: steps.length, step: null, text: done };
-  return { ...base, stage: 'active', index: index + 1, step: sideStep(steps[index]), text: steps[index].text };
+  const step = sideStep(steps[index], records, saved);
+  return { ...base, stage: 'active', index: index + 1, step, text: step.text };
 }
 
 export function fabiusReturn(day) {
@@ -488,7 +516,7 @@ function talkOf(state, person, actorId, tick, day) {
 
   if (occasion) return occasion.fest ? { text: occasion.text, daily } : say(occasion.text, {}, occasion.heard);
   if (records.villageQuest?.[id]?.stage === 'completed' && records.villageQuest[id].day === day) return { text: person.quest.done, daily };
-  if (records.sideStory?.[id]?.reward?.day === day) return { text: sideStoryOf(id).done, daily };
+  if (records.sideStory?.[id]?.reward?.day === day) return { text: sideDoneText(sideStoryOf(id), records), daily };
   if (daily.line) return { text: daily.line, daily };
   const step = ownStep(records, own.story);
   const balloon = balloonLine(records, id);
@@ -508,6 +536,8 @@ function talkOf(state, person, actorId, tick, day) {
   return say(text, { last: { ...last, [key]: n } });
 }
 
+const voicesOf = (votes, actorId) => ({ mine: votes[actorId] ?? null, theirs: Object.entries(votes).find(([id]) => id !== actorId)?.[1] ?? null });
+
 export function villageConversation(state, id, actorId) {
   const person = personDef(id);
   if (!person) return null;
@@ -526,7 +556,7 @@ export function villageConversation(state, id, actorId) {
   return {
     id, name, role, text: fill(text), talkOpen: talkOf({ ...state, records: state?.records ?? {} }, person, actorId, tick, day) !== null, gift: { ...gift, text: fill(gift.text) }, alsoLikes: { ...alsoLikes, text: fill(alsoLikes.text) },
     quest: { ...quest, text: fill(quest.text), done: fill(quest.done), stage }, reputation,
-    side: side && { ...side, text: fill(side.text), step: side.step && { ...side.step, text: fill(side.step.text) } },
+    side: side && { ...side, text: fill(side.text), step: side.step && { ...side.step, text: fill(side.step.text), ...(side.step.votes ? voicesOf(side.step.votes, actorId) : {}) } },
   };
 }
 
@@ -534,9 +564,9 @@ const record = (collection, id, value) => ({ collection, id, value });
 const rep = (state, id, more) => record('villageReputation', id, { value: Math.min(Number.MAX_SAFE_INTEGER, villageReputation(state, id) + more) });
 const message = (actorId, personId, text, tick) => record('villageTalk', actorId, { personId, text, tick });
 
-function withPerson(fields, run) {
+function withPerson(fields, run, optional = []) {
   return (ctx, { actorId, payload }) => {
-    if (!hasFields(payload, ['personId', ...fields])) return { reject: 'invalid' };
+    if (!hasFields(payload, ['personId', ...fields], optional)) return { reject: 'invalid' };
     const person = personDef(payload.personId);
     if (!person) return { reject: 'invalid' };
     const tick = ctx.state.clock.tick;
@@ -590,12 +620,25 @@ export const villageRules = Object.freeze({
   }),
   'village.side': withPerson(['stepId'], ({ ctx, cell, state, actorId, payload, person, tick, day }) => {
     const { id } = person;
-    if (typeof payload.stepId !== 'string') return { reject: 'invalid' };
+    if (typeof payload.stepId !== 'string' || ('choice' in payload && typeof payload.choice !== 'string')) return { reject: 'invalid' };
     const view = villageSideStory(state, id);
     if (!view || view.stage === 'locked') return { reject: 'locked' };
     if (view.stage === 'completed' || payload.stepId !== view.step.id) return { reject: 'not_needed' };
     const story = sideStoryOf(id);
     const step = story.steps[view.index - 1];
+    const old = state.records.sideStory?.[id];
+    let choice = old?.choice;
+    if ((step.kind === 'choose') !== ('choice' in payload)) return { reject: 'invalid' };
+    if (step.kind === 'choose') {
+      if (!step.choices.some((c) => c.id === payload.choice)) return { reject: 'invalid' };
+      const votes = { ...old?.votes, [actorId]: payload.choice }, ids = Object.keys(state.actors);
+      if (ids.length < 2 || ids.some((other) => votes[other] !== payload.choice)) {
+        if (old?.votes?.[actorId] === payload.choice) return { reject: 'not_needed' };
+        return [record('sideStory', id, { ...old, step: step.id, done: doneOf(old), votes })];
+      }
+      choice = payload.choice;
+    }
+    const chosen = choice ? { choice } : {};
     const bags = step.kind === 'bring' ? takeShared(state, actorId, step.request.itemId, step.request.count) : { [actorId]: inventoryOf(state, actorId) };
     if (!bags) return { reject: 'no_material' };
     if (step.kind === 'together') {
@@ -606,20 +649,20 @@ export const villageRules = Object.freeze({
         if (problem) return { reject: problem };
       }
     }
-    const done = [...new Set([...doneOf(state.records.sideStory?.[id]), step.id])];
+    const done = [...new Set([...doneOf(old), step.id])];
     const last = view.index === story.steps.length;
     const records = [];
     if (last) {
       const { itemId, count } = story.reward;
       bags[actorId] = toBar(give(bags[actorId], itemId, count), itemId);
-      records.push(record('sideStory', id, { step: SIDE_END, done, reward: { itemId, count, by: actorId, day } }), rep(state, id, 3));
+      records.push(record('sideStory', id, { step: SIDE_END, done, ...chosen, reward: { itemId, count, by: actorId, day } }), rep(state, id, 3));
     } else {
-      records.push(record('sideStory', id, { step: story.steps[view.index].id, done }));
+      records.push(record('sideStory', id, { step: story.steps[view.index].id, done, ...chosen }));
     }
     if (step.kind === 'bring' || last) records.push(...bagRecords(bags));
     records.push(message(actorId, id, step.reply, tick));
     return records;
-  }),
+  }, ['choice']),
   'village.festival'(ctx, { payload }) {
     if (!hasFields(payload, [])) return { reject: 'invalid' };
     const tick = ctx.state.clock.tick;
@@ -830,4 +873,51 @@ export function createBuildSystem({ anchor }) {
       return null;
     },
   });
+}
+
+// ---------------------------------------------------------------------------
+// Tempo der Geschichten (Korrektur G22). Vertrag im Kopfkommentar unter „Nebengeschichten“.
+//
+// paceSystem = { id: 'pace', run(ctx) }   einmal je neuem Tag, vor tradeSystem: Die Morgenkarte liest news. Welten ohne news beginnen still,
+//   was dort nach dem Finale schon offen stand, wird nicht nachträglich angekündigt.
+export const HOME_REPUTATION = 3;
+export const FINALE_REPUTATION = 4;
+
+export function storyThanks(state, out) {
+  if (out?.reject || !Array.isArray(out?.records)) return out;
+  const before = state?.records ?? {}, records = [...out.records], at = (id) => records.findIndex((r) => r.collection === 'villageReputation' && r.id === id);
+  const raise = (id, change) => {
+    const i = at(id), now = i >= 0 ? records[i].value.value : villageReputation(state, id), value = change(now);
+    if (value === now) return;
+    if (i >= 0) records[i] = record('villageReputation', id, { value }); else records.push(record('villageReputation', id, { value }));
+  };
+  for (const { collection, id, value } of out.records) {
+    if (collection !== 'story' || !value) continue;
+    const fresh = doneOf(value).filter((step) => !doneOf(before.story?.[id]).includes(step));
+    const host = fresh.includes('heimkehr') && PEOPLE.find((p) => linesOf(p.id).story?.chapter === id);
+    if (host) raise(host.id, (n) => n + HOME_REPUTATION);
+    if (id !== 'finale' || !fresh.includes('abspann')) continue;
+    for (const p of PEOPLE) raise(p.id, (n) => Math.max(n, FINALE_REPUTATION));
+    records.push(record('villagePace', 'main', { day: timeOf(state.clock?.tick ?? 0, dayLengthOf(before)).day }));
+  }
+  return records.length === out.records.length && records.every((r, i) => r === out.records[i]) ? out : { ...out, records };
+}
+
+export const paceSystem = Object.freeze({
+  id: 'pace',
+  run({ state }) {
+    const { records } = state, today = records.calendar?.main?.day, news = records.villagePace?.news;
+    if (!Number.isSafeInteger(today) || !records.story?.prolog || news?.day >= today) return null;
+    const waiting = PEOPLE.map(({ id }) => id).filter((id) => !records.sideStory?.[id] && villageSideStory(state, id)?.stage === 'active');
+    const write = (fresh, known) => ({ records: [record('villagePace', 'news', { day: today, fresh, known: [...new Set([...known, ...fresh])].sort() })] });
+    if (!news) return write([], finaleDone(records) && !records.villagePace?.main ? waiting : []);
+    return write(waiting.filter((id) => !news.known.includes(id)), news.known);
+  },
+});
+
+export function paceNote(day, records) {
+  const news = records?.villagePace?.news;
+  const names = news?.day === day ? news.fresh.filter((id) => !records.sideStory?.[id]).map((id) => personDef(id).name) : [];
+  if (names.length > 2) return `In Lindhain warten ${names.length} neue Geschichten auf euch.`;
+  return names.length ? `${names.join(' und ')} ${names.length > 1 ? 'haben' : 'hat'} etwas mit euch vor.` : '';
 }

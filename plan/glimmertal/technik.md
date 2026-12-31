@@ -1450,7 +1450,7 @@ Während des Festes grüßt `villageConversation` mit dem Festsatz, bis die Figu
 
 Was die Bewohner nach einem Auftrag oder einer Nebengeschichte ankündigen, steht am nächsten Morgen in der Welt. `VILLAGE_BUILDS` in `content/people/builds.js` nennt je Bau Auslöser (`when`), Anker und Zellen. Das System `sys.village` der Gastgeberin (`createBuildSystem` in `sim/village.js`) vergleicht den Spieltag des Auslösers mit `calendar.main.day`. Es setzt höchstens einen Bau je Schritt, nur in Zellen aus Luft mit Boden darunter, und wartet, solange eine Figur dort steht oder der Ort noch fehlt. Mit den Blöcken entsteht der Vermerk `villageBuild[id] = { day, cells }`. Er entsteht einmal, auch wenn nichts Platz hatte: Abgebautes kommt nicht wieder. Welten von früher holen ihre Bauten nach dem Laden nach. Neue Bauten kommen hinten in die Tabelle, ihre `id` bleibt für immer.
 
-Wohin Jorins Linden kommen, liest `sideChoice(records, 'jorin')` aus `sideStory.jorin.choice` (`'dorf'` oder `'hof'`). Solange G22 die Frage nicht stellt, gilt „Dorf“, auch in seinem Schlusssatz und in S39.
+Wohin Jorins Linden kommen, liest `sideChoice(records, 'jorin')` aus `sideStory.jorin.choice` (`'dorf'` oder `'hof'`). Die Wahl treffen beide im Schritt `wahl` (G22, 15.4). Ohne Wahl gilt „Dorf“: So endeten alle Geschichten vor G22. Der Schlusssatz folgt der Wahl über `doneBy`, die Szene über `when: { chosen }` und `{ unchosen }` (S39 im Dorf, S55 am Hofweg).
 
 `landmarks(…)` liefert die Gegenstände, die nur im Bild sind: die Glocke unter dem Vordach des Rathauses, die Schrift auf der Tafel und Pims Drachen (nach seiner Geschichte, 7 bis 19 Uhr bei Sonne). Ihre Kennungen beginnen mit `dorf.`. Zeigt eine Szene einen Gegenstand derselben Art, blendet `picture().hides(kind, id)` das Gegenstück des Dorfs aus. Wer die Tafel ansieht, liest am Fadenkreuz `boardText`, mit den Namen beider Figuren in der Reihenfolge ihrer Plätze. [Prüfungen](tests/unit/k26.test.mjs)
 
@@ -1602,7 +1602,11 @@ Reine Hilfe `blueprintCells(blueprint, { turn, mirror }) → { size, cells }` f�
 Nach dem Abspann beginnt `folgejahr`. `story.folgejahr` hält wie jedes Kapitel `step` und `done`.
 
 - **Feste.** Die vier Feste erhalten nach dem Finale eine eigene Fassung mit neuen Gesprächen und einer gemeinsamen Gabe. Ein besuchtes Fest steht einmalig als `fest.<jahreszeit>` in `story.folgejahr.done`.
-- **Nebengeschichten.** Jede der zwölf Personen erhält eine Nebengeschichte in zwei bis drei Schritten, freigeschaltet durch den gemeinsamen Ruf und das beendete Finale. Stand unter `sideStory[personId] = { step, done }`. Der Abschluss gibt eine Belohnung genau einmal.
+- **Nebengeschichten.** Jede der zwölf Personen erhält eine Nebengeschichte in zwei bis drei Schritten, freigeschaltet durch den gemeinsamen Ruf und das Feld `opens` (nächster Punkt). Stand unter `sideStory[personId] = { step, done }`. Der Abschluss gibt eine Belohnung genau einmal.
+- **Beginn der Nebengeschichten (Korrektur G22).** `opens: { chapter }` öffnet, sobald dieses Kapitel auf `frei` steht (Pim nach dem Prolog, Jorin, Ole, Brannik nach Altwald, Spiegelsee, Kammgebirge, Rosweth und Mira nach dem Dämmermoor). `opens: { after: n }` öffnet n Tage nach dem Abspann (Hedda und Gerda 0, Lotte 5, Anselm 10, Selma 15, Fabius 20). Den Tag merkt sich `villagePace.main = { day }`. Fehlt er nach dem Finale, stammt die Welt aus 1.1 und alles ist offen. Eine begonnene Geschichte schließt sich nie. Vorher liefert `villageSideStory` `null`, `sideWait` nennt den Grund für die Dorfseite.
+- **Ruf aus der Geschichte (G22).** `storyThanks` läuft in `withStory` hinter jeder Regel: `heimkehr` bringt der Person, die dankt, 3 Ruf, `abspann` hebt alle zwölf auf mindestens 4. Beides steht in derselben Revision wie der Kapitelschritt.
+- **Wahl zu zweit (G22).** Schrittart `choose` mit `choices: [{ id, label }]`. `village.side` trägt dann zusätzlich `choice`. Stimmen liegen in `sideStory[personId].votes[actorId]`, Umentscheiden geht. Erst dieselbe Antwort beider schließt den Schritt, sie bleibt als `sideStory[personId].choice`.
+- **Ankündigung (G22).** `paceSystem` der Gastgeberin schreibt je Morgen `villagePace.news = { day, fresh, known }`, die Morgenkarte liest daraus „Jorin hat etwas mit euch vor.“ Welten ohne `news` beginnen still.
 - **Tagesabläufe.** Nach dem Finale dürfen Tagesziele einzelner Personen wechseln. Die Wege bleiben mit dem ausgelieferten Ort begehbar.
 - D ergänzt die Gesprächsauswahl in `ui/village.js` um Nebengeschichte und Folgejahr-Fest.
 
@@ -1814,7 +1818,7 @@ Als **Blickziel** (`look`, `target`, `thread`, `beacon`) zählt bei Personen die
 | `place` | Ort, dessen Anker ohne Ortsnamen gelten | Pflicht |
 | `after` | Auslöser, siehe 17.8 | Pflicht |
 | `order` | Reihenfolge, wenn mehrere fällig sind, kleinste zuerst, dann nach `id` | 0 |
-| `when` | Bedingung `{ peaceful?: true/false, done?: 'kapitel/schritt' oder Liste, open?: … }` | gilt immer |
+| `when` | Bedingung `{ peaceful?: true/false, done?: 'kapitel/schritt' oder Liste, open?: …, chosen?: 'person/antwort' oder Liste, unchosen?: … }`. `chosen` und `unchosen` fragen die Wahl einer Nebengeschichte ab (`'jorin/hof'`) | gilt immer |
 | `cast` | Beteiligte: `{ ich: { at, face, hidden, gesture, hold, free }, … }`. Bewohner brauchen `at`: Wer gerade nicht unterwegs ist, hat im Spiel keinen Platz, und die Szene bräche ab. | Pflicht |
 | `sky` | `{ hour }` Uhrzeit nur für die Szene | Uhr des Spiels |
 | `weather` | `'sun'`, `'rain'`, `'storm'`, `'snow'`, `'fog'` oder `{ kind, strength }`. Stärke 0 bis 1, Nebel bis 2: Dann stehen Figuren und Blöcke als dunkle Umrisse vor einer hellen Wand, auch Laternen werfen kaum noch Schein. | Wetter des Spiels |
@@ -2085,4 +2089,4 @@ Einzelheiten stehen in [korrekturen.md](korrekturen.md) am jeweiligen Eintrag un
 | G15, G4 | neue Anker in gespeicherten Orten: `fallbackAnchors` greift dort nicht |
 | W2, G10 | dieselben `encounter`-Daten |
 | G4, G5, G6 | dieselbe Kapitelfolge und `openNext` in `sim/story.js` (vorher `nextRecord`, Abschnitt 14) |
-| G22 | Bedingung des Schritts `jahr` gegenüber gespeicherten Ständen |
+| G22 | Bedingung des Schritts `jahr` gegenüber gespeicherten Ständen: erledigt, `jahr` endet mit dem ersten `village.talk`. Wer auf `jahr` steht, rückt beim nächsten Gespräch vor, auch wenn schon alle zwölf erzählt sind |

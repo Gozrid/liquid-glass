@@ -82,6 +82,7 @@ Braucht eine Variante eigene Abschnitte, darf ein Wert auch eine ganze Liste sei
 | Stille vor einem Klang | `music: 'still'`, dann `sound: { name: 'scene.crash', start: 1 }` |
 | Kurzer Moment ohne Tippen | `agree: false`, `bars: false`, höchstens zehn Sekunden. Tippen beendet ihn frühestens nach zwei Sekunden. |
 | Nur beim ersten Fest anders | zwei Szenen mit `when` oder ein Abschnitt mit `when: { open: 'folgejahr/jahr' }` |
+| Je nach Wahl in einer Nebengeschichte anders | zwei Szenen mit `when: { unchosen: 'jorin/hof' }` und `{ chosen: 'jorin/hof' }`: `neben-jorin.js`, `neben-jorin-hof.js` |
 
 ## Anschluss an S01 und S02
 

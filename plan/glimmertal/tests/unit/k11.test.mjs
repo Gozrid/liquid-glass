@@ -458,7 +458,9 @@ test('G7: Jedes Kapitelende löst genau eine Karte mit Text aus, jeder andere Sc
     last = now;
   }
   // Folgejahr: Die zwölfte Nebengeschichte schließt es ab, über die echte Regel des Kapitels
+  // (das erste Gespräch, mit dem „jahr“ endet, liegt schon zurück: G22)
   const w = world('finale', 'abspann');
+  w.put({ records: [{ collection: 'story', id: 'folgejahr', value: { step: 'geschichten', done: ['jahr'] } }] });
   const people = PEOPLE.map((p) => p.id).filter(sideStoryOf);
   assert.equal(people.length, 12);
   for (const [i, id] of people.entries()) {

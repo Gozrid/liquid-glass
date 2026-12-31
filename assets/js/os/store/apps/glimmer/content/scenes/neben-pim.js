@@ -33,7 +33,9 @@ export default {
     { camera: { shot: 'fahrt', from: at(1.2, 1, 17.4), to: at(0.6, 0.9, 18.4), look: at(6.4, 5, 5), lookTo: at(7, 8.4, 0), time: 4.4 }, music: 'himmelsinseln', sound: { name: 'story.step', start: 1.4, gain: 0.7 },
       show: { eins: { at: at(2.6, 0, 9.6), face: HOCH }, zwei: { at: at(5, 0, 10.2), face: HOCH }, pim: { at: at(7, 0, 9), face: HOCH } }, gesture: { eins: 'lift', zwei: { kind: 'wave', start: 1.8 }, pim: { kind: 'dance', start: 1.6 } },
       props: { drachen: { at: at(6.4, 6.5, 5), to: HOCH, time: 4.2, ease: 'aus', yaw: 200, size: 1.5, tie: ['eins', [0, 2, 0]] } } },
-    { say: 'pim', text: 'Er fliegt! Er kann eure Inseln sehen! Die sehen ihn bestimmt auch!', camera: { shot: 'fest', at: ['pim', [0.5, 0.35, 2.5]], look: ['pim', [-0.2, 1.42, 0]] }, face: { pim: { to: at(6, 0, 16), start: 0.1 } }, gesture: { pim: 'dance' } },
+    { when: { done: 'finale/abspann' }, say: 'pim', text: 'Er fliegt! Er kann eure Inseln sehen! Die sehen ihn bestimmt auch!', camera: { shot: 'fest', at: ['pim', [0.5, 0.35, 2.5]], look: ['pim', [-0.2, 1.42, 0]] }, face: { pim: { to: at(6, 0, 16), start: 0.1 } }, gesture: { pim: 'dance' } },
+    // Vor dem Finale weiß Pim noch nichts von den Inseln (G22)
+    { when: { open: 'finale/abspann' }, say: 'pim', text: 'Er fliegt! Höher als das Rathaus! Wenn da oben jemand wohnt, winkt der jetzt!', camera: { shot: 'fest', at: ['pim', [0.5, 0.35, 2.5]], look: ['pim', [-0.2, 1.42, 0]] }, face: { pim: { to: at(6, 0, 16), start: 0.1 } }, gesture: { pim: 'dance' } },
     // Von dort oben: drei winzige Leute auf einer Wiese
     { say: 'pim', text: 'Sieben Anläufe! Das muss auf die Karte.', camera: { shot: 'fahrt', from: at(9.2, 17.2, -5.2), to: at(9.8, 18.2, -6.2), look: at(6.6, 7, 3), time: 5 }, face: { pim: HOCH }, gesture: { eins: 'lift', zwei: 'wave', pim: 'wave' } },
   ],

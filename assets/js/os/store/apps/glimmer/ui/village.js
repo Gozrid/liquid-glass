@@ -5,7 +5,8 @@
 // 'trade'). Erst der Knopf meldet shop.buy oder shop.sell { personId, itemId, count }, einmal je Tipp. Kaufen geht bis 20 Stück auf
 // einmal, Kleidung nur einzeln, Verkaufen bis zum Bestand. Die Ware bleibt danach gewählt. Wurzel data-sel und data-count.
 // data = { conversation?, blueprint?, festival?, festivalParticipated?, shop?, items, coins, notice? }
-//   conversation.side   SideView aus villageConversation (sim/village.js): Karte der Nebengeschichte nach dem Finale.
+//   conversation.side   SideView aus villageConversation (sim/village.js): Karte der Nebengeschichte, sobald sie an der Reihe ist.
+//                       Schritt choose: je Antwort ein Knopf (data-choice), die eigene Wahl ist gedrückt. data.names = { self, other }.
 //                       Aktion village.side { personId, stepId }.
 //   conversation.talkOpen   false: Der Knopf „Reden“ ruht und heißt „Heute schon geredet“ (G8).
 //   festival.after      Fassung des Folgejahrs aus villageFestival(tick, records): Name, Gabe und Vermerk. Das Fest gilt als
@@ -148,7 +149,19 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
 
   const STEP_LABEL = { talk: 'Zuhören', bring: 'Übergeben', together: 'Gemeinsam dabei sein' };
 
-  // Nebengeschichte nach dem Finale: gesperrt (Ruf), aktueller Schritt oder Abschluss.
+  const labelOf = (step, choice) => step.choices.find((c) => c.id === choice)?.label;
+  /** Wahl zu zweit (G22): Beide wählen für sich, erst dieselbe Antwort zählt. */
+  function choiceRow(personId, step) {
+    const { mine, theirs, choices } = step, other = data.names?.other || 'Die andere';
+    const line = mine && theirs ? `Du: „${labelOf(step, mine)}“ · ${other}: „${labelOf(step, theirs)}“. Einigt euch.`
+      : mine ? `Du hast gewählt. ${other} muss dasselbe wählen.` : theirs ? `${other} hat gewählt: „${labelOf(step, theirs)}“.` : 'Wählt beide dasselbe, dann gilt es.';
+    return [h('p.glim-village-details', { dataset: { id: 'votes' } }, line),
+      h('div.glim-village-actions', {}, choices.map(({ id, label }) => runs(h('button', {
+        type: 'button', class: mine === id ? 'is-sel' : 'main', 'aria-pressed': String(mine === id), dataset: { key: `village.side:${id}`, choice: id },
+      }, label), { click: () => onAct('village.side', { personId, stepId: step.id, choice: id }) })))];
+  }
+
+  // Nebengeschichte: gesperrt (Ruf), aktueller Schritt oder Abschluss.
   function sideCard(personId, name, side) {
     const { stage, step, reward, count, index } = side;
     const steps = h('ol.glim-village-steps', { 'aria-hidden': 'true' },
@@ -173,7 +186,7 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
       request ? h('p.glim-village-details', {}, needText(request)) : null,
       step.kind === 'together' ? h('p.glim-village-details', {}, `Kommt dafür beide nah zu ${name}.`) : null,
       index === count ? h('p.glim-village-details', {}, `Belohnung ${amountText(reward)}`) : null,
-      h('div.glim-village-actions', {},
+      step.kind === 'choose' ? choiceRow(personId, step) : h('div.glim-village-actions', {},
         button(step.label || STEP_LABEL[step.kind] || 'Weiter', 'village.side', { personId, stepId: step.id }, !!missing, true)));
   }
 
@@ -267,7 +280,7 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
     const offer = picked();
     if (!offer) sel = null;
     count = Math.max(1, Math.min(Math.max(1, offer?.max ?? 1), count));
-    const next = JSON.stringify([view, sel, count, conversation, shop, festival, data.blueprint, data.festivalParticipated, data.items, data.coins, data.day, data.stalls]);
+    const next = JSON.stringify([view, sel, count, conversation, shop, festival, data.blueprint, data.names, data.festivalParticipated, data.items, data.coins, data.day, data.stalls]);
     if (notice.textContent !== (data.notice || '')) notice.textContent = data.notice || '';
     if (next === signature) return;
     signature = next;
