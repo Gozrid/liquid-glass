@@ -213,8 +213,8 @@ function bell(prop, time) {
 }
 function board(prop) {
   const s = prop.size ?? 1, { parts, at, box } = kit(prop, chain(translate(...prop.pos), rotY(prop.yaw ?? 0), scale(s, s, s)));
-  // 'wand': ohne Pfosten, hängt an einer Wand und dabei ein wenig schief
-  const hung = prop.mode === 'wand', tilt = hung ? rotZ(-0.075) : ident();
+  // 'wand': ohne Pfosten, hängt an einer Wand und dabei ein wenig schief · 'gerade': ebenso, nachgemessen
+  const hung = prop.mode === 'wand' || prop.mode === 'gerade', tilt = prop.mode === 'wand' ? rotZ(-0.075) : ident();
   if (!hung) for (const sx of [-1, 1]) box(at(sx * 0.62, 0.65, 0), [0.1, 1.3, 0.1], shade(WOOD, 0.8));
   box(at(0, 1.05, 0, tilt), [1.5, 0.9, 0.09], WOOD);
   box(at(0, 1.05, -0.05, tilt), [1.34, 0.74, 0.03], prop.mode === 'stein' ? [0.62, 0.64, 0.62] : [0.9, 0.82, 0.62]);

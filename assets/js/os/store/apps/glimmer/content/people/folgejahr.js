@@ -113,7 +113,7 @@ export const SIDE_STORIES = freeze([
     together('steigen',
       'Kommt beide zu mir! {@ hält, & rennt los|Eine hält, die andere rennt los}. Ich zähle die Anläufe, das ist Übung.',
       'Er fliegt! Fast bis zu den Wolken! Hier ist Maissaat. Der wächst auch fast bis zu den Wolken.', 'Drachen steigen lassen'),
-  ], ['item.seed.corn', 4], 'Glimmer Zwei hängt über meinem Bett. Morgen markiere ich den Weg zur nächsten Wolke.'),
+  ], ['item.seed.corn', 4], 'Nachts hängt Glimmer Zwei über meinem Bett. Am Tag fliegt er.'),
 
   story('rosweth', 'Mutige Ringelblumen', 4, [
     talk('keim',
@@ -154,11 +154,11 @@ export const SIDE_STORIES = freeze([
   story('jorin', 'Linden am Hofweg', 3, [
     talk('linden',
       'Im Altwald singen die Vögel wieder, und unter jeder alten Linde stehen zehn junge. So viele kann ich nicht allein pflegen.',
-      'Ein paar davon will ich an euren Hofweg setzen. Gegen hungrige Ziegen brauchen sie einen Zaun.'),
+      'Ein paar davon will ich an einen Weg setzen. An welchen, sagt ihr mir nachher. Gegen hungrige Ziegen brauchen sie einen Zaun.'),
     bring('zaun', 'block.fence', 4,
       'Bringt mir vier Zaunstücke, damit niemand die jungen Linden anknabbert.',
       'Die Linden stehen. In zwanzig Jahren geht ihr im Schatten ins Dorf. Hier ist Holz vom Sturmbruch, schön trocken.'),
-  ], ['block.log', 10], 'Ich gehe den Hofweg jetzt jede Woche ab. Bisher hat keine Linde ein Blatt verloren.'),
+  ], ['block.log', 10], 'Pim misst die Linden jeden Morgen. Er sagt, sie wachsen. Ich sage, er wächst.'),
 
   story('selma', 'Das Tal hat ein Oben', 4, [
     talk('karte',

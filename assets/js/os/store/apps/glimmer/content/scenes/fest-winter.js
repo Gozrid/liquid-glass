@@ -9,8 +9,8 @@ const kommt = (von, nach, start = 0) => ({ von, nach, start });
 const leine = (x1, z1, x2, z2, y, more) => ({ kind: 'girlande', at: at((x1 + x2) / 2, y, (z1 + z2) / 2), yaw: (Math.atan2(z1 - z2, x2 - x1) * 180) / Math.PI, radius: Math.hypot(x2 - x1, z2 - z1) / 2, ...more });
 const WEGE = {
   ich: kommt([-0.8, 8.6], [-0.95, 2.6]), du: kommt([0.8, 8.9], [0.95, 2.6]), hedda: kommt([-9, 0.4], [-2.6, 1.8]), gerda: kommt([-5.4, 3.4], [-3.1, 0.4], 0.8), rosweth: kommt([-8, -0.6], [-2.6, -0.9]),
-  anselm: kommt([-3.4, -2.9], [-1.4, -1.9], 1), jorin: kommt([0.6, -8], [0.2, -2.3]), brannik: kommt([5.2, -2.8], [1.8, -1.9], 0.6), selma: kommt([9, 0.2], [3, -0.6]), lotte: kommt([9.4, 1], [3.2, 0.8]),
-  pim: kommt([5.2, 7], [2.7, 2.2]), ole: kommt([-2.4, 7.4], [-1.7, 4.4]), mira: kommt([2, 10], [2.2, 3.9]), fabius: kommt([7, 5.4], [3.6, 3.6], 0.4),
+  anselm: kommt([-3.4, -2.9], [-1.4, -1.9], 1), jorin: kommt([0.6, -8], [0.2, -2.3]), brannik: kommt([5.2, -2.8], [1.8, -1.9], 0.6), selma: kommt([9, 0.2], [3.3, -2.3]), lotte: kommt([9.4, 1], [3.2, 2.5]),
+  pim: kommt([5.2, 7], [2.5, 2.3]), ole: kommt([-2.4, 7.4], [-1.7, 4.4]), mira: kommt([2, 10], [2.2, 3.9]), fabius: kommt([7, 5.4], [3.6, 3.6], 0.4),
 };
 
 export default {

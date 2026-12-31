@@ -30,3 +30,9 @@ Eingetragen am 22.12.2026 · **übernommen am 22.12.2026** als Paket A3 in [Cuts
 Die Bewohner sprechen wie in Animal Crossing: Der Text erscheint Buchstabe für Buchstabe, dazu erklingen im Takt kurze Laute mit eigener Stimme je Person. Heute spielt das Spiel beim Reden für alle dasselbe „hm-hm“.
 
 Zum Anhören gibt es eine [Hörprobe](glimmertal/hoerprobe-stimmen/LIESMICH.md) mit Hedda, Brannik und Pim in zwei Klangarten.
+
+## Gemeinsame Entscheidungen mit Folgen
+
+Eingetragen am 28.12.2026, zurückgestellt aus [P2 der Korrekturen](glimmertal/korrekturen.md#p2)
+
+Eine gemeinsame Wahl je Kapitel, an die sich das Dorf später erinnert. Voraussetzung ist die Auswahl in der Szene (Cutscenes, A4). Eine kleine Wahl kommt schon vorher: wo Jorins Linden stehen (G22, G14).

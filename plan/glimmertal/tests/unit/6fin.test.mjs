@@ -15,7 +15,7 @@ const { validatePlace } = await import(mod('glimmer/place-format.js'));
 const { ABILITIES, travelCells, travelJumps, validateChapter, withStory, TRAVEL_NEAR } = await import(mod('glimmer/sim/story.js'));
 const { WORLD, PLACES, REGIONS } = await import(mod('glimmer/content/catalog.js'));
 const { ALTWALD_ORIGIN, default: altwald } = await import(mod('glimmer/content/places/altwald.js'));
-const { BALLOON_REPAIR, BASKET, CROWN_LEAVES, STORM_WALL_A, STORM_WALL_B } = await import(mod('glimmer/content/places/himmelsinseln.js'));
+const { BALLOON_REPAIR, BASKET, CROWN_LEAVES, STORM_WALL_A, STORM_WALL_B, TRUNK } = await import(mod('glimmer/content/places/himmelsinseln.js'));
 const { default: lindhain, LINDHAIN_ORIGIN } = await import(mod('glimmer/content/places/lindhain.js'));
 const { terrainHeight } = await import(mod('glimmer/world/terrain.js'));
 const physics = await import(mod('glimmer/world/collision.js'));
@@ -139,11 +139,15 @@ test('Ort: alle Kapitelanker stehen frei auf festem Boden, die Inseln schweben �
   const { world } = scene(sceneState(file, false));
   for (const [name, [x, y, z]] of Object.entries(stations)) {
     assert.ok(def(world.getBlock(x, y - 1, z)).solid, `${name}: Boden`);
-    assert.equal(world.getBlock(x, y, z), 'block.air', `${name}: Fußzelle`);
+    // Am Herz steht seit G17 der eigene Block: Dort zielt der Faden hin, gestanden wird daneben.
+    assert.equal(world.getBlock(x, y, z), name === 'herz' ? 'block.crown_heart' : 'block.air', `${name}: Fußzelle`);
     assert.equal(world.getBlock(x, y + 1, z), 'block.air', `${name}: Kopfzelle`);
   }
+  // Der Stamm des Leuchtbaums steht seit P2 im Gelände und zählt nicht mit.
+  const heart = place.anchors.find(({ id: name }) => name === 'herz').pos;
+  const trunk = new Set(TRUNK.map((cell) => add(heart, cell).join()));
   // Inselzellen (alles ab y 34 außer der Hülle über der Wiese) liegen über dem höchsten möglichen Gelände
-  const lowest = Math.min(...place.cells.filter(([x, y, z, p]) => y + 12 >= 34 && place.palette[p] !== 'block.air' && !(x + 22 <= 32 && z - 60 >= -29)).map(([, y]) => y + 12));
+  const lowest = Math.min(...place.cells.filter(([x, y, z, p]) => y + 12 >= 34 && place.palette[p] !== 'block.air' && !trunk.has(`${x},${y},${z}`) && !(x + 22 <= 32 && z - 60 >= -29)).map(([, y]) => y + 12));
   assert.ok(lowest > MAX_TERRAIN - 6, `unterste Inselzelle y ${lowest}`);
   for (const seed of [1, 7, 20261207, 1977268839, 0xffffffff]) {
     for (const [x, z, bottom] of [[31, -40, 34], [48, -40, 38], [62, -40, 41], [48, -53, 41], [48, -27, 41], [62, -54, 38]]) {
@@ -386,6 +390,9 @@ test('Inseln und Krone: Harfen öffnen Sturmwand A, Wächter öffnet Sturmwand B
   assert.equal(run.send(0, { purpose: 'step' }).result.reason, 'locked', 'ohne Faden');
   accept(run.act(1, 'thread.hold', { target: heartTarget() }));
   accept(run.send(0, { purpose: 'step' }));
+  run.at([stations.herz[0] + 1.5, stations.herz[1] - 2, stations.herz[2] + 1.5]);
+  assert.equal(run.act(1, 'block.remove', { pos: stations.herz }).result.reason, 'not_breakable', 'das Herz lässt sich nicht abbauen');
+  run.at('kronenplatz');
   const lit = accept(run.send(1, { purpose: 'step' }));
   assert.equal(lit.blocks.length, CROWN_LEAVES.length);
   assert.ok(CROWN_LEAVES.every((cell) => run.world().getBlock(...add(stations.herz, cell)) === 'block.crown_glow'));

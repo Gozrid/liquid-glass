@@ -63,7 +63,7 @@ test('prost bleibt im Sitzen und hebt nur den Arm, reigen hält beim Gehen', () 
 
 test('Bildprüfung: wer in Blöcken, Gegenständen oder einer anderen Figur steht, fällt auf', () => {
   const near = (more) => ({ ...JSON.parse(JSON.stringify(PROBE[0])), id: 'probe.steckt', blocks: undefined, props: undefined, choice: undefined, beats: [{ camera: { shot: 'fest', at: ['spawn.1', [0, 3, 6]], look: ['spawn.1', [0, 1, 0]] } }],
-    place: 'lindhain', cast: { ich: { at: ['market', [0, 0, 0]] }, du: { at: ['market', [2, 0, 0]] } }, ...more });
+    place: 'lindhain', cast: { ich: { at: ['market', [0, 0, 0]] }, du: { at: ['market', [-2, 0, 0]] } }, ...more });
   const hints = (raw) => {
     const scene = JSON.parse(JSON.stringify({ ...raw, beats: [{ camera: { shot: 'fest', at: ['market', [0, 3, 6]], look: ['market', [0, 1, 0]] } }] })), scenes = [...allScenes(PROBE), scene], state = sceneWorld(scene, { scenes }), w = open(state, { scenes });
     assert.deepEqual(validateScene(scene, sceneRefs({ anchors: w.anchors, places: w.setting.places, blocks: w.blocks, scenes })), []);
@@ -71,6 +71,6 @@ test('Bildprüfung: wer in Blöcken, Gegenständen oder einer anderen Figur steh
   };
   assert.deepEqual(hints(near()), []);
   assert.deepEqual(hints(near({ blocks: { heu: { at: 'market', cells: [[0, 0, 0]], show: 'block.hay' } } })), ['„ich“ steckt in block.hay']);
-  assert.deepEqual(hints(near({ props: { brett: { kind: 'tafel', at: ['market', [2, 0, 0]] } } })), ['„du“ steckt im Gegenstand „brett“']);
+  assert.deepEqual(hints(near({ props: { brett: { kind: 'tafel', at: ['market', [-2, 0, 0]] } } })), ['„du“ steckt im Gegenstand „brett“']);
   assert.deepEqual(hints(near({ cast: { ich: { at: 'market' }, du: { at: ['market', [0.2, 0, 0]] } } })), ['„du“ und „ich“ stehen ineinander']);
 });

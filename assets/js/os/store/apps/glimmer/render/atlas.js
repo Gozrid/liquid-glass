@@ -35,6 +35,7 @@
 //     storm       dunkle Wirbel mit einer fahlen Blitzspur             envelope  rote Bahn mit cremefarbenem Streifen und Naht
 //     basket      Korbgeflecht seitlich mit Rand oben, oben Rand und Bodengeflecht, unten Holz
 //     crown_dim   dichtes violettgraues Kronenlaub                     crown_glow  goldenes Leuchtlaub mit hellen Funken
+//     crown_heart warmes Gold mit einem hellen Stern aus zwei Hälften in der Mitte jeder Fläche
 // glowOf(blocks) → Uint8Array(n): eigenes Leuchten je Laufzeitindex (0–15). Solche Flächen dunkelt der Renderer nicht ab.
 // seasonOf(blocks) → Uint8Array(n): Jahreszeitenart je Laufzeitindex: 1 Gras (Farbe je Jahreszeit, im Winter Schnee),
 //   2 Laub (Farbe je Jahreszeit), 0 sonst. Der Renderer färbt damit nur grüne Texel (technik.md 11.9).
@@ -53,7 +54,7 @@ const DIRT = [134, 96, 67];
 export const STYLES = new Set(['lantern', 'grass', 'stone', 'wood', 'glass', 'water', 'dirt', 'sand', 'leaves', 'soil', 'sown', 'seeds', 'plain',
   'gravel', 'log', 'cobble', 'brick', 'roof', 'thatch', 'hay', 'fence', 'ore_copper', 'ore_iron', 'ore_glimmer', 'lichtsaat', 'bed', 'crate', 'trough', 'hive', 'table',
   'workbench', 'oven', 'stove', 'forge', 'loom', 'barrel', 'chest',
-  'cloud', 'skystone', 'storm', 'basket', 'envelope', 'crown_dim', 'crown_glow']);
+  'cloud', 'skystone', 'storm', 'basket', 'envelope', 'crown_dim', 'crown_glow', 'crown_heart']);
 
 /** Stil einer Blockdefinition: def.style, sonst aus der Kennung (block.grass → grass); unbekannte Kennungen zeichnen schlicht. */
 export function styleOf(def) {
@@ -614,6 +615,16 @@ Object.assign(painters, {
     });
     return g.out(size);
   },
+  crownHeart(size, c, r) {
+    const g = grid16();
+    g.each((x, y) => {
+      const dx = Math.abs(x - 7.5), dy = Math.abs(y - 7.5), d = dx + dy, rim = Math.max(dx, dy) > 7;
+      const seam = dx < 1 && d < 5.5;                     // die Naht zwischen den beiden Hälften
+      if (d < 6) { g.set(x, y, seam ? [255, 214, 112] : [255, 247, 205], 1); return; }
+      g.set(x, y, c, rim ? 0.68 : d < 8 ? 0.82 : 0.96 + (r() - 0.5) * 0.1);
+    });
+    return g.out(size);
+  },
   lichtsaat(size, c, r) {
     const g = grid16();
     g.each((x, y) => {
@@ -929,7 +940,7 @@ const FACES = {
   basket: { top: 'basketTop', side: 'basketSide', bottom: 'woodDark' },
 };
 /** Stile mit einer Kachel für alle Flächen, deren Maler anders heißt als der Stil. */
-const SINGLE = { ore_copper: 'ore', ore_iron: 'ore', ore_glimmer: 'ore', crown_dim: 'crownDim', crown_glow: 'crownGlow' };
+const SINGLE = { ore_copper: 'ore', ore_iron: 'ore', ore_glimmer: 'ore', crown_dim: 'crownDim', crown_glow: 'crownGlow', crown_heart: 'crownHeart' };
 
 /** Texturstapel für die Blocktabelle. Siehe Kopfkommentar. */
 export function buildAtlas(blocks, { size = TILE } = {}) {

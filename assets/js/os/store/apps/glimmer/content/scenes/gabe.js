@@ -34,8 +34,8 @@ export default {
     { id: 'daemmermoor.gabe', values: { ort: 'daemmermoor', art: 'lichtsaat', gabe: 'Lichtsaat', sagt: 'Hält Schatten fern, hilft beim Wachsen', klang: 'gift.light', farbe: [255, 240, 150], waechter: 'moorwaechterin', platz: 'waechterin', quelle: ['waechterin', [-0.6, 1.3, 0]],
       ich: ['waechterin', [-3, 0, 0.6]], du: ['waechterin', [-3, 0, -0.6]], front: 90, vonAuge: ['waechterin', [-7, 2.8, 1.2]], bisAuge: ['waechterin', [-6.6, 2.4, 0]], von: -14, bogen: 56, nach: 132, nochmal: -24 } },
     { id: 'finale.gabe', place: 'himmelsinseln', after: { chapter: 'finale', step: 'gabe' }, cast: { ich: { at: '$ich', face: '$quelle' }, du: { at: '$du', face: '$quelle' } },
-      props: { stein: { kind: 'glimmstein', at: ['herz', [0, 0.45, 0]], glow: 0.6, turn: 20, size: 0.8 } },
-      values: { ort: 'himmelsinseln', art: 'freiform', gabe: 'Freies Formen', sagt: 'Kopiert, dreht und spiegelt Bauwerke', klang: 'gift.form', farbe: [206, 184, 255], hoch: 2.5, quelle: ['herz', [0, 0.6, 0]],
+      props: { stein: { kind: 'glimmstein', at: ['herz', [0, 1.45, 0]], glow: 0.6, turn: 20, size: 0.8 } },
+      values: { ort: 'himmelsinseln', art: 'freiform', gabe: 'Freies Formen', sagt: 'Kopiert, dreht und spiegelt Bauwerke', klang: 'gift.form', farbe: [206, 184, 255], hoch: 2.5, quelle: ['herz', [0, 1.6, 0]],
         ich: ['herz', [0.6, -1, 2]], du: ['herz', [-0.6, -1, 2]], front: 180, vonAuge: ['herz', [1.2, 1.4, 6]], bisAuge: ['herz', [0, 1.1, 5.8]], von: -28, bogen: 56, nach: 118, nochmal: -20 } },
   ],
 };
