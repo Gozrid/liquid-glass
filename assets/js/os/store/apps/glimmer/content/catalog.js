@@ -31,7 +31,7 @@ import prolog from './chapters/prolog.js';
 import altwaldChapter from './chapters/altwald.js';
 import altwald, { ALTWALD_ORIGIN } from './places/altwald.js';
 import spiegelsee from './chapters/spiegelsee.js';
-import spiegelseePlace, { SPIEGELSEE_ORIGIN } from './places/spiegelsee.js';
+import spiegelseePlace, { SPIEGELSEE_ORIGIN, spiegelseeLow } from './places/spiegelsee.js';
 import kammgebirge from './chapters/kammgebirge.js';
 import kammgebirgePlace, { KAMMGEBIRGE_ORIGIN } from './places/kammgebirge.js';
 import daemmermoor from './chapters/daemmermoor.js';
@@ -50,7 +50,7 @@ export const PLACES = Object.freeze({ weidenhang, stollen, lindhain });
 export const WORLD = Object.freeze({
   // generator: Kapitelwelten, Baumeister und Prüfwelten (Tal ohne Wildnis). storyGenerator: neue Geschichtswelten (7W).
   generator: 1,
-  storyGenerator: 2,
+  storyGenerator: 3,
   bounds: Object.freeze({ min: Object.freeze([-96, 0, -96]), max: Object.freeze([96, 64, 96]) }),
   places: Object.freeze([
     Object.freeze({ placeId: 'weidenhang', origin: Object.freeze([...WEIDENHANG_ORIGIN]) }),
@@ -110,10 +110,11 @@ export const CHAPTERS = Object.freeze({ fadenprobe });
 /** Reihenfolge im Tagebuch. Die Hofprobe hat ihre eigene Welt und ihren eigenen Fortschritt. */
 export const STORY_CHAPTERS = Object.freeze({ prolog, altwald: altwaldChapter, spiegelsee, kammgebirge, daemmermoor, finale, folgejahr });
 
+// low: dieselbe Fassung in den früheren Maßen. Nach ihnen sucht regionPlacements den Platz, und wo darüber etwas liegt, bleibt sie (W4).
 // Die kurzen Paketszenen beginnen bei z=16. Im Tal endet der vollständige Hofbauplan bei z=32.
 const southOfFarm = (origin) => Object.freeze([origin[0], origin[1], WEIDENHANG_ORIGIN[2] + weidenhang.size[2]]);
 export const REGIONS = Object.freeze([
-  { origin: southOfFarm(SPIEGELSEE_ORIGIN), place: spiegelseePlace },
+  { origin: southOfFarm(SPIEGELSEE_ORIGIN), place: spiegelseePlace, low: spiegelseeLow },
   { origin: southOfFarm(KAMMGEBIRGE_ORIGIN), place: kammgebirgePlace },
   { origin: DAEMMERMOOR_ORIGIN, place: daemmermoorPlace },
   // Phase 6: Ballonwiese und Himmelsinseln behalten ihren eigenen Ursprung nordöstlich des Hofs (technik.md 15.2).
