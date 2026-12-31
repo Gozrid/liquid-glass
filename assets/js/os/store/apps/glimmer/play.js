@@ -56,7 +56,8 @@ import { blueprintRules, blueprintCells, blueprintNeed, blueprintSkips } from '.
 import { farmRules, farmSystem, hiveSites, troughSites, troughsOf } from './sim/farm.js';
 import { SHARED_BONUS, craftRules, sharedMeal } from './sim/crafting.js';
 import { MAX_COUNT as STORAGE_MAX, tradeRules, tradeSystem, chestRules, shopRules, shopView, orderCatalog } from './sim/trade.js';
-import { createVillage, festivalAhead, villageRules, villageConversation, villageFestival } from './sim/village.js';
+import { festDecor } from './content/people/festschmuck.js';
+import { createVillage, festivalAhead, festivalToday, villageRules, villageConversation, villageFestival } from './sim/village.js';
 import { createWater, sourcesOf } from './sim/water.js';
 import { withStory, chapterView, storyMarks, storyView, stationsAway, storyTargetAt, storyReady, bridgeBlockers, travelUse } from './sim/story.js';
 import { PITCH_LIMIT, tempoOf } from './sim/movement.js';
@@ -292,6 +293,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let people = [];
   let fixedProps = null;          // Felder, Pflanzen und Aufträge für die Darstellung (null = neu bilden)
   let propsDay = -1;
+  let decorKey = null;                       // G15: Festschmuck, gilt für diesen Tag und Stand
+  let decor = null;
   let shadowProps = null;
   let feedProps = null;           // Futter in den Trögen für die Darstellung (null = neu bilden)
   let troughs = null;             // stehende Tröge der Welt (null = neu suchen)
@@ -347,7 +350,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (touched.has('rest') && rec.rest[actorId]) dropGift();             // B24: am nächsten Morgen ist die Hand frei
     if (touched.has('inventory') || touched.has('can')) paintSlots();
     if (delta.blocks?.length || touched.has('thread')) litKey = '';
-    if (delta.blocks?.length) { water.changed(delta.blocks); village?.changed(delta.blocks); }
+    if (delta.blocks?.length) { water.changed(delta.blocks); village?.changed(delta.blocks); decorKey = null; }
     if (touched.has('field') || touched.has('station')) fixedProps = null;
     if (touched.has('field') || delta.blocks?.length) shadowProps = null;
     if (touched.has('trough') || delta.blocks?.length) troughs = feedProps = null;
@@ -886,6 +889,15 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     }
     if (!result.accepted) { hud.setStatus(why); sounds.play('reject'); }
     nextWish();
+  }
+  /** Schmuck des Marktplatzes am Festtag (content/people/festschmuck.js) oder null. Seine Zellen stehen nur im Bild. */
+  function decorNow(inScene) {
+    const event = village && !inScene ? festivalToday(lastTick, rec) : null, key = event ? `${event.id}:${event.finale}` : '';
+    if (key === decorKey) return decor;
+    decorKey = key;
+    decor = event && festDecor({ season: event.season, after: event.finale, market: village.marketAt(), getBlock: world.getBlock, isSolid: (id) => blocks.list[blocks.index[id]]?.solid === true, ways: village.festivalWays() });
+    stage.overlay(decor?.cells ?? null, 'fest');
+    return decor;
   }
   const othersGhosts = () => Object.values(rec.ghost).filter((g) => g.by !== actorId).length;
   /** Eigener Faden, solange die Figur noch an seinem Fußpunkt steht. */
@@ -1782,6 +1794,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const props = [...fixedProps, ...feedProps, ...animalProps({ records: rec, tick: lastTick + part })];
     props.push(...creatureProps({ records: rec, tick: lastTick + part }), ...guardians);   // 7K: Wesen und Wächter
     props.push(...pets);                                                                    // 7F: Glimmerwesen
+    const festive = decorNow(!!scene);                                                      // G15: Festschmuck, in Szenen ruht er
+    if (festive) { props.push(...festive.props); lights.push(...festive.lights); }
     if (shadowsAtNight(rec, minute)) {
       shadowProps ??= shadowPropsOf({ records: rec, world, hof: farmPlace });
       props.push(...shadowProps);
@@ -1919,6 +1933,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       hudKey = { energy: '', coins: '', date: '', hint: '', rest: '', scene: '' };
       water.changed(null);
       village?.changed();
+      decorKey = null;
       refreshPanel();
     },
     setSave(kind, text) { if (!disposed) hud.setSave(kind, text); },

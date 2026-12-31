@@ -2,7 +2,7 @@
 // Rein: läuft auf der Gastgeberin, im Gast und in Node. Vertrag: technik.md 12 und 15.4.
 //
 // createVillage({ world, places, records?, dayLength? }) → { personAt(id, tick, records?, part?), peopleAt(tick, records?, part?),
-//                                                changed(blocks?), marketAt(), rules }
+//                                                changed(blocks?), marketAt(), festivalWays(), rules }
 //   records       wahlfrei: () → aktuelle Datensätze (state.records). Nach dem Finale wechseln einzelne Tagesziele
 //                 (ROUTINES_AFTER). personAt und peopleAt lesen den Stand aus ihrem dritten bzw. zweiten Argument, sonst aus
 //                 diesem Zugriff, sonst gilt der Stand vor dem Finale. Die Regeln reichen immer ctx.state.records herein.
@@ -13,6 +13,7 @@
 // villageFestival(tick, records?, dayLength?) → Fest oder null   mit records nach dem Finale die Fassung des Folgejahrs:
 //                                                       { ...Fest, name, description, after: { marker, gift, visited } }
 //                                                       dayLength fehlt: Tageslänge aus records, sonst 14
+// festivalToday(tick, records?, dayLength?) → Fest des Tages oder null, den ganzen Tag lang: { ...Fest, finale, from } (Festschmuck, G15)
 // festivalAhead(tick, records?, dayLength?) → Name oder null  Fest, das heute noch kommt oder läuft und das ihr dieses Jahr noch
 //                                                       nicht mitgefeiert habt (Hinweis am Bett, H17)
 // finaleDone(records) → boolean                          story.finale.done enthält 'abspann'
@@ -54,6 +55,13 @@ function festivalOn(day) {
   const { seasonIndex, dayOfSeason } = calendarOf(day);
   const event = FESTIVALS[seasonIndex];
   return event.dayOfSeason === dayOfSeason ? event : null;
+}
+
+/** Das Fest dieses Kalendertags, zu jeder Uhrzeit: { ...Fest, finale, from } oder null. from = Uhrstand, zu dem es beginnt. */
+export function festivalToday(tick, records, dayLength = dayLengthOf(records)) {
+  if (!Number.isSafeInteger(tick) || tick < 0) return null;
+  const { day } = timeOf(tick, dayLength), event = festivalOn(day);
+  return event && { ...event, finale: finaleDone(records), from: tickAt(day, FEST_FROM / 60, 0, dayLength) };
 }
 
 const isObj = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -285,7 +293,9 @@ export function createVillage({ world, places, records: current = null, dayLengt
   }
 
   const peopleAt = (tick, records = recordsNow(), part = 0) => PEOPLE.map(({ id }) => personAt(id, tick, records, part)).filter(Boolean);
-  return Object.freeze({ personAt, peopleAt, changed, marketAt: () => ensurePlan()?.market?.slice() ?? null, rules: villageRules });
+  /** Zellen 'x,z', auf denen die Gäste eines Festes gehen und stehen: Dort steht kein sperriger Festschmuck. */
+  const festivalWays = () => new Set([...(ensurePlan()?.routes.values() ?? [])].flatMap(({ toFestival }) => (toFestival ?? []).map(keyOf)));
+  return Object.freeze({ personAt, peopleAt, changed, festivalWays, marketAt: () => ensurePlan()?.market?.slice() ?? null, rules: villageRules });
 }
 
 export function villageReputation(state, id) {
@@ -344,7 +354,11 @@ export function villageConversation(state, id, actorId) {
   const reputation = villageReputation(state, id);
   const stage = state?.records?.villageQuest?.[id]?.stage ?? 'available';
   const recent = state?.records?.villageTalk?.[actorId];
-  const text = recent?.personId === id ? recent.text : reputation >= 3 ? familiar : greeting;
+  // G15: Am Fest grüßen sie mit dem Fest, bis zum ersten Gespräch des Festes
+  const tick = state?.clock?.tick, event = villageFestival(tick, state?.records), since = event && festivalToday(tick, state.records).from;
+  const feast = event && !(recent?.personId === id && recent.tick >= since)
+    ? (event.after && FESTIVALS_AFTER[event.season].lines[id]) ?? event.description : null;
+  const text = feast ?? (recent?.personId === id ? recent.text : reputation >= 3 ? familiar : greeting);
   const side = villageSideStory(state, id);
   return {
     id, name, role, text: fill(text), gift: { ...gift, text: fill(gift.text) },

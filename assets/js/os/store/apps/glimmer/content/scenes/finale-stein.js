@@ -20,7 +20,7 @@ export default {
     { text: 'Seit der Nacht am Hof habt ihr den Stein geteilt getragen.', camera: { shot: 'fahrt', from: herz(0.9, 0.9, 5), to: herz(0.3, 0.8, 4.4), look: herz(0, -0.35, 0.6), time: 4 }, face: { ich: 180, du: 180 }, gesture: { ich: 'carry', du: 'carry' },
       props: { links: { kind: 'glimmhaelfte', mode: 'links', at: herz(-0.95, 0.15, 1.7), size: 0.6, glow: 0.5 }, rechts: { kind: 'glimmhaelfte', mode: 'rechts', at: herz(0.95, 0.15, 1.7), size: 0.6, glow: 0.5 } }, light: { at: herz(0, 0.2, 1.8), radius: 5, strength: 0.5, time: 1 } },
     // Die Hälften ziehen sich an
-    { camera: { shot: 'fahrt', from: herz(-1.8, 1.5, -3.8), to: herz(-0.5, 1.5, -3.6), look: herz(0, 0.9, 0.6), lookTo: MITTE, time: 4 }, face: { ich: 'herz', du: 'herz' }, gesture: { ich: 'lift', du: 'lift' }, thread: { ich: MITTE, du: MITTE }, sound: { name: 'thread.hold', start: 0.3 },
+    { camera: { shot: 'fahrt', from: herz(-0.5, 1.6, -4.4), to: herz(0.2, 1.5, -3.6), look: herz(0, 0.9, 0.6), lookTo: MITTE, time: 4 }, face: { ich: 'herz', du: 'herz' }, gesture: { ich: 'lift', du: 'lift' }, thread: { ich: MITTE, du: MITTE }, sound: { name: 'thread.hold', start: 0.3 },
       props: { links: { to: herz(-0.09, 1.5, 0), time: 3.6, ease: 'an', glow: 1.3, size: 0.8 }, rechts: { to: herz(0.09, 1.5, 0), time: 3.6, ease: 'an', glow: 1.3, size: 0.8 } }, light: { at: MITTE, radius: 8, strength: 0.9, time: 3 } },
     // Ein Stein. Das Laub über ihnen erwacht
     { camera: { shot: 'fahrt', from: herz(1.2, -0.4, 4.4), to: herz(0.6, -0.5, 4), look: herz(0, 1.3, 0), lookTo: herz(0, 3.2, 0), time: 4.2 }, fade: { to: 'weiss', time: 0.9 }, thread: { ich: null, du: null }, gesture: { ich: null, du: null },
