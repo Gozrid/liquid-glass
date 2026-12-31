@@ -63,7 +63,7 @@ import { PITCH_LIMIT, tempoOf } from './sim/movement.js';
 import { createForecast } from './sim/forecast.js';
 import { barOf } from './sim/inventory.js';
 import { daySystem, calendarOf, LATE_FROM, MORNING } from './sim/clock.js';
-import { animalAt, waterAt, handUse, goalFirst, clearOf, hintOf, canLevel, propsOf, troughProps, animalProps, shadowsAtNight, shadowPropsOf, dateOf } from './hof.js';
+import { animalAt, waterAt, handUse, goalFirst, clearOf, hintOf, canLevel, propsOf, troughProps, animalProps, wreckProps, shadowsAtNight, shadowPropsOf, dateOf } from './hof.js';
 import { skyAt } from './render/sky.js';
 import { aimFrom, EYE } from './render/camera.js';
 import { mountFigure } from './render/figure.js';
@@ -293,6 +293,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let fixedProps = null;          // Felder, Pflanzen und Aufträge für die Darstellung (null = neu bilden)
   let propsDay = -1;
   let shadowProps = null;
+  let wreck = null;               // G6: Ballonwrack neben dem Landeplatz (null = neu prüfen)
   let feedProps = null;           // Futter in den Trögen für die Darstellung (null = neu bilden)
   let troughs = null;             // stehende Tröge der Welt (null = neu suchen)
   let hudKey = { energy: '', coins: '', date: '', hint: '', rest: '', scene: '' };
@@ -350,6 +351,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (delta.blocks?.length) { water.changed(delta.blocks); village?.changed(delta.blocks); }
     if (touched.has('field') || touched.has('station')) fixedProps = null;
     if (touched.has('field') || delta.blocks?.length) shadowProps = null;
+    if (touched.has('story') || delta.blocks?.length) wreck = null;
     if (touched.has('trough') || delta.blocks?.length) troughs = feedProps = null;
     if (!rec.rest[actorId]) stopAsked = false;
     if (PANEL_TOUCH.some((name) => touched.has(name))) refreshPanel();
@@ -720,12 +722,12 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   }
   /**
    * Gabe und Kapitelende (Korrekturen G7), je Bild. Beides wartet, bis nichts mehr offen ist und keine Szene läuft oder ansteht. Zeigt S01 die
-   * Gabe oder kommt gleich die Karte, entfällt die Meldung. Den Glimmerfaden nennt keine Karte sofort, seine Meldung kommt darum auch nach einer Szene.
+   * Gabe oder kommt gleich die Karte, entfällt die Meldung. Der Glimmerfaden beendet den Prolog (G6), ihn erklärt also die Karte.
    */
   function storyNews() {
     if (!giftDue && !cardsDue.length) return;
     const scene = player.busy() || !!(rec.scene.meta && sceneAhead());
-    if (giftDue && (cardsDue.length || (scene && giftDue !== 'thread'))) giftDue = null;
+    if (giftDue && (cardsDue.length || scene)) giftDue = null;
     if (scene || !running || viewOpen() || rec.rest[actorId] || isDown(rec, actorId)) return;
     if (giftDue) { hud.setStatus(giftText(giftDue, touchOn(el))); giftDue = null; }
     if (!cardsDue.length) return;
@@ -735,7 +737,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   /** Nach dem Prolog einmal je Gerät: Stehen beide im Dunkeln nah beieinander, zeigt eine Meldung auf die leuchtenden Hälften. */
   let halvesSeen = !!prefs.get(HALVES_KEY, null);
   function halvesHint(poses) {
-    if (halvesSeen || !hasStory || !rec.story.prolog?.done?.includes('ankunft') || prefs.get(HELP_KEY, null)?.off) return;
+    if (halvesSeen || !hasStory || rec.story.prolog?.step !== 'frei' || prefs.get(HELP_KEY, null)?.off) return;
     const { hour } = worldClock().timeOf(lastTick);
     const [a, b] = Object.values(poses);
     if ((hour < 21 && hour >= 6) || !b || !running || viewOpen() || Math.hypot(...a.pos.map((v, i) => v - b.pos[i])) > GLOW_NEAR) return;
@@ -1788,6 +1790,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const props = [...fixedProps, ...feedProps, ...animalProps({ records: rec, tick: lastTick + part })];
     props.push(...creatureProps({ records: rec, tick: lastTick + part }), ...guardians);   // 7K: Wesen und Wächter
     props.push(...pets);                                                                    // 7F: Glimmerwesen
+    wreck ??= wreckProps({ records: rec, anchor, world });                                  // G6: In Szenen mit eigenem Ballon fehlt es
+    if (!scene?.props?.some((p) => p.kind === 'ballon')) props.push(...wreck);
     if (shadowsAtNight(rec, minute)) {
       shadowProps ??= shadowPropsOf({ records: rec, world, hof: farmPlace });
       props.push(...shadowProps);
@@ -1918,6 +1922,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       buffer.length = 0;
       fixedProps = null;
       shadowProps = null;
+      wreck = null;
       troughs = feedProps = null;
       stopAsked = false;
       carrySent = 'off';                                       // 7K: gehaltenes Licht nach dem Abgleich neu melden

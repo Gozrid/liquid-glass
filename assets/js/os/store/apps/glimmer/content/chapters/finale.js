@@ -36,7 +36,7 @@ export default freeze({
     {
       id: 'start',
       title: 'Der Ballon hinter dem Hof',
-      text: { both: 'Hedda hat euren Ballon auf die Wiese hinter dem Hof bringen lassen. Trefft euch am Story-Stein daneben.' },
+      text: { both: 'Euer Ballon wartet auf der Wiese hinter dem Hof. Trefft euch am Story-Stein daneben.' },
       mark: mark('story-stein'),
       agree: 'start',
       when: null,

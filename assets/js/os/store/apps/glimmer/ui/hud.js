@@ -287,6 +287,7 @@ const thingName = (id) => (itemDef(id) ?? BLOCKS.find((b) => b.id === id))?.name
 function lockedText(when, chapterId, thread) {
   switch (when?.op) {
     case 'bothAtMark': return 'Steigt beide in den Korb, dann geht es los.';
+    case 'evening': return 'Noch ist es hell. Ab 18 Uhr geht es hier weiter.';
     case 'questDone': return 'Erfüllt zuerst Heddas Auftrag in Lindhain.';
     case 'hasItem': return when.who === 'both' ? `Jede von euch braucht ${when.min ?? 1} × ${thingName(when.itemId)}.`
       : `Eine von euch muss ${when.min ?? 1} × ${thingName(when.itemId)} dabeihaben.`;

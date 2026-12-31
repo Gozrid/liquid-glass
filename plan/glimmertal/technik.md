@@ -1449,6 +1449,13 @@ Die Simulation nutzt `withStory(rules, chapters, { anchor })`. `anchor(placeId, 
 - `form.place {from, to, blockId}` baut aus dem Bestand der handelnden Figur. Beide Eckzellen beschreiben eine achsenparallele Linie oder Fläche. Alle Zielzellen, Körperüberschneidungen und der gesamte Materialbedarf werden vor dem Setzen geprüft. Vorschläge, Blockänderungen und Verbrauch teilen eine Revision.
 - Für alte Höfe berechnet `storyPlacement(checkpoint)` den Standort vor dem ersten Takt auf beiden Geräten. Die Gastgeberin übernimmt das Ergebnis einmalig mit `upgradeContent` ins Journal. Eigene Blöcke, ausdrücklich entfernte Zellen und gespeicherte Ortsflächen haben Vorrang. Fehlt im ganzen Weltbereich Platz, bleibt der Hof auf Inhaltsstand 2 weiter spielbar.
 
+**Prolog (Korrekturen G6).** Die Schritte heißen `bruchlandung`, `saat`, `ankunft`, `glimmerfaden`, `frei`.
+
+- `saat` endet mit dem ersten gelungenen `farm.sow`. `ankunft` braucht Heddas Auftrag und beide auf dem Marktplatz. `glimmerfaden` hat die Bedingung `{ op: 'evening' }`: Spieluhr ab 18 Uhr bis zum Tagesende um zwei, in jeder Tageslänge. Vorher lehnt `story.agree` mit `locked` ab, der Satz dazu steht in `lockedText`. Der Faden kommt also am Ende des Prologs, seine Bedienung steht auf der Karte zum Kapitelende.
+- `viewAfter` rechnet mit der Uhr nach der Aktion. Ruhen beide und beginnt damit ein neuer Tag, gilt schon der Morgen.
+- **Reihenfolge.** `nextRecord` überspringt Schritte, die schon in `done` stehen. Eine Welt aus 1.1, die den Faden hat und auf `ankunft` steht, geht danach direkt zu `frei`. Wer genau auf `glimmerfaden` steht, geht beim Heben auf `saat` zurück (`save/content-6/g6.js`), eine einzelne Zustimmung verfällt.
+- **Wrack.** Bis `saat` liegt der Ballon neben dem Landeplatz: `wreckProps({ records, anchor, world })` in `hof.js`, reine Darstellung an derselben Stelle wie in S04 und S05. Er fehlt, wo gebaut oder gehackt ist, und solange eine Szene ihren eigenen Ballon zeigt.
+
 [Kapitelregeln](berichte/4g-regeln/2026-12-03-01/BERICHT.md) · [Standplatzprüfung](berichte/4g-regeln/2026-12-03-02/BERICHT.md) · [Schrein](berichte/4g-schrein/2026-12-03-01/README.md) · [Bauregeln](berichte/4s/2026-12-03-01/BERICHT.md) · [Alt-Höfe](berichte/4p/README.md)
 
 ## 14 · Spiegelsee, Kammgebirge und Dämmermoor (03.12.2026)

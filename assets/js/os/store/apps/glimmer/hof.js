@@ -39,6 +39,7 @@
 //   troughProps({ records, troughs }) → [{ kind: 'feed', pos, level: 1…3 }…]     Stroh in den Trögen (H18)
 //   animalProps({ records, tick }) → [prop…]                 Tiere an ihrem Ort zur Uhr tick (ändert sich je Bild)
 //   shadowsAtNight(records, minute) → Boolean                Nacht 21:00–6:00, Bruchlandung erledigt, „Friedlich“ aus
+//   wreckProps({ records, anchor, world }) → [{ kind: 'ballon', mode: 'liegen', … }] oder []   Wrack am Landeplatz bis zum Schritt saat (G6)
 //   shadowPropsOf({ records, world, hof }) → [{ kind: 'shadow', pos }…]   bis zu SHADOW_MAX Schatten über freien Hofbeeten
 //       Reine Darstellung (5F-Schatten): beide Geräte leiten die Liste aus records.field und der Blockwelt ab. Beete in
 //       Schlüsselreihenfolge, nur in der Ortsbox hof = { origin, place: { size } }, Boden block.soil oder block.soil_sown mit
@@ -293,6 +294,23 @@ export function shadowPropsOf({ records = {}, world, hof } = {}) {
     if (shadows.length === SHADOW_MAX) break;
   }
   return shadows;
+}
+
+/** Das Wrack neben dem Landeplatz: Lage zum Anker spawn.1, dieselbe wie in den Szenen S04 und S05. */
+const WRECK_AT = [5.4, 0, 3.4], WRECK_YAW = 24, WRECK_REACH = 2;
+
+/** Der abgestürzte Ballon (Korrektur G6): liegt am Hof, bis der Prologschritt saat getan ist. Reine Darstellung, man geht hindurch.
+ *  Er weicht, wo jemand gebaut oder gehackt hat. age: Die Hülle ist längst zusammengefallen. */
+export function wreckProps({ records = {}, anchor = () => null, world } = {}) {
+  const prolog = records.story?.prolog, spawn = anchor('weidenhang', 'spawn.1');
+  if (!spawn || !world || (prolog?.step !== 'bruchlandung' && prolog?.step !== 'saat')) return [];
+  const pos = [spawn[0] + 0.5 + WRECK_AT[0], spawn[1] + WRECK_AT[1], spawn[2] + 0.5 + WRECK_AT[2]];
+  const [cx, y, cz] = pos.map(Math.floor);
+  for (let x = cx - WRECK_REACH; x <= cx + WRECK_REACH; x++) for (let z = cz - WRECK_REACH; z <= cz + WRECK_REACH; z++) {
+    const ground = world.getBlock(x, y - 1, z);
+    if (world.getBlock(x, y, z) !== 'block.air' || ground === 'block.air' || ground === 'block.soil' || ground === 'block.soil_sown') return [];
+  }
+  return [{ kind: 'ballon', id: 'hof.wrack', mode: 'liegen', pos, yaw: (WRECK_YAW * Math.PI) / 180, age: 9 }];
 }
 
 export function animalProps({ records = {}, tick = 0 } = {}) {

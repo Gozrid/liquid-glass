@@ -32,6 +32,9 @@
 //   Bedingung { op: 'did', kind, personId? } (Korrekturen G4)   erfüllt von der Aktion kind, die gerade angenommen wurde, mit personId nur
 //                                            bei dieser Person. Sie zählt für höchstens einen Schritt eines Kapitels und verträgt kein agree.
 //                                            mark ist hier nur Wegweiser: Fehlt der Anker in der Welt, rückt der Schritt trotzdem vor.
+//   Bedingung { op: 'evening' } (Korrekturen G6)   Spieluhr ab 18 Uhr, bis der Tag um zwei endet.
+//   Reihenfolge (G6)                         Ein Schritt, der schon in done steht, wird beim Weiterrücken übersprungen. So kommen Welten, die
+//                                            ihn in einer älteren Reihenfolge erledigt haben, nicht zurück.
 //   Kapitelwechsel (G4)                      Erreicht ein Kapitel seinen letzten Schritt, beginnt das Kapitel, das es voraussetzt, bei seinem
 //                                            ersten Schritt, solange dort nichts geschehen ist. So bekommen auch Welten, die es noch mit
 //                                            einem älteren Anfang vermerkt haben, den neuen Auftakt. Laufende Kapitel bleiben, wo sie sind.
@@ -78,13 +81,16 @@
 
 import { threadActive, litCells, lightsCell } from '../content/thread.js';
 import { knownItem } from '../content/items.js';
+import { dayLengthOf, timeOf } from './clock.js';
 import { AIR, actorInCell, blockDef, checkTarget, hasFields, isCell } from './building.js';
 import { bodyOverlapsCell, eyeOf } from './movement.js';
 import { countOf, inventoryOf, inventoryRecord, take } from './inventory.js';
 import { checkEncounter, encounterView, strike } from './encounters.js';
 
 export const STORY_OPS = Object.freeze(['threadOn', 'hasItem', 'count']);
-const STORY_OPS_V2 = [...STORY_OPS, 'questDone', 'threadAtMark', 'bothAtMark', 'did'];
+const STORY_OPS_V2 = [...STORY_OPS, 'questDone', 'threadAtMark', 'bothAtMark', 'did', 'evening'];
+/** Ab dieser Minute der Spieluhr gilt evening: 18 Uhr. */
+const EVENING = 18 * 60;
 /** Freischaltungen, die eine Weltvorlage nennen darf (technik.md 10.2). Nur anhängen. */
 export const ABILITIES = Object.freeze(['thread', 'farm', 'formstab', 'wasserform', 'steinruf', 'lichtsaat', 'freiform']);
 /** Größter Abstand der anderen Figur vom Fußpunkt der handelnden bei story.travel. */
@@ -152,7 +158,7 @@ function checkCond(when, field, blocks, extended) {
     if (!knownItem(blocks, when.itemId)) fail(`${field}.itemId`, 'unknown_item', `unbekannter Gegenstand ${JSON.stringify(when.itemId ?? null)}`);
     if (when.min !== undefined && !(isInt(when.min) && when.min >= 1)) fail(`${field}.min`, 'bad_cond', 'min muss eine ganze Zahl ab 1 sein');
     if (!['any', 'both'].includes(when.who)) fail(`${field}.who`, 'bad_cond', "who muss 'any' oder 'both' sein");
-  } else if (when.op === 'threadAtMark') {
+  } else if (when.op === 'threadAtMark' || when.op === 'evening') {
     onlyFields(when, ['op'], field);
   } else if (when.op === 'bothAtMark') {
     onlyFields(when, ['op', 'radius'], field);
@@ -396,7 +402,7 @@ export function validateChapter(chapter, { blocks, validatePlace = null, places 
 // ---------------------------------------------------------------------------
 // Bedingungen auswerten
 // ---------------------------------------------------------------------------
-/** view = { records, actors, getBlock(x,y,z) } */
+/** view = { records, actors, getBlock(x,y,z), time: { day, minute } } */
 function holds(when, view, mark = null) {
   switch (when.op) {
     case 'threadOn': {
@@ -417,6 +423,8 @@ function holds(when, view, mark = null) {
       const has = (id) => (view.records.inventory?.[id]?.items?.[when.itemId] ?? 0) >= min;
       return when.who === 'both' ? ids.length > 0 && ids.every(has) : ids.some(has);
     }
+    case 'evening':
+      return view.time.minute >= EVENING;
     case 'questDone':
       return view.records.villageQuest?.[when.personId]?.stage === 'completed';
     case 'bothAtMark': {
@@ -444,7 +452,8 @@ function viewAfter(ctx, out) {
   }
   const overlay = new Map((out.blocks ?? []).map((e) => [`${e.pos[0]},${e.pos[1]},${e.pos[2]}`, e.blockId]));
   const getBlock = (x, y, z) => overlay.get(`${x},${y},${z}`) ?? ctx.world.getBlock(x, y, z);
-  return { records, actors: ctx.state?.actors || {}, getBlock };
+  const time = timeOf(out.clock ?? ctx.state?.clock?.tick ?? 0, dayLengthOf(records));
+  return { records, actors: ctx.state?.actors || {}, getBlock, time };
 }
 
 const wellFormed = (out) => (out.records === undefined || Array.isArray(out.records)) && (out.blocks === undefined || Array.isArray(out.blocks))
@@ -596,15 +605,19 @@ function openNext(chapters, before, changes, byId) {
   return out;
 }
 
-function nextRecord(rec, step) {
-  const result = { step: step.next, done: [...new Set([...(rec.done ?? []), step.id])] };
+/** Datensatz nach dem erledigten Schritt. Was schon in done steht, wird übersprungen (Kopfkommentar, Reihenfolge). */
+function nextRecord(chapter, rec, step) {
+  const done = [...new Set([...(rec.done ?? []), step.id])];
+  let next = step.next;
+  while (done.includes(next)) next = chapter.steps.find((s) => s.id === next).next;
+  const result = { step: next, done };
   if (isCell(rec.stone)) result.stone = rec.stone;
   return result;
 }
 
 /** Baut die komplette Delta-Gruppe auf, bevor die Simulation Welt oder Fortschritt bestätigt. */
 function complete(ctx, chapter, step, rec, mark, anchor) {
-  const out = updateStory(chapter, nextRecord(rec, step));
+  const out = updateStory(chapter, nextRecord(chapter, rec, step));
   // Bestände und Blöcke dieser Gruppe: spätere Folgen sehen die früheren, je Figur steht ein Datensatz inventory.
   const stock = {};
   const charge = (id, inv) => {
@@ -808,7 +821,7 @@ export function withStory(rules, chapters, { anchor = () => null } = {}) {
           if (used || !didIt(next.when, action)) break;
           used = true;
         } else if ((next.mark && !isCell(mark)) || !holds(next.when, view, mark)) break;
-        value = nextRecord(value, next);
+        value = nextRecord(chapter, value, next);
         next = chapter.steps.find((s) => s.id === value.step);
       }
       if (value !== rec) changes.push(storyRecord(chapter, value));
