@@ -1,0 +1,106 @@
+Läufe der Abnahme k20: Zeit, Commit, Tor, Ausgang, bestanden/fehlgeschlagen, Dauer, Last. Zeilen ohne Tag: 28.12.2026. ZIEL: unverändertes Ziel als Gegenprobe.
+03:36 295cc375 1k | exit 0 | 82/0 | 146 s
+03:46 295cc375 k20 | exit 0 | 187/0 | 45 s
+03:49 295cc375 k11 | exit 0 | 46/0 | 121 s
+03:55 295cc375 k15 | exit 0 | 229/0 | 173 s
+04:06 295cc375 2i-hof | exit 0 | 188/0 | 168 s
+04:12 295cc375 6i | exit 0 | 16/0 | 322 s
+04:12 295cc375 echt-touch | exit 0 | 24/0 | 35 s
+04:13 295cc375 echt-maus | exit 0 | 11/0 | 26 s
+04:15 295cc375 2i-wasser | exit 0 | 36/0 | 82 s
+04:20 295cc375 k17 | exit 0 | 67/0 | 310 s
+04:21 295cc375 k14 | exit 0 | 51/0 | 91 s
+04:21 295cc375 k14-tafeln | exit 0 | 76/0 | 4 s
+04:25 295cc375 k10 | exit 0 | 71/0 | 206 s
+04:28 295cc375 5i | exit 0 | 7/0 | 200 s
+04:29 295cc375 k12 | exit 0 | 31/0 | 78 s
+04:35 295cc375 k13 hand schritt bild | exit 0 | 402/0 | 254 s
+04:36 295cc375 k13 einladen-a einladen-b | exit 0 | 64/0 | 82 s
+04:44 295cc375 k19 | exit 0 | 84/0 | 266 s
+04:48 295cc375 k02 | exit 0 | 162/0 | 238 s
+04:53 295cc375 0d-n | exit 0 | 72/0 | 58 s
+04:54 295cc375 k04-tafeln | exit 0 | 91/0 | 67 s
+04:58 295cc375 k04-partie | exit 0 | 94/0 | 254 s
+05:11 295cc375 1i-abnahme | exit 0 | 173/0 | 252 s
+05:11 295cc375 1i-start | exit 0 | 36/0 | 3 s
+05:23 295cc375 1i-speicher | exit 0 | 78/0 | 177 s
+05:24 295cc375 1i-dauerhaft | exit 0 | 20/0 | 48 s
+05:42 295cc375 3i-update HEAD origin/main | exit 0 | 63/0 | 150 s
+05:43 295cc375 b6-entwurf | exit 0 | 12/0 | 12 s
+05:43 295cc375 fenster | exit 0 | 21/0 | 40 s
+06:33 295cc375 echt-router | exit 0 | 28/0 | 303 s
+06:34 295cc375 d1 | exit 0 | 28/0 | 45 s
+06:35 295cc375 GLIMMER_GEGENPROBE=ohne echt-maus | exit 1 | 10/1 | 59 s
+06:35 295cc375 k04-partie gegenprobe | exit 0 | 5/0 | 22 s
+06:36 295cc375 d2 | exit 0 | 13/0 | 50 s
+06:39 295cc375 d11 | exit 0 | 11/0 | 164 s
+06:55 295cc375 k16-bild | exit 0 | 19/0 | 29 s
+06:56 295cc375 k16-partie | exit 0 | 38/0 | 83 s
+07:03 295cc375 GLIMMER_GEGENPROBE=ohne echt-router | exit 1 | 11/11 | 393 s
+31. 08:01 295cc375 k15 | exit 0 | 229/0 | 172 s | Last 6
+31. 08:02 295cc375 k04-tafeln | exit 0 | 91/0 | 69 s | Last 6
+31. 08:02 295cc375 0a | exit 0 | 17/0 | 11 s | Last 7
+31. 08:02 295cc375 0b-r | exit 0 | 36/0 | 6 s | Last 7
+31. 08:02 295cc375 0b-u | exit 0 | 75/0 | 19 s | Last 8
+31. 08:22 295cc375 0c-b | exit 0 | 84/0 | 24 s | Last 10
+31. 08:22 295cc375 0c-p | exit 0 | 64/0 | 2 s | Last 10
+31. 08:22 295cc375 0e | exit 0 | 76/0 | 43 s | Last 9
+31. 08:22 295cc375 0e-ablage | exit 0 | 19/0 | 2 s | Last 9
+31. 08:23 295cc375 0e-offline | exit 0 | 14/0 | 19 s | Last 8
+31. 08:23 295cc375 1b | exit 0 | 43/0 | 3 s | Last 8
+31. 08:57 295cc375 1i-licht | exit 1 | 78/1 | 105 s | Last 9
+31. 08:58 295cc375 1i-sicherung | exit 0 | 67/0 | 68 s | Last 7
+31. 08:59 295cc375 1k-r | exit 0 | 30/0 | 20 s | Last 8
+31. 08:59 295cc375 1k-u | exit 0 | 104/0 | 29 s | Last 7
+31. 09:00 295cc375 1n | exit 0 | 30/0 | 23 s | Last 6
+31. 09:00 295cc375 GLIMMER_STORE=idb 1n | exit 0 | 30/0 | 24 s | Last 5
+31. 09:00 295cc375 1p | exit 0 | 58/0 | 3 s | Last 5
+31. 09:00 295cc375 1r | exit 0 | 33/0 | 14 s | Last 5
+31. 09:01 295cc375 1u | exit 0 | 130/0 | 25 s | Last 5
+31. 09:01 295cc375 2b | exit 0 | 86/0 | 49 s | Last 9
+31. 09:02 295cc375 2r | exit 0 | 39/0 | 27 s | Last 7
+31. 09:02 295cc375 2t | exit 0 | 85/0 | 4 s | Last 7
+31. 09:03 295cc375 2u | exit 0 | 155/0 | 54 s | Last 5
+31. 09:03 295cc375 2u-symbole | exit 0 | 25/0 | 8 s | Last 4
+31. 10:24 295cc375 1i-licht | exit 1 | 78/1 | 104 s | Last 7
+31. 10:25 295cc375 3i-dorf | exit 0 | 9/0 | 34 s | Last 7
+31. 10:25 295cc375 3i-fest | exit 0 | 9/0 | 40 s | Last 10
+31. 10:27 295cc375 3m | exit 0 | 6/0 | 68 s | Last 9
+31. 10:27 295cc375 3u | exit 0 | ? | 1 s | Last 9
+31. 10:27 295cc375 3ui | exit 0 | 29/0 | 58 s | Last 7
+31. 10:28 295cc375 4g | exit 0 | 38/0 | 16 s | Last 6
+31. 10:28 295cc375 4u | exit 0 | 38/0 | 3 s | Last 6
+31. 10:29 295cc375 4p | exit 0 | 5/0 | 52 s | Last 4
+31. 10:31 295cc375 4i | exit 0 | 16/0 | 149 s | Last 4
+31. 10:31 295cc375 5see | exit 0 | ? | 8 s | Last 4
+31. 10:31 295cc375 5berg | exit 0 | ? | 11 s | Last 4
+31. 10:32 295cc375 5moor | exit 0 | 3/0 | 8 s | Last 4
+31. 11:27 295cc375 7q | exit 0 | 57/0 | 579 s | Last 4
+31. 11:28 295cc375 cs-system | exit 0 | 39/0 | 71 s | Last 5
+31. 11:29 295cc375 cs-werkstatt | exit 0 | 21/0 | 16 s | Last 5
+31. 11:32 295cc375 szene probe | exit 1 | 30/3 | 184 s | Last 9
+31. 11:35 295cc375 cs-prolog | exit 0 | 32/0 | 200 s | Last 9
+31. 11:39 295cc375 cs-spiegelsee | exit 0 | 52/0 | 224 s | Last 7
+31. 11:45 295cc375 cs-finale | exit 0 | 86/0 | 398 s | Last 4
+31. 11:46 295cc375 5f-schatten | exit 0 | 28/0 | 27 s | Last 5
+31. 11:46 295cc375 6fin | exit 0 | 3/0 | 29 s | Last 3
+31. 11:46 295cc375 6d | exit 0 | 21/0 | 2 s | Last 3
+31. 11:47 295cc375 6u | exit 0 | 139/0 | 28 s | Last 2
+31. 11:47 295cc375 6p | exit 0 | 4/0 | 33 s | Last 4
+31. 11:47 295cc375 7t | exit 0 | 64/0 | 8 s | Last 4
+31. 11:49 295cc375 7w | exit 0 | ? | 84 s | Last 5
+31. 11:49 295cc375 7k | exit 0 | 8/0 | 39 s | Last 6
+31. 12:17 295cc375 7f | exit 0 | 17/0 | 17 s | Last 5
+31. 12:17 295cc375 7n | exit 0 | 49/0 | 10 s | Last 4
+31. 12:17 295cc375 7b | exit 0 | 22/0 | 2 s | Last 4
+31. 12:17 295cc375 7m | exit 0 | 64/0 | 20 s | Last 4
+31. 12:18 295cc375 7u-editor | exit 1 | 132/6 | 49 s | Last 3
+31. 12:18 295cc375 vollbild | exit 0 | 27/0 | 15 s | Last 4
+31. 12:24 295cc375 7a | exit 0 | 101/0 | 371 s | Last 3
+31. 13:00 295cc375 cs-abnahme --weg kampf | exit 0 | 346/0 | 2070 s | Last 4
+31. 14:28 295cc375 7u-editor | exit 0 | 155/0 | 44 s | Last 3
+31. 14:40 da9a8906 szene probe | exit 0 | 52/0 | 147 s | Last 2
+31. 15:41 ZIEL 39524645 7u-editor | exit 1 | 132/6 | 49 s | Last 4
+31. 15:44 ZIEL 39524645 szene probe | exit 1 | 30/3 | 184 s | Last 3
+31. 15:46 ZIEL 39524645 1i-licht | exit 1 | 78/1 | 104 s | Last 3
+31. 15:48 da9a8906 1i-licht | exit 0 | 79/0 | 100 s | Last 4

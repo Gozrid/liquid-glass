@@ -34,7 +34,7 @@ test('Zwölf unterschiedliche Gespräche, Aussehen, Geschenke und Aufträge mit 
   assert.equal(new Set(PEOPLE.map((p) => JSON.stringify(p.look))).size, 12);
   assert.equal(new Set(PEOPLE.map((p) => p.quest.id)).size, 12);
   for (const person of PEOPLE) {
-    for (const { itemId } of [person.gift, person.quest.request, person.quest.reward]) assert.ok(knownItem(blocks, itemId), itemId);
+    for (const { itemId } of [person.gift, person.alsoLikes, person.quest.request, person.quest.reward]) assert.ok(knownItem(blocks, itemId), itemId);
   }
   assert.equal(villageReputation({}, 'hedda'), 0);
   assert.equal(villageConversation({}, 'hedda', 'a').quest.stage, 'available');
