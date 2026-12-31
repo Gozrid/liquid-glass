@@ -229,7 +229,7 @@ test('G15 · Am Fest grüßen alle schon beim Ansprechen mit dem Fest, nach dem 
   assert.equal(say(12, talked(tickAt(day, 11, 30))), 'Danke.');
   assert.equal(say(12, talked(tickAt(day - 1, 12))), event.description);
   const late = structuredClone(playedWorld('finale', 'abspann'));
-  assert.ok(say(12, late).startsWith(FESTIVALS_AFTER.spring.lines.rosweth.slice(0, 20)));
+  assert.equal(say(12, late), FESTIVALS_AFTER.spring.description, 'den eigenen Satz bringt erst „Reden“');
 });
 
 // ---------------------------------------------------------------------------

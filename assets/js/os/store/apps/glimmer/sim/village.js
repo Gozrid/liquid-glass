@@ -356,8 +356,7 @@ export function villageConversation(state, id, actorId) {
   const recent = state?.records?.villageTalk?.[actorId];
   // G15: Am Fest grüßen sie mit dem Fest, bis zum ersten Gespräch des Festes
   const tick = state?.clock?.tick, event = villageFestival(tick, state?.records), since = event && festivalToday(tick, state.records).from;
-  const feast = event && !(recent?.personId === id && recent.tick >= since)
-    ? (event.after && FESTIVALS_AFTER[event.season].lines[id]) ?? event.description : null;
+  const feast = event && !(recent?.personId === id && recent.tick >= since) ? event.description : null;      // den eigenen Festsatz bringt „Reden“
   const text = feast ?? (recent?.personId === id ? recent.text : reputation >= 3 ? familiar : greeting);
   const side = villageSideStory(state, id);
   return {
