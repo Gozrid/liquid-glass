@@ -10,6 +10,7 @@
 // gestureActive(record, tick, pos) → boolean      record = Datensatz gesture[actorId] (9.6), tick = Stand der Uhr,
 //                          pos = aktueller Fußpunkt der Figur. Sim, Darstellung und Bedienung fragen dieselbe Funktion.
 // SCENE_POSES             Haltungen nur für Szenen (technik.md 17.5): nicht im Gestenrad, die Regel gesture.show kennt sie nicht
+//   clap                   klatschen auch die Gäste eines Fests im Spiel (G21)
 //   hold                   bleibt bis zur nächsten Geste · walk  bleibt auch beim Gehen · settle  Sekunden bis zur vollen Haltung
 // GUARDIAN_POSES           Bewegungen der Wächter in Szenen, jede hält ihre Endhaltung
 // poseDef(id)              → Definition aus allen drei Tabellen oder null (Darstellung und Zeitleiste)
@@ -40,6 +41,7 @@ export const SCENE_POSES = Object.freeze([
   def('lift', 'Hochhalten', { hold: true, walk: true, settle: 0.7 }),
   def('prost', 'Anstoßen im Sitzen', { hold: true, settle: 2.8 }),
   def('reigen', 'Reigen', { hold: true, walk: true, settle: 0.6 }),
+  def('clap', 'Klatschen', { ticks: 200 }),
 ]);
 
 export const GUARDIAN_POSES = Object.freeze([

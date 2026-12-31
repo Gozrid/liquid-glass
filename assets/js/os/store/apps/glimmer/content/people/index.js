@@ -133,11 +133,11 @@ const BY_ID = new Map(PEOPLE.map((entry) => [entry.id, entry]));
 export const personDef = (id) => BY_ID.get(id) ?? null;
 
 export const FESTIVALS = Object.freeze([
-  ['spring', 'blossom', 'Blütenfest', 'Wir schmücken den Brunnen mit den ersten Blüten.'],
-  ['summer', 'summer_table', 'Sommertafel', 'Wir essen und erzählen auf dem Marktplatz.'],
-  ['autumn', 'harvest', 'Erntefest', 'Wir teilen die Ernte und trocknen Saat für nächstes Jahr.'],
-  ['winter', 'lanterns', 'Lichterabend', 'Wir kommen mit Laternen zum Platz.'],
-].map(([season, id, name, description]) => Object.freeze({ season, id, name, description, dayOfSeason: 12, from: 11, to: 17 })));   // from, to: volle Stunden
+  ['spring', 'blossom', 'Blütenfest', 'Wir schmücken den Brunnen mit den ersten Blüten.', 11, 17],
+  ['summer', 'summer_table', 'Sommertafel', 'Wir essen und erzählen auf dem Marktplatz.', 11, 17],
+  ['autumn', 'harvest', 'Erntefest', 'Wir teilen die Ernte und trocknen Saat für nächstes Jahr.', 11, 17],
+  ['winter', 'lanterns', 'Lichterabend', 'Wir kommen mit Laternen zum Platz.', 17, 22],
+].map(([season, id, name, description, from, to]) => Object.freeze({ season, id, name, description, dayOfSeason: 12, from, to })));   // from, to: volle Stunden
 
 export const FABIUS_DAYS = Object.freeze([3, 8, 12]);
 

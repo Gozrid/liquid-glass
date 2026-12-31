@@ -252,7 +252,7 @@ Der Haken kommt erst, wenn alle Punkte stimmen:
 
 ## H · Feste im Jahr danach
 
-Je eine kurze Eröffnung beim ersten Besuch auf dem Marktplatz:
+Je eine kurze Szene beim ersten Fest nach dem Finale. Seit G21 beginnt sie mit dem gemeinsamen Moment, nicht mehr beim Betreten des Marktplatzes:
 
 - [x] **S26 · Blütenfest im Glimmerlicht** (Frühling): Die Blüten am Brunnen leuchten auf. · 23.12.2026 · 5422d9a0
 - [x] **S27 · Lange Sommertafel** (Sommer): Fahrt entlang der Tafel, alle sitzen beisammen. · 23.12.2026 · 0e03e79c

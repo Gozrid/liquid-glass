@@ -145,7 +145,7 @@ test('G19 Feste: im ersten Folgejahr die alten Sätze, auch nach dem Mitfeiern, 
   for (const [year, i] of [1, 2, 3].flatMap((y) => [0, 1, 2, 3].map((n) => [y, n]))) {
     const fest = Object.values(FESTIVALS_AFTER)[i];
     const day = festDay(i, year);
-    at(g, day);
+    at(g, day, FESTIVALS[i].from + 1);
     const say = (id) => (year > 1 && fest.again.lines?.[id]) || fest.lines[id] || (year > 1 && fest.again.description) || fest.description;
     const description = (year > 1 && fest.again.description) || fest.description;
     const [p, q, r] = [Object.keys(fest.again.lines ?? {})[0] ?? 'jorin', Object.keys(fest.lines).at(-1), PEOPLE.find(({ id }) => !fest.lines[id]).id];
@@ -172,7 +172,7 @@ test('G19 ältere Welten ohne first: mit Festvermerk gilt das gespeicherte Jahr,
   at(g, festDay(0, 2));
   g.beside('hedda');
   assert.equal(g.act(g.ids[0], 'village.festival', {}), 'ok');
-  assert.deepEqual(g.st().records.villageFestival[FESTIVALS[0].id], { year: 2, day: festDay(0, 2), first: 2 });
+  assert.deepEqual(g.st().records.villageFestival[FESTIVALS[0].id], { year: 2, day: festDay(0, 2), first: 2, by: { [g.ids[0]]: 'block.wild_daisy' } });
   assert.equal(villageFestival(tickAt(festDay(0, 3), NOON), g.st().records).description, spring.again.description);
 });
 
@@ -192,13 +192,14 @@ for (const dayLength of [10, 14, 20]) {
       assert.ok(next.inDays >= 0 && next.inDays < 14 && next.day === day + next.inDays);
       const open = (d, hour, min = 0) => villageFestival(clock.tickAt(d, hour, min), records)?.id ?? null;
       assert.deepEqual([open(next.day, next.from - 1, 59), open(next.day, next.from), open(next.day, next.to - 1, 59), open(next.day, next.to)], [null, next.id, next.id, null]);
-      for (let d = day; d < next.day; d++) assert.equal(open(d, 12), null);
+      for (let d = day; d < next.day; d++) assert.deepEqual([open(d, 12), open(d, 19)], [null, null]);
       const notes = dayNotes(day, records, { village: true }).filter((text) => /Marktplatz/.test(text));
       assert.equal(notes.length, [0, 2].includes(next.inDays) ? 1 : 0, `Tag ${day}`);
-      if (next.inDays === 2) assert.equal(notes[0], `Übermorgen ist ${next.name}, 11 bis 17 Uhr auf dem Marktplatz.`);
-      if (next.inDays === 0) { assert.equal(notes[0], `Heute ist ${next.name}! Ab 11 Uhr auf dem Marktplatz in Lindhain.`); seen.push(next.name); }
+      if (next.inDays === 2) assert.equal(notes[0], `Übermorgen ist ${next.name}, ${next.from} bis ${next.to} Uhr auf dem Marktplatz.`);
+      if (next.inDays === 0) { assert.equal(notes[0], `Heute ist ${next.name}! Ab ${next.from} Uhr auf dem Marktplatz in Lindhain.`); seen.push(next.name); }
       assert.deepEqual(dayNotes(day, records).filter((text) => /Marktplatz/.test(text)), [], 'ohne Dorf keine Ankündigung');
     }
+    assert.deepEqual(FESTIVALS.map((f) => [f.from, f.to]), [[11, 17], [11, 17], [11, 17], [17, 22]], 'G21: der Lichterabend am Abend');
     assert.deepEqual(seen, FESTIVALS.map((f) => f.name));
   });
 }

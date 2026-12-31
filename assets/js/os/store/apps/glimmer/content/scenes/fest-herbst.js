@@ -1,4 +1,4 @@
-// fest-herbst.js — Glimmertal: Großes Erntefest (S28), erster Besuch am Festtag im Herbst nach dem Finale. Format: technik.md 17.2.
+// fest-herbst.js — Glimmertal: Großes Erntefest (S28), erster gemeinsamer Moment auf dem Fest im Herbst nach dem Finale (G21). Format: technik.md 17.2.
 //
 // Goldener Abend. Volle Körbe stehen um den Platz, unter der Erntekrone dreht sich der Reigen um die beiden.
 // Körbe, Strohballen und Erntekrone gibt es nur im Bild.

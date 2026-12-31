@@ -44,6 +44,7 @@
 //               Stücks und danach immer die nächste. Das alte Stück spielt, bis die erste Phrase da ist, höchstens PATIENCE. Fehlt ein
 //               Ton zu seiner Zeit, entfällt er (late). Ohne tones, ohne timers und bei OfflineAudioContext entsteht jeder Ton sofort.
 //   music.resume() → boolean · music.setVolume(0…1) · music.duck(0…1) leiser unter Sprache · music.dispose()
+//   music.setNear(0…1)                Abstand zur Musik: leiser abseits des Festplatzes (G21), gleitet in etwa einer Sekunde
 //   music.hush(an)                    Pause: in HUSH Sekunden aus- und wieder einblenden, unabhängig von Lautstärke und duck
 //   music.setScene({ place, season, weather, night } oder null)     null blendet aus. Neuer Ort oder neue Jahreszeit: neues Stück,
 //                                     das alte blendet in FADE aus, das neue ein. Nur Wetter oder Nacht: Stimmung gleitet in FADE.
@@ -448,7 +449,7 @@ const sameScene = (a, b) => (!a && !b) || (a && b && a.place === b.place && a.se
 export function createMusic({ context = null, timers, tones = null } = {}) {
   let ctx = null, own = false, master = null, running = false, disposed = false, timer = null;
   let curtain = null, hushed = false, fadeAt = -Infinity;                  // Pause: Blende hinter master, fadeAt ihr rechnerischer Beginn
-  let volume = 1, ducked = 1, scene = null, piece = null, fading = [], notes = [];
+  let volume = 1, ducked = 1, close = 1, scene = null, piece = null, fading = [], notes = [];
   let phrases = 0, scheduled = 0, skipped = 0, changes = 0, late = 0;
   let lazy = false, coming = null;                                         // lazy: Töne kommen aus tones · coming: Stück, das auf sie wartet
   const buffers = new Map(), asked = new Map(), broken = new Set();        // Puffer, zuletzt gebraucht hinten · bestellte Töne · nicht berechenbare
@@ -687,7 +688,7 @@ export function createMusic({ context = null, timers, tones = null } = {}) {
       }
     }
     master = ctx.createGain();
-    master.gain.value = volume * ducked;
+    master.gain.value = volume * ducked * close;
     curtain = ctx.createGain();
     curtain.gain.value = hushed ? 0 : 1;
     fadeAt = -Infinity;
@@ -709,7 +710,13 @@ export function createMusic({ context = null, timers, tones = null } = {}) {
     const silent = volume <= 0;
     volume = clamp01(v);
     if (silent && volume > 0) for (const p of [piece, coming]) if (p) { order(p, p.phrase, 'next'); order(p, p.ahead, p === coming ? 'next' : 'later'); }
-    if (master) { const t = now(); master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(volume * ducked, t, 0.05); }
+    if (master) { const t = now(); master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(volume * ducked * close, t, 0.05); }
+  }
+  function setNear(k) {
+    const next = clamp01(k);
+    if (next === close) return;
+    close = next;
+    if (master) { const t = now(); master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(volume * ducked * close, t, 0.4); }
   }
   /** Leiser unter Sprache (Szenen, technik.md 17.7): 1 volle Lautstärke, 0.35 deutlich leiser. Gleitet weich, die Einstellung bleibt. */
   function duck(k) {
@@ -717,7 +724,7 @@ export function createMusic({ context = null, timers, tones = null } = {}) {
     if (next === ducked) return;
     const down = next < ducked;
     ducked = next;
-    if (master) { const t = now(); master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(volume * ducked, t, down ? 0.12 : 0.45); }
+    if (master) { const t = now(); master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(volume * ducked * close, t, down ? 0.12 : 0.45); }
   }
   /** Pause (setRunning in play.js): eigener Pegel hinter master, damit das Ende eines Satzes (duck) die Stille nicht aufhebt. */
   function hush(on) {
@@ -739,7 +746,7 @@ export function createMusic({ context = null, timers, tones = null } = {}) {
       voices: running ? notes.filter((n) => n.start <= t && n.end > t).length : 0,
       piece: p ? { seed: p.seed, place: scene.place, season: scene.season, root: p.style.root, bpm: p.style.bpm, lead: p.style.lead, pad: p.style.pad ?? 'pad' } : null,
       mood: p ? { ...p.mood } : null,
-      phrases, scheduled, skipped, changes, fading: fading.filter((f) => f.until > t).length, volume, ducked, hushed, max: MAX_VOICES,
+      phrases, scheduled, skipped, changes, fading: fading.filter((f) => f.until > t).length, volume, ducked, close, hushed, max: MAX_VOICES,
       late, waiting: !!coming, bytes, buffers: buffers.size,
     };
   }
@@ -764,5 +771,5 @@ export function createMusic({ context = null, timers, tones = null } = {}) {
     bytes = 0;
   }
 
-  return { resume, setScene, setVolume, duck, hush, pump, stats, dispose };
+  return { resume, setScene, setVolume, setNear, duck, hush, pump, stats, dispose };
 }

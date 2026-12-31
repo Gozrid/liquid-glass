@@ -4,13 +4,13 @@
 // Laden: Tippen auf eine Ware (data-key 'shop.<buy|sell>:<Ware>') wählt sie, der Kasten darunter hat Mengenwahl und Knopf (data-act
 // 'trade'). Erst der Knopf meldet shop.buy oder shop.sell { personId, itemId, count }, einmal je Tipp. Kaufen geht bis 20 Stück auf
 // einmal, Kleidung nur einzeln, Verkaufen bis zum Bestand. Die Ware bleibt danach gewählt. Wurzel data-sel und data-count.
-// data = { conversation?, blueprint?, festival?, festivalParticipated?, shop?, items, coins, notice? }
+// data = { conversation?, blueprint?, festival?, shop?, items, coins, notice? }
 //   conversation.side   SideView aus villageConversation (sim/village.js): Karte der Nebengeschichte, sobald sie an der Reihe ist.
 //                       Schritt choose: je Antwort ein Knopf (data-choice), die eigene Wahl ist gedrückt. data.names = { self, other }.
 //                       Aktion village.side { personId, stepId }.
 //   conversation.talkOpen   false: Der Knopf „Reden“ ruht und heißt „Heute schon geredet“ (G8).
-//   festival.after      Fassung des Folgejahrs aus villageFestival(tick, records): Name, Gabe und Vermerk. Das Fest gilt als
-//                       besucht, wenn festivalParticipated gesetzt und die Gabe des Folgejahrs vergeben ist.
+//   festival.after      Fassung des Folgejahrs aus villageFestival(tick, records): Name, Gabe und Vermerk.
+//   festival.share      festShare aus sim/village.js: eigener Beitrag, was noch fehlt, Auswahl oder Leihgabe (G21) · festival.here  am Platz, sonst ohne Knöpfe
 //   conversation        Texte kommen mit Anrede gefüllt aus villageConversation (7N). Ein Text, der doch noch Anredestellen
 //                       trägt (etwa ein Festtext), wird hier ohne Namen gefüllt, damit nie Platzhalter zu sehen sind.
 //   Kleidung (7N)       Angebote item.wear.<id> (Kleiderschrank in content/looks.js) tragen den Hinweis, dass man sie im
@@ -264,15 +264,21 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
         : h('p.glim-village-details', {}, 'Hier gibt es gerade keine Angebote.')]);
   }
 
+  /** G21: Was fehlt, was man beitragen kann (nur am Platz) und was es gab. */
   function festivalCard(festival) {
-    const after = festival.after;
-    const visited = data.festivalParticipated && (!after || after.visited);
+    const { after, share, here } = festival;
+    const open = share && !share.mine && !share.old && !share.shared;
+    const picks = !open || !here ? [] : share.options.length
+      ? share.options.map((itemId) => button(`${share.act}: ${itemName(itemId)}`, 'village.festival', { itemId }))
+      : [button(share.lend.act, 'village.festival', {})];
     return h('section.glim-village-card', { dataset: { id: 'festival', festival: festival.id, after: String(!!after) } },
       data.conversation ? h('h3', {}, festival.name) : null, h('p', {}, addressText(festival.description)),
       after ? h('p.glim-village-details', {}, after.visited ? `Gemeinsame Gabe erhalten: je ${amountText(after.gift)}`
         : `Gemeinsame Gabe: je ${amountText(after.gift)} für euch beide`) : null,
-      visited ? h('p.glim-village-details', {}, 'Ihr habt bereits mitgefeiert.')
-        : h('div.glim-village-actions', {}, button('Mitfeiern', 'village.festival', {})));
+      share?.missing ? h('p', { dataset: { fest: 'missing' } }, share.missing) : null,
+      share?.shared || share?.old ? h('p.glim-village-details', { dataset: { fest: 'done' } }, share.shared ? 'Ihr habt zusammen gefeiert.' : 'Ihr habt bereits mitgefeiert.') : null,
+      open && !here ? h('p.glim-village-details', {}, 'Bringt es zum Brunnen auf dem Marktplatz.') : null,
+      picks.length ? h('div.glim-village-actions', {}, picks) : null);
   }
 
   function render() {
@@ -280,7 +286,7 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
     const offer = picked();
     if (!offer) sel = null;
     count = Math.max(1, Math.min(Math.max(1, offer?.max ?? 1), count));
-    const next = JSON.stringify([view, sel, count, conversation, shop, festival, data.blueprint, data.names, data.festivalParticipated, data.items, data.coins, data.day, data.stalls]);
+    const next = JSON.stringify([view, sel, count, conversation, shop, festival, data.blueprint, data.names, data.items, data.coins, data.day, data.stalls]);
     if (notice.textContent !== (data.notice || '')) notice.textContent = data.notice || '';
     if (next === signature) return;
     signature = next;

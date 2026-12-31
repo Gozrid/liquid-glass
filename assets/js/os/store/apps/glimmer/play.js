@@ -58,8 +58,10 @@ import { farmRules, farmSystem, hiveSites, hivesFed, troughSites, troughsOf } fr
 import { SHARED_BONUS, craftRules, sharedMeal } from './sim/crafting.js';
 import { MAX_COUNT as STORAGE_MAX, tradeRules, tradeSystem, chestRules, shopRules, shopView, orderCatalog } from './sim/trade.js';
 import { festDecor } from './content/people/festschmuck.js';
+import { FEST_SHARE, festGifts, festLight, momentText, MOMENT_TIME, sortsOf } from './content/people/festbeitrag.js';
+import { WELL_FROM_MARKET } from './content/places/lindhain.js';
 import { boardAt, boardText, landmarks } from './content/people/builds.js';
-import { createVillage, fabiusReturn, festivalAhead, festivalToday, sharedCount, villageRules, villageConversation, villageFestival } from './sim/village.js';
+import { createVillage, fabiusReturn, festivalAhead, festShare, festSystem, festivalToday, sharedCount, villageRules, villageConversation, villageFestival } from './sim/village.js';
 import { createWater, sourcesOf } from './sim/water.js';
 import { withStory, chapterView, storyMarks, storyView, stationsAway, storyTargetAt, storyReady, bridgeBlockers, handsTo, travelEnd, travelJoin, travelUse } from './sim/story.js';
 import { PITCH_LIMIT, inWater, tempoOf, wetOf } from './sim/movement.js';
@@ -172,6 +174,7 @@ const SHADOW_KEY = 'glimmer.schatten.';  // + worldId, je Gerät (G16): 'gesehen
 const SCENE_WAIT = 3;                   // Sekunden, die der Figuren-Editor auf die erste Auskunft über Szenen wartet
 const SCENE_EVERY = 10;                 // Bilder zwischen zwei Fragen nach einer fälligen Szene
 const STEP_EVERY = 0.42;        // Sekunden zwischen zwei Schrittklängen der eigenen Figur
+const FEST_LOUD = 13;          // Blöcke um die Platzmitte, in denen die Festmusik voll klingt (G21)
 const PANEL_TOUCH = [...VILLAGE_RECORDS, 'story', 'inventory', 'chest', 'shipping', 'order', 'delivery', 'purse', 'station', 'calendar', 'animal', 'trough'];
 const FRIEND_TIME = 8;           // Sekunden, die der Satz zu einer neuen Freundschaftsstufe steht (B26)
 const FREEFORM = Object.freeze({ blueprintCells, blueprintNeed });   // Hilfen aus 6S für Tagebuch und HUD (technik.md 15.5)
@@ -237,7 +240,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const wet = wetOf(water);
   const sim = createSimulation({
     world, state: checkpoint, rules: withStory({ ...RULES, ...sceneRules.rules }, { ...CHAPTERS, ...STORY_CHAPTERS }, { anchor }), config, physics: { moveBody, BODY, raycast }, blocks,
-    systems: host ? [daySystem, createCreatureSystem({ marks: (records) => storyMarks(STORY_CHAPTERS, records, anchor) }), farmSystem, createFindSystem({ places }), paceSystem, tradeSystem, createMapSystem({ places }), friendshipSystem, createBuildSystem({ anchor })] : [], water,
+    systems: host ? [daySystem, createCreatureSystem({ marks: (records) => storyMarks(STORY_CHAPTERS, records, anchor) }), farmSystem, createFindSystem({ places }), paceSystem, festSystem, tradeSystem, createMapSystem({ places }), friendshipSystem, createBuildSystem({ anchor })] : [], water,
   });
   const TICK = 1 / config.tickRate;
   const otherId = Object.keys(checkpoint.actors).find((id) => id !== actorId);
@@ -301,6 +304,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let people = [];
   let fixedProps = null;          // Felder, Pflanzen und Aufträge für die Darstellung (null = neu bilden)
   let propsDay = -1;
+  let festEvent = null;                      // G21: heutiges Fest, solange der Schmuck steht
   let decorKey = null;                       // G15: Festschmuck, gilt für diesen Tag und Stand
   let decor = null;
   let shadowProps = null;
@@ -346,7 +350,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const touched = new Set();
     // 7M und H5: Stand davor, sobald sich Ruf, Auftrag, Nebengeschichte oder Kapitel ändern
     const earnedBefore = (delta.records || []).some((r) => EARNING.includes(r.collection)) ? Object.fromEntries(EARNING.map((name) => [name, { ...rec[name] }])) : null;
-    const had = { story: { ...rec.story }, ability: { ...rec.ability } };
+    const had = { story: { ...rec.story }, ability: { ...rec.ability }, festival: { ...rec.villageFestival } };
     for (const r of delta.records || []) {
       if (!MIRRORED.includes(r.collection)) continue;
       if (r.value === null) delete rec[r.collection][r.id]; else rec[r.collection][r.id] = plain(r.value);
@@ -373,6 +377,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (journal.isOpen() && ['story', 'ability', 'storySettings', 'inventory', 'villageQuest', 'blueprint'].some((name) => touched.has(name))) refreshJournal();
     if (touched.has('ledger')) morning();
     mapAbsorb(delta, touched, earnedBefore);                 // 7M: Karte, Tagebuch, Neuigkeiten der Freundschaft
+    if (touched.has('villageFestival')) festNews(had.festival, delta);
     if (hasStory && touched.has('story')) cardsDue.push(...chapterEnds(had.story, rec.story, STORY_CHAPTERS));      // Korrekturen G7
     if (hasStory && touched.has('ability')) giftDue = Object.keys(rec.ability).find((id) => GIFTS[id] && !had.ability[id]) ?? giftDue;
     return touched;
@@ -598,15 +603,14 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (!panel) return null;
     if (panel.kind === 'village') {
       const state = { records: rec, clock: { tick: lastTick } };
-      const fest = atFestival() ? villageFestival(lastTick, rec) : null;
-      const festival = fest && { ...fest, description: addressText(fest.description, playerNames(state, actorId)) };   // 7N: Anrede
+      const fest = villageFestival(lastTick, rec), here = atFestival();                      // G21: Was fehlt, steht auch in der Tafel einer Person
+      const festival = fest && { ...fest, here, share: festShare({ ...state, actors: cur }, actorId), description: addressText(fest.description, playerNames(state, actorId)) };   // 7N: Anrede
       const conversation = villageConversation(state, panel.personId, actorId);
       const blueprint = panel.personId === 'hedda' && conversation
         ? (chestPlanUnlocked(rec) ? 'Bauplan für die Gemeinschaftstruhe freigeschaltet. Ihr baut sie an der Werkbank.' : CHEST_PLAN_HINT)
         : '';
       return {
         conversation, blueprint, festival, names: playerNames(state, actorId),
-        festivalParticipated: !!festival && rec.villageFestival[festival.id]?.year === calendarOf(today()).year,
         shop: shopView({ state, world, actor: cur[actorId], config }, panel.personId),
         items: inventory().items, shared: sharedBag(), coins: rec.purse.main?.coins ?? 0, notice: dialogNotice, day: today(), records: rec, actorId, stalls: freeStalls(rec, allTroughs()),
       };
@@ -905,6 +909,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const why = result.accepted ? '' : refusal(result.reason, own ?? {});
     if (why && own?.kind === 'story.agree' && player.busy()) player.refused(why);
     if (result.accepted && (own?.kind === 'block.set' || own?.kind === 'block.remove')) teacher.did('bauen');
+    if (result.accepted && own?.kind === 'village.festival' && !own.payload.itemId) {        // G21: Die Leihgabe kommt mit einem Satz
+      const lend = FEST_SHARE[festivalToday(lastTick, rec)?.season]?.lend;
+      if (lend) hud.setStatus(`${personDef(lend.personId).name}: „${lend.text}“`);
+    }
     if (result.accepted && own?.kind === 'cache.open') {
       hud.setStatus('Gefunden: ' + lootText(cacheLoot(checkpoint.seed, own.payload.pos, rec), (id) => defOf(id)?.name || itemDef(id)?.name || id));
     }
@@ -937,6 +945,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const event = village && !inScene ? festivalToday(lastTick, rec) : null, key = event ? `${event.id}:${event.finale}` : '';
     if (key === decorKey) return decor;
     decorKey = key;
+    festEvent = event;
     decor = event && festDecor({ season: event.season, after: event.finale, market: village.marketAt(), getBlock: world.getBlock, isSolid: (id) => blocks.list[blocks.index[id]]?.solid === true, ways: village.festivalWays() });
     stage.overlay(decor?.cells ?? null, 'fest');
     return decor;
@@ -944,12 +953,21 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const othersGhosts = () => Object.values(rec.ghost).filter((g) => g.by !== actorId).length;
   /** Eigener Faden, solange die Figur noch an seinem Fußpunkt steht. */
   const ownThread = () => { const t = rec.thread[actorId]; return t && threadActive(t, cur[actorId]?.pos) ? t : null; };
+  /** Die große Laterne am Lichterabend (G21) steht nur im Bild, der Blickstrahl ginge hindurch. Punkt auf dem Strahl nahe bei ihr oder null. */
+  function lampInSight() {
+    const market = gaze && festNote(village ? villageFestival(lastTick, rec) : null) && villageFestival(lastTick, rec).season === 'winter' ? village.marketAt() : null;
+    if (!market) return null;
+    const light = festLight({ market, well: wellAt(market) }), along = light.reduce((n, v, i) => n + (v - gaze.eye[i]) * gaze.dir[i], 0);
+    const point = gaze.eye.map((v, i) => v + gaze.dir[i] * along);
+    if (along <= 0 || along > THREAD_RANGE || Math.hypot(...point.map((v, i) => v - light[i])) > 0.8) return null;
+    return (stage.raycast(gaze.eye, gaze.dir, along)?.distance ?? Infinity) < along ? null : point;
+  }
   /** Auslöser „Faden“: einen aktiven eigenen Faden lösen, sonst auf den Punkt im Blick halten (technik.md 10.7). */
   function threadAct() {
     if (!rec.ability.thread) { hud.setStatus(hasStory ? 'Den Glimmerfaden erhaltet ihr im Prolog auf Weidenhang.' : 'locked'); return; }
     if (reviveAct()) return;                       // 7K: zuerst die gefallene Partnerin holen
     if (ownThread()) { request('thread.release', {}); return; }
-    const point = gazePoint(THREAD_RANGE);
+    const point = lampInSight() ?? gazePoint(THREAD_RANGE);
     if (!point) { hud.setStatus('Der Faden braucht ein Ziel in Sicht, höchstens 16 Blöcke entfernt.'); return; }
     request('thread.hold', { target: point });
   }
@@ -993,10 +1011,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     };
     if (goalFirst({ goal: sight.goal, ...hand })) return sight.goal;
     if (target && atFestival()) {
-      const market = village.marketAt();
-      if (target.hit[0] === market[0] && target.hit[2] === market[2]) {
-        return { panel: 'village', personId: null, verb: 'Mitfeiern', what: villageFestival(lastTick, rec).name };
-      }
+      const own = festUse();
+      if (own) return own;
     }
     // Ballonkorb: Fahrt zu den Himmelsinseln oder zurück, im Schritt aufstieg die gemeinsame Zustimmung (technik.md 15.1)
     const ride = target ? travelUse(STORY_CHAPTERS, target.hit, { records: rec, anchor, actorId, actors: cur, tick: lastTick, partner: nameOf(rec.look[otherId]) || undefined }) : null;
@@ -1010,10 +1026,43 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const joinRide = () => travelJoin(STORY_CHAPTERS, { records: rec, tick: lastTick, actorId, pos: cur[actorId].pos, anchor, eye: BODY.eye, reach: config.reach });
   function atFestival() {
     if (!village || !villageFestival(lastTick, rec)) return false;
-    const market = village.marketAt();
-    const pos = cur[actorId].pos;
-    return market && Math.hypot(market[0] + 0.5 - pos[0], market[1] + 0.5 - pos[1] - BODY.eye,
-      market[2] + 0.5 - pos[2]) <= config.reach;
+    const market = village.marketAt(), pos = cur[actorId].pos;
+    const near = (c) => Math.hypot(c[0] + 0.5 - pos[0], c[1] + 0.5 - pos[1] - BODY.eye, c[2] + 0.5 - pos[2]) <= config.reach;
+    return !!market && (near(market) || (wellAt(market) && near(market.map((v, i) => v + WELL_FROM_MARKET[i]))));
+  }
+  const wellAt = (market) => world.getBlock(...market.map((v, i) => v + WELL_FROM_MARKET[i])) === 'block.water';
+  /** G21: am Brunnen oder auf der Platzmitte etwas zum Fest beitragen. Was eindeutig ist, geht ohne Tafel: der passende Gegenstand
+   *  in der Hand, der einzige in der Tasche oder die Leihgabe. Mit der Kanne am Brunnen bleibt es beim Wasser. */
+  function festUse() {
+    const market = village.marketAt(), [x, , z] = target.hit, held = heldOwn(), dx = x - market[0] - WELL_FROM_MARKET[0], dz = z - market[2];
+    const well = wellAt(market) && Math.abs(dx) <= 1 && Math.abs(dz) <= 1;
+    if (!(x === market[0] && z === market[2]) && (!well || CANS.has(held))) return null;
+    const { name } = villageFestival(lastTick, rec), share = festShare({ records: rec, clock: { tick: lastTick }, actors: cur }, actorId);
+    const panel = { panel: 'village', personId: null, what: name };
+    if (share.mine || share.old) return { ...panel, verb: 'Ansehen' };
+    const itemId = share.options.includes(held) ? held : share.options.length === 1 ? share.options[0] : null;
+    if (itemId) return { kind: 'village.festival', payload: { itemId }, verb: share.act, what: itemDef(itemId)?.name ?? defOf(itemId)?.name ?? '' };
+    if (!share.options.length) return { kind: 'village.festival', payload: {}, verb: share.lend.act };
+    return { ...panel, verb: share.act };
+  }
+  /** Spieltag des letzten Beitrags ist heute: Vermerk des heutigen Fests, sonst null. */
+  const festNote = (event) => { const v = event && rec.villageFestival[event.id]; return v?.by && v.day === today() ? v : null; };
+  const festAge = (note) => (Number.isSafeInteger(note?.shared) ? Math.max(0, lastTick + part - note.shared) * TICK : null);
+  /** G21: Was nach einem Beitrag zu sagen ist, auf beiden Geräten: der gemeinsame Moment oder was noch fehlt. */
+  function festNews(before, delta) {
+    for (const [id, note] of Object.entries(rec.villageFestival)) {
+      const old = before[id], event = village && festivalToday(lastTick, rec);
+      if (!note.by || event?.id !== id || note.day !== today()) continue;
+      const names = playerNames({ records: rec, actors: cur }, actorId), other = Object.keys(note.by).find((a) => a !== actorId);
+      if (Number.isSafeInteger(note.shared) && old?.shared !== note.shared) {
+        if (villagePanel.isOpen() && panel?.kind === 'village' && !panel.personId) { villagePanel.close(); panel = null; voice.stop(); }
+        friendDue.unshift(momentText(event.season, { sorts: sortsOf(note), dish: itemDef(note.by[other])?.name, other: names.other }));
+        sounds.play('village.festival');
+      } else if (!Number.isSafeInteger(note.shared) && Object.keys(note.by).length > Object.keys(old?.by ?? {}).length) {
+        const share = festShare({ records: rec, clock: { tick: lastTick }, actors: cur }, actorId);
+        if (share?.missing && (share.mine && share.theirs || delta.cause?.actorId === actorId)) friendDue.unshift(share.missing);
+      }
+    }
   }
   /** Auslöser „Benutzen“: wirkt nach dem Ziel. Ohne Ziel bleibt er still. */
   function useAct() {
@@ -1634,6 +1683,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     return out;
   }
 
+  function cheerNow() {
+    const event = village ? villageFestival(lastTick, rec) : null, age = festAge(festNote(event));
+    return age !== null && age < MOMENT_TIME ? { kind: event.season === 'autumn' ? 'dance' : 'clap', age } : null;
+  }
+
   /** Lichtkreis eines Gegenstands in einer Hand: leuchtendes Material oder die Glimmerlaterne (7K, CARRY_LIGHT). */
   const glowOf = (held) => defOf(held)?.light || (held && !defOf(held) ? CARRY_LIGHT[held] ?? 0 : 0);
   /** Uhrzeit zwischen Spiel und Szene auf dem kürzeren Weg, solange die Kamera hinein- oder hinausgleitet. */
@@ -1757,9 +1811,15 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       ...(isDown(rec, id) ? { fallen: true } : {}),            // W11: liegt am Boden
       ...stone,                                                // 7M: Steinhälfte nach dem Abstand der beiden
     }));
+    // G21: Nach dem gemeinsamen Moment klatschen die Gäste, am Erntefest tanzen alle, auch die beiden, solange sie am Platz stehen
+    const cheer = scene ? null : cheerNow();
+    if (cheer?.kind === 'dance') for (const a of actors) {
+      const at = village.marketAt();
+      if (!a.gesture && !a.fallen && !a.rest && Math.hypot(a.pos[0] - at[0] - 0.5, a.pos[2] - at[2] - 0.5) <= 9) a.gesture = cheer;
+    }
     for (const person of people) {
       if (Math.hypot(person.pos[0] - me.pos[0], person.pos[2] - me.pos[2]) <= 40) {
-        actors.push({ id: 'npc.' + person.id, pos: person.pos, yaw: person.yaw ?? 0, look: person.look, hidden: veil('npc.' + person.id, person.pos) });
+        actors.push({ id: 'npc.' + person.id, pos: person.pos, yaw: person.yaw ?? 0, look: person.look, hidden: veil('npc.' + person.id, person.pos), ...(person.activity === 'festival' && cheer ? { gesture: cheer } : {}) });
       }
     }
     // Aktive Fäden: Band an der Figur (auch an der verborgenen eigenen), Punktlicht am Ziel, Schimmer um beleuchtetes Saatgut
@@ -1869,7 +1929,17 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     wreck ??= wreckProps({ records: rec, anchor, world });                                  // G6: In Szenen mit eigenem Ballon fehlt es
     if (!scene?.props?.some((p) => p.kind === 'ballon')) props.push(...wreck);
     const festive = decorNow(!!scene);                                                      // G15: Festschmuck, in Szenen ruht er
-    if (festive) { props.push(...festive.props); lights.push(...festive.lights); }
+    if (festive) {
+      const note = festNote(festEvent), order = Object.keys(slots).sort((a, b) => slots[a] - slots[b]), market = village.marketAt();
+      const old = rec.villageFestival[festEvent.id], dark = festEvent.season === 'winter' && !(old?.day === day && !old.by), age = festAge(note);
+      // G21: Am Lichterabend glimmen die Laternen nur, bis die große brennt. Dann gehen sie nacheinander an
+      const lit = (i) => (!dark ? 1 : age === null ? 0.2 : Math.max(0.2, Math.min(1, (age - 0.8 - i * 0.35) / 0.5)));
+      props.push(...festive.props.map((p, i) => (p.glow && dark ? { ...p, glow: p.glow * lit(i) } : p)));
+      lights.push(...festive.lights.map((l) => (dark ? { ...l, strength: l.strength * lit(0) } : l)));
+      const own = festGifts({ season: festEvent.season, saved: note, order, market, well: wellAt(market), age });
+      props.push(...own.props);
+      lights.push(...own.lights);
+    }
     if (village) props.push(...landmarks({ records: rec, anchor, getBlock: world.getBlock, minute, weather: date?.weather ?? 'sun' }));   // G14: Glocke, Tafel, Pims Drache
     if (shadowsAtNight(rec, minute)) {
       shadowProps ??= shadowPropsOf({ records: rec, world, hof: farmPlace });
@@ -1918,6 +1988,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const sound = scene?.weather?.kind ?? date?.weather ?? 'sun';
     const season = (scene && film.scene.season) || (date ? date.season : 'spring');
     const sceneKey = date || scene ? `${song}:${season}:${sound}:${night ? 1 : 0}` : song;
+    if (frames % 20 === 0) music.setNear(musicPlace === 'fest' && village.marketAt() && Math.hypot(...[0, 2].map((i) => me.pos[i] - village.marketAt()[i])) > FEST_LOUD ? 0.55 : 1);
     if (sceneKey !== hudKey.scene) {
       hudKey.scene = sceneKey;
       music.setScene(song === 'still' ? null : { place: song, season, weather: sound, night });

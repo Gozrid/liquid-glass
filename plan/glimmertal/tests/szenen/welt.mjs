@@ -7,7 +7,7 @@
 //     world          frische Welt, Uhr auf dem ersten Schritt
 //     region         beide stehen am ersten Anker des Gebiets (eingang, spawn.1 …), das Kapitel davor ist fertig
 //     scene          Auslöser der Vorgängerin erledigt, die Vorgängerin selbst schon gesehen
-//     festival       Festtag nach dem Finale, beide auf dem Marktplatz
+//     festival       Festtag nach dem Finale, beide auf dem Marktplatz und nach ihrem gemeinsamen Moment
 //     side           Nebengeschichte abgeschlossen, beide bei der Person, das Kapitel gerade geschafft, nach dem sie beginnt (G22),
 //                    mit der Wahl aus when.chosen
 //     hug            zwei Schritte vor der Umarmung: Die Prüfung sendet sie selbst (gesture.show)
@@ -141,6 +141,14 @@ export function sceneWorld(scene, { scenes = allScenes(SCENES.some((s) => s.id =
     for (const key of ['calendar', 'farmday', 'tradeday']) next.records[key] = { main: { day } };
     w = open(next, { scenes });
     stand(w, w.village.marketAt());
+    // Beide tragen etwas bei, danach gilt der gemeinsame Moment (G21). Ohne Faden im Bestand kommt er auch am Lichterabend sofort
+    const { thread } = w.sim.readState().records.ability;
+    if (thread) put(w, { records: [{ collection: 'ability', id: 'thread', value: null }] });
+    for (const actorId of w.ids) {
+      const { result } = w.sim.submitAction({ actorId, actionId: ++counter, kind: 'village.festival', payload: {} });
+      if (!result.accepted) throw new Error(`Prüfwelt, Fest: ${result.reason}`);
+    }
+    if (thread) put(w, { records: [{ collection: 'ability', id: 'thread', value: thread }] });
   }
   if (a.side) {
     const story = sideStoryOf(a.side), chosen = [scene.when?.chosen].flat().filter(Boolean).map((ref) => ref.split('/')).find(([id]) => id === a.side)?.[1];

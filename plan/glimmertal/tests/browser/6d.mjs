@@ -25,12 +25,12 @@ import { PEOPLE } from '${G}/content/people/index.js';
 import folgejahr from '${G}/content/chapters/folgejahr.js';
 import { createWorld } from '${G}/world/chunks.js';
 import { BODY, moveBody, raycast } from '${G}/world/collision.js';
-import { createVillage, villageRules, villageConversation, villageFestival } from '${G}/sim/village.js';
+import { createVillage, villageRules, villageConversation, villageFestival, festShare } from '${G}/sim/village.js';
 import { withStory } from '${G}/sim/story.js';
 import { shopView } from '${G}/sim/trade.js';
 import { createSimulation, baseRules } from '${G}/sim/actions.js';
 import { newWorld } from '${G}/state.js';
-import { tickAt, timeOf, calendarOf } from '${G}/sim/clock.js';
+import { tickAt } from '${G}/sim/clock.js';
 
 const params = new URLSearchParams(location.search);
 const after = params.get('finale') !== 'offen';
@@ -65,8 +65,7 @@ function data() {
   const festival = villageFestival(tick, s.records);
   const conversation = panelPerson ? villageConversation(st, panelPerson, ids[0]) : null;
   return {
-    conversation, festival,
-    festivalParticipated: !!festival && s.records.villageFestival?.[festival.id]?.year === calendarOf(timeOf(tick).day).year,
+    conversation, festival: festival && { ...festival, here: true, share: festShare(s, ids[0]) },
     shop: panelPerson ? shopView({ state: st, world, actor: s.actors[ids[0]], config: { ...WORLD.config, village } }, panelPerson) : null,
     items: s.records.inventory[ids[0]].items, coins: s.records.purse?.main?.coins ?? 0, notice,
   };
@@ -101,6 +100,8 @@ window.game = {
     panel.open(data());
   },
   tickAt,
+  /** Die zweite Figur trägt etwas bei, wie am anderen Gerät. */
+  second() { const { result } = sim.submitAction({ actorId: ids[1], actionId: ++n, kind: 'village.festival', payload: {} }); panel.update(data()); return result.accepted; },
 };
 window.ready = true;
 </script></body></html>`;
@@ -173,13 +174,17 @@ try {
   await desk.getByRole('dialog', { name: 'Blütenfest im Glimmerlicht' }).waitFor();
   t.check('Folgejahr-Fest mit gemeinsamer Gabe angeboten', await desk.getByText('Gemeinsame Gabe: je 3 × Erdbeersaat für euch beide').isVisible());
   await shot(desk, 'desktop-4-fest');
-  await desk.getByRole('button', { name: 'Mitfeiern' }).click();
+  await desk.getByRole('button', { name: 'Rosweths Blume an den Brunnen stecken' }).click();
+  await desk.getByText('fehlt noch: eine Blume.').waitFor();
+  t.check('G21: mit einem Beitrag gibt es die Gabe noch nicht', await desk.getByText('Gemeinsame Gabe: je 3 × Erdbeersaat für euch beide').isVisible());
+  await shot(desk, 'desktop-4-fest-eine-fehlt');
+  t.check('G21: die andere trägt etwas bei', await desk.evaluate(() => window.game.second()));
   await desk.getByText('Gemeinsame Gabe erhalten: je 3 × Erdbeersaat').waitFor();
   const [mine, theirs] = [await items(desk, 0), await items(desk, 1)];
   t.check('beide Figuren haben die Gabe einmal', mine['item.seed.strawberry'] === 3 && theirs['item.seed.strawberry'] === 3);
   t.check('Vermerk fest.spring steht einmal', (await desk.evaluate(() => window.game.state().records.story.folgejahr.done)).join() === 'jahr,fest.spring');
-  t.check('danach kein zweites Mitfeiern', await desk.getByText('Ihr habt bereits mitgefeiert.').isVisible()
-    && await desk.getByRole('button', { name: 'Mitfeiern' }).count() === 0);
+  t.check('danach kein zweites Mitfeiern', await desk.getByText('Ihr habt zusammen gefeiert.').isVisible()
+    && await desk.locator('[data-key^="village.festival:"]').count() === 0);
   await shot(desk, 'desktop-5-fest-gefeiert');
   await desk.keyboard.press('Escape');
   t.check('Escape schließt den Dialog', await desk.getByRole('dialog').count() === 0 && await desk.evaluate(() => window.closes) === 1);

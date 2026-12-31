@@ -294,10 +294,12 @@ test('H17 · Hinweis am Bett: vor 18 Uhr „Bis morgen ausruhen“, dazu, was he
   assert.equal(hint({ minute: 1080, ahead: 'heute ist noch Lichterabend' }), 'Schlafen');
   assert.equal(hint({ minute: 1500 }), 'Schlafen');
   const winter = 3 * 14 + 12, at = (day, h, m, records = {}) => V.festivalAhead(tickAt(day, h, m), records);
-  assert.deepEqual([at(winter, 6, 0), at(winter, 12, 0), at(winter, 16, 59)], ['Lichterabend', 'Lichterabend', 'Lichterabend']);
-  assert.deepEqual([at(winter, 17, 0), at(winter, 1, 0), at(winter - 1, 12, 0)], [null, null, null]);
+  assert.deepEqual([at(winter, 6, 0), at(winter, 12, 0), at(winter, 21, 59)], ['Lichterabend', 'Lichterabend', 'Lichterabend']);
+  assert.deepEqual([at(winter, 22, 0), at(winter, 1, 0), at(winter - 1, 12, 0)], [null, null, null]);
   const been = (year) => ({ villageFestival: { lanterns: { year, day: winter } } });
   assert.deepEqual([at(winter, 12, 0, been(1)), at(winter + 56, 12, 0, been(1))], [null, 'Lichterabend'], 'schon mitgefeiert · im nächsten Jahr wieder');
+  const one = (by) => ({ villageFestival: { lanterns: { year: 1, day: winter, by } } });
+  assert.deepEqual([at(winter, 18, 0, one({ a: 'block.lantern' })), at(winter, 18, 0, one({ a: 'block.lantern', b: 'block.lantern' }))], ['Lichterabend', null], 'G21: erst beide Beiträge erledigen es');
 });
 
 // ---------- H22 ----------

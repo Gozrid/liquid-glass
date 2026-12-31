@@ -225,3 +225,170 @@ test('G22: Abendrot ist der Lohn von Fabius, auch für Welten, in denen seine Ge
   assert.ok(JSON.stringify(keepsakesOf(old)).includes('abendrot'));
   assert.ok(!JSON.stringify(keepsakesOf({ story: after('finale') })).includes('abendrot'));
 });
+
+// ---------- G21 ----------
+const { FEST_SHARE, festGifts, festLight, momentText, sortsOf } = await im('content/people/festbeitrag.js');
+const { itemDef } = await im('content/items.js');
+const FEST = [['spring', 'blossom', 'item.crop.tulip'], ['summer', null, 'item.food.corn_bread'], ['autumn', null, 'item.crop.wheat'], ['winter', null, 'block.lantern']]
+  .map(([season, , own], i) => ({ season, own, i, event: PP.FESTIVALS[i], day: i * 14 + 12, hour: PP.FESTIVALS[i].from + 1 }));
+const bag = (g, id) => g.st().records.inventory[id].items;
+const have = (g, id, item) => bag(g, id)[item] ?? 0;
+/** Beide auf der Platzmitte, zur Festzeit, beide mit denselben Sachen. */
+function fest({ day, hour, own }, { done = false, items = { [own]: 4 }, year = 1, records = {} } = {}) {
+  const g = partie({ records: { story: after(done ? 'finale' : 'prolog'), ability: done ? { thread: { from: 'prolog' } } : {}, ...records } });
+  g.edit((s) => { for (const id of g.ids) s.records.inventory[id] = { items: { ...items } }; });
+  g.tick(CL.tickAt(day + (year - 1) * 56, hour));
+  const m = g.village().marketAt();
+  g.stand({ [g.ids[0]]: m, [g.ids[1]]: [m[0], m[1], m[2] + 1] });
+  g.note = () => g.st().records.villageFestival?.[PP.FESTIVALS[Math.floor((day - 1) / 14)].id];
+  g.join = (i, itemId) => g.act(g.ids[i], 'village.festival', itemId ? { itemId } : {});
+  g.system = () => { const out = V.festSystem.run({ state: g.st(), world: g.world(), config: { village: g.village() } }); if (out) g.edit((s) => { for (const { collection, id, value } of out.records) (s.records[collection] ??= {})[id] = clone(value); }); return !!out; };
+  g.rep = () => V.villageReputation(g.st(), 'hedda');
+  return g;
+}
+
+test('G21: ein Beitrag zählt das Fest und nimmt den Gegenstand, der zweite bringt den gemeinsamen Moment und das Andenken', () => {
+  const keep = { spring: ['block.painting', 1], summer: ['block.hay', 2], autumn: ['item.crop.pumpkin', 2], winter: ['block.lantern', 2] };
+  for (const f of FEST) {
+    assert.equal(itemDef(f.own)?.id ?? f.own, f.own);
+    const g = fest(f), [a, b] = g.ids, need = FEST_SHARE[f.season].count, rep = g.rep();
+    assert.equal(g.join(0, f.own), 'ok', f.season);
+    assert.equal(have(g, a, f.own), 4 - need);
+    assert.deepEqual([g.note().by, g.note().shared], [{ [a]: f.own }, undefined]);
+    assert.equal(g.rep(), rep + 1, 'der erste Beitrag bringt Ruf');
+    assert.equal(g.join(0, f.own), 'not_needed', 'zweimal gibt nichts doppelt');
+    assert.match(V.festShare(g.st(), a).missing, /fehlt noch/);
+    assert.match(V.festShare(g.st(), b).missing, /hat schon etwas gebracht/);
+    const before = [have(g, a, keep[f.season][0]), have(g, b, keep[f.season][0])];
+    assert.equal(g.join(1, f.own), 'ok');
+    assert.equal(g.rep(), rep + 1, 'der zweite nicht noch einmal');
+    assert.ok(Number.isSafeInteger(g.note().shared), f.season);
+    const [item, count] = keep[f.season], spent = item === f.own ? need : 0;
+    assert.deepEqual([have(g, a, item), have(g, b, item)], [before[0] + count, before[1] - spent + count], `${f.season}: Andenken für jede`);
+    const end = clone(g.st().records.inventory);
+    for (const i of [0, 1]) assert.equal(g.join(i, f.own), 'not_needed');
+    assert.equal(g.system(), false);
+    assert.deepEqual(g.st().records.inventory, end);
+    assert.equal(V.festShare(g.st(), a).shared, true);
+  }
+});
+
+test('G21: falscher Gegenstand, zu wenig dabei, leere Hände und die Leihgabe', () => {
+  for (const f of FEST) {
+    const g = fest(f, { items: { 'block.dirt': 9 } }), { lend, count } = FEST_SHARE[f.season];
+    assert.equal(g.join(0, 'block.dirt'), 'invalid', f.season);
+    assert.equal(g.act(g.ids[0], 'village.festival', { itemId: 4 }), 'invalid');
+    assert.equal(g.act(g.ids[0], 'village.festival', { itemId: f.own, n: 1 }), 'invalid');
+    assert.equal(g.join(0, f.own), 'no_material');
+    if (count > 1) { g.give(g.ids[0], f.own, count - 1); assert.equal(g.join(0, f.own), 'no_material', 'zwei von drei'); g.give(g.ids[0], f.own, 1 - count); }
+    assert.deepEqual(V.festShare(g.st(), g.ids[0]).options, []);
+    assert.equal(g.note(), undefined);
+    const before = clone(g.st().records.inventory);
+    assert.equal(g.join(0), 'ok');
+    assert.equal(g.note().by[g.ids[0]], lend.itemId);
+    assert.deepEqual(g.st().records.inventory, before, 'die Leihgabe war nie im Inventar');
+    assert.ok(FEST_SHARE[f.season].fits(lend.itemId) && PP.personDef(lend.personId));
+  }
+  assert.deepEqual(FEST.map((f) => FEST_SHARE[f.season].lend.personId), ['rosweth', 'gerda', 'jorin', 'brannik']);
+});
+
+test('G21: Sommertafel tauscht die Teller, das Erntefest zählt die Sorten', () => {
+  const summer = fest(FEST[1], { items: { 'item.food.corn_bread': 1, 'item.food.carrot_soup': 1 } }), [a, b] = summer.ids;
+  summer.edit((s) => { s.records.energy = { [a]: { value: 10 }, [b]: { value: 10 } }; });
+  const read = (id) => { const e = summer.st().records.energy[id]; return typeof e === 'number' ? e : e.value ?? e.energy; };
+  const start = [read(a), read(b)];
+  summer.join(0, 'item.food.corn_bread'); summer.join(1, 'item.food.carrot_soup');
+  assert.deepEqual([read(a) - start[0], read(b) - start[1]], [itemDef('item.food.carrot_soup').energy, itemDef('item.food.corn_bread').energy].map((n) => Math.min(n, 90)), 'jede isst das Gericht der anderen');
+  const strong = fest(FEST[1], { items: { 'item.food.moon_tea': 1 } });
+  strong.join(0, 'item.food.moon_tea'); strong.join(1);
+  assert.equal(strong.st().records.buff[strong.ids[1]].kind, itemDef('item.food.moon_tea').buff.kind, 'mit der Stärke dieses Gerichts');
+  const g = fest(FEST[2], { items: { 'item.crop.wheat': 1, 'item.crop.corn': 1, 'item.crop.apple': 5 } });
+  g.join(0, 'item.crop.apple');
+  assert.equal(new Set(g.note().sorts[g.ids[0]]).size, 3, 'möglichst verschiedene');
+  g.edit((s) => { s.records.inventory[g.ids[1]] = { items: { 'item.crop.pumpkin': 2, 'item.crop.tulip': 1 } }; });
+  g.join(1, 'item.crop.pumpkin');
+  assert.equal(sortsOf(g.note()), 5);
+  assert.equal(momentText('autumn', { sorts: 5 }), 'Hedda: „Fünf Sorten in zwei Körben! Das schreibe ich auf.“');
+});
+
+test('G21: Lichterabend, der Moment kommt mit dem Faden auf die große Laterne', () => {
+  const f = FEST[3], g = fest(f, { records: { ability: { thread: { from: 'prolog' } } } }), [a, b] = g.ids;
+  g.join(0, f.own);
+  assert.equal(g.system(), false);
+  g.join(1, f.own);
+  assert.equal(g.note().shared, undefined);
+  assert.match(V.festShare(g.st(), a).missing, /Faden auf die große Laterne/);
+  assert.equal(g.system(), false, 'ohne Faden bleibt es dunkel');
+  const light = festLight({ market: g.village().marketAt(), well: true });
+  // Wer das Dach des Brunnens trifft, meint die Laterne darüber; ein Punkt anderswo auf dem Platz zählt nicht
+  const m = g.village().marketAt();
+  g.edit((s) => { s.actors[b].pos = [m[0] - 0.5, m[1], m[2] + 0.5]; });
+  assert.equal(g.act(b, 'thread.hold', { target: [m[0] - 3, m[1] + 0.05, m[2] + 0.5] }), 'ok');
+  assert.equal(g.system(), false, 'irgendwohin zählt nicht');
+  g.act(b, 'thread.release', {});
+  assert.equal(g.act(b, 'thread.hold', { target: [light[0] - 1.51, m[1] + 3.5, m[2] + 0.5] }), 'ok');
+  assert.equal(g.system(), true);
+  assert.ok(Number.isSafeInteger(g.note().shared));
+  assert.equal(have(g, a, 'block.lantern'), 3 + 2);
+  assert.equal(g.system(), false, 'nur einmal');
+});
+
+test('G21: Kommt nur eine, zählt das Fest trotzdem, das Andenken oder die Gabe kommt am nächsten Morgen, einmal', () => {
+  for (const f of FEST) for (const done of [false, true]) {
+    const g = fest(f, { done }), after1 = PP.FESTIVALS_AFTER[f.season];
+    g.join(0, f.own);
+    const { itemId, count } = done ? after1.gift : FEST_SHARE[f.season].keepsake, before = g.ids.map((id) => have(g, id, itemId));
+    assert.equal(g.system(), false, 'am selben Tag noch nicht');
+    assert.ok(!g.st().records.story.folgejahr?.done?.includes(after1.marker));
+    g.tick(CL.tickAt(f.day + 1, 6));
+    assert.equal(g.system(), true);
+    assert.deepEqual(g.ids.map((id) => have(g, id, itemId)), before.map((n) => n + count), `${f.season}, ${done ? 'nach' : 'vor'} dem Finale`);
+    assert.equal(!!g.st().records.story.folgejahr?.done?.includes(after1.marker), done);
+    assert.ok(dayNotes(f.day + 1, g.st().records, { village: true }).some((t) => /aufgehoben/.test(t)));
+    assert.ok(!dayNotes(f.day + 2, g.st().records, { village: true }).some((t) => /aufgehoben/.test(t)));
+    assert.equal(g.system(), false);
+    // im Jahr darauf geht es wieder von vorn, nach dem Finale ohne zweite Gabe
+    g.edit((s) => { for (const id of g.ids) s.records.inventory[id] = { items: { [f.own]: 4 } }; delete s.records.ability.thread; });
+    g.tick(CL.tickAt(f.day + 56, f.hour));
+    assert.deepEqual([g.join(0, f.own), g.join(1, f.own)], ['ok', 'ok']);
+    const left = 4 - FEST_SHARE[f.season].count + (itemId === f.own ? 0 : -4 + FEST_SHARE[f.season].count);
+    assert.equal(have(g, g.ids[0], itemId), left + (done ? 0 : count), `${f.season}: zweites Jahr`);
+  }
+});
+
+test('G21: alte Festvermerke ohne by gelten als besucht', () => {
+  for (const f of FEST) {
+    const g = fest(f, { records: { villageFestival: { [f.event.id]: { year: 1, day: f.day } } } });
+    assert.equal(g.join(0, f.own), 'not_needed');
+    assert.deepEqual([V.festShare(g.st(), g.ids[0]).old, V.festShare(g.st(), g.ids[0]).missing], [true, '']);
+    g.tick(CL.tickAt(f.day + 1, 6));
+    assert.equal(g.system(), false, 'und bekommen am Morgen nichts nach');
+  }
+});
+
+test('G21: Am Lichterabend gehen alle erst arbeiten und stehen von 17 bis 22 Uhr auf dem Platz', () => {
+  for (const length of [10, 14, 20]) for (const done of [false, true]) {
+    const g = fest(FEST[3], { done, records: { world: { info: { dayLength: length } } } }), records = { ...g.st().records, world: { info: { ...g.st().records.world.info, dayLength: length } } };
+    const at = (h, m = 0) => g.village().peopleAt(CL.tickAt(54, h, m, length), records);
+    assert.equal(at(12).length, 12);
+    assert.ok(at(10).filter((p) => p.activity === 'work').length >= 10);
+    for (const [h, m] of [[17, 0], [19, 30], [21, 59]]) assert.ok(at(h, m).every((p) => p.activity === 'festival'), `${length} Minuten, ${h}:${m}`);
+    assert.ok(at(1).every((p) => p.activity === 'door'));
+  }
+});
+
+test('G21: Bild der Beiträge: beide am Brunnen, am Lichterabend erst dunkel, dann hell', () => {
+  const g = fest(FEST[3]), market = g.village().marketAt(), [a, b] = g.ids;
+  for (const f of FEST) {
+    const saved = { by: { [a]: f.own, [b]: FEST_SHARE[f.season].lend.itemId } };
+    const none = festGifts({ season: f.season, saved: null, order: g.ids, market, well: true });
+    const quiet = festGifts({ season: f.season, saved, order: g.ids, market, well: true }), lit = festGifts({ season: f.season, saved, order: g.ids, market, well: true, age: 2 });
+    assert.equal(quiet.props.length - none.props.length, 2, f.season);
+    assert.equal(new Set(quiet.props.map((p) => p.id)).size, quiet.props.length);
+    assert.ok(lit.props.length > quiet.props.length, 'der Moment bringt Teilchen');
+    assert.equal(festGifts({ season: f.season, saved, order: g.ids, market, well: true, age: 20 }).props.length, quiet.props.length);
+    assert.ok(momentText(f.season, { dish: 'Rübensuppe', other: 'Bo' }).length < 110);
+  }
+  const glow = (age) => festGifts({ season: 'winter', saved: { by: {} }, order: g.ids, market, well: true, age }).props.find((p) => p.id === 'fest.licht').glow;
+  assert.ok(glow(null) < 0.2 && glow(3) > 1);
+});

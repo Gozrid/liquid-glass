@@ -57,7 +57,13 @@
 //     during.chapter 'ballon' steht für den Satz aus BALLOON · n Gesprächstage mit dieser Person · told und line gelten nur am Tag talkDay
 //   villageHeard[personId] = { chapter, day }   zuletzt besprochenes Kapitel. Beides fehlt in älteren Welten, die Regeln beginnen dann neu.
 //
-// villageFestival[id] = { year, day, first }   first: Jahr des ersten Fests nach dem Finale. Danach gelten die Sätze aus again (G19).
+// villageFestival[id] = { year, day, first?, by?, sorts?, shared?, given? }
+//   first   Jahr des ersten Fests nach dem Finale. Danach gelten die Sätze aus again (G19)
+//   by      { [actorId]: itemId } Beiträge (G21) · sorts { [actorId]: [itemId × 3] } nur Erntefest. Ohne by: Fassung 1.1, gilt als besucht
+//   shared  Schritt des gemeinsamen Moments · given  Spieltag, an dem es das Andenken gab (am Fest selbst oder am Morgen danach)
+//   village.festival { itemId? }: ein eigener Gegenstand, ohne Angabe die Leihgabe. Ablehnungen: invalid (passt nicht), no_material,
+//   not_ready (kein Fest), not_needed (schon beigetragen), nothing_there, out_of_reach. Der erste Beitrag bringt bei allen Gästen 1 Ruf
+// festShare(state, actorId) → Stand für Tafel und Fadenkreuz · festSystem · festGiftNote(day, records)
 //
 // Nebengeschichten (G22):
 //   sideStory[personId] = { step, done: [Schritt…], votes?, choice? }, abgeschlossen { step: SIDE_END, done, choice?, reward: { itemId, count, by, day } }
@@ -71,11 +77,15 @@
 //   story.folgejahr.done erhält beim ersten Besuch je Fest 'fest.<jahreszeit>', beide Figuren die gemeinsame Gabe.
 
 import { FABIUS_DAYS, FESTIVALS, FESTIVALS_AFTER, PEOPLE, ROUTINES_AFTER, SIDE_END, addressText, giftOf, personDef, sideStoryOf } from '../content/people/index.js';
-import { BALLOON, CHAPTER_ORDER, FESTIVAL_EVE, linesOf } from '../content/people/lines.js';
+import { BALLOON, CHAPTER_ORDER, FESTIVAL_EVE, FESTIVAL_EVE_LATE, linesOf } from '../content/people/lines.js';
+import { FEST_SHARE, festLight, litByThread } from '../content/people/festbeitrag.js';
+import { WELL_FROM_MARKET } from '../content/places/lindhain.js';
+import { itemDef } from '../content/items.js';
+import { threadActive } from '../content/thread.js';
 import folgejahr from '../content/chapters/folgejahr.js';
 import { solidAt } from '../world/collision.js';
 import { actorInCell, checkTarget, hasFields } from './building.js';
-import { calendarOf, clockFor, DAY_START, dayLengthOf, DEFAULT_DAY_LENGTH, tickAt, timeOf } from './clock.js';
+import { calendarOf, clockFor, DAY_START, dayLengthOf, DEFAULT_DAY_LENGTH, restore, tickAt, timeOf } from './clock.js';
 import { countOf, give, inventoryOf, inventoryRecord, take, toBar } from './inventory.js';
 
 const PLACE_ID = 'lindhain';
@@ -156,7 +166,8 @@ export function festivalAhead(tick, records, dayLength = dayLengthOf(records)) {
   const { day, minute } = timeOf(tick, dayLength);
   const today = festivalOn(day);
   const event = today && minute < today.to * 60 ? villageFestival(tickAt(day, today.from, 0, dayLength), records, dayLength) : null;
-  return event && records?.villageFestival?.[event.id]?.year !== calendarOf(day).year ? event.name : null;
+  const saved = records?.villageFestival?.[event?.id], done = saved?.year === calendarOf(day).year && (!saved.by || Object.keys(saved.by).length > 1);
+  return event && !done ? event.name : null;
 }
 
 function walkable(world, [x, y, z]) {
@@ -267,30 +278,35 @@ function planRoutes(world, placed) {
   return { market, routes };
 }
 
+/** Ab dieser Stunde beginnt ein Fest erst am Abend: Bis zum Nachmittag geht jede ihrer Arbeit nach (G21). */
+const LATE_FEST = 15;
+
 // Die Gäste eines Fests brechen früh genug auf, um vorher anzukommen.
 function itinerary(route, index, festival, clock) {
   const perMinute = clock.ticksPerMinute;
   const tickOfMinute = (minute) => (minute - DAY_START) * perMinute;
   const { home, station, visit, toWork, toMarket, toFestival } = route;
-  if (festival) {
-    if (!toFestival) return [{ at: 0, cell: home, activity: 'door' }];
+  const late = festival?.from >= LATE_FEST;
+  const fest = [];
+  if (festival && toFestival) {
     const arrival = tickOfMinute(festival.from * 60);
     const departure = tickOfMinute(festival.to * 60) + index * 6;
-    return [
-      { at: 0, cell: home, activity: 'door' },
+    fest.push(
       { at: Math.max(0, arrival - (toFestival.length - 1) * TICKS_PER_CELL - index * 6), path: toFestival },
       { at: arrival - index * 6, cell: toFestival.at(-1), activity: 'festival' },
       { at: departure, path: [...toFestival].reverse() },
       { at: departure + (toFestival.length - 1) * TICKS_PER_CELL, cell: home, activity: 'door' },
-    ];
+    );
   }
+  if (festival && !late) return [{ at: 0, cell: home, activity: 'door' }, ...fest];
   const depart = tickOfMinute(7 * 60 + index * 3);
   const lunch = tickOfMinute(12 * 60 + index * 7);
   // Kürzere Tage: der Rückweg beginnt erst, wenn der Hinweg zum Markt geschafft ist (bei 14 und 20 reicht die Mittagspause).
   const pause = 34 * perMinute;
   const back = lunch + (perMinute < DEFAULT_DAY_LENGTH ? Math.max(pause, (toMarket.length - 1) * TICKS_PER_CELL + 4 * perMinute) : pause);
-  const evening = tickOfMinute(18 * 60 + index * 3);
   const job = toWork ?? [home];
+  // Vor einem Abendfest gehen alle früher heim und brechen von dort auf
+  const evening = late && fest.length ? Math.min(tickOfMinute(LATE_FEST * 60 + index * 3), fest[0].at - job.length * TICKS_PER_CELL) : tickOfMinute(18 * 60 + index * 3);
   const traveling = (at, path, cell, activity) => [
     { at, path }, { at: at + (path.length - 1) * TICKS_PER_CELL, cell, activity },
   ];
@@ -300,6 +316,7 @@ function itinerary(route, index, festival, clock) {
     ...traveling(lunch, toMarket, visit, 'market'),
     ...traveling(back, [...toMarket].reverse(), station, toWork ? 'work' : 'door'),
     ...traveling(evening, [...job].reverse(), home, 'door'),
+    ...fest,
   ];
 }
 
@@ -529,7 +546,7 @@ function talkOf(state, person, actorId, tick, day) {
   }
   const chapter = lastChapter(records);
   if (chapter && records.villageHeard?.[id]?.chapter !== chapter) return say(own.chapters[chapter], {}, chapter);
-  const eve = id === 'hedda' && FESTIVAL_EVE[nextFestival(day).inDays];
+  const next = id === 'hedda' && nextFestival(day), eve = next && (next.from >= LATE_FEST ? FESTIVAL_EVE_LATE : FESTIVAL_EVE)[next.inDays];
   if (eve) return say(eve);
   const last = isObj(saved.last) ? saved.last : {};
   const [key, text] = stock(person, state, day).reduce((best, entry) => ((last[entry[0]] ?? 0) < (last[best[0]] ?? 0) ? entry : best));
@@ -579,6 +596,94 @@ function withPerson(fields, run, optional = []) {
     const records = run({ ctx, cell, state: ctx.state, actorId, payload, person, tick, day });
     return Array.isArray(records) ? { records, flush: true } : records;
   };
+}
+
+// ---------------------------------------------------------------------------
+// Feste zu zweit (Korrektur G21). Beiträge: content/people/festbeitrag.js. Vertrag im Kopfkommentar unter villageFestival.
+// ---------------------------------------------------------------------------
+/** Die Stücke eines Beitrags aus einer Tasche: zuerst das genannte, dann möglichst verschiedene. null, wenn sie nicht reichen. */
+function festPieces({ count, fits }, inventory, itemId) {
+  if (countOf(inventory, itemId) < 1) return null;
+  const left = Object.fromEntries(Object.keys(inventory.items ?? {}).filter(fits).sort().map((id) => [id, countOf(inventory, id)]));
+  const out = [itemId];
+  left[itemId] -= 1;
+  while (out.length < count) {
+    const ids = Object.keys(left).filter((id) => left[id] > 0), next = ids.find((id) => !out.includes(id)) ?? ids[0];
+    if (!next) return null;
+    out.push(next);
+    left[next] -= 1;
+  }
+  return out;
+}
+
+/** Was der gemeinsame Moment einbringt: vor dem Finale das Andenken, danach einmal die Gabe samt Festvermerk. bags nimmt die Taschen auf. */
+function festReward(state, season, bags) {
+  const { records } = state, after = finaleDone(records) ? FESTIVALS_AFTER[season] : null;
+  if (after && festVisited(records, after)) return [];
+  const { itemId, count } = after ? after.gift : FEST_SHARE[season].keepsake;
+  for (const id of Object.keys(state.actors)) bags[id] = toBar(give(bags[id] ?? inventoryOf(state, id), itemId, count), itemId);
+  if (!after) return [];
+  // Ein Hof ohne Kapitelstand folgejahr (ältere Fassung) erhält ihn hier mit dem ersten Festvermerk.
+  const story = isObj(records.story?.folgejahr) && typeof records.story.folgejahr.step === 'string' ? records.story.folgejahr : { step: folgejahr.steps[0].id, done: [] };
+  return [record('story', 'folgejahr', { ...story, done: [...doneOf(story), after.marker] })];
+}
+
+function festMoment(state, event, value, bags, tick) {
+  const out = festReward(state, event.season, bags), ids = Object.keys(state.actors).sort();
+  // Sommertafel: Jede isst, was die andere mitgebracht hat
+  if (event.season === 'summer') for (const id of ids) {
+    const dish = itemDef(value.by[ids.find((other) => other !== id)]);
+    out.push(restore(state, id, dish?.energy ?? 0));
+    if (dish?.buff?.ticks > 0) out.push(record('buff', id, { kind: dish.buff.kind, until: tick + dish.buff.ticks }));
+  }
+  return [record('villageFestival', event.id, { ...value, shared: tick, given: value.day }), ...out, ...bagRecords(Object.fromEntries(Object.keys(bags).sort().map((id) => [id, bags[id]])))];
+}
+
+/** Stand des laufenden Fests für eine Figur: { act, own, need, lend, options, mine, theirs, shared, old, missing } oder null. */
+export function festShare(state, actorId) {
+  const { records } = state, tick = state.clock?.tick ?? 0, event = villageFestival(tick, records);
+  if (!event) return null;
+  const share = FEST_SHARE[event.season], stored = records.villageFestival?.[event.id];
+  const saved = stored?.year === calendarOf(timeOf(tick, dayLengthOf(records)).day).year ? stored : null, by = saved?.by ?? {};
+  const mine = by[actorId] ?? null, theirs = Object.entries(by).find(([id]) => id !== actorId)?.[1] ?? null;
+  const shared = Number.isSafeInteger(saved?.shared), old = !!saved && !saved.by && !(event.after && !event.after.visited);
+  const bag = inventoryOf(state, actorId), options = mine ? [] : Object.keys(bag.items ?? {}).filter((id) => share.fits(id) && festPieces(share, bag, id)).sort();
+  const other = playerNames(state, actorId).other || 'Die andere';
+  const missing = old || shared ? '' : mine && theirs ? share.wait ?? '' : mine ? `${other} fehlt noch: ${share.need}.`
+    : theirs ? `${other} hat schon etwas gebracht. Es fehlt noch ${share.own}.` : `Es fehlt noch: von jeder ${share.need}.`;
+  return { act: share.act, own: share.own, need: share.need, lend: { ...share.lend }, options, mine, theirs, shared, old, missing };
+}
+
+/** festSystem (Gastgeberin), nach paceSystem: am Lichterabend der Moment, sobald der Faden die große Laterne berührt. Am Morgen nach einem
+ *  Fest, zu dem nur eine kam oder dessen Moment ausblieb, das Andenken für beide. */
+export const festSystem = Object.freeze({
+  id: 'fest',
+  run({ state, world, config }) {
+    const { records } = state, tick = state.clock.tick, notes = Object.entries(records.villageFestival ?? {}).filter(([, v]) => v?.by && !v.given);
+    if (!notes.length) return null;
+    const { day } = timeOf(tick, dayLengthOf(records));
+    for (const [id, value] of notes) {
+      const event = FESTIVALS.find((f) => f.id === id);
+      if (!event) continue;
+      const bags = {};
+      if (value.day < day) {
+        const out = festReward(state, event.season, bags);
+        return { records: [record('villageFestival', id, { ...value, given: day }), ...out, ...bagRecords(bags)] };
+      }
+      const market = config?.village?.marketAt(), actors = Object.keys(state.actors);
+      if (event.season !== 'winter' || !market || !villageFestival(tick, records) || actors.length < 2 || !actors.every((a) => value.by[a])) continue;
+      const light = festLight({ market, well: world.getBlock(...market.map((v, i) => v + WELL_FROM_MARKET[i])) === 'block.water' });
+      const held = actors.some((a) => { const t = records.thread?.[a]; return t && threadActive(t, state.actors[a].pos) && litByThread(t.target, light); });
+      if (held || !records.ability?.thread) return { records: festMoment(state, event, value, bags, tick) };
+    }
+    return null;
+  },
+});
+
+/** Satz für die Morgenkarte, wenn das Andenken erst heute kam, sonst ''. */
+export function festGiftNote(day, records) {
+  const found = Object.entries(records?.villageFestival ?? {}).find(([, v]) => v?.given === day && v.day < day);
+  return found ? `Vom ${FESTIVALS.find((f) => f.id === found[0])?.name ?? 'Fest'} haben euch die Leute etwas aufgehoben. Es liegt in euren Taschen.` : '';
 }
 
 export const villageRules = Object.freeze({
@@ -663,38 +768,37 @@ export const villageRules = Object.freeze({
     records.push(message(actorId, id, step.reply, tick));
     return records;
   }, ['choice']),
-  'village.festival'(ctx, { payload }) {
-    if (!hasFields(payload, [])) return { reject: 'invalid' };
-    const tick = ctx.state.clock.tick;
-    const records = ctx.state.records;
+  'village.festival'(ctx, { actorId, payload }) {
+    if (!hasFields(payload, [], ['itemId'])) return { reject: 'invalid' };
+    const { state } = ctx, { records } = state, tick = state.clock.tick;
     const event = villageFestival(tick, records);
     if (!event) return { reject: 'not_ready' };
     const market = ctx.config.village?.marketAt();
     if (!market || !walkable(ctx.world, market)) return { reject: 'nothing_there' };
+    const well = market.map((v, i) => v + WELL_FROM_MARKET[i]);
     const problem = checkTarget(ctx, market);
-    if (problem) return { reject: problem };
-    const { day } = timeOf(tick, dayLengthOf(ctx.state));
-    const { year } = calendarOf(day);
-    const saved = records.villageFestival?.[event.id];
-    const yearDone = saved?.year === year;
+    if (problem && !(ctx.world.getBlock(...well) === 'block.water' && !checkTarget(ctx, well))) return { reject: problem };
+    const { day } = timeOf(tick, dayLengthOf(state)), { year } = calendarOf(day);
+    const old = records.villageFestival?.[event.id], saved = old?.year === year ? old : null;
+    // Ein Vermerk ohne by (Fassung 1.1) gilt als besucht, außer die Gabe des Folgejahrs steht noch aus
+    if (saved && !saved.by && !(event.after && !event.after.visited)) return { reject: 'not_needed' };
+    if (saved?.by?.[actorId]) return { reject: 'not_needed' };
+    const share = FEST_SHARE[event.season], bags = {};
+    let itemId = share.lend.itemId, pieces = Array(share.count).fill(itemId);
+    if (Object.hasOwn(payload, 'itemId')) {
+      if (typeof payload.itemId !== 'string' || !share.fits(payload.itemId)) return { reject: 'invalid' };
+      itemId = payload.itemId;
+      pieces = festPieces(share, inventoryOf(state, actorId), itemId);
+      if (!pieces) return { reject: 'no_material' };
+      bags[actorId] = pieces.reduce((bag, id) => take(bag, id, 1), inventoryOf(state, actorId));
+    }
     const first = event.after && (festFirst(records, event) ?? year);
-    const gift = event.after && !event.after.visited;
-    if (yearDone && !gift) return { reject: 'not_needed' };
-    const out = [];
-    if (!yearDone || gift) out.push(record('villageFestival', event.id, { year, day: yearDone ? saved.day : day, ...(event.after ? { first } : {}) }));
-    if (!yearDone) {
-      for (const { id } of ctx.config.village.peopleAt(tick, records)) out.push(rep(ctx.state, id, 1));
-    }
-    if (gift) {
-      // Ein Hof ohne Kapitelstand folgejahr (ältere Fassung) erhält ihn hier mit dem ersten Festvermerk.
-      const story = isObj(records.story?.folgejahr) && typeof records.story.folgejahr.step === 'string'
-        ? records.story.folgejahr : { step: folgejahr.steps[0].id, done: [] };
-      out.push(record('story', 'folgejahr', { ...story, done: [...doneOf(story), event.after.marker] }));
-      const { itemId, count } = event.after.gift;
-      for (const actorId of Object.keys(ctx.state.actors).sort()) {
-        out.push(inventoryRecord(actorId, toBar(give(inventoryOf(ctx.state, actorId), itemId, count), itemId)));
-      }
-    }
+    const value = { year, day: saved?.day ?? day, ...(event.after ? { first } : {}), by: { ...saved?.by, [actorId]: itemId },
+      ...(share.count > 1 ? { sorts: { ...saved?.sorts, [actorId]: pieces } } : {}) };
+    const out = saved ? [] : ctx.config.village.peopleAt(tick, records).map(({ id }) => rep(state, id, 1));
+    const all = Object.keys(state.actors).length > 1 && Object.keys(state.actors).every((id) => value.by[id]);
+    if (all && !(event.season === 'winter' && records.ability?.thread)) out.push(...festMoment(state, event, value, bags, tick));
+    else out.push(record('villageFestival', event.id, value), ...bagRecords(bags));
     return { records: out, flush: true };
   },
 });

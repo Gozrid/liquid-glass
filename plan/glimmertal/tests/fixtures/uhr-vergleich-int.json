@@ -19,12 +19,12 @@
     "sha256": "41f9a206c899e1d0d27f3f813f00eaebd610369539d1751a0f734fe359683e73"
   },
   "village": {
-    "n": 21600,
-    "sha256": "0e21e3c6fe99584482c789ae64ef1f222ac075160385e190de057965aba09f03"
+    "n": 19200,
+    "sha256": "c5826b3daf496c30d85e8b87179e43737bcf2b89f945a0dcfc02ce2df0e6ba6c"
   },
   "festival": {
-    "n": 7840,
-    "sha256": "4311128f385dc1e26ad46843136b2e21a9c39460f2239a7d78ffbbc85a886910"
+    "n": 5880,
+    "sha256": "2a58a7d1c2ac43d60c9be5ef30d9a3664c26fc6eaf7faa9412a856053444e41c"
   },
   "hof": {
     "tick": 50800,

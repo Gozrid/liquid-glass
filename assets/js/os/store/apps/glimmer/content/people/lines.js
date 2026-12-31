@@ -9,7 +9,8 @@
 //   story     nur bei den fünf, die euch losschicken (G4): { chapter, before, during, steps?, home? }
 //             before   beim Schritt auftakt · during  während des Kapitels, wahlweise nur bei den Schritten steps
 //             home     beim Schritt heimkehr. Fehlt es, gilt dort der Satz aus chapters: der Dank
-// FESTIVAL_EVE              Heddas Sätze an den zwei Tagen vor einem Fest, nach der Zahl der Tage (G11)
+// FESTIVAL_EVE              Heddas Sätze an den zwei Tagen vor einem Fest, nach der Zahl der Tage (G11). Beginnt es erst am Abend, gilt
+// FESTIVAL_EVE_LATE         die zweite Fassung (G21)
 // BALLOON                   Sätze zum kaputten Ballon, vom Ende des Kammgebirges bis er geflickt ist (H2): je Person der Satz, bei Hedda
 //                           nach dem Stoff, den beide zusammen haben ([0], [1]). Ab zwei Stück sagt sie nichts mehr dazu.
 
@@ -19,6 +20,7 @@ export const FESTIVAL_EVE = Object.freeze({
   2: 'Übermorgen um elf auf dem Platz. Wer nichts mitbringt, bringt Hunger mit.',
   1: 'Morgen ist es so weit. Ich habe die Leiter schon bereitgestellt.',
 });
+export const FESTIVAL_EVE_LATE = Object.freeze({ ...FESTIVAL_EVE, 2: 'Übermorgen um fünf auf dem Platz. Wer nichts mitbringt, bringt Hunger mit.' });
 
 export const BALLOON = Object.freeze({
   hedda: Object.freeze([

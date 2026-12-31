@@ -23,7 +23,7 @@ import { face, openSaved, panel } from './2i-hof-hilfen.mjs';
 import { agreeHere, aimCell, closeJournal, command, confirmed, journalAction, node, openJournal, route, statusText, useAt } from './6i-hilfen.mjs';
 import { anchorCell, canvas, center, clockTo, exportShelf, go, records, replaceWorld, standNear, step } from './7q-hilfen.mjs';
 import * as H from './szene-hilfen.mjs';
-import { deed, evening, visit } from './dorf-hilfen.mjs';
+import { contribute, deed, evening, lightLamp, visit } from './dorf-hilfen.mjs';
 
 const arg = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : null);
 await assertServer();
@@ -558,20 +558,14 @@ const S = {
       let day = 12 + 14 * i;
       while (day < now.day || (day === now.day && now.hour >= 15)) day += 56;
       await meet('weidenhang', 'path.start');
-      helper(`Uhr auf Tag ${day}, 12 Uhr gestellt (Festtag)`);
-      await clockTo(pair, host, day, 12);
+      const hour = id === 'winter' ? 18 : 12;
+      helper(`Uhr auf Tag ${day}, ${hour} Uhr gestellt (Festtag)`);
+      await clockTo(pair, host, day, hour);
       await quiet(`Festtag ${id}, noch am Hof`);
-      const at = center(await anchorCell(A, 'lindhain', 'market'));
-      await Promise.all(pair.map((p, k) => walk(p, at, { near: 2 + k, arrival: `fest.${id}` }).catch((err) => { if (!/hält die Figur fest/.test(err.message)) throw err; }).then(() => {}).catch(() => {}))
-        .concat(scene(`fest.${id}`, { timeout: 90000 })));
-      if (i === 0) {
-        await meet('lindhain', 'market', [2, 2.5]);
-        await openFestival(A);
-        await confirmed(A, () => node(A, `${village} [data-key="village.festival:"]`).click());
-        await closeVillage(A);
-        check('Blütenfest: Mitfeiern bleibt nach der Szene möglich', await H.until(B, (d) => d.records().story?.folgejahr?.done?.includes('fest.spring'), null, 8000) === true);
-        await quiet('nach dem Mitfeiern');
-      }
+      await Promise.all([celebrate(id), scene(`fest.${id}`, { timeout: 150000 })]);
+      const marker = `fest.${{ fruehling: 'spring', sommer: 'summer', herbst: 'autumn', winter: 'winter' }[id]}`;
+      check(`${id}: Gabe und Vermerk kamen mit dem gemeinsamen Moment`, (await H.both(pair, records)).every((r) => r.story.folgejahr.done.includes(marker)));
+      if (i === 0) await quiet('nach dem Mitfeiern');
     }
   },
   /** Jede Szene noch einmal aus dem Tagebuch, jedes Gerät für sich die Hälfte. */
@@ -631,14 +625,12 @@ async function riddle(chapter, stepId, answer) {
   await journalAction(A, `riddle-${answer}`);
   await last(B, `riddle-${answer}`);
 }
-async function openFestival(p) {
-  const m = await anchorCell(p, 'lindhain', 'market'), top = [m[0] + 0.5, m[1] - 0.05, m[2] + 0.5];
-  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1], [2, 0], [-2, 0], [0, 2], [0, -2]]) {
-    if (!await walk(p, [m[0] + dx + 0.5, m[1], m[2] + dz + 0.5]).then(() => true, () => false)) continue;
-    await face(p, top);
-    if (await H.until(p, (d) => d.use()?.panel === 'village' && !d.use().personId, null, 2500)) { await p.page.keyboard.press('KeyQ'); await node(p, village).waitFor(); return; }
-  }
-  throw new Error('Marktblock nicht frei im Blick');
+/** Zum Festplatz gehen und beitragen (G21). Mit dem zweiten Beitrag beginnt die Szene, am Lichterabend mit dem Faden auf die große Laterne. */
+async function celebrate(id) {
+  const at = center(await anchorCell(A, 'lindhain', 'market'));
+  await H.both(pair, (p) => walk(p, at, { near: p === A ? 2 : 3 }));
+  for (const p of pair) await contribute(p, { walk });
+  if (id === 'winter') await lightLamp(B);
 }
 
 const KAPITEL = ['prolog', 'altwald', 'spiegelsee', 'kammgebirge', 'moor', 'finale', 'neben', 'feste', 'wiedersehen'];
@@ -718,8 +710,7 @@ async function oldWorlds() {
     await meet('weidenhang', 'path.start');
     helper('Uhr auf Tag 26, 12 Uhr gestellt (Sommertafel)');
     await clockTo(pair, host, 26, 12);
-    const at = center(await anchorCell(A, 'lindhain', 'market'));
-    await Promise.all([...pair.map((p, k) => walk(p, at, { near: 2 + k, arrival: 'fest.sommer' }).catch(() => {})), scene('fest.sommer', { timeout: 90000 })]);
+    await Promise.all([celebrate('sommer'), scene('fest.sommer', { timeout: 150000 })]);
     await H.both(pair, H.leave);
   });
   await guarded('Welt mitten in der Geschichte', async () => {

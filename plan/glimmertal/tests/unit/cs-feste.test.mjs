@@ -20,7 +20,7 @@ const YEAR = 56, scenes = allScenes(), byId = (id) => scenes.find((s) => s.id ==
 let n = 0;
 const act = (w, i, kind, payload = {}) => w.sim.submitAction({ actorId: w.ids[i], actionId: ++n + 2e6, kind, payload }).result;
 /** Derselbe Stand an einem anderen Tag, beide bleiben, wo sie sind. */
-function onDay(state, day, hour = 12) {
+function onDay(state, day, hour = day % 56 === 54 ? 19 : 12) {
   const next = clone(state);
   next.clock.tick = tickAt(day, hour); next.lastActions = {};
   for (const key of ['calendar', 'farmday', 'tradeday']) next.records[key] = { main: { day } };
@@ -44,6 +44,9 @@ test('vier Feste, vier Szenen: jede zu ihrer Jahreszeit, mit eigenem Bild und nu
     assert.equal(dueIn(state), id);
     for (const d of [day - 1, day + 1]) assert.equal(dueIn(onDay(state, d)), null, `${id} am Tag ${d}`);
     assert.equal(dueIn(onDay(state, day, 9)), null, `${id} vor der Festzeit`);
+    const still = clone(state);
+    delete still.records.villageFestival;
+    assert.equal(dueIn(still), null, `${id} vor dem gemeinsamen Moment (G21)`);
     const away = clone(state);
     for (const a of Object.values(away.actors)) a.pos = [a.pos[0] + 30, a.pos[1], a.pos[2]];
     assert.equal(dueIn(away), null, `${id} weit weg vom Platz`);
@@ -71,13 +74,14 @@ test('Nach der Szene läuft das Fest wie immer, im Jahr darauf spielt sie nicht 
     assert.deepEqual(after.blockEdits, before.blockEdits);
     for (const key of ['story', 'inventory', 'villageFestival', 'villageReputation']) assert.deepEqual(after.records[key], before.records[key], `${id}: ${key}`);
     assert.equal(w.scene.due(w.sim.readState(), w.village), null);
-    assert.equal(act(w, 1, 'village.festival').accepted, true, `${id}: mitfeiern`);
+    assert.equal(act(w, 1, 'village.festival').reason, 'not_needed', `${id}: schon mitgefeiert`);
     const done = clone(w.sim.readState());
     assert.deepEqual(done.records.story.folgejahr.done.filter((m) => m === FESTIVALS_AFTER[season].marker), [FESTIVALS_AFTER[season].marker]);
     const next = open(onDay(done, day + YEAR), { scenes });
-    assert.ok(villageFestival(tickAt(day + YEAR, 12), done.records)?.after, `${id}: Fest im zweiten Jahr`);
+    assert.ok(villageFestival(tickAt(day + YEAR, season === 'winter' ? 19 : 12), done.records)?.after, `${id}: Fest im zweiten Jahr`);
     assert.equal(next.scene.due(next.sim.readState(), next.village), null, `${id}: im zweiten Jahr`);
-    assert.equal(act(next, 0, 'village.festival').accepted, true, `${id}: mitfeiern im zweiten Jahr`);
+    for (const i of [0, 1]) assert.equal(act(next, i, 'village.festival').accepted, true, `${id}: mitfeiern im zweiten Jahr`);
+    assert.equal(next.scene.due(next.sim.readState(), next.village), null, `${id}: auch nach dem gemeinsamen Moment nicht`);
   }
 });
 
@@ -89,14 +93,23 @@ test('Übersprungen gilt wie gesehen, ein Fest ohne Besuch holt die Szene ein Ja
     for (const i of [0, 1]) act(w, i, 'scene.skip', { run, on: true });
     assert.equal(w.sim.readState().records.sceneSeen[id].how, 'uebersprungen');
     assert.equal(dueIn(onDay(w.sim.readState(), day + YEAR)), null);
-    assert.equal(dueIn(onDay(state, day + YEAR)), id);
+    // Im ersten Jahr kam nur eine: keine Szene. Ein Jahr später feiern beide
+    const later = onDay(state, day + YEAR), { thread } = later.records.ability;
+    later.records.villageFestival = {};
+    delete later.records.ability.thread;                   // ohne Faden kommt der Moment auch am Lichterabend mit dem zweiten Beitrag
+    const g = open(later, { scenes });
+    assert.ok(thread);
+    assert.equal(act(g, 0, 'village.festival').accepted, true);
+    assert.equal(g.scene.due(g.sim.readState(), g.village), null, `${id}: mit nur einem Beitrag`);
+    assert.equal(act(g, 1, 'village.festival').accepted, true);
+    assert.equal(g.scene.due(g.sim.readState(), g.village), id);
   }
 });
 
 test('Welt aus einer älteren Fassung: gefeierte Feste stehen als alt im Tagebuch, die übrigen spielen noch', () => {
   const w = open(sceneWorld(byId('fest.fruehling')), { scenes });
-  assert.equal(act(w, 0, 'village.festival').accepted, true);
   const old = clone(w.sim.readState());
+  old.records.villageFestival = Object.fromEntries(Object.entries(old.records.villageFestival).map(([id, { year, day }]) => [id, { year, day }]));      // Vermerk wie in 1.1, ohne by
   delete old.records.scene; delete old.records.sceneSeen; old.lastActions = {};
   const later = open(old, { scenes });
   act(later, 0, 'scene.sync');
@@ -104,7 +117,9 @@ test('Welt aus einer älteren Fassung: gefeierte Feste stehen als alt im Tagebuc
   assert.equal(seen['fest.fruehling'].how, 'alt');
   for (const id of ['fest.sommer', 'fest.herbst', 'fest.winter']) assert.equal(seen[id], undefined, id);
   assert.equal(later.scene.due(later.sim.readState(), later.village), null);
-  assert.equal(dueIn(onDay(later.sim.readState(), 26)), 'fest.sommer');
+  const summer = open(onDay(later.sim.readState(), 26), { scenes });
+  for (const i of [0, 1]) assert.equal(act(summer, i, 'village.festival').accepted, true);
+  assert.equal(summer.scene.due(summer.sim.readState(), summer.village), 'fest.sommer');
 });
 
 test('Alle Gäste des Festes sind im Bild, niemand steckt in Möbeln oder einer anderen Figur', () => {

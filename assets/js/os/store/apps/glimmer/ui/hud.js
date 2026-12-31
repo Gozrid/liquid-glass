@@ -247,7 +247,7 @@ export const ACTION_REASONS = Object.freeze({
   'hive.collect': Object.freeze({ not_ready: 'Die Bienen brauchen mehr blühende Blumen im Umkreis.', wait: TOMORROW.not_ready }),
   'village.talk': Object.freeze({ not_needed: 'Ihr habt heute schon geredet.' }),
   'village.quest.complete': Object.freeze({ not_ready: 'Nehmt den Auftrag zuerst an.' }),
-  'village.festival': Object.freeze({ not_ready: 'Gerade ist kein Fest.' }),
+  'village.festival': Object.freeze({ not_ready: 'Gerade ist kein Fest.', not_needed: 'Du hast schon etwas beigetragen.', invalid: 'Das passt nicht zu diesem Fest.', no_material: 'Davon hast du zu wenig dabei.' }),
   'gift.stone': Object.freeze({
     not_tillable: 'Der Steinruf wirkt nur auf Gras, Erde, Stein, Sand und Kies.',
     occupied: 'Über dem Block muss es frei sein.',

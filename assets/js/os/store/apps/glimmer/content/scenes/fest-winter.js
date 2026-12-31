@@ -1,4 +1,4 @@
-// fest-winter.js — Glimmertal: Lichterabend im Glimmer (S29), erster Besuch am Festtag im Winter nach dem Finale. Format: technik.md 17.2.
+// fest-winter.js — Glimmertal: Lichterabend im Glimmer (S29), erster gemeinsamer Moment auf dem Fest im Winter nach dem Finale (G21). Format: technik.md 17.2.
 //
 // Nacht und Schnee. Aus allen Gassen kommen Laternen auf den Platz. Die letzte in der Mitte zünden beide an, sie brennt für den Leuchtbaum.
 // Sockel, große Laterne und Lampions gibt es nur im Bild.
