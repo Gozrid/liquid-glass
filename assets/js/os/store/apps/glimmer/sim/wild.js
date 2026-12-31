@@ -26,12 +26,13 @@
 //     Kiste offen:{ none: true, verb: 'Leer', what: 'Geöffnete Schatzkiste' }
 //     Inschrift:  { kind: 'lore.read', payload: { pos }, verb: 'Lesen', what: Titel, lore: { id, title, text, read } }
 //   lootText(items, nameOf) → 'Kupferbarren ×2 · Erdbeersaat ×3'
-//   loreJournal(state)    → [{ id, order, title, text, by, tick }…]   gelesene Inschriften in Erzählreihenfolge
+//   loreJournal(state)    → [{ id, order, title, text, by, tick }…]   gelesene Inschriften in Erzählreihenfolge, die aus den Kapiteln
+//                                                 (LORE_BY_CHAPTER) mit by und tick null
 
 import { checkTarget, hasFields, isCell } from './building.js';
 import { inventoryOf, give, toBar, inventoryRecord } from './inventory.js';
 import { findLoot } from './finds.js';
-import { LORE, LOOT, loreDef } from '../content/lore.js';
+import { LORE, LOOT, chapterLore, loreDef } from '../content/lore.js';
 import { isWild, wildRuinAt } from '../world/terrain.js';
 
 export const CACHE_BLOCK = 'block.former_cache';
@@ -120,5 +121,5 @@ export const lootText = (items, nameOf = (id) => id) => items.map(([id, n]) => `
 
 export function loreJournal(state) {
   const read = state?.records?.lore ?? {};
-  return LORE.filter((d) => read[d.id]).map((d) => ({ ...loreText(d.id), by: read[d.id].by, tick: read[d.id].tick }));
+  return LORE.filter((d) => read[d.id] || chapterLore(d.id, state?.records)).map((d) => ({ ...loreText(d.id), by: read[d.id]?.by ?? null, tick: read[d.id]?.tick ?? null }));
 }

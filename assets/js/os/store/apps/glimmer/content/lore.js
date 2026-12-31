@@ -5,6 +5,9 @@
 //   LORE = [{ id, order, title, text }…]     Bruchstücke der Vorgeschichte in Erzählreihenfolge (order 1…n)
 //   LORE_TITLE_MAX = 32 · LORE_TEXT_MAX = 160
 //   loreDef(id) → Eintrag oder null
+//   LORE_BY_CHAPTER = { [loreId]: { chapter, step } }   Inschriften, die der Hauptweg erzählt (Korrektur G3): gelesen, sobald der Schritt in
+//                                          story[chapter].done steht, ohne Datensatz. Alle übrigen stehen auf Steinen (Korrektur W3)
+//   chapterLore(id, records) → { chapter, step } oder null   kennt diese Welt die Inschrift schon aus ihrem Kapitel?
 //   LOOT = [[[itemId, anzahl]…]…]          Beute einer Schatzkiste: ein Eintrag der Tabelle, nur vorhandene Gegenstände und Blöcke
 //   FIND_LOOT                              Beute des wandernden Funds (sim/finds.js), reihum nach seiner Nummer. Gleiche Form
 //
@@ -33,6 +36,18 @@ export const LORE = Object.freeze([
 
 const BY_ID = new Map(LORE.map((entry) => [entry.id, entry]));
 export const loreDef = (id) => BY_ID.get(id) || null;
+
+export const LORE_BY_CHAPTER = Object.freeze(Object.fromEntries([
+  ['inschrift.03', 'altwald', 'waechter'],
+  ['inschrift.07', 'spiegelsee', 'waechter'],
+  ['inschrift.08', 'kammgebirge', 'waechter'],
+  ['inschrift.10', 'daemmermoor', 'waechterin'],
+  ['inschrift.14', 'finale', 'inseln'],
+].map(([id, chapter, step]) => [id, Object.freeze({ chapter, step })])));
+export const chapterLore = (id, records) => {
+  const from = Object.hasOwn(LORE_BY_CHAPTER, id) ? LORE_BY_CHAPTER[id] : null;
+  return from && records?.story?.[from.chapter]?.done?.includes(from.step) ? from : null;
+};
 
 /** Beute je Schatzkiste: ein Eintrag, je Posten [Kennung, Anzahl]. Kennungen aus content/items.js oder der Blocktabelle. */
 export const LOOT = Object.freeze([
