@@ -1448,7 +1448,7 @@ Ein Schritt mit `agree: 'stations'` nennt zwei verschiedene Anker in `mark` und 
 
 Im Store verwendet Fassung 0.9 Protokoll 7 und Inhaltsstand 4. In der Standardwelt liegen die Gebiete bei `[-12,12,32]`, `[13,8,32]` und `[-36,12,16]`. Die ersten beiden schließen an den Südrand des gesamten Hofbauplans an. Beim Aufwerten eines bebauten Hofs platziert die Gastgeberin die drei Ortsboxen gemeinsam. Vorhandene Ortsboxen, Spieleränderungen einschließlich Luft und die Figuren sind belegt. `records.storyPlace[gebiet].origin` hält den gewählten Platz dauerhaft fest. Für eine zu kleine Welt bleibt die bisherige Inhaltsstufe erhalten. Die Ortsblöcke stammen aus dem Store-Paket und eigene Änderungen aus der Weltdatei.
 
-**Maße des Spiegelsees (Korrekturen W1, W4).** Die Ortsbox reicht seit 1.2 bis y 33 statt 27: In älteren Welten hing sonst in jeder fünften ein Hügel über dem See. `REGIONS[].low` ist derselbe Ort in den früheren Maßen. `regionPlacements` sucht den Platz weiter mit ihnen, jedes Gebiet liegt also in jeder Welt dort, wo es 1.1 hingelegt hätte. Erst danach bekommt der Ort seine volle Höhe. Liegt darüber ein anderer Ort oder die Weltdecke, bleibt er niedrig. Zwei Simse an den Längsseiten des Ruinenbeckens führen aus dem Wasser. Wer beim Update dort im Wasser stand, bekommt durch den Schritt `save/content-6/w1.js` Luft.
+**Maße des Spiegelsees (Korrekturen W1, W4).** Die Ortsbox reicht seit 1.2 bis y 33 statt 27: In älteren Welten hing sonst in jeder fünften ein Hügel über dem See. `REGIONS[].low` ist derselbe Ort in den früheren Maßen. `regionPlacements` sucht den Platz weiter mit ihnen, jedes Gebiet liegt also in jeder Welt dort, wo es 1.1 hingelegt hätte. Erst danach bekommt der Ort seine volle Höhe. Liegt darüber ein anderer Ort oder die Weltdecke, bleibt er niedrig. Zwei Simse an den Längsseiten des Ruinenbeckens führen aus dem Wasser. Stand beim Update jemand dort im Wasser, macht der Schritt `save/content-6/w1.js` die Zellen der Figur und die Simszellen darüber wieder frei: `block.water` bis zum Spiegel (Ortszeile 5), darüber Luft. Luft allein genügt nicht, weil neben den Hausruinen kein Wasser nachliefe. So schwimmt sie aus jeder der 120 Standzellen hinaus.
 
 Im Tagebuch wählt jede Figur ihre Gabe. Setzen und Abbauen lösen die beiden Werkzeugrichtungen aus. Die Gastgeberin prüft Freischaltung, Ziel, Höhe und Reichweite und bestätigt jeden Eingriff als einzelne Revision.
 
@@ -1979,7 +1979,7 @@ export default Object.freeze({
 - Verboten, und die ganze Umstellung bricht ab (`WorldError` `content.6.<id>`, `bad_step`): eine Zelle mit eigener Änderung der Welt überschreiben, eine Zelle oder einen Datensatz zweimal schreiben, `world.info`, `actors`, `clock` oder `lastActions` schreiben (`reserved`), Werte, die JSON nicht unverändert übersteht (`NaN`, `undefined`, `Date` …), leere oder verbotene Namen, `run` als `async`, unbekannte Blöcke, Zellen außerhalb der Welt.
 - Keine Uhr, kein Zufall, nichts Gerätespezifisches.
 - `blockEdits` enthält auch, was das Spiel selbst gesetzt hat (Tore, Krone, Wasserläufe). Ein Schritt kann das nicht von Bauten der Spielerinnen unterscheiden und lässt beides stehen.
-- Die Baupläne der Orte (`places`) und die Figuren ändert ein Schritt nicht. Steht eine Figur im Weg (`ctx.figures`), bekommt ihre Zelle Luft.
+- Die Baupläne der Orte (`places`) und die Figuren ändert ein Schritt nicht. Steht eine Figur im Weg (`ctx.figures`), bekommt ihre Zelle Luft, unter einem Wasserspiegel Wasser (`w1.js`).
 
 `world.info.patched` ist die sortierte Liste der erledigten Kennungen. Neue Welten beginnen mit Stand 6 ohne `patched`: Sie haben alles schon aus dem Code, dort läuft kein Schritt. Ausnahme: Testwelten des Baumeisters ohne Platz für alle Gebiete beginnen auf einem niedrigeren Stand, dort laufen die Schritte. Was eine Umstellung nicht braucht, ist kein Schritt: Regeln, die einen alten Datensatz weiter verstehen, sind einfacher und gehen vor.
 
@@ -2009,7 +2009,7 @@ Einzelheiten stehen in [korrekturen.md](korrekturen.md) am jeweiligen Eintrag un
 
 | Einträge | Worauf achten |
 | --- | --- |
-| P2, G17 | Figuren in der neuen festen Zelle des Herzblocks (62, 54, −54). Für die Simse am Spiegelsee ist es mit `w1.js` gelöst |
+| P2, G17 | Figuren in der neuen festen Zelle des Herzblocks (62, 54, −54). Für die Simse am Spiegelsee löst es `w1.js` mit Wasser bis zum Spiegel und Luft darüber |
 | G15, G4 | neue Anker in gespeicherten Orten: `fallbackAnchors` greift dort nicht |
 | W2, G10 | dieselben `encounter`-Daten. Gelöst in k27: Ein Stand aus 1.1 mit `hits` oder zwei gleichen falschen Stimmen läuft ohne Umstellungsschritt weiter (16.8) |
 | G4, G5, G6 | dieselbe Kapitelfolge und `nextRecord` |
