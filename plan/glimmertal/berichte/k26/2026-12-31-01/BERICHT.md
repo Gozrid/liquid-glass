@@ -15,6 +15,8 @@ Geprüft: Zweig `glimmer/k26`, abgezweigt von `glimmer/k21` (9f2299b6). Aufruf u
 | `3i-dorf` · `3i-fest` · `6p` · `6fin` | 9 / 0 · 9 / 0 · 4 / 0 · 3 / 0 |
 | `cs-abnahme --weg kampf` | Prolog bis Moor ohne Fehler, dann Zeitgrenze · Finale grün · Nebengeschichten und Feste 116 / 0 |
 
+Danach das Ziel mit k20, k21 und k23 hineingemergt (a51dc51e) und dort wiederholt: reine Prüfungen 1106 / 0, `pruefen.mjs alle` in Ordnung, `k26` 11 / 0, `k23` 38 / 0, `3i-fest` 9 / 0, `3i-dorf` 9 / 0. Mit k20 und k21, noch ohne k23: `szene` für `neben.hedda`, `fest.winter` und die drei Finaleszenen 89 / 0. Alle übrigen Zahlen der Tabelle stammen vom Stand vor dem Mergen.
+
 Zuerst rot, dann geklärt:
 
 - `szene` für `fest.fruehling` und `fest.sommer`: einmal Abbruch durch „Bitte hochkant“, einmal Zeitüberschreitung bei hoher Rechnerlast (313 s statt 53 s). In Ruhe wiederholt: 36 / 0.
