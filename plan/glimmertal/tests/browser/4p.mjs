@@ -71,7 +71,7 @@ async function finishProlog(host, guest, source) {
   await go(host, [-16.5, -31.5], [-.5, -31.5]);
   await agree('ankunft', 'step', 'glimmerfaden');
   // Am Abend (G6): Es ist schon nach 18 Uhr, also gleich zurück auf den Hofweg
-  await Promise.all(profiles.map((profile, i) => walk(profile, [-.5, 20, -4.5], { near: .5 + i })));
+  await Promise.all(profiles.map((profile) => walk(profile, [-.5, 20, -4.5], { near: .3 })));
   await agree('glimmerfaden', 'step', 'frei');
   assert.ok(await dbg(guest, (d) => d.sim.readState().records.ability.thread));
 
