@@ -1,9 +1,10 @@
 // k27 · Wächterkampf in Runden (W2) und Wächter antworten im Rätsel (G10), in echten Welten mit echter Bewegung.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { mod } from '../lib.mjs';
 import { playedWorld, open } from '../szenen/welt.mjs';
-import { battle, until } from '../waechter.mjs';
+import { battle, moveOf, places, until } from '../waechter.mjs';
 
 const load = (file) => import(mod(`glimmer/${file}`));
 const { createSimulation, baseRules } = await load('sim/actions.js');
@@ -13,7 +14,9 @@ const { combatRules, createCreatureSystem, creatureConfig, isDown, mutOf } = awa
 const { reviveRules } = await load('sim/thread.js');
 const { daySystem } = await load('sim/clock.js');
 const { GUARDIANS, WEAPONS, COMBAT } = await load('content/creatures.js');
-const { STORY_CHAPTERS, WORLD } = await load('content/catalog.js');
+const { STORY_CHAPTERS, WORLD, blockTable } = await load('content/catalog.js');
+const { decodeWorld } = await load('save/codec.js');
+const { validatePlace } = await load('place-format.js');
 const physics = await load('world/collision.js');
 const { stepActor } = await load('sim/movement.js');
 
@@ -24,8 +27,8 @@ const clone = (v) => JSON.parse(JSON.stringify(v));
 
 const worlds = new Map();      // je Stand eine Welt: gleiche Kennungen in jedem Durchgang
 /** Partie am Wächter eines Kapitels: Gastgeberin mit den Systemen aus play.js, Gast spielt jedes Delta nach. */
-function arena(chapterId, { peaceful = false, change = () => {}, far = false } = {}) {
-  const key = `${chapterId}/${peaceful}`, cp = clone(worlds.get(key) ?? worlds.set(key, playedWorld(chapterId, beforeGuard(chapterId), { peaceful })).get(key));
+function arena(chapterId, { peaceful = false, change = () => {}, far = false, from = null } = {}) {
+  const key = `${chapterId}/${peaceful}`, cp = clone(from ?? worlds.get(key) ?? worlds.set(key, playedWorld(chapterId, beforeGuard(chapterId), { peaceful })).get(key));
   cp.lastActions = {};
   change(cp);
   const step = guardStep(chapterId);
@@ -49,7 +52,7 @@ function arena(chapterId, { peaceful = false, change = () => {}, far = false } =
     act(i, kind, payload) { const out = host.submitAction({ actorId: ids[i], actionId: ++n, kind, payload }); if (out.delta) { assert.equal(guest.applyDelta(clone(out.delta)).applied, true); deltas.push(out.delta); } return out.result; },
     ok(...a) { const r = run.act(...a); assert.equal(r.reason ?? null, null, JSON.stringify(a.slice(0, 3))); return r; },
     put: (out) => run.ok(0, 'pruefung.setzen', { flush: true, ...out }),
-    tick(inputs = {}, count = 1) { for (let k = 0; k < count; k++) { const out = host.step(0.05, inputs); for (const { delta: d } of out.deltas) { deltas.push(d); assert.equal(guest.applyDelta(clone(d)).applied, true, JSON.stringify(d.cause)); } } },
+    tick(inputs = {}, count = 1) { for (let k = 0; k < count; k++) { const out = host.step(0.05, inputs); run.live = out.actors; for (const { delta: d } of out.deltas) { deltas.push(d); assert.equal(guest.applyDelta(clone(d)).applied, true, JSON.stringify(d.cause)); } } },
     same() { const d = host.flush(); if (d) guest.applyDelta(clone(d)); assert.deepEqual(clone(guest.readState()), clone(host.readState())); },
     reload() { host.flush(); boot(clone(host.readState())); },
     mark: null,
@@ -402,4 +405,49 @@ test('G10 · laufende Rätsel aus 1.1: Stimmen für dieselbe falsche Antwort ble
   run.choose(1, 'verbinden');
   assert.deepEqual(run.e().calm, { n: 0 });
   assert.equal(storyTargetAt({ eye: run.pos(0), dir: [0, 0, -1], view: run.view(), actorId: run.ids[0] }), null);
+});
+
+test('W2: Der Plan der Browsertore (moveOf) besiegt jeden der fünf mit der Hand, niemand fällt', () => {
+  for (const id of FIGHTS) {
+    const run = arena(id), [mx, y, mz] = run.mark, w = run.world(), { list } = blockTable(), solid = (x, h, z) => !!list[w.getIndex(x, h, z)]?.solid, cells = new Set();
+    for (let x = mx - 12; x <= mx + 12; x++) for (let z = mz - 12; z <= mz + 12; z++) if (solid(x, y - 1, z) && !solid(x, y, z) && !solid(x, y + 1, z)) cells.add([x, z].join());
+    const homes = places(cells, run.mark), low = [9, 9], swing = [-99, -99];
+    let n = 0;
+    run.tick();
+    for (;;) {
+      const s = run.state(), { tick } = s.clock, rec = s.records.story[id];                // ein Abzug je Schritt, readState kopiert die ganze Welt
+      if (rec.step !== run.step.id) break;
+      assert.ok(n++ < 5000, `${id}: ${JSON.stringify([rec.encounter, run.live, homes])}`);
+      const [g] = E.guardianProps(STORY_CHAPTERS, s.records, run.anchor), inputs = {};
+      for (const [i, who] of run.ids.entries()) {
+        const me = run.live[who].pos, next = moveOf({ me, actorId: who, g, cells, home: homes[i] }), to = next.go ?? g.pos;
+        inputs[who] = { yaw: Math.atan2(-(to[0] - me[0]), -(to[2] - me[2])), forward: next.go ? 1 : 0, right: 0 };
+        if (next.strike && !next.go && tick - swing[i] > 16) { swing[i] = tick; run.strike(i); }
+        low[i] = Math.min(low[i], mutOf(s.records.fight?.[who], tick));
+      }
+      run.tick(inputs);
+    }
+    assert.ok(low.every((v) => v >= 3), `${id}: Mut ${low}`);
+  }
+});
+
+test('W2 und G10 · Welt aus 1.1 mitten im Kampf: der Treffer zählt als eine Runde, beide Wege führen weiter', () => {
+  const file = readFileSync(new URL('../fixtures/saves/tal-mitte-1.1.glimmertal.world', import.meta.url), 'utf8'), from = decodeWorld(file, { blocks: blockTable(), validatePlace });
+  const before = clone(from.records.story.spiegelsee);
+  assert.equal(before.step, 'waechter');
+  assert.equal(before.encounter.hits, 1);
+  const run = arena('spiegelsee', { from });
+  assert.deepEqual(run.rec(), before, 'Laden allein ändert nichts');
+  assert.match(run.view().text, /Flut/);
+  battle({ chapterId: 'spiegelsee', state: run.state, tick: () => run.tick(), warn: (e) => dodge(run, e.zones), rounds: 2, strike: (who) => { const i = run.ids.indexOf(who); stepUp(run, i); run.strike(i); } });
+  assert.equal(run.e().hits, 2, 'eine Runde nach dem alten Treffer');
+  run.reload();
+  battle({ chapterId: 'spiegelsee', state: run.state, tick: () => run.tick(), warn: (e) => dodge(run, e.zones), strike: (who) => { const i = run.ids.indexOf(who); stepUp(run, i); run.strike(i); } });
+  assert.equal(run.rec().step, 'gabe');
+  // Friedlich, mit zwei gleichen falschen Stimmen aus 1.1
+  const calm = arena('spiegelsee', { from, change: (s) => { s.records.storySettings = { main: { peaceful: true } }; s.records.story.spiegelsee.votes = { riddle: Object.fromEntries(Object.keys(s.actors).map((a) => [a, 'wasser-stauen'])) }; } });
+  assert.match(calm.view().text, /macht es zornig/);
+  for (const i of [0, 1]) calm.choose(i, 'wasser-ableiten');
+  calm.at(0, 0, -1.6); calm.at(1, 0, 1.6);
+  until(() => calm.tick(), () => calm.rec().step === 'gabe', 300, 'Handlung');
 });
