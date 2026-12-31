@@ -40,9 +40,17 @@ let B = await openProfile('1i-licht-b', { fresh: true, tag: 'B: ' });
 const keep = (p) => { logs.push(...p.logs); p.logs.length = 0; };
 const shot = (p, name) => p.page.locator(WIN).screenshot({ path: path.join(run.dir, name), type: 'jpeg', quality: 78 }).catch(() => {});
 const mode = (p) => dbg(p, (d) => d.stage.camera.mode);
+/** Die Morgenkarte bleibt stehen und nimmt jede Taste an sich (B7): mit ihrem Knopf schließen. */
+async function closeMorning(p, wait = 0) {
+  const done = p.page.locator(`${WIN} .glim-sum [data-act="close"]`);
+  if (wait) await done.waitFor({ timeout: wait }).catch(() => {});
+  if (await done.count()) await done.click();
+}
 /** Kameraart über die Taste V umschalten, bis `want` gilt, dann die Überblendung (0,3 s) abwarten. */
 async function camera(p, want) {
-  for (let i = 0; i < 2 && (await mode(p)) !== want; i++) await p.page.keyboard.press('KeyV');
+  await closeMorning(p);
+  if (await mode(p) !== want) await p.page.keyboard.press('KeyV');
+  if (await mode(p) !== want) throw new Error(`Kameraart ${want} kommt mit der Taste V nicht`);
   await sleep(450);
   await frames(p, 4);
   return mode(p);
@@ -70,9 +78,11 @@ async function look(p, points, opt = {}) {
 }
 /** Uhr der Gastgeberin vorstellen und warten, bis die Partie die neue Zeit zeigt. */
 async function clockTo(tick) {
+  const before = await dayNow();
   await dbg(A, (d, k) => d.setClock(k), tick);
   const want = timeOf(tick);
   await until(A, (d, w) => { const x = d.time(); return x.day === w.day && Math.abs(x.minute - w.minute) <= 2; }, want, 5000);
+  if (want.day > before) await closeMorning(A, 1500);
   await frames(A, 4);
   return dbg(A, (d) => d.time());
 }

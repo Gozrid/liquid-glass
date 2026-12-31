@@ -4,6 +4,7 @@
 // je drei Holzplanken. Der Stoff flickt die vier Risse der Hülle, die Planken schließen die drei Lücken im Korb.
 // Fahrt: travel nennt beide Enden. Ab dem Abschluss von aufstieg fahren beide mit story.travel beliebig oft hin und zurück.
 import { BALLOON_REPAIR, BASKET, CROWN_LEAVES, STORM_WALL_A, STORM_WALL_B } from '../places/himmelsinseln.js';
+import { visit } from './besuch.js';
 
 const mark = (anchorId) => ({ placeId: 'himmelsinseln', anchorId });
 
@@ -30,6 +31,8 @@ export default freeze({
     },
   },
   steps: [
+    visit('auftakt', 'hedda', 'Heddas Überraschung',
+      'Hedda will euch etwas auf der Wiese hinter dem Hof zeigen. Sprecht sie in Lindhain an.', 'start'),
     {
       id: 'start',
       title: 'Der Ballon hinter dem Hof',

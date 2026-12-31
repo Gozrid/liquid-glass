@@ -128,13 +128,15 @@ test('Abwesenheit, Reichweite, ungültige Ortsdaten und verwaltete Dorfzeit', ()
 
 test('Gemeinsamer Ruf schaltet nur das richtige Sortiment frei und beide Profile sehen dieselben Angebote', () => {
   const coins = 500;
-  const locked = fixture(checkpoint({ purse: purse(coins), villageReputation: { anselm: { value: 9 }, rosweth: { value: '4' } } }));
-  assert.equal(locked.submit('a', 'shop.buy', payload('rosweth', mint)).reason, 'locked');
-  const f = fixture(checkpoint({ purse: purse(coins), villageReputation: { rosweth: { value: 4 } } }));
+  // Minze steht seit H5 ab Ruf 0 im Laden, hier zählt das erste Frühlingsangebot mit Ruf
+  const { itemId: earned, requiredReputation: need } = SHOPS.rosweth.buy.find((o) => o.requiredReputation > 0 && offerOpen(o, {}, dayOf(tick)));
+  const locked = fixture(checkpoint({ purse: purse(coins), villageReputation: { anselm: { value: 9 }, rosweth: { value: String(need) } } }));
+  assert.equal(locked.submit('a', 'shop.buy', payload('rosweth', earned)).reason, 'locked');
+  const f = fixture(checkpoint({ purse: purse(coins), villageReputation: { rosweth: { value: need } } }));
   assert.deepEqual(f.view('rosweth', 'a'), f.view('rosweth', 'b'));
-  assert.equal(f.view('rosweth').buy.find((offer) => offer.itemId === mint).locked, false);
-  assert.equal(f.submit('b', 'shop.buy', payload('rosweth', mint)).accepted, true);
-  assert.equal(f.sim.readState().records.purse.main.coins, coins - itemDef(mint).buy);
+  assert.equal(f.view('rosweth').buy.find((offer) => offer.itemId === earned).locked, false);
+  assert.equal(f.submit('b', 'shop.buy', payload('rosweth', earned)).accepted, true);
+  assert.equal(f.sim.readState().records.purse.main.coins, coins - itemDef(earned).buy);
 });
 
 test('Handel prüft Stückzahl, Angebot und eigenen Bestand serverseitig', () => {

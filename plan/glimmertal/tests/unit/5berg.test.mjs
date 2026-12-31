@@ -133,7 +133,7 @@ function start(peaceful) {
   assert.equal(sim.readState().records.ability.steinruf, undefined);
   const reward = vote(1, 'gabe', 'step');
   assert.equal(reward.result.accepted, true);
-  assert.equal(step(), 'frei');
+  assert.equal(step(), 'heimkehr');   // weiter in Branniks Schmiede: k28.test.mjs
   assert.equal(vote(1, 'gabe', 'step').result.reason, 'locked');
   return sim.readState().records.ability.steinruf;
 }

@@ -29,6 +29,12 @@
 // Fassung 2, Ergänzungen der Phase 6 (technik.md 15.1, 15.2):
 //   Bedingung { op: 'bothAtMark', radius }   beide Figuren stehen an der Marke: Fußpunkt waagrecht höchstens radius (0 < r ≤ 8)
 //                                            von der Mitte der Markenzelle, Fußhöhe in [y, y + 0,75). Braucht mark.
+//   Bedingung { op: 'did', kind, personId? } (Korrekturen G4)   erfüllt von der Aktion kind, die gerade angenommen wurde, mit personId nur
+//                                            bei dieser Person. Sie zählt für höchstens einen Schritt eines Kapitels und verträgt kein agree.
+//                                            mark ist hier nur Wegweiser: Fehlt der Anker in der Welt, rückt der Schritt trotzdem vor.
+//   Kapitelwechsel (G4)                      Erreicht ein Kapitel seinen letzten Schritt, beginnt das Kapitel, das es voraussetzt, bei seinem
+//                                            ersten Schritt, solange dort nichts geschehen ist. So bekommen auch Welten, die es noch mit
+//                                            einem älteren Anfang vermerkt haben, den neuen Auftakt. Laufende Kapitel bleiben, wo sie sind.
 //   Folge { op: 'spend', itemId, count }     nimmt count Stück aus den Beständen beider Figuren (nach Figuren-ID sortiert,
 //                                            zuerst die erste), zu wenig zusammen: no_material
 //   Folge { op: 'swap', blockId, to, offsets }   ersetzt an Marke + Versatz blockId durch to (Luft erlaubt), andere Blöcke
@@ -56,6 +62,8 @@
 //     um die Markenzelle (1 Block nach jeder Seite, 2 hoch). limit setzt die Partie auf höchstens einen Block hinter der ersten Wand.
 //     { kind: 'story.agree', payload, verb, what, pos } · friedlicher Wächter { panel: 'chapter', verb: 'Entscheiden', what, pos } ·
 //     selbst schon zugestimmt { none: true, verb: '', what, pos } · kämpferischer Wächter, Handlung nach dem Rätsel, Schritt ohne Zustimmung: null
+//   handsTo(step, personId, goal, { records, actors }) → Boolean   Der Schritt gibt dieser Person etwas (Marke an ihrem Arbeitsplatz), es ist
+//     dabei, und goal (storyTargetAt) liegt im Blick: Dann geht das Geben dem Ansprechen vor (Korrekturen G4).
 //   bridgeBlockers(step, mark, actors, { BODY, solid }) → [actorId…]   Figuren, die in einer noch offenen Zelle der Folge bridge stehen: Dort passt
 //     kein Brett hinein (Korrekturen G24). solid(pos) sagt, ob die Zelle schon gefüllt ist.
 //   storyReady(view, actorId) → 'none' | 'me' | 'other' | null   wer beim laufenden Schritt schon zugestimmt hat
@@ -85,7 +93,7 @@ import { countOf, inventoryOf, inventoryRecord, take } from './inventory.js';
 import { answered, checkEncounter, encounterText, encounterView, strikeRule, switched } from './encounters.js';
 
 export const STORY_OPS = Object.freeze(['threadOn', 'hasItem', 'count']);
-const STORY_OPS_V2 = [...STORY_OPS, 'questDone', 'threadAtMark', 'bothAtMark'];
+const STORY_OPS_V2 = [...STORY_OPS, 'questDone', 'threadAtMark', 'bothAtMark', 'did'];
 /** Freischaltungen, die eine Weltvorlage nennen darf (technik.md 10.2). Nur anhängen. */
 export const ABILITIES = Object.freeze(['thread', 'farm', 'formstab', 'wasserform', 'steinruf', 'lichtsaat', 'freiform']);
 /** Größter Abstand der anderen Figur vom Fußpunkt der handelnden bei story.travel. */
@@ -168,6 +176,10 @@ function checkCond(when, field, blocks, extended) {
   } else if (when.op === 'questDone') {
     onlyFields(when, ['op', 'personId'], field);
     if (!isId(when.personId)) fail(`${field}.personId`, 'bad_cond', 'ungültige Personen-ID');
+  } else if (when.op === 'did') {
+    onlyFields(when, ['op', 'kind', 'personId'], field);
+    if (typeof when.kind !== 'string' || !/^[a-z]+(\.[a-z]+)+$/.test(when.kind)) fail(`${field}.kind`, 'bad_cond', 'kind muss eine Aktionsart sein, etwa village.talk');
+    if (when.personId !== undefined && !isId(when.personId)) fail(`${field}.personId`, 'bad_cond', 'ungültige Personen-ID');
   } else {
     onlyFields(when, ['op', 'collection', 'has', 'min'], field);
     if (typeof when.collection !== 'string' || !COLLECTION.test(when.collection) || SIM_ONLY.includes(when.collection)) {
@@ -267,6 +279,7 @@ function checkAgreement(step, field, blocks, anchors) {
   if (step.agree !== undefined && (!AGREEMENTS.includes(step.agree) || !step.mark || step.next === null)) {
     fail(`${field}.agree`, 'bad_agreement', 'eine Zustimmung braucht Art, Weiterführung und Zielanker');
   }
+  if (step.agree && step.when?.op === 'did') fail(`${field}.agree`, 'bad_agreement', 'did rückt von selbst vor und verträgt keine Zustimmung');
   if (step.use !== undefined) {
     const label = (value, at, more = []) => {
       if (!isObj(value)) fail(at, 'bad_use', 'use muss { verb, what } sein');
@@ -582,6 +595,23 @@ function available(ctx, ids, pos, purpose, actorId) {
   return null;
 }
 
+/** Hat die angenommene Aktion getan, was die Bedingung did verlangt? */
+const didIt = (when, action) => action?.kind === when.kind && (when.personId === undefined || action.payload?.personId === when.personId);
+
+/** Kapitel, die nach diesem Stand beginnen: ihr unberührter Datensatz springt auf den ersten Schritt (Kopfkommentar, Kapitelwechsel). */
+function openNext(chapters, before, changes, byId) {
+  const out = [];
+  for (const { id, value } of changes) {
+    if (value.step !== byId.get(id)?.steps.at(-1).id || before.story?.[id]?.step === value.step) continue;
+    for (const chapter of chapters) {
+      const rec = chapter.requires === id && before.story?.[chapter.id];
+      const first = chapter.steps[0].id;
+      if (rec && rec.step !== first && !rec.done?.length && !rec.votes && !rec.stone && !rec.encounter) out.push(storyRecord(chapter, { step: first, done: [] }));
+    }
+  }
+  return out;
+}
+
 function nextRecord(rec, step) {
   const result = { step: step.next, done: [...new Set([...(rec.done ?? []), step.id])] };
   if (isCell(rec.stone)) result.stone = rec.stone;
@@ -785,7 +815,7 @@ export function withStory(rules, chapters, { anchor = () => null } = {}) {
     return out.reject ? out : { ...out, records: [...out.records, ...result.records] };
   }
 
-  function advance(ctx, out) {
+  function advance(ctx, out, action) {
     if (!modern.length || out.reject || !wellFormed(out)) return out;
     const view = viewAfter(ctx, out);
     const changes = [];
@@ -794,14 +824,20 @@ export function withStory(rules, chapters, { anchor = () => null } = {}) {
       const { rec, step } = readStep(chapter, view.records);
       let next = step;
       let value = rec;
+      let used = false;                                  // eine Tat zählt für einen Schritt
       for (let count = 0; count < chapter.steps.length && inProgress(chapter, next) && !next.agree && next.when; count++) {
         const mark = markOf(anchor, next, value);
-        if ((next.mark && !isCell(mark)) || !holds(next.when, view, mark)) break;
+        if (next.when.op === 'did') {
+          if (used || !didIt(next.when, action)) break;
+          used = true;
+        } else if ((next.mark && !isCell(mark)) || !holds(next.when, view, mark)) break;
         value = nextRecord(value, next);
         next = chapter.steps.find((s) => s.id === value.step);
       }
       if (value !== rec) changes.push(storyRecord(chapter, value));
     }
+    const told = [...(out.records ?? []).filter((r) => r.collection === 'story' && r.value && !changes.some((c) => c.id === r.id)), ...changes];
+    changes.push(...openNext(modern, ctx.state?.records ?? {}, told, byId));
     if (!changes.length) return out;
     const changedIds = new Set(changes.map((record) => record.id));
     const records = (out.records ?? []).filter((r) => r.collection !== 'story' || !changedIds.has(r.id));
@@ -854,7 +890,7 @@ export function withStory(rules, chapters, { anchor = () => null } = {}) {
 
   return Object.freeze(Object.fromEntries(
     Object.entries({ ...legacy, 'story.agree': agree, 'story.strike': attack, 'story.peaceful': setPeaceful, 'story.travel': travel }).map(([kind, rule]) => [
-      kind, typeof rule === 'function' ? (ctx, action) => advance(ctx, rule(ctx, action) ?? {}) : rule,
+      kind, typeof rule === 'function' ? (ctx, action) => advance(ctx, rule(ctx, action) ?? {}, action) : rule,
     ]),
   ));
 }
@@ -914,6 +950,11 @@ export function storyTargetAt({ eye, dir, limit = 5, view, actorId = null } = {}
   const { verb, what } = hit.key === 'partnerMark' ? base.partner ?? base : base;
   if (stations ? own === hit.key : own === true) return { none: true, verb: '', what, pos };
   return { kind: 'story.agree', payload: { chapterId: view.chapterId, stepId: view.id, purpose, ...(stations ? { station: hit.key } : {}) }, verb, what, pos };
+}
+
+/** Übergabe an eine Person. Siehe Kopfkommentar. */
+export function handsTo(step, personId, goal, { records, actors }) {
+  return goal?.kind === 'story.agree' && step?.when?.op === 'hasItem' && step.mark?.anchorId === `work.${personId}` && holds(step.when, { records, actors });
 }
 
 /** Wer beim Flicken im Weg steht. Siehe Kopfkommentar. */

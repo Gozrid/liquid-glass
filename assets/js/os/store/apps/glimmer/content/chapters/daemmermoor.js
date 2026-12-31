@@ -1,5 +1,6 @@
 // Nebel über dem Moor: zwei Moorlichter führen die verlorene Wächterin heim.
 import { DAEMMERMOOR_GATE_OFFSETS } from '../places/daemmermoor.js';
+import { visit } from './besuch.js';
 
 const mark = (anchorId) => ({ placeId: 'daemmermoor', anchorId });
 function freeze(value) {
@@ -17,6 +18,8 @@ export default freeze({
   requires: 'kammgebirge',
   world: { name: 'Nebel über dem Moor', seed: 20261203, places: [], startItems: {}, abilities: [] },
   steps: [
+    visit('auftakt', 'mira', 'Ein Name in den Steinen',
+      'Mira hat in den alten Steinen einen Namen gefunden. Fragt sie in Lindhain.', 'start'),
     {
       id: 'start',
       title: 'Rufe im Nebel',
@@ -60,8 +63,10 @@ export default freeze({
       use: { verb: 'Annehmen', what: 'Lichtsaat' },
       when: null,
       then: [{ op: 'grant', abilityId: 'lichtsaat' }],
-      next: 'frei',
+      next: 'heimkehr',
     },
+    visit('heimkehr', 'mira', 'Ein Satz für Mira',
+      'Erzählt Mira in Lindhain, was aus der Wächterin geworden ist.', 'frei'),
     {
       id: 'frei',
       title: 'Licht über dem Torf',

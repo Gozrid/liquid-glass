@@ -137,6 +137,15 @@ python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k11.m
 
 Spielt die sechs Hinweise mit Tastatur und mit Touch durch, lädt neu, öffnet die Seite „Steuerung“ und liest den Schritt im Altwald. Dazu der Figuren-Editor beim ersten Betreten, auch nach der Ankunftsszene, die Morgenkarte mit gehaltenem W und bei offenem Menü und der Abspann nach einer Szene. Alle anderen Tore setzen `glimmer.hilfe` auf `off` (`lib.mjs`). Wer Hinweise und Editor sehen will, öffnet den Kontext mit `hints: true`.
 
+## Dorf, Auftakt und Heimkehr (Korrekturen G8, G4, G11, G19)
+
+```sh
+node --test plan/glimmertal/tests/unit/k28.test.mjs                                                            # ohne Browser, rund 20 Sekunden
+python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k28.mjs [ole] [brannik] [fest] [jahr]   # Computer und Tablet
+```
+
+Wer in einem Browsertor durch ein Kapitel geht, löst Auftakt und Heimkehr mit `visit(pair, kapitel, schritt)` aus `browser/dorf-hilfen.mjs`. Für reine Prüfungen spielt `partie()` aus `fixtures/geschichte.mjs` die ganze Geschichte mit den echten Regeln, `atStep(kapitel, schritt)` liefert den Stand mittendrin.
+
 ## Ton nach Unterbrechungen (D1)
 
 ```sh

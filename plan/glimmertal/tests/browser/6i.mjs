@@ -26,6 +26,7 @@ import { openSaved, panel, records } from './2i-hof-hilfen.mjs';
 import { agreeHere, aimCell, approach, chooseGift, closeJournal, command, confirmed, creditsSeen, journal, journalAction, lookAt, node, openJournal,
   statusText, stride, useAt, wait, watchCredits } from './6i-hilfen.mjs';
 import { calmDown, fight as winFight } from './waechter-hilfen.mjs';
+import { visit } from './dorf-hilfen.mjs';
 
 await assertServer();
 const { VERSIONS } = await import(mod('glimmer/versions.js'));
@@ -187,6 +188,8 @@ async function finale(pair, mode) {
   } else {
     for (const p of pair) assert.equal((await records(p)).storySettings?.main?.peaceful, true, 'Friedlich an');
   }
+  // auftakt: Hedda schickt beide zum Ballon (Korrekturen G4)
+  await visit(pair, 'finale', 'auftakt');
   // start: Story-Stein neben dem Ballon
   const stone = await anchorCell(a, 'himmelsinseln', 'story-stein');
   await Promise.all([stride(a, center(stone), { near: 1, log: metrics.walked }), stride(b, center(stone), { near: 1.6, log: metrics.walked })]);
@@ -632,7 +635,7 @@ try {
   for (const p of [a, b]) {
     assert.ok(await wait(p, (d) => d.records().story?.folgejahr?.done?.includes('fest.spring')), 'fest.spring vermerkt');
     const r = await records(p);
-    assert.deepEqual(r.villageFestival.blossom, { year: 1, day: 12 });
+    assert.deepEqual(r.villageFestival.blossom, { year: 1, day: 12, first: 1 });
   }
   const gain = (after, before) => Object.fromEntries(Object.keys(after).filter((k) => after[k] !== (before[k] ?? 0)).map((k) => [k, after[k] - (before[k] ?? 0)]));
   const gifts = [];

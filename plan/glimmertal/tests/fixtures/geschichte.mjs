@@ -1,0 +1,120 @@
+// geschichte.mjs — echte Geschichtswelt für reine Prüfungen: Generator 2, alle Orte, dieselben Regeln wie play.js, zwei Figuren, ohne Browser.
+//
+// partie({ records?, items?, state? }) → g          records und items kommen zur neuen Welt dazu; state lädt einen fertigen Stand
+//   g.ids · g.st() · g.view(id?) · g.anchor(ort, marke) · g.world() · g.village()
+//   g.act(id, art, daten) → 'ok' oder Ablehnung     g.edit(state => …)  Stand ändern und neu laden     g.tick(schritt)
+//   g.stand({ [id]: Zelle })                        g.give(id, sache, zahl)
+//   g.beside(personId)                              beide neben eine Person stellen
+//   g.talk(id, personId) → 'ok' oder Ablehnung      g.said(id) → zuletzt gehörter Satz (Rohtext)
+//   g.solve() → [Ergebnis…]                         den offenen Schritt für beide lösen: Gespräch, Faden, Begegnung, Zustimmung
+//   g.until(kapitel, schritt)                       lösen bis zu diesem Schritt; gibt es ihn nicht mehr, bis zum Ende
+// atStep(kapitel, schritt, done?) → story-Datensätze einer Welt, die gerade dort steht: Vorgänger fertig, Nachfolger unberührt
+
+import { mod } from '../lib.mjs';
+import { actCalm, winFight } from '../waechter.mjs';
+
+const im = (file) => import(mod(`glimmer/${file}`));
+const CAT = await im('content/catalog.js'), ST = await im('sim/story.js'), V = await im('sim/village.js');
+const A = await im('sim/actions.js'), B = await im('sim/building.js'), FA = await im('sim/farm.js'), CR = await im('sim/crafting.js'), T = await im('sim/trade.js');
+const W = await im('sim/wild.js'), CB = await im('sim/creatures.js'), TH = await im('sim/thread.js'), M = await im('sim/map.js');
+const { createGuardianSystem } = await im('sim/encounters.js'), { GUARDIANS } = await im('content/creatures.js');
+const { newWorld } = await im('state.js'), { createWorld } = await im('world/chunks.js'), { moveBody, BODY, raycast } = await im('world/collision.js');
+
+const blocks = CAT.blockTable();
+const RULES = { ...A.baseRules, ...A.formRules, ...A.giftRules, ...B.blueprintRules, ...W.wildRules, ...FA.farmRules, ...CR.craftRules, ...T.tradeRules, ...T.chestRules,
+  ...T.shopRules, ...V.villageRules, ...CB.combatRules, ...TH.reviveRules, ...FA.farmExtraRules, ...M.mapRules };
+const CHAPTERS = CAT.STORY_CHAPTERS;
+const plain = (v) => JSON.parse(JSON.stringify(v));
+
+export function atStep(chapterId, stepId, done = null) {
+  const ids = Object.keys(CHAPTERS);
+  const at = ids.indexOf(chapterId);
+  return Object.fromEntries(ids.map((id, i) => {
+    const steps = CHAPTERS[id].steps.map((s) => s.id);
+    if (i < at) return [id, { step: steps.at(-1), done: steps.slice(0, -1) }];
+    if (i > at) return [id, { step: steps[0], done: [] }];
+    return [id, { step: stepId, done: done ?? steps.slice(0, steps.indexOf(stepId)) }];
+  }));
+}
+
+export function partie({ seed = 20261222, records = {}, items = {}, state: loaded = null } = {}) {
+  let state = loaded ? plain(loaded) : newWorld({ seed, generator: CAT.WORLD.storyGenerator, bounds: CAT.WORLD.bounds, ...CAT.storyWorld() });
+  const ids = Object.keys(state.actors).sort((a, b) => state.actors[a].slot - state.actors[b].slot);
+  for (const [k, v] of Object.entries(records)) state.records[k] = { ...(state.records[k] ?? {}), ...plain(v) };
+  for (const id of ids) for (const [k, n] of Object.entries(items)) state.records.inventory[id].items[k] = (state.records.inventory[id].items[k] ?? 0) + n;
+  const has = new Set(state.places.map(({ place }) => place.id));
+  const places = [...state.places, ...CAT.REGIONS.filter(({ place }) => !has.has(place.id)).map(({ origin, place }) => ({ origin: [...origin], place }))];
+  let world, sim, anchors, village;
+  const anchor = (p, id) => anchors.get(`${p}/${id}`) ?? null;
+  function edit(change = () => {}) {
+    if (sim) state = plain(sim.readState());
+    const before = JSON.stringify(state.blockEdits);
+    change(state);
+    if (!world || JSON.stringify(state.blockEdits) !== before) {   // dieselben Blöcke: Welt, Marken und Dorf bleiben stehen
+      world = createWorld({ meta: state, places, blocks, edits: state.blockEdits ?? [] });
+      anchors = new Map(world.anchors().map((a) => [`${a.placeId}/${a.id}`, a.pos]));
+      village = V.createVillage({ world, places, records: () => sim?.readState().records ?? state.records });
+    }
+    sim = A.createSimulation({ world, state, blocks, physics: { moveBody, BODY, raycast }, config: { ...CAT.WORLD.config, village },
+      rules: ST.withStory(RULES, { ...CAT.CHAPTERS, ...CHAPTERS }, { anchor }), systems: [] });
+  }
+  edit();
+  const guardians = createGuardianSystem({ chapters: CHAPTERS, anchor });
+  const g = {
+    ids, edit, anchor,
+    st: () => sim.readState(),
+    world: () => world,
+    village: () => village,
+    act(id, kind, payload) {
+      const out = sim.submitAction({ actorId: id, actionId: (sim.readState().lastActions?.[id]?.actionId ?? 0) + 1, kind, payload });
+      return out.result.accepted ? 'ok' : out.result.reason;
+    },
+    stand: (map) => edit((s) => { for (const [id, p] of Object.entries(map)) s.actors[id].pos = [p[0] + 0.5, p[1], p[2] + 0.5]; }),
+    give: (id, item, n) => edit((s) => { const bag = s.records.inventory[id].items; bag[item] = (bag[item] ?? 0) + n; if (bag[item] <= 0) delete bag[item]; }),
+    tick: (t) => edit((s) => { s.clock.tick = t; }),
+    beside(personId) {
+      const [x, y, z] = village.personAt(personId, sim.readState().clock.tick).pos.map(Math.floor);
+      g.stand({ [ids[0]]: [x, y, z + 1], [ids[1]]: [x + 1, y, z + 1] });
+    },
+    talk(id, personId) { g.beside(personId); return g.act(id, 'village.talk', { personId }); },
+    said: (id) => sim.readState().records.villageTalk?.[id]?.text,
+    view: (id = ids[0]) => ST.storyView(CHAPTERS, sim.readState(), id, { anchor }),
+    vote(id, extra = {}) {
+      const v = g.view(id);
+      return g.act(id, 'story.agree', { chapterId: v.chapterId, stepId: v.id, purpose: v.agree === 'encounter' ? 'riddle' : v.agree, ...extra });
+    },
+    solve() {
+      const [a, b] = ids;
+      const v = g.view();
+      const m = v.mark;
+      const step = CHAPTERS[v.chapterId].steps.find((s) => s.id === v.id);
+      if (step.when?.op === 'did') return [g.talk(a, step.when.personId)];
+      if (v.agree === 'stations') { g.stand({ [a]: m, [b]: v.partnerMark }); return [g.vote(a, { station: 'mark' }), g.vote(b, { station: 'partnerMark' })]; }
+      const near = v.id === 'vereint' ? [[m[0] - 1, m[1] - 1, m[2]], [m[0] + 1, m[1] - 1, m[2]]] : [m, [m[0], m[1], m[2] + 1]];
+      g.stand({ [a]: near[0], [b]: near[1] });
+      if (step.when?.op === 'threadAtMark') { const t = g.act(a, 'thread.hold', { target: [m[0] + 0.5, m[1] + 0.1, m[2] + 0.5] }); if (t !== 'ok') return [`faden: ${t}`]; }
+      if (v.agree === 'encounter') {
+        // Runden (W2) und Handlung nach der Antwort (G10) rechnet das Wächtersystem aus play.js
+        const def = GUARDIANS[step.encounter.id], strikes = [];
+        const env = { system: guardians, world: () => world, blocks, physics: { moveBody, BODY, raycast }, ids, chapterId: v.chapterId, mark: m, kind: def.riddle.calm.kind,
+          last: (rec) => def.fight.beide && (rec.encounter?.hits ?? 0) === step.encounter.hits - 1 };
+        const run = { state: g.st, edit, strike: (id) => strikes.push(g.act(id, 'story.strike', { chapterId: v.chapterId, stepId: v.id, weapon: null })) };
+        if (!v.peaceful) { winFight(run, env); return strikes; }
+        const votes = g.st().records.story[v.chapterId].encounter?.calm ? ['ok'] : ids.map((id) => g.vote(id, { choice: step.encounter.answer }));
+        if (votes.every((x) => x === 'ok')) actCalm(run, env);
+        return votes;
+      }
+      return [g.vote(a), g.vote(b)];
+    },
+    until(chapterId, stepId) {
+      for (let i = 0; i < 80; i++) {
+        const v = g.view();
+        if (!v || (v.chapterId === chapterId && v.id === stepId)) return v;
+        const out = g.solve();
+        if (out.some((x) => x !== 'ok')) throw new Error(`${v.chapterId}/${v.id}: ${out}`);
+      }
+      throw new Error(`${chapterId}/${stepId} nicht erreicht`);
+    },
+  };
+  return g;
+}

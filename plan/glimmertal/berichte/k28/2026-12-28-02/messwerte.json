@@ -1,0 +1,26 @@
+{
+  "ole": {
+    "before": "Unter dem See läutet es. Ich fische hier seit vierzig Jahren, und Fische läuten nicht.",
+    "during": "Mein Steg führt bis über das alte Dorf. Geht langsam. Das Wasser hört zu.",
+    "after": "Gestern klang die Glocke, als wäre jemand nach Hause gekommen. Danke, ihr zwei."
+  },
+  "oleSekunden": 134,
+  "brannikSekunden": 10,
+  "festSekunden": 17,
+  "fest": [
+    {
+      "year": 1,
+      "id": "mira",
+      "greets": "Die Blüten am Brunnen leuchten von selbst. Lindhain feiert den ersten Frühling nach dem Leuchten.",
+      "line": "Am Brunnenrand ist ein Former-Zeichen aufgetaucht, das ich nie gesehen habe. Erst seit heute Morgen. Für ein Fest."
+    },
+    {
+      "year": 2,
+      "id": "mira",
+      "greets": "Die Blüten am Brunnen leuchten von selbst. Lindhain feiert den Frühling, wie es sich gehört: zu laut.",
+      "line": "Das Zeichen am Brunnenrand ist noch da. Inzwischen kann ich es lesen: Es heißt ‚wieder‘."
+    }
+  ],
+  "jahrSekunden": 19,
+  "jahr zweiSekunden": 19
+}

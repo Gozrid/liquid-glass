@@ -16,7 +16,16 @@ export { dbg, ses, until, stateIs, node, command, journal, openJournal, STORY_CH
 
 export const film = (p) => dbg(p, (d) => d.film());
 export const both = (pair, fn) => Promise.all(pair.map(fn));
-export const setFormat = (p, name) => { p.format = name; return p.page.setViewportSize(FORMATE[name]); };
+export async function setFormat(p, name) {
+  p.format = name;
+  await p.page.setViewportSize(FORMATE[name]);
+  if (name === 'quer') await sideways(p);
+}
+/** „Bitte hochkant“ (B15) liegt quer über Spiel und Szene: trotzdem weiter. Das gilt, bis Glimmertal neu geöffnet wird. */
+export async function sideways(p) {
+  const go = p.page.locator(`${WIN} .glim-turn [data-act="sideways"]`);
+  if (await go.waitFor({ timeout: 600 }).then(() => true, () => false)) await go.click();
+}
 
 /** Ein Profil mit eingeschalteten Szenen. extra: Szenen, die nicht ausgeliefert werden (Probeszene). */
 export async function profile(browser, tag, format, extra = []) {

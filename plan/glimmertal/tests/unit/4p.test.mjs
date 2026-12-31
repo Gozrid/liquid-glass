@@ -40,7 +40,7 @@ test('0.7: echte Baumeisterwelt mit Dorferfolg, Truhen und Inventaren zweimal au
   await host.flush();
   const expected = load(await first.exportWorld(before.worldId));
   assert.equal(contentOf(expected), 3);
-  assert.deepEqual(expected.records.story, { prolog: { step: 'bruchlandung', done: [] }, altwald: { step: 'start', done: [] } });
+  assert.deepEqual(expected.records.story, { prolog: { step: 'bruchlandung', done: [] }, altwald: { step: 'auftakt', done: [] } });
   assert.deepEqual(Object.fromEntries(Object.keys(before.records).filter((key) => key !== 'world').map((key) => [key, expected.records[key]])),
     Object.fromEntries(Object.entries(before.records).filter(([key]) => key !== 'world')));
   assert.deepEqual(expected.actors, before.actors);

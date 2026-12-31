@@ -82,7 +82,7 @@ async function play(mode) {
     await accept(1, 'act');
     assert.equal((await state()).records.ability.lichtsaat, undefined);
     await accept(2, 'act');
-    assert.equal(await step(), 'frei');
+    assert.equal(await step(), 'heimkehr');       // Mira wartet in Lindhain (G4)
     await page.click('#resume');
     const { records } = await state();
     checks.check(mode + ' · Nebelansicht, zwei Stationen, Gatter, Wächterin, Wiederaufnahme und Lichtsaat', true);

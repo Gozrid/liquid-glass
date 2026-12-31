@@ -69,6 +69,7 @@ for (const [name, make] of [['neue Welt', fresh], ['Welt mit ausgewichenen Orten
       state.actors[actorId].pos = door.map((v, i) => v + (i === 1 ? 0 : 0.5));
       const view = storyView(STORY_CHAPTERS, state, actorId, { anchor: w.anchor });
       assert.equal(view.chapterId, id);
+      if (id !== 'prolog' && id !== 'folgejahr') assert.equal(view.id, 'start', `${id}: Weg in die Gegend, nicht zum Auftakt im Dorf`);
       const text = wayTo(view, state.actors[actorId].pos, actorId);
       const pins = journalPins({ actors: state.actors, actorId, anchors: w.anchors, view });
       const me = pins.find((p) => p.kind === 'self').pos, goal = pins.find((p) => p.id === 'goal').pos;
@@ -89,7 +90,7 @@ for (const [name, make] of [['neue Welt', fresh], ['Welt mit ausgewichenen Orten
 
 test('G13 · Starttexte nennen den Namen aus der Karte und keine Himmelsrichtung', () => {
   for (const [id, name] of [['spiegelsee', 'Am Spiegelsee'], ['kammgebirge', 'im Kammgebirge'], ['daemmermoor', 'Im Dämmermoor']]) {
-    const text = STORY_CHAPTERS[id].steps[0].text.both;
+    const text = STORY_CHAPTERS[id].steps.find((s) => s.id === 'start').text.both;
     assert.ok(text.includes(name) && text.includes('Story-Stein') && text.length <= TEXT_MAX, text);
     assert.doesNotMatch(text, /Nord|Süd|Ost|West/);
   }

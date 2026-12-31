@@ -116,7 +116,8 @@ test('Echte Orte lösen Kapitelfortschritt und Voraussetzungen über stabile Ank
   assert.deepEqual(altwald.requires, prolog.id);
   assert.deepEqual(prolog.steps.find(({ id }) => id === 'ankunft').when, { op: 'questDone', personId: 'hedda' });
   assert.deepEqual(prolog.steps.flatMap(({ then }) => then ?? []), [{ op: 'grant', abilityId: 'thread' }]);
-  const [start, repair, shrine, guardian, gift] = altwald.steps;
+  const [opening, start, repair, shrine, guardian, gift] = altwald.steps;
+  assert.deepEqual(opening.when, { op: 'did', kind: 'village.talk', personId: 'jorin' });
   assert.equal(start.agree, 'start');
   assert.deepEqual(repair.when, { op: 'hasItem', itemId: 'block.plank', min: repair.then[0].costPerActor, who: 'both' });
   assert.equal(shrine.next, guardian.id);

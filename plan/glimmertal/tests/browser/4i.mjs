@@ -7,6 +7,8 @@ import { BASE, ROOT, WHERE, assertServer, desktop, inRegistry, mod, openProfile,
 import { WIN, connect, dbg, frames, handFree, sameLive, ses, stateIs, until, walkTo, way } from './1i-licht-mess.mjs';
 import { face, openSaved, panel, records, slot } from './2i-hof-hilfen.mjs';
 import { calmDown } from './waechter-hilfen.mjs';
+import { visit } from './dorf-hilfen.mjs';
+import { go } from './7q-hilfen.mjs';
 const { VERSIONS } = await import(mod('glimmer/versions.js'));
 
 await assertServer();
@@ -291,8 +293,10 @@ try {
   await chapterStep(a, 'prolog', 'frei');
   check('Heddas echter Auftrag öffnet nach beider Wahl den Altwald', (await records(a)).villageQuest.hedda.stage, 'completed');
 
-  await walk(a, [-21.5, 1.5]);
-  await walk(b, [-23.5, 1.5]);
+  await visit([a, b], 'altwald', 'auftakt');
+  check('Jorin schickt beide in den Altwald', (await records(b)).story.altwald.step, 'start');
+
+  await Promise.all([[a, -21.5], [b, -23.5]].map(([p, x]) => go(p, [x, 20, 1.5])));
   await slot(a, wall);
   await adjacentFromGround(a, stone);
   assert.equal((await action(a, () => set(a))).accepted, true);
@@ -371,10 +375,12 @@ try {
   await vote(a);
   check('Erste Wahl allein vergibt die Gabe nicht', !!(await records(a)).ability.formstab, false);
   await vote(b);
-  await chapterStep(a, 'altwald', 'frei');
+  await chapterStep(a, 'altwald', 'heimkehr');
   check('Nach der zweiten Wahl entsteht genau eine gemeinsame Formstab-Gabe', (await records(a)).story.altwald.done.filter((id) => id === 'gabe').length, 1);
 
-  await walk(b, [-37.5, -0.5]);
+  await visit([a, b], 'altwald', 'heimkehr', { by: b });
+  check('Jorin hört von der Amsel, der Altwald ist abgeschlossen', (await records(a)).story.altwald.step, 'frei');
+  await go(b, [-37.5, 20, -0.5]);
   await slot(b, plank);
   const material = await dbg(b, (d) => d.items()['block.plank']);
   await openJournal(b);

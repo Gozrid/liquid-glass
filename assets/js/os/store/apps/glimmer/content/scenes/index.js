@@ -17,21 +17,25 @@ export { default as altwaldStille } from './altwald-stille.js';
 export { default as altwaldBruecke } from './altwald-bruecke.js';
 export { default as altwaldErwachen } from './altwald-erwachen.js';
 export { default as altwaldVogelrufe } from './altwald-vogelrufe.js';
+export { default as altwaldHeimkehr } from './altwald-heimkehr.js';
 
 // D · Spiegelsee
 export { default as spiegelseeNachricht } from './spiegelsee-nachricht.js';
 export { default as spiegelseeSchleuse } from './spiegelsee-schleuse.js';
 export { default as spiegelseeWaechter } from './spiegelsee-waechter.js';
 export { default as spiegelseeGlocke } from './spiegelsee-glocke.js';
+export { default as spiegelseeHeimkehr } from './spiegelsee-heimkehr.js';
 
 // E · Kammgebirge
 export { default as kammgebirgeTiefmine } from './kammgebirge-tiefmine.js';
 export { default as kammgebirgeGatter } from './kammgebirge-gatter.js';
 export { default as kammgebirgeHerz } from './kammgebirge-herz.js';
+export { default as kammgebirgeHeimkehr } from './kammgebirge-heimkehr.js';
 
 // F · Dämmermoor
 export { default as daemmermoorRufe } from './daemmermoor-rufe.js';
 export { default as daemmermoorHeimweg } from './daemmermoor-heimweg.js';
+export { default as daemmermoorHeimkehr } from './daemmermoor-heimkehr.js';
 
 // G · Finale
 export { default as finaleBallonfahrt } from './finale-ballonfahrt.js';

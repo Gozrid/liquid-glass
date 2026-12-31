@@ -22,16 +22,21 @@
 //   seed.take { pos }            invalid · out_of_bounds, out_of_reach · nothing_there · not_lit · own_thread          (10.3)
 //   farm.till { pos }            invalid · checkTarget · not_tillable (kein block.grass/block.dirt oder darüber keine Luft)
 //                                · no_energy (Hacke: toolOf(inv,'hoe').energy, ohne 5) → block.soil, field, energy
+//     wide: true                 (H11, wahlfrei) hackt mit derselben Kraft das Muster der besten Hacke (tillCells), das Ziel zuerst.
+//                                Nur das Ziel muss die Prüfungen bestehen, weitere Felder fallen sonst einfach weg
 //   farm.sow { pos, itemId }     invalid (keine Saat aus CROPS) · checkTarget · not_soil (kein block.soil oder kein Feld)
 //                                · wrong_season · no_material → block.soil_sown, field.crop = { id, sown, by }, inventory
-//   farm.water { pos }           invalid · checkTarget · not_soil (kein Feld auf block.soil/soil_sown) · no_tool · no_water
+//   farm.water { pos }           invalid · checkTarget · not_soil (kein Feld auf block.soil/soil_sown) · no_tool
+//                                · not_needed (Regen, oder der Pflanze hilft kein Wasser mehr: needsWater, H12) · no_water
 //                                · not_needed (wet ist heute) · no_energy (Kanne: energy 1) → field.wet = heute, can − 1, energy
 //   can.fill { pos }             invalid · checkTarget · no_tool · no_water (weder block.water noch ctx.water.levelAt > 0)
 //                                → can.water = Füllmenge der besten Kanne
 //   farm.harvest { pos }         invalid · checkTarget · not_soil (kein Feld mit Pflanze auf block.soil_sown)
 //                                · not_ripe · no_energy (1). Tot oder unbekannte Pflanze: ohne Ernte und Kraft weg, block.soil.
 //                                Reif: Ernte (give, toBar), mit regrow days = crop.days − regrow ohne ripe, sonst weg, block.soil.
-//   farm.clear { pos }           invalid · checkTarget · not_soil (kein Feld auf block.soil, oder mit Pflanze) → Feld weg, block.grass
+//   farm.clear { pos, uproot? }  invalid · checkTarget · not_soil (kein Feld auf block.soil, oder mit Pflanze) → Feld weg, block.grass
+//                                uproot: true gräbt aus (H8): not_soil (kein Feld mit Pflanze auf block.soil_sown) · not_needed (reif,
+//                                verdorrt oder unbekannt: farm.harvest) → block.soil, tilled und wet bleiben. Ein Baum gibt seinen Setzling
 //   animal.place { pos, itemId } invalid (kein Tier) · checkTarget · nothing_there (kein block.trough) · no_material
 //                                · no_room (TROUGH_ANIMALS Tiere mit home pos) → animal['a' + (rev + 1)], inventory
 //   animal.feed { pos }          invalid · checkTarget · nothing_there · no_material (kein Futter) · full (Trog voll)
@@ -66,9 +71,10 @@
 //   · petAt({ eye, dir, limit, pets }) · farmUseOf({ target, pet, held, records, actorId, tick }) (Kopfkommentare unten).
 //
 // Ankündigungen (Korrekturen H19, technik.md 11.8, rein, stehen am Ende der Datei)
-//   dayNotes(day, records, { actorId, berries, shadows }) → [Satz…]     höchstens NOTES_MAX Einträge für die Morgenkarte. berries: Dieses
-//                                              Gerät hat noch nicht erfahren, dass reife Glimmerpflanzen Besuch anlocken (H16). shadows:
-//                                              Es hat eine Nacht mit Schatten gesehen und weiß noch nichts vom Faden (G16)
+//   dayNotes(day, records, { actorId, berries, shadows, village }) → [Satz…]   höchstens NOTES_MAX Einträge für die Morgenkarte. village: Es gibt
+//                                              Lindhain, dann kündigt sie das Fest an (G11): zwei Tage vorher und am Tag selbst. berries: Dieses Gerät
+//                                              hat noch nicht erfahren, dass reife Glimmerpflanzen Besuch anlocken (H16). shadows: Es hat eine Nacht
+//                                              mit Schatten gesehen und weiß noch nichts vom Faden (G16)
 //   seeksPet(records, actorId) → Boolean       Finale vorbei, die Figur hat noch kein eigenes Glimmerwesen
 //   eveningNote({ day, minute }, records) → { id, text } oder null     was am Abend und in der Nacht gerade zu sagen ist
 //
@@ -76,9 +82,12 @@
 //   heute = calendar.main.day. Fehlt farmday.main: nur farmday = heute (ohne calendar: dayOf). Sonst bei farmday < heute genau
 //   ein Tag d = farmday + 1 in einer Revision, Vortag d − 1. Reihenfolge der Datensätze: field, animal, trough, hive (je nach
 //   Kennung), dann farmday. Räumt Felder, Tröge und Stöcke ohne passenden Block ab. Bienenstöcke findet es in world.edits().
+//   Eine Blume versorgt an einem Morgen höchstens HIVES_PER_FLOWER Stöcke (hivesFed, H9).
+//   Tiere ohne Trog an home ziehen vor dem Fressen zum nächsten Trog mit freiem Platz um (nextTrough, Korrekturen H7).
 //   Ändert keine Blöcke und nie die Uhr.
 
 import { AIR, isCell, checkTarget, hasFields } from './actions.js';
+import { nextFestival } from './village.js';
 import { inventoryOf, countOf, take, give, toBar, inventoryRecord } from './inventory.js';
 import { spend, dayOf, calendarOf, timeOf, dayLengthOf, SEASON_DAYS } from './clock.js';
 import { eyeOf } from './movement.js';
@@ -88,8 +97,8 @@ import { toolOf, effort, buffOf } from '../content/recipes.js';
 import { itemDef } from '../content/items.js';
 import { SEASON_TEXT } from '../content/blocks.js';
 import {
-  cropOfSeed, cropById, stageOf, SEED_SOURCES, animalById, animalOfItem, weatherOf, wetsFields, animalPose,
-  FEED, FEED_STEP, HONEY, TROUGH_MAX, TROUGH_ANIMALS, HIVE_EVERY, HIVE_FLOWERS, HIVE_RADIUS, MOOD_MAX, MOOD_START,
+  cropOfSeed, cropById, needsWater, stageOf, SEED_SOURCES, animalById, animalOfItem, weatherOf, wetsFields, animalPose,
+  FEED, FEED_STEP, HONEY, TROUGH_MAX, TROUGH_ANIMALS, HIVE_EVERY, HIVE_FLOWERS, HIVES_PER_FLOWER, HIVE_RADIUS, MOOD_MAX, MOOD_START,
   sowSeasons, finaleDone, FERTILIZER, GLIMMER_FRUIT, PETS_AT_NIGHT, petById, petOfCrop, petPose, wildPose, petGift, PET_MOOD_START, PET_MOOD_MIN,
 } from '../content/farm.js';
 
@@ -135,6 +144,22 @@ function reachesAnimal(ctx, animal) {
   return Math.hypot(pos[0] - eye[0], pos[1] - eye[1], pos[2] - eye[2]) <= ctx.config.reach;
 }
 
+const tillable = (ctx, [x, y, z]) => [GRASS, DIRT].includes(ctx.world.getBlock(x, y, z)) && ctx.world.getBlock(x, y + 1, z) === AIR;
+/**
+ * H11: Felder eines Schlags von from (Fußpunkt der Figur) auf target. power 3: eine Reihe aus drei Feldern von der Figur weg, power 9:
+ * drei mal drei mit dem Ziel in der vorderen Mitte, sonst nur das Ziel. Weg heißt: entlang der größeren waagrechten Richtung, bei
+ * Gleichstand entlang x.
+ */
+export function tillCells(from, target, power) {
+  const [x, y, z] = target, dx = x + 0.5 - from[0], dz = z + 0.5 - from[2];
+  const [ax, az] = Math.abs(dx) >= Math.abs(dz) ? [dx < 0 ? -1 : 1, 0] : [0, dz < 0 ? -1 : 1];
+  const cells = [[x, y, z]];
+  for (let far = 0; far < (power >= 3 ? 3 : 1); far++) for (const side of power >= 9 ? [0, -1, 1] : [0]) {
+    if (far || side) cells.push([x + ax * far + az * side, y, z + az * far + ax * side]);
+  }
+  return cells;
+}
+
 export const farmRules = Object.freeze({
   /** Saatgut aus einem beleuchteten Bündel holen: Nehmende und Halterin erhalten je each Samen, das Bündel wird Luft. */
   'seed.take'(ctx, { actorId, payload }) {
@@ -158,17 +183,19 @@ export const farmRules = Object.freeze({
 
   /** Gras oder Erde mit Luft darüber wird Ackerboden. Kraft nach der besten Hacke, von Hand HAND_ENERGY. */
   'farm.till'(ctx, { actorId, payload }) {
-    if (!validPos(payload)) return INVALID;
+    const wide = payload?.wide === true;
+    if (!validPos(payload, wide ? ['wide'] : [])) return INVALID;
     const pos = payload.pos;
     const why = checkTarget(ctx, pos);
     if (why) return { reject: why };
-    const ground = blockAt(ctx, pos);
-    if ((ground !== GRASS && ground !== DIRT) || ctx.world.getBlock(pos[0], pos[1] + 1, pos[2]) !== AIR) return { reject: 'not_tillable' };
-    const energy = spend(ctx.state, actorId, effort(toolOf(inventoryOf(ctx.state, actorId), 'hoe')?.energy ?? HAND_ENERGY, stamina(ctx, actorId)));
+    if (!tillable(ctx, pos)) return { reject: 'not_tillable' };
+    const hoe = toolOf(inventoryOf(ctx.state, actorId), 'hoe');
+    const energy = spend(ctx.state, actorId, effort(hoe?.energy ?? HAND_ENERGY, stamina(ctx, actorId)));
     if (!energy) return { reject: 'no_energy' };
+    const cells = tillCells(ctx.actor.pos, pos, wide ? hoe?.power ?? 1 : 1).filter((c) => ctx.world.inBounds(...c) && tillable(ctx, c));
     return {
-      blocks: [{ pos: [...pos], blockId: SOIL }],
-      records: [fieldRecord(pos, { pos: [...pos], tilled: ctx.state.clock.tick }), energy],
+      blocks: cells.map((c) => ({ pos: c, blockId: SOIL })),
+      records: [...cells.map((c) => fieldRecord(c, { pos: [...c], tilled: ctx.state.clock.tick })), energy],
     };
   },
 
@@ -207,7 +234,7 @@ export const farmRules = Object.freeze({
     const can = toolOf(inventoryOf(ctx.state, actorId), 'can');
     if (!can) return { reject: 'no_tool' };
     const day = today(ctx);
-    if (wetsFields(weatherOf(ctx.state.seed, day))) return { reject: 'not_needed' };
+    if (wetsFields(weatherOf(ctx.state.seed, day)) || (field.crop && !needsWater(field.crop))) return { reject: 'not_needed' };
     const water = recordsOf(ctx, 'can')[actorId]?.water ?? 0;
     if (!(water >= 1)) return { reject: 'no_water' };
     if (field.wet === day) return { reject: 'not_needed' };
@@ -255,13 +282,21 @@ export const farmRules = Object.freeze({
     return { blocks: cleared.blocks, records: [...cleared.records, inventory, energy] };
   },
 
-  /** Leeres Feld zurück zu Gras (Abbauen auf Ackerboden). */
-  'farm.clear'(ctx, { payload }) {
-    if (!validPos(payload)) return INVALID;
+  /** Abbauen auf Ackerboden: leeres Feld zurück zu Gras, mit uproot die Pflanze heraus. */
+  'farm.clear'(ctx, { actorId, payload }) {
+    const uproot = payload?.uproot === true;
+    if (!validPos(payload, uproot ? ['uproot'] : [])) return INVALID;
     const pos = payload.pos;
     const why = checkTarget(ctx, pos);
     if (why) return { reject: why };
     const field = fieldOf(ctx, pos);
+    if (uproot) {                                      // H8: Pflanze ausgraben, das Beet bleibt
+      if (!field?.crop || blockAt(ctx, pos) !== SOWN) return { reject: 'not_soil' };
+      const def = cropById(field.crop.id);
+      if (!def || field.crop.dead || field.crop.ripe) return { reject: 'not_needed' };
+      const back = def.tree ? [inventoryRecord(actorId, toBar(give(inventoryOf(ctx.state, actorId), def.seed, 1), def.seed))] : [];
+      return { blocks: [{ pos: [...pos], blockId: SOIL }], records: [fieldRecord(pos, { ...withoutCrop(field), pos: [...pos] }), ...back] };
+    }
     if (!field || field.crop || blockAt(ctx, pos) !== SOIL) return { reject: 'not_soil' };
     return { blocks: [{ pos: [...pos], blockId: GRASS }], records: [fieldRecord(pos, null)] };
   },
@@ -572,16 +607,39 @@ export function farmUseOf({ target = null, pet = null, held = null, records = {}
 // ---------------------------------------------------------------------------
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-/** Blumen ab Stufe 2 im Würfel HIVE_RADIUS um pos (|dx|, |dy|, |dz| ≤ HIVE_RADIUS), lebend. */
-function flowersNear(fields, pos) {
-  let n = 0;
+/**
+ * Findet der Stock an pos HIVE_FLOWERS lebende Blumen ab Stufe 2 im Würfel HIVE_RADIUS (|dx|, |dy|, |dz| ≤ HIVE_RADIUS), die noch keine
+ * HIVES_PER_FLOWER Stöcke versorgen (H9)? Dann belegt er die ersten davon in used (Zellschlüssel der Blume → Stöcke).
+ */
+function flowersNear(fields, pos, used) {
+  const free = [];
   for (const f of fields) {
     const def = cropById(f.crop?.id);
     if (!def || def.kind !== 'flower' || f.crop.dead || !Array.isArray(f.pos)) continue;
     if (f.pos.some((v, i) => Math.abs(v - pos[i]) > HIVE_RADIUS)) continue;
-    if (stageOf(def, f.crop.days) >= 2) n++;
+    const flower = cellKey(f.pos);
+    if (stageOf(def, f.crop.days) < 2 || (used.get(flower) ?? 0) >= HIVES_PER_FLOWER) continue;
+    free.push(flower);
+    if (free.length < HIVE_FLOWERS) continue;
+    for (const k of free) used.set(k, (used.get(k) ?? 0) + 1);
+    return true;
   }
-  return n;
+  return false;
+}
+
+/**
+ * Alle stehenden Bienenstöcke in Schlüsselreihenfolge: Zellschlüssel → { pos, fed }. fed = genug Blumen (flowersNear), über alle Stöcke
+ * zusammen gezählt. Gesucht wird in sites (hiveSites), den Änderungen der Welt und den Datensätzen. Auch die Partie fragt danach, wenn
+ * ein Stock leer ist.
+ */
+export function hivesFed({ world, sites = [], records = {} }, fields = sortedKeys(records.field ?? {}).map((k) => records.field[k])) {
+  const at = new Map();
+  const add = (pos) => { if (Array.isArray(pos) && world.getBlock(...pos) === HIVE) at.set(cellKey(pos), [...pos]); };
+  sites.forEach(add);
+  for (const e of world.edits?.() ?? []) if (e.blockId === HIVE) add(e.pos);
+  for (const h of Object.values(records.hive ?? {})) add(h?.pos);
+  const used = new Map();
+  return new Map([...at.keys()].sort().map((k) => [k, { pos: at.get(k), fed: flowersNear(fields, at.get(k), used) }]));
 }
 
 /** Weltzellen eines Blocks aus den Ortsvorlagen, einmal beim Laden ermittelt: Bienenstöcke, Tröge. */
@@ -618,6 +676,21 @@ export function lightSeedNear(world, [x, y, z]) {
     }
   }
   return false;
+}
+
+/** H7: der nächste Trog für ein Tier ohne Trog: höchstens MOVE_FAR waagrecht und MOVE_HIGH senkrecht entfernt, mit freiem Platz.
+ *  taken = Zellschlüssel → Tiere. Bei gleichem Abstand gilt der kleinere Schlüssel (Reihenfolge von troughs), sonst null. */
+const MOVE_FAR = 16, MOVE_HIGH = 4;
+function nextTrough(home, troughs, taken) {
+  let best = null, bestD = Infinity;
+  for (const pos of troughs) {
+    const [dx, dy, dz] = pos.map((v, i) => v - home[i]);
+    const flat = dx * dx + dz * dz, d = flat + dy * dy;
+    if (flat > MOVE_FAR * MOVE_FAR || Math.abs(dy) > MOVE_HIGH || d >= bestD || (taken[cellKey(pos)] ?? 0) >= TROUGH_ANIMALS) continue;
+    best = pos;
+    bestD = d;
+  }
+  return best;
 }
 
 /** Morgen von Tag d: Felder, Tiere, Tröge, Bienen. → Datensätze ohne farmday */
@@ -670,10 +743,19 @@ function settleDay(ctx, d) {
     if (!Array.isArray(t?.pos) || ctx.world.getBlock(...t.pos) !== TROUGH) { out.push(rec('trough', key, null)); continue; }
     feed[key] = t.feed ?? 0;
   }
+  const standing = Object.keys(animals).length ? troughsOf({ world: ctx.world, sites: ctx.config?.troughs, records }) : [];
+  const taken = {};                // Tiere je stehendem Trog, Umzüge dieses Morgens eingerechnet
+  for (const pos of standing) taken[cellKey(pos)] = 0;
+  const housed = (a) => Array.isArray(a?.home) && Object.hasOwn(taken, cellKey(a.home));
+  for (const a of Object.values(animals)) if (housed(a)) taken[cellKey(a.home)]++;
   for (const id of sortedKeys(animals)) {
-    const a = animals[id];
+    let a = animals[id];
     const def = animalById(a?.kind);
     if (!def || !Array.isArray(a.home)) continue;
+    if (!housed(a)) {              // H7: Ohne Trog zieht das Tier um und frisst dort gleich mit
+      const home = nextTrough(a.home, standing, taken);
+      if (home) { a = { ...a, home: [...home] }; taken[cellKey(home)]++; }
+    }
     const key = cellKey(a.home);
     let next;
     if (Object.hasOwn(feed, key) && feed[key] >= def.eats) {
@@ -683,7 +765,7 @@ function settleDay(ctx, d) {
     } else {
       next = { ...a, mood: Math.max(0, (a.mood ?? MOOD_START) - 1) };
     }
-    if (!same(next, a)) out.push(rec('animal', id, next));
+    if (!same(next, animals[id])) out.push(rec('animal', id, next));
   }
   for (const key of Object.keys(feed).sort()) {
     if (feed[key] !== (troughs[key].feed ?? 0)) out.push(rec('trough', key, { ...troughs[key], feed: feed[key] }));
@@ -691,19 +773,13 @@ function settleDay(ctx, d) {
 
   // Auch Stöcke aus Ortsbauplänen (z. B. Anselms Stand) arbeiten nach denselben Blütenregeln.
   const hives = records.hive ?? {};
-  const placed = new Map();
-  for (const pos of ctx.config?.hives ?? []) placed.set(cellKey(pos), pos);
-  for (const e of ctx.world.edits?.() ?? []) if (e.blockId === HIVE) placed.set(cellKey(e.pos), [...e.pos]);
-  const keys = [...new Set([...Object.keys(hives), ...placed.keys()])].sort();
+  const placed = hivesFed({ world: ctx.world, sites: ctx.config?.hives, records }, flowersBefore);
   const busy = prevSeason !== 'winter' && weather !== 'storm';
-  for (const key of keys) {
-    const h = hives[key] ?? { pos: placed.get(key), since: 0 };
-    if (!Array.isArray(h.pos) || ctx.world.getBlock(...h.pos) !== HIVE) {
-      if (hives[key]) out.push(rec('hive', key, null));
-      continue;
-    }
+  for (const key of Object.keys(hives)) if (!placed.has(key)) out.push(rec('hive', key, null));
+  for (const [key, { pos, fed }] of placed) {
+    const h = hives[key] ?? { pos, since: 0 };
     let next = h;
-    if (busy && flowersNear(flowersBefore, h.pos) >= HIVE_FLOWERS) {
+    if (busy && fed) {
       const since = (h.since ?? 0) + 1;
       next = { ...h, since, ...(since >= HIVE_EVERY ? { ready: true } : {}) };
     }
@@ -793,9 +869,17 @@ export function berryNote(records, actorId) {
 /** Nach der ersten Nacht mit Schatten, sobald es den Glimmerfaden gibt (G16). */
 export const SHADOW_NOTE = 'Mira meint, die Schatten folgen dem Faden. Probiert es aus.';
 
+/** Zwei Tage vor dem Fest und am Festtag (G11). Am Tag davor erinnert Hedda daran. */
+function festivalNote(day, records) {
+  const { short, inDays, from, to } = nextFestival(day, records);
+  if (inDays === 2) return `Übermorgen ist ${short}, ${from} bis ${to} Uhr auf dem Marktplatz.`;
+  return inDays ? '' : `Heute ist ${short}! Ab ${from} Uhr auf dem Marktplatz in Lindhain.`;
+}
+
 /** Sätze für die Morgenkarte des Tags. Neue Anlässe hängen sich in ihre Zeile: Fest, Jahreszeit, Dorf, Hof, Fund. */
-export function dayNotes(day, records = {}, { actorId = null, berries = false, shadows = false } = {}) {
+export function dayNotes(day, records = {}, { actorId = null, berries = false, shadows = false, village = false } = {}) {
   const fest = [], dorf = [], hof = [], fund = [];
+  if (village) fest.push(festivalNote(day, records));
   hof.push(hungerNote(day, records));
   if (berries) hof.push(berryNote(records, actorId));
   if (shadows) dorf.push(SHADOW_NOTE);

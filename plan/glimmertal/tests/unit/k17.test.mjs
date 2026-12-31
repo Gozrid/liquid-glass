@@ -551,8 +551,8 @@ test('W10: storyMarks nennt laufende Marken, beide Stationen, den Wächterplatz 
 test('W10: Im Moor, im Altwald und am Korb berührt 60 s lang nichts, 8 Blöcke daneben wie bisher', () => {
   const places = [
     // Seit W6 kommen Schatten nicht mehr durch Wurzeln und Hügel: An der Marke im Moor biss auch ohne Kreis nichts, daneben schon. Im Altwald ist es umgekehrt
-    ['Moor', 'daemmermoor', C.STORY_CHAPTERS.daemmermoor.steps[1].id, 21, 'schatten', (s) => s.mark, 0, 'daneben'],
-    ['Altwald', 'altwald', C.STORY_CHAPTERS.altwald.steps[1].id, 14, 'dornigel', (s) => s.mark, 4, 'marke'],
+    ['Moor', 'daemmermoor', 'moorlichter', 21, 'schatten', (s) => s.mark, 0, 'daneben'],
+    ['Altwald', 'altwald', 'bruecke', 14, 'dornigel', (s) => s.mark, 4, 'marke'],
     ['Korb', 'finale', 'inseln', 12, 'boeenspatz', () => ({ placeId: 'himmelsinseln', anchorId: 'korb-inseln' }), 4, 'marke daneben'],   // direkt am Korb brennt Licht, dort verging der Vogel schon immer
   ];
   for (const [name, chapterId, stepId, hour, kind, markOf, close, bites] of places) {

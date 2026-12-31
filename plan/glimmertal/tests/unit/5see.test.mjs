@@ -139,7 +139,7 @@ for (const peaceful of [true, false]) {
     agree(scene, 2, 'step');
     scene = scene.reopen();
     assert.deepEqual(scene.state().records.ability.wasserform, { from: chapter.id });
-    assert.equal(scene.state().records.story.spiegelsee.step, 'frei');
+    assert.equal(scene.state().records.story.spiegelsee.step, 'heimkehr');
     assert.ok(scene.gates.every((pos) => scene.world.getBlock(...pos) === 'block.air'));
   });
 }

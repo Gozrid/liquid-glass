@@ -98,12 +98,13 @@ export const weaponDef = (id) => (id === null ? HAND : (typeof id === 'string' &
 /** Gehaltene Lichter und ihr Lichtkreis (Laterne aus der Blocktabelle, Glimmerlaterne). */
 export const CARRY_LIGHT = freeze({ 'block.lantern': 3.5, 'item.weapon.lantern': 4.5 });
 
-/** Gegenstände für content/items.js (technik.md 10.1). Waffen tragen die Art 'tool' und erscheinen bei den Werkzeugen. */
+/** Gegenstände für content/items.js (technik.md 10.1). Waffen tragen die Art 'tool' und erscheinen bei den Werkzeugen.
+ *  Wie jedes Werkzeug sind sie unverkäuflich (Korrekturen H1), nur der Glimmerfunke hat einen Preis. */
 export const COMBAT_ITEMS = freeze([
-  freeze({ id: 'item.weapon.staff', name: 'Wanderstab', color: freeze([168, 120, 72]), kind: 'tool', sell: 20 }),
-  freeze({ id: 'item.weapon.sword.copper', name: 'Kupferschwert', color: freeze([206, 128, 82]), kind: 'tool', sell: 70 }),
-  freeze({ id: 'item.weapon.sling', name: 'Schleuder', color: freeze([186, 150, 96]), kind: 'tool', sell: 25 }),
-  freeze({ id: 'item.weapon.lantern', name: 'Glimmerlaterne', color: freeze([255, 214, 120]), kind: 'tool', sell: 140 }),
+  freeze({ id: 'item.weapon.staff', name: 'Wanderstab', color: freeze([168, 120, 72]), kind: 'tool' }),
+  freeze({ id: 'item.weapon.sword.copper', name: 'Kupferschwert', color: freeze([206, 128, 82]), kind: 'tool' }),
+  freeze({ id: 'item.weapon.sling', name: 'Schleuder', color: freeze([186, 150, 96]), kind: 'tool' }),
+  freeze({ id: 'item.weapon.lantern', name: 'Glimmerlaterne', color: freeze([255, 214, 120]), kind: 'tool' }),
   freeze({ id: FUNKE, name: 'Glimmerfunke', color: freeze([186, 168, 255]), kind: 'material', sell: 12 }),
 ]);
 

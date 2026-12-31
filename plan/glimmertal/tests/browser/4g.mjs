@@ -78,7 +78,10 @@ async function play(peaceful) {
     expect('Echter Dorfauftrag abgeschlossen', (await state()).records.villageQuest.hedda.stage, 'completed');
     await travel();
     await both('step');
-    expect('Prolog abgeschlossen und Altwald freigegeben', await step(), 'start');
+    expect('Prolog abgeschlossen, der Altwald beginnt bei Jorin', await step(), 'auftakt');
+    await travel('person');
+    await accepted(1, 'talk');
+    expect('Nach dem Gespräch ist der Altwald freigegeben', await step(), 'start');
     await travel();
 
     if (peaceful) {
@@ -151,6 +154,7 @@ async function play(peaceful) {
     expect('Einzelne Zustimmung gibt den Formstab nicht frei', await page.locator('#ability').getAttribute('data-formstab'), 'false');
     await accepted(2, 'step');
     expect('Formstab ist gemeinsam freigegeben', await page.locator('#ability').getAttribute('data-formstab'), 'true');
+    expect('Danach wartet Jorin auf die Heimkehr', await step(), 'heimkehr');
     const completed = await state();
     await click(2, 'repeat');
     expect('Wiederholte Zustimmung erzeugt keine neue Revision', await state(), completed);
@@ -159,6 +163,9 @@ async function play(peaceful) {
     await ready();
     expect('Neuladen nach Freigabe ergibt denselben Stand', await state(), completed);
     await screenshot('formstab');
+    await travel('person');
+    await accepted(2, 'talk');
+    expect('Das zweite Gespräch mit Jorin schließt das Kapitel', (await state()).records.story.altwald.step, 'frei');
     metrics[name] = { revision: completed.rev, tick: completed.clock.tick, finished: completed.records.story, abilities: completed.records.ability };
   } catch (error) {
     checks.check(name + ' · Lauf', false, error.message);

@@ -1,5 +1,6 @@
 // Was der See vergisst: Oles Spur, zwei Bedienstellen und die Wasserform.
 import { SPIEGELSEE_GATE_BLOCK, SPIEGELSEE_GATE_OFFSETS } from '../places/spiegelsee.js';
+import { visit } from './besuch.js';
 
 const mark = (anchorId) => ({ placeId: 'spiegelsee', anchorId });
 
@@ -18,6 +19,8 @@ export default freeze({
   requires: 'altwald',
   world: { name: 'Was der See vergisst', seed: 20261203, places: [], startItems: {}, abilities: [] },
   steps: [
+    visit('auftakt', 'ole', 'Glocken in der Nacht',
+      'Ole hat nachts Glocken gehört. Sucht ihn an seinem Platz in Lindhain.', 'start'),
     {
       id: 'start',
       title: 'Oles Nachricht',
@@ -61,8 +64,10 @@ export default freeze({
       use: { verb: 'Annehmen', what: 'Wasserform' },
       when: null,
       then: [{ op: 'grant', abilityId: 'wasserform' }],
-      next: 'frei',
+      next: 'heimkehr',
     },
+    visit('heimkehr', 'ole', 'Nachricht für Ole',
+      'Sagt Ole, wer unter dem See geläutet hat. Er wartet in Lindhain.', 'frei'),
     {
       id: 'frei',
       title: 'Die Glocke unter dem See',

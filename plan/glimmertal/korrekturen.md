@@ -223,6 +223,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
     - **Dauerhinweis:** `SAVE_TEXT` in `ui/hud.js` bekommt `none: 'Wird hier nicht gesichert'`, in der Farbe von `error`. `showSave` wandelt bei `durable: false` jeden Stand in `none` um. Damit verschwindet auch das falsche „Auf diesem Gerät gesichert“ aus `keep()`.
     - **Vor dem Beitritt:** Kommt der Gast ohne Speicher in die Lobby, steht dort „Dieser Browser speichert nichts. Du kannst mitspielen, die Welt bleibt aber nur auf dem anderen Gerät. Im privaten Modus hilft ein normales Fenster.“
     - **Grenze:** Manche privaten Fenster bieten eine Datenbank an und leeren sie beim Schließen. Das lässt sich nicht erkennen, dort bleibt die Anzeige zu freundlich.
+  - **Zurückgestellt (O1, Abnahme k20):** Verlauf auch auf Geräten ohne Speicher. Spielen beide getrennt weiter und kann die Gastgeberin nichts speichern, kann der Stand des Gasts noch ohne Kopie verloren gehen. Befund, Grenze und Umbau: [k20, Abschnitt 6](berichte/k20/VORLAGE.md#o1--verlauf-auch-auf-geräten-ohne-speicher-s3).
   - **Dateien:** `state.js:140`, `save/world-store.js:319`, `session.js:203`, `session.js:213`, `session.js:451`, `session.js:638`, `session.js:667`, `ui/hud.js:287`, `ui/lobby.js`
   - **Verträglichkeit:** Kein neues Protokoll, das Feld `saved.error` ist schon ein freier Text. Welten unverändert.
   - **Fertig, wenn:** Mit gesperrter Datenbank auf einem Gerät zeigt keines der beiden „Auf beiden Geräten gesichert“, die Weltliste nennt die Welt nicht gemeinsam gesichert, und das HUD des Geräts ohne Speicher zeigt durchgehend den Hinweis. Belege: neuer Fall in `unit/1n.test.mjs` (`remote: 'volatile'`), Teil 11 in `browser/1i-abnahme.mjs` um „Gemeinsam sichern“ erweitert, beide Rollen. Anzupassen: `unit/1u.test.mjs:100` (Liste der Schlüssel).
@@ -1062,6 +1063,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
     - **Anzeige:** `posesAt` liefert für die eigene Figur die gemischte Vorausrechnung, für alle anderen weiter den Puffer mit 100 ms.
     - **Geprüft** ohne Browser in der echten Welt mit zufälligem Laufen und Springen. Bei 20 ms Laufzeit je Richtung war die Abweichung fast immer 0. Bei 50 ms mit Schwankung und 1 % Verlust lag sie im Median bei 0,06 Blöcken, in 95 % unter 0,35, mit ein bis zwei harten Sprüngen in fünf Minuten. Eine Sekunde nach dem Anhalten stand die Figur höchstens 0,02 Blöcke daneben. Probe: `korrekturen/proben/netz-proben/vorausrechnen.mjs`
     - **Grenze:** Die Gastgeberin prüft Bauwünsche weiter an ihrem Stand. Im vollen Lauf kann ein Block knapp außer Reichweite abgelehnt werden. Eigene Bauten erscheinen weiter erst nach der Bestätigung.
+  - **Zurückgestellt (O2, Abnahme k20):** Eingabeschlange bei der Gastgeberin. Beim Loslassen gleitet die Figur des Gasts manchmal bis zu 0,215 Blöcke nach. Nach der Geräteprobe entscheiden: [k20, Abschnitt 6](berichte/k20/VORLAGE.md#o2--eingabeschlange-bei-der-gastgeberin-n7).
   - **Dateien:** `play.js:106`, `play.js:1036`, `play.js:1056`, `play.js:1086`, `play.js:1225`, `play.js:1428`, `net/protocol.js:98`
   - **Verträglichkeit:** Spielstand unverändert. `ack` ist ein zusätzliches Feld, die Feldprüfung erlaubt es. Ohne `ack` spielt der Gast wie heute.
   - **Fertig, wenn:** `netz/eingabe-verzug.mjs` aus dem Review misst beim Gast höchstens 60 ms im Median bis zum Losgehen (heute 131) und unter 30 ms Nachlaufen (heute 100). Springen, Treppen, Türen, Ballonfahrt, Schlafen und Fallen laufen in `1k`, `2i-hof`, `6i` und `7q` ohne Rucken. Die Probe wird eine reine Prüfung.
@@ -1096,7 +1098,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
 
 *Neues Protokoll, Inhaltsstand 6, Generator 3 · erscheint gemeinsam mit Stufe 4*
 
-- [ ] <a id="h1"></a>**H1 · Kaufen, Herstellen und Verkaufen bringt nirgends mehr Gewinn, und jedes Erz braucht sein Werkzeug**
+- [x] <a id="h1"></a>**H1 · Kaufen, Herstellen und Verkaufen bringt nirgends mehr Gewinn, und jedes Erz braucht sein Werkzeug** · 31.12.2026 · dc2b0a94
   - **Behebt:** [HOF-01](berichte/review/2026-12-22/hof/BERICHT.md#hof-01--der-wanderstab-ist-eine-unbegrenzte-geldquelle), [SP1-24](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-24--glimmererz-macht-den-hof-wirtschaftlich-überflüssig), [SP2-03](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-03--die-höhle-neben-dem-hof-macht-den-garten-an-tag-3-überflüssig) (hoch)
   - **Lösung:**
     - Die vier Waffen in `COMBAT_ITEMS` verlieren ihr Feld `sell` (Wanderstab 20, Kupferschwert 70, Schleuder 25, Glimmerlaterne 140). Damit sind sie unverkäuflich wie alle anderen Werkzeuge. Nur der Glimmerfunke behält 12.
@@ -1110,7 +1112,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** mittel · **Braucht:** nichts
   - **Verträglichkeit:** Keine Migration. Waffen, die beim Update schon in der Versandkiste liegen, bleiben dort liegen und lassen sich zurücknehmen (`tradeSystem` behält Unverkäufliches). Verdientes Geld und schon gefundenes Erz bleiben. Preise gelten nur, wenn beide dieselbe Fassung haben: `protocol` in `versions.js` steigt einmal gemeinsam für alle Regeländerungen dieses Dokuments.
 
-- [ ] <a id="h6"></a>**H6 · Kochen lohnt sich überall ähnlich, kein Gericht sticht alle aus**
+- [x] <a id="h6"></a>**H6 · Kochen lohnt sich überall ähnlich, kein Gericht sticht alle aus** · 31.12.2026 · 443d0775
   - **Behebt:** [HOF-14](berichte/review/2026-12-22/hof/BERICHT.md#hof-14--bauernbrot-ist-im-sommer-konkurrenzlos-einige-aufwendige-waren-lohnen-kaum) (niedrig)
   - **Lösung:** Jedes Gericht liegt danach zwischen 1,25 und 1,75 × Zutatenwert.
     - Mehl: Verkauf 30 → **18**. Rezept bleibt 2 Weizen.
@@ -1123,7 +1125,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** `2k.test.mjs` und die Prüfung aus H1 grün sind. Das Jahresmodell bleibt motivierend, in einer Kopie gerechnet: gemütlich unverändert 3354 Münzen nach einem Jahr, „wie ein Hofspiel“ 3729 (vorher 4584), fleißig 13 530 (vorher 20 750). Die fleißige Spielweise lohnt sich weiter fast vierfach.
   - **Umfang:** klein · **Braucht:** H1 (gemeinsame Preisprüfung)
 
-- [ ] <a id="h4"></a>**H4 · Alle 24 neuen Pflanzen kommen in die Küche oder ins Dorf**
+- [x] <a id="h4"></a>**H4 · Alle 24 neuen Pflanzen kommen in die Küche oder ins Dorf** · 31.12.2026 · b68fc3da
   - **Behebt:** [HOF-09](berichte/review/2026-12-22/hof/BERICHT.md#hof-09--die-24-neuen-pflanzen-kann-man-nur-verkaufen), [GES-07](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-07--24-von-40-pflanzen-kann-man-nur-verkaufen), [SP1-27](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-27--stoff-gegen-salat-zwei-aufträge-zahlen-einen-bruchteil-ihres-einsatzes) (mittel)
   - **Lösung:** Zwanzig Gerichte am Ende von `DISHES`, zwölf zweite Lieblingsgeschenke, zwei umgestellte Aufträge, breiterer Ankauf. Verkauf etwa 1,4 × Zutatenwert, Energie nach der Regel über `DISHES`, höchstens 60. Farben wählt die Umsetzung passend zur Hauptzutat.
 
@@ -1171,7 +1173,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** mittel · **Braucht:** H6 (die Preise rechnen mit Mehl zu 18)
   - **Verträglichkeit:** Nur neue Kennungen am Ende der Listen, keine Migration. Wer Miras oder Selmas Auftrag schon angenommen hat, sieht den neuen Wunsch. Behaltener Stoff bleibt.
 
-- [ ] <a id="h5"></a>**H5 · Besondere Rezepte verdient ihr euch bei den Leuten und in der Geschichte**
+- [x] <a id="h5"></a>**H5 · Besondere Rezepte verdient ihr euch bei den Leuten und in der Geschichte** · 31.12.2026 · 54f65e73
   - **Behebt:** [GES-13](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-13--das-rezeptbuch-füllt-sich-kaum), [HOF-11](berichte/review/2026-12-22/hof/BERICHT.md#hof-11--minzsaat-als-belohnung-bei-rosweth-ist-keine) (niedrig)
   - **Lösung:** Eine Tabelle `RECIPE_GIFTS` in `content/people/unlocks.js`, ausgewertet in `friendRecipeLock`. Jede Zeile nennt Rezepte und genau eine Bedingung: `quest: personId` (Auftrag erledigt), `side: personId` (Nebengeschichte zu Ende) oder `chapter: { id, step }` (Schritt in `done`).
 
@@ -1200,7 +1202,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Verträglichkeit:** Keine Migration, die Sperre leitet sich aus vorhandenen Datensätzen ab. Die fünf Glimmerrezepte sind auch in laufenden Welten zu, bis Kapitel oder Nebengeschichte geschafft ist. Fertige Gegenstände bleiben.
   - **Entscheidung:** Sollen Rezepte verdient werden? **1. Nur neue Gerichte und die fünf Glimmerrezepte (empfohlen):** Es gibt etwas zu entdecken, und fast nichts Vorhandenes wird weggenommen. 2. Auch bekannte Rezepte sperren, etwa Käse, Kuchen und Kerzen: spürbarer Fortschritt, aber laufende Welten verlieren Rezepte. 3. Alles offen lassen: am einfachsten, das Rezeptbuch bleibt ein Nachschlagewerk.
 
-- [ ] <a id="h7"></a>**H7 · Beim Umbauen geht nichts verloren, und die Tiere ziehen mit**
+- [x] <a id="h7"></a>**H7 · Beim Umbauen geht nichts verloren, und die Tiere ziehen mit** · 31.12.2026 · 9db6ba39
   - **Behebt:** [HOF-04](berichte/review/2026-12-22/hof/BERICHT.md#hof-04--ein-versetzter-trog-lässt-seine-tiere-für-immer-hungern), [HOF-05](berichte/review/2026-12-22/hof/BERICHT.md#hof-05--abgebaute-tröge-fässer-und-bienenstöcke-verlieren-still-ihren-inhalt) (mittel)
   - **Lösung:**
     - **Inhalt kommt mit.** `block.remove` legt den Inhalt in derselben Revision ins Inventar und löscht den Datensatz: beim Trog das Futter, beim Bienenstock mit `ready` einen Honig, bei einer Station mit Auftrag das fertige Gericht oder, wenn es noch nicht fertig ist, die Zutaten aus `recipe.in`. Helfer `contentsOf(ctx, pos, blockId)` → `{ items, records }` in `sim/building.js`. Die Truhe lehnt weiter ab.
@@ -1212,7 +1214,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** mittel · **Braucht:** nichts
   - **Verträglichkeit:** Keine Migration. In bestehenden Welten finden hungernde Tiere beim nächsten Morgen von selbst einen Trog. Protokoll steigt gemeinsam mit H1. Der Satz zum fehlenden Trog in `technik.md` wird ergänzt.
 
-- [ ] <a id="h8"></a>**H8 · Pflanzen und Obstbäume lassen sich wieder ausgraben**
+- [x] <a id="h8"></a>**H8 · Pflanzen und Obstbäume lassen sich wieder ausgraben** · 31.12.2026 · 2bec792e
   - **Behebt:** [HOF-06](berichte/review/2026-12-22/hof/BERICHT.md#hof-06--ein-gesetzter-obstbaum-lässt-sich-nie-wieder-entfernen) (mittel)
   - **Lösung:** „Abbauen“ auf einem besäten Beet gräbt aus, mit einer Rückfrage ohne Fenster.
     - `farm.clear` nimmt zusätzlich `{ pos, uproot: true }`: auf `block.soil_sown` mit lebender, nicht reifer Pflanze wird das Beet wieder leerer Ackerboden, das Feld behält `tilled` und `wet`. Ein Baum gibt seinen Setzling zurück, das Wachstum beginnt neu. Einjährige geben nichts zurück. Reifes lehnt die Regel mit `not_needed` ab.
@@ -1223,7 +1225,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** klein · **Braucht:** nichts
   - **Verträglichkeit:** Keine Migration, auch alte Bäume lassen sich ausgraben. Protokoll steigt gemeinsam mit H1.
 
-- [ ] <a id="h9"></a>**H9 · Drei Blumen ernähren bis zu drei Bienenstöcke, nicht beliebig viele**
+- [x] <a id="h9"></a>**H9 · Drei Blumen ernähren bis zu drei Bienenstöcke, nicht beliebig viele** · 31.12.2026 · 9f55fb6b
   - **Behebt:** [HOF-03](berichte/review/2026-12-22/hof/BERICHT.md#hof-03--beliebig-viele-bienenstöcke-leben-von-denselben-drei-blumen) (mittel)
   - **Lösung:** In `settleDay` zählt jede Blume an einem Morgen für höchstens **drei** Stöcke. Eine Zählung `used` (Blume → Stöcke) läuft über alle Stöcke in der vorhandenen Schlüsselreihenfolge. `flowersNear(fields, pos, used)` sucht Blumen ab Stufe 2 im Umkreis, die noch keine drei Stöcke versorgen, belegt drei davon und liefert `true`, sonst `false`. Honigpreis und Takt bleiben: drei Beete Blumen bringen 90 Münzen in 14 Tagen, so viel wie andere Beete. Hinweis am leeren Stock statt „Schau morgen wieder“: „Die Bienen brauchen mehr blühende Blumen im Umkreis.“ Die Spaß-Prüfung rät, den Eintrag wegzulassen, weil er niemanden störte. Mit drei Stöcken je Blume merkt ein gewöhnlicher Hof davon weiter nichts, nur die unbegrenzte Geldquelle fällt weg, und das ist für das Sparziel aus G25 nötig.
   - **Dateien:** `sim/farm.js:553-563`, `:664-677`, `ui/hud.js` (Text zu `hive.collect` und `not_ready`)
@@ -1231,7 +1233,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** klein · **Braucht:** nichts
   - **Verträglichkeit:** Keine Migration. Nur Höfe mit mehr als drei Stöcken je drei Blumen liefern weniger. Protokoll steigt gemeinsam mit H1.
 
-- [ ] <a id="h11"></a>**H11 · Eine bessere Hacke bearbeitet mehrere Felder auf einmal**
+- [x] <a id="h11"></a>**H11 · Eine bessere Hacke bearbeitet mehrere Felder auf einmal** · 31.12.2026 · d663c691
   - **Behebt:** [HOF-08](berichte/review/2026-12-22/hof/BERICHT.md#hof-08--die-eisenhacke-kann-nichts-was-die-kupferhacke-nicht-kann) (mittel)
   - **Lösung:** `power` in `TOOLS` wird zur Zahl der Felder je Schlag: Holz 1, Kupfer 1, Eisen **3**, Glimmer **9**. Die Kraft je Schlag bleibt 3, 2, 2, 1.
     - `farm.till` nimmt zusätzlich `wide: true`. Dann gilt das Muster der besten Hacke: Eisen eine Reihe aus drei Feldern von der Figur weg, Glimmer drei mal drei mit dem Ziel in der vorderen Mitte. Die Richtung ist die größere waagrechte Komponente von Figur zu Ziel.
@@ -1243,37 +1245,37 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** klein · **Braucht:** nichts
   - **Verträglichkeit:** Keine Migration. Protokoll steigt gemeinsam mit H1.
 
-- [ ] <a id="h12"></a>**H12 · Gießen gibt es nur, wo es wirkt**
+- [x] <a id="h12"></a>**H12 · Gießen gibt es nur, wo es wirkt** · 31.12.2026 · af58b499
   - **Behebt:** [HOF-12](berichte/review/2026-12-22/hof/BERICHT.md#hof-12--ausgewachsene-bäume-nehmen-wasser-an-ohne-dass-es-wirkt) (niedrig)
   - **Lösung:** Neue Hilfe `needsWater(crop)` in `content/farm.js`: falsch bei reif, verdorrt und bei Bäumen mit `days >= def.days`. Benutzt an drei Stellen: `useOf` liefert dann `{ none: true }`, `farm.water` lehnt mit `not_needed` ab, Rosweths Morgenhilfe überspringt das Beet. Leerer Ackerboden lässt sich weiter gießen.
   - **Dateien:** `content/farm.js`, `hof.js:130-132`, `sim/farm.js:190-207`, `sim/village.js:564-568`
   - **Fertig, wenn:** `baum.mjs` aus dem Hof-Review kein Angebot und keinen Verbrauch mehr zeigt und Rosweth bei vier alten Bäumen und zwei Möhren die Möhren gießt.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="h13"></a>**H13 · Tiere verzeihen weiter alles, das ist Absicht**
+- [x] <a id="h13"></a>**H13 · Tiere verzeihen weiter alles, das ist Absicht** · 31.12.2026 · 16cbd04a
   - **Behebt:** [HOF-13](berichte/review/2026-12-22/hof/BERICHT.md#hof-13--zweimal-streicheln-genügt-für-immer) (niedrig)
   - **Lösung:** Nichts ändern. Geplant war, dass die Laune ohne Streicheln nach drei Tagen sinkt. Die Spaß-Prüfung hat recht: Das macht aus Zuneigung eine Pflicht, und „Tiere verzeihen“ steht in Durchlauf 2 unter dem, was gut ist. Gestreichelt wird, weil es schön ist, nicht weil sonst Milch fehlt. In `technik.md` 11.3 kommt ein Satz dazu, der das als Entscheidung festhält: „Laune sinkt nur durch Hunger. Zweimal Streicheln genügt für immer.“
   - **Dateien:** `plan/glimmertal/technik.md` (11.3)
   - **Fertig, wenn:** der Satz im Vertrag steht.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="h14"></a>**H14 · Kraft bleibt großzügig, das ist Absicht**
+- [x] <a id="h14"></a>**H14 · Kraft bleibt großzügig, das ist Absicht** · 31.12.2026 · 406a677c
   - **Behebt:** [HOF-15](berichte/review/2026-12-22/hof/BERICHT.md#hof-15--kraft-begrenzt-den-tag-kaum) (niedrig)
   - **Lösung:** Nichts ändern. Ein gemütlicher Hof mit 30 bis 45 Beeten soll niemanden früh ins Bett schicken, und der Wassergraben ist eine Belohnung fürs Bauen. Kraft zählt dort, wo sie gebraucht wird: beim Graben im Berg (Stein 1 bis 2, Erz 1,5 bis 5 je Block) und gegen Wesen. Damit Gerichte trotzdem einen Grund haben, tragen die neuen Stärken in H4 vor allem Tempo und Licht, und H3 zeigt sie vor dem Essen. In `technik.md` 11.2 kommt ein Satz dazu, der das als Entscheidung festhält.
   - **Dateien:** `plan/glimmertal/technik.md` (11.2)
   - **Fertig, wenn:** der Satz im Vertrag steht.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="w1"></a>**W1 · Im Wasser steigt man mit „Springen“ auf und kommt überall wieder ans Ufer**
+- [x] <a id="w1"></a>**W1 · Im Wasser steigt man mit „Springen“ auf und kommt überall wieder ans Ufer** · 31.12.2026 · 41314852
   - **Behebt:** [WELT-01](berichte/review/2026-12-22/welt/BERICHT.md#welt-01--wer-vom-steg-im-spiegelsee-oder-vom-bohlenweg-im-moor-fällt-kommt-nicht-mehr-heraus) (hoch)
   - **Lösung:** Zwei Änderungen. Beide wirken sofort auch in bestehenden Welten.
-    - [ ] **Aufsteigen.** `stepActor` (`sim/movement.js:65`) erhält als letzten Parameter `wet(x, y, z)`, ohne Angabe immer `false`. Die Simulation übergibt `(x, y, z) => (water?.levelAt(x, y, z) ?? 0) >= 4`. „Füße“ ist die Zelle bei `pos.y + 0,05`, „Brust“ die bei `pos.y + 0,9`. Die Regeln setzen die senkrechte Geschwindigkeit, die Schwerkraft dieses Schritts ist darin ausgeglichen:
+    - [x] **Aufsteigen.** `stepActor` (`sim/movement.js:65`) erhält als letzten Parameter `wet(x, y, z)`, ohne Angabe immer `false`. Die Simulation übergibt `(x, y, z) => (water?.levelAt(x, y, z) ?? 0) >= 4`. „Füße“ ist die Zelle bei `pos.y + 0,05`, „Brust“ die bei `pos.y + 0,9`. Die Regeln setzen die senkrechte Geschwindigkeit, die Schwerkraft dieses Schritts ist darin ausgeglichen:
       - Springen gehalten und Brust nass, oder Füße nass und mehr als 0,3 unter dem Wasserspiegel: mit 4,5 Blöcken/s steigen.
       - Springen gehalten und Füße höchstens 0,3 unter dem Spiegel: abstoßen, sodass die Füße 1,35 über den Spiegel kommen. `v = √(2 · GRAVITY · (Spiegel + 1,35 − y))`.
       - Nicht gehalten und Brust nass: höchstens mit 3 Blöcken/s sinken.
       - Am Grund laufen geht weiter wie bisher.
-    - [ ] **Sims im Spiegelsee.** Das untere Becken hat einen Rand zwei Blöcke über dem Wasser, da genügt Aufsteigen allein nicht. In `content/places/spiegelsee.js` nach den „Ufertreppen“ ergänzen: `box([-8, 14, 31], [-8, 18, 42], 'cobble')` und `box([8, 14, 31], [8, 18, 42], 'cobble')`. Der Kommentar nennt danach das Aufsteigen als Rückweg.
-    - [ ] **Hinweis** beim ersten Mal unter Wasser: „Halte Springen gedrückt, um aufzutauchen.“ (Taste oder Fläche nach B17).
+    - [x] **Sims im Spiegelsee.** Das untere Becken hat einen Rand zwei Blöcke über dem Wasser, da genügt Aufsteigen allein nicht. In `content/places/spiegelsee.js` nach den „Ufertreppen“ ergänzen: `box([-8, 14, 31], [-8, 18, 42], 'cobble')` und `box([8, 14, 31], [8, 18, 42], 'cobble')`. Der Kommentar nennt danach das Aufsteigen als Rückweg.
+    - [x] **Hinweis** beim ersten Mal unter Wasser: „Halte Springen gedrückt, um aufzutauchen.“ (Taste oder Fläche nach B17).
   - **Dateien:** `sim/movement.js:65-86`, `sim/actions.js:278`, `content/places/spiegelsee.js:74-77`, `builder/editor.js:731` (ohne Wasser, bleibt), `play.js` (Hinweis), `technik.md`
   - **Fertig, wenn:** Das Sturzskript `berichte/review/2026-12-22/welt/sturz.mjs` mit der neuen Bewegung kommt von allen fünf Stellen heraus, wenn man auf ein Ufer mit Sims oder Treppe zuhält. Der Entwurf ist durchgerechnet (`korrekturen/proben/probe-welt/schwimmen.mjs`, drei Welten): Moor 0,7 s, obere Kammer 1,3 s, unteres Becken 1,5 bis 2,0 s. Dort führen mit Sims 9 bis 10 von 16 Richtungen hinaus, ohne Sims höchstens 4. An der Mauer ohne Sims schwimmt man weiter zur Seite. Reine Prüfungen: ohne `wet` bleibt jede Bewegung Schritt für Schritt gleich, im 1 tiefen Graben springt man nicht höher als 1,35 über den Rand. `7g.test.mjs:486` sucht den Aufruf von `stepActor` als Text und muss den neuen Parameter kennen. `5see` und `0e-welt` bleiben grün.
   - **Umfang:** mittel · **Braucht:** nichts. D4 zeigt die Welt unter Wasser, beides zusammen ergibt Oles „versunkenes Dorf“.
@@ -1332,31 +1334,31 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
     1. **Jederzeit kostenlos (empfohlen).** Der längste Weg dauert ohnehin nur 36 Sekunden. Es gibt keine Regel, die jemand verstehen muss.
     2. Nur für 5 Kraft. Dann bleibt der Heimweg zu Fuß die normale Wahl.
 
-- [ ] <a id="w4"></a>**W4 · Neue Welten entstehen mit Generator 3: offener See, ganze Höhlen, keine schwebenden Kronen**
+- [x] <a id="w4"></a>**W4 · Neue Welten entstehen mit Generator 3: offener See, ganze Höhlen, keine schwebenden Kronen** · 31.12.2026 · 35961a10
   - **Behebt:** [WELT-04](berichte/review/2026-12-22/welt/BERICHT.md#welt-04--in-jeder-fünften-welt-hängt-ein-hügel-frei-über-dem-spiegelsee), [WELT-09](berichte/review/2026-12-22/welt/BERICHT.md#welt-09--jede-vierte-höhle-läuft-gegen-die-unsichtbare-weltgrenze), [BILD-14](berichte/review/2026-12-22/bild-ton/BERICHT.md#bild-14-am-weltrand-schweben-stücke-von-baumkronen), [SP1-12](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-12--am-weltrand-schweben-tannenspitzen-ohne-stamm) (mittel)
   - **Lösung:** Generator 2 ist ausgeliefert und bleibt Zelle für Zelle gleich (`technik.md:268`). `createWildGenerator` erhält deshalb `version` (2 oder 3), alle Änderungen gelten nur bei 3. Der Entwurf ist als Änderung gerechnet: `korrekturen/proben/probe-welt/entwurf-geprueft.diff`.
-    - [ ] **Spiegelsee ohne Deckel.** Die Ortsfläche in `KEEP` erhält die höchste Geländezelle 19, das Kammgebirge 25. Außerhalb steigt das Gelände höchstens einen Block je Schritt an: In `columnRaw` gilt bei `d < BLEND` zusätzlich `h ≤ Deckel + Abstand`. Der See liegt damit in einer begehbaren Mulde.
-    - [ ] **Bäume** nur, wenn der Stamm mindestens 2 Blöcke vom Weltrand entfernt steht (`treeCell`).
-    - [ ] **Höhlen** enden 8 Blöcke vor dem Rand und halten 4 Blöcke Abstand zur Hofhöhle (`blocked` in `makeCave`). Dort entsteht die Kammer.
-    - [ ] **Mehr Ruinen und Höhlen** nach W8.
-    - [ ] **Einbau.** `GENERATORS`, `SUPPORTED.generator` und `STORY_GENERATORS` um 3 ergänzen, `WORLD.storyGenerator` und `VERSIONS.generator` auf 3. In `world/terrain.js` prüfen fünf Stellen auf `=== 2`, dazu `loreAt` in `sim/wild.js:57`. Alle auf „2 oder 3“ stellen und die Fassung durchreichen.
-    - [ ] **Bestehende Welten.** Der Deckel über dem See lässt sich dort über den Ort entfernen: Luftbox in `content/places/spiegelsee.js:31` von Höhe 27 auf 33, `SIZE` von 16 auf 22 Zellen Höhe. In 400 Welten reicht das Gelände dort höchstens bis 32. Eigene Blöcke auf dem Hügel bleiben stehen, sie können danach schweben. Überhänge am Kammgebirge, abgeschnittene Höhlen und schwebende Kronen bleiben in alten Welten, wie sie sind. Die Kronen lassen sich abbauen.
+    - [x] **Spiegelsee ohne Deckel.** Die Ortsfläche in `KEEP` erhält die höchste Geländezelle 19, das Kammgebirge 25. Außerhalb steigt das Gelände höchstens einen Block je Schritt an: In `columnRaw` gilt bei `d < BLEND` zusätzlich `h ≤ Deckel + Abstand`. Der See liegt damit in einer begehbaren Mulde.
+    - [x] **Bäume** nur, wenn der Stamm mindestens 2 Blöcke vom Weltrand entfernt steht (`treeCell`).
+    - [x] **Höhlen** enden 8 Blöcke vor dem Rand und halten 4 Blöcke Abstand zur Hofhöhle (`blocked` in `makeCave`). Dort entsteht die Kammer.
+    - [x] **Mehr Ruinen und Höhlen** nach W8.
+    - [x] **Einbau.** `GENERATORS`, `SUPPORTED.generator` und `STORY_GENERATORS` um 3 ergänzen, `WORLD.storyGenerator` und `VERSIONS.generator` auf 3. In `world/terrain.js` prüfen fünf Stellen auf `=== 2`, dazu `loreAt` in `sim/wild.js:57`. Alle auf „2 oder 3“ stellen und die Fassung durchreichen.
+    - [x] **Bestehende Welten.** Der Deckel über dem See lässt sich dort über den Ort entfernen: Luftbox in `content/places/spiegelsee.js:31` von Höhe 27 auf 33, `SIZE` von 16 auf 22 Zellen Höhe. In 400 Welten reicht das Gelände dort höchstens bis 32. Eigene Blöcke auf dem Hügel bleiben stehen, sie können danach schweben. Überhänge am Kammgebirge, abgeschnittene Höhlen und schwebende Kronen bleiben in alten Welten, wie sie sind. Die Kronen lassen sich abbauen.
   - **Dateien:** `world/features.js:32-100, 247-285, 350, 439`, `world/terrain.js:93-132`, `versions.js:6,18`, `content/catalog.js:51`, `save/migrations.js:116`, `sim/wild.js:57`, `content/places/spiegelsee.js:5,31`
   - **Fertig, wenn:** `welten.mjs 400` meldet für Generator 3 keinen Überhang über See und Berg, höchstens 5 unerreichbare Höhlenenden und keine schwebende Baumkrone. Der Entwurf erreicht: Überhang 0 statt 84 und 21 Welten, Höhlenenden 3 statt 375. Schwebende Reste gibt es noch in 132 statt 378 Welten, meist ein einzelner Block Gras, höchstens 11 statt 178 Blöcke. Nebenwirkung: Weil Höhlen am Rand fehlen, liegt weniger Glimmererz in der Welt, im Median 79 statt 126 Blöcke, mindestens weiter 12. Kupfer und Eisen bleiben fast gleich. Das passt zu H1 (Glimmererz ist ein Fund), und H1 rechnet es ein: Der Barren sinkt deshalb nur auf 100 Münzen. Prüfsummen für Generator 0, 1 und 2 sind unverändert, Generator 3 bekommt eine eigene. Alle Musterwelten laden.
   - **Umfang:** mittel · **Braucht:** W8 (dieselbe Generatorfassung, zusammen ausliefern)
   - **Verträglichkeit:** `VERSIONS.generator` 2 → 3, Protokoll 9 → 10. Ältere Fassungen lehnen neue Welten mit `unsupported_generator` ab, den Text dazu regelt S8. Bestehende Welten behalten ihren Generator, keine Migration. Die größere Luftbox ändert auch die Ortsgröße: `regionPlacements` für alte Welten ohne gespeicherten Ursprung mit allen Musterwelten prüfen.
   - **Hinweis aus k21:** Die Zahlen in `versions.js` samt `STORY_GENERATORS` sind erledigt ([technik.md 18](technik.md#18--inhaltsstand-6-und-fassung-12-korrekturen-k21)). Es bleiben `terrain.js`, `features.js`, `wild.js` und `WORLD.storyGenerator`. In der Dateiliste fehlt `genGlow` in `world/chunks.js`, das auf `generator === 2` prüft. Die Ortsbox des Spiegelsees wächst von Höhe 16 auf 22: Welten ohne gespeicherten Ursprung eigens prüfen.
 
-- [ ] <a id="w8"></a>**W8 · Alle vier Tage liegt irgendwo im Tal ein neuer Fund**
+- [x] <a id="w8"></a>**W8 · Alle vier Tage liegt irgendwo im Tal ein neuer Fund** · 31.12.2026 · f10e0de9
   - **Behebt:** [WELT-08](berichte/review/2026-12-22/welt/BERICHT.md#welt-08--die-wildnis-ist-nach-einer-runde-ausgeschöpft) (mittel)
   - **Lösung:** Zwei Teile. Der erste hilft jeder Welt, der zweite nur neuen.
-    - [ ] **Wandernder Fund.** An den Tagen 2, 6, 10 … legt die Gastgeberin beim Tageswechsel eine Former-Kiste in die Wildnis. Neue Datei `sim/finds.js` mit System und reiner Platzwahl.
+    - [x] **Wandernder Fund.** An den Tagen 2, 6, 10 … legt die Gastgeberin beim Tageswechsel eine Former-Kiste in die Wildnis. Neue Datei `sim/finds.js` mit System und reiner Platzwahl.
       - **Platz:** bis zu 40 Versuche aus `mix32(seed, nummer, versuch)`. Gesucht ist die oberste Zelle einer Spalte, 35 bis 85 Blöcke vom Hof, Boden `block.grass`, zwei Zellen Luft darüber, alle vier Nachbarspalten höchstens 1 Block höher oder tiefer. Der Platz liegt in keiner Ortsbox, hat im Umkreis von 6 Blöcken keine Spieleränderung und trägt noch keinen Eintrag in `cache`. Ohne Treffer gibt es diesmal keinen Fund.
       - **Datensatz:** `find.main = { n, pos }`. Eine nicht geöffnete alte Kiste wird vorher zu Luft, eine geöffnete ebenso.
       - **Beute** aus einer eigenen Tabelle `FIND_LOOT` in `content/lore.js`, reihum nach Nummer: 3 Glimmerfunken und 2 Laternen · 2 Eisenbarren und 4 Glimmerfunken · 1 Stoff · 2 Glimmererz und 2 Glimmerfunken · 4 Sonnenblumenkerne, 3 Minzsaat und 2 Glimmerfunken.
       - **Karte:** ein Kreis mit 12 Blöcken Radius um eine leicht verschobene Mitte, Name „Etwas glitzert hier“. Er verschwindet mit dem Öffnen.
       - **Meldung** auf der Morgenkarte: „In der Ferne hat etwas gefunkelt. Schaut auf die Karte.“
-    - [ ] **Dichtere Wildnis** in Generator 3 (W4): Schwelle in `ruinCell` von 100 auf 200, in `caveCell` von 128 auf 190. Gerechnet über 400 Welten: im Mittel 5 statt 3 Ruinen, in neun von zehn Welten mindestens 3 statt 1. Höhlen bleiben im Mittel bei 4, obwohl W4 die am Rand kürzt. Alles bleibt zu Fuß erreichbar.
+    - [x] **Dichtere Wildnis** in Generator 3 (W4): Schwelle in `ruinCell` von 100 auf 200, in `caveCell` von 128 auf 190. Gerechnet über 400 Welten: im Mittel 5 statt 3 Ruinen, in neun von zehn Welten mindestens 3 statt 1. Höhlen bleiben im Mittel bei 4, obwohl W4 die am Rand kürzt. Alles bleibt zu Fuß erreichbar.
   - **Dateien:** neu `sim/finds.js`; `play.js:120` (Sammlung `find`), `:212` (System), `sim/wild.js` (`cacheLoot` fragt zuerst `find.main`), `content/lore.js`, `ui/journal.js:152-192` (Karte), `world/features.js:209,394`, Store-Katalog (`parts`)
   - **Fertig, wenn:** Reine Prüfung über 100 Startwerte und drei Jahre: In mindestens 90 % der Fälle liegt ein Fund, nie in einer Ortsbox und nie an Gebautem. `basis.mjs` bestätigt, dass man ihn vom Hof zu Fuß erreicht. Gastgeberwechsel legt keinen zweiten. Die Trefferquote der Platzwahl ist noch nicht gerechnet.
   - **Umfang:** mittel · **Braucht:** W4 für den zweiten Teil. W5 gibt den Funken einen Zweck.
@@ -1544,7 +1546,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
 
 *Erscheint gemeinsam mit Stufe 3 · Szenen kommen aus dem Cutscene-Plan*
 
-- [ ] <a id="g8"></a>**G8 · Die Bewohner haben über ein Jahr genug zu sagen und reagieren auf Tag, Wetter und Geschichte**
+- [x] <a id="g8"></a>**G8 · Die Bewohner haben über ein Jahr genug zu sagen und reagieren auf Tag, Wetter und Geschichte** · 31.12.2026 · 6662b662
   - **Behebt:** [GESCH-04](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-04--nach-dem-ersten-auftrag-sagt-jede-person-für-immer-denselben-satz), [GES-05](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-05--nach-dem-auftrag-beantwortet-jede-person-jedes-gespräch-mit-demselben-satz), [SP1-16](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-16--reden-wiederholt-nur-den-satz-der-schon-dasteht), [GESCH-16](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-16--der-festsatz-steht-noch-wochen-später-im-gespräch), [SP2-12](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-12--reden-sagt-nichts-und-nach-zwei-wochen-kennt-man-jeden-satz) (hoch)
   - **Lösung:** Neue Datei `content/people/lines.js` und eine Auswahlregel in `sim/village.js`.
     - **Menge je Person:** 1 Gruß · 8 Alltag · 4 Jahreszeiten · 2 Wetter (Regen, Schnee) · 6 Kapitel (je abgeschlossenes, von Prolog bis Finale) · 2 nach dem Finale. Zusammen 23, für alle zwölf 276 Sätze. Die vorhandenen `greeting` und `familiar` zählen als zwei der acht Alltagssätze. Höchstens 170 Zeichen mit langen Namen (`7n.test`).
@@ -1572,12 +1574,12 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Dateien:** neu `content/people/lines.js`; `sim/village.js:326-329`, `sim/village.js:359-368`, `ui/village.js:97-120`
   - **Fertig, wenn:** Das Jahresskript aus dem Review (`skripte/jahr.mjs`) keinen Satz außerhalb der Feste öfter als achtmal in 56 Tagen meldet, heute sind es 45. Reine Prüfungen für die Reihenfolge der Auswahl. `3d.test.mjs:188` erwartet nach dem Auftrag bisher `quest.done`, das gilt künftig nur am selben Tag. Die Sätze liest jemand gegen, nicht nur ein Programm.
   - **Umfang:** groß · **Braucht:** nichts. Teilschritte:
-    - [ ] Auswahlregel, Gruß, Knopf und Auftragskasten mit den vorhandenen Sätzen
-    - [ ] Vorrat für alle zwölf schreiben
-    - [ ] Stimmen aus A3 lesen dieselben Texte, dort nichts doppelt anlegen
+    - [x] Auswahlregel, Gruß, Knopf und Auftragskasten mit den vorhandenen Sätzen
+    - [x] Vorrat für alle zwölf schreiben
+    - [x] Stimmen aus A3 lesen dieselben Texte, dort nichts doppelt anlegen
   - **Verträglichkeit:** Alte Welten beginnen ohne `n` und `villageHeard`. Beim ersten Gespräch hören sie den Satz zum letzten abgeschlossenen Kapitel, ältere Kapitel werden nicht nachgeholt.
 
-- [ ] <a id="g4"></a>**G4 · Jedes Kapitel beginnt und endet bei einem Menschen aus Lindhain, und das Dorf spricht darüber**
+- [x] <a id="g4"></a>**G4 · Jedes Kapitel beginnt und endet bei einem Menschen aus Lindhain, und das Dorf spricht darüber** · 31.12.2026 · 6240391a
   - **Behebt:** [GESCH-05](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-05--die-kapitel-sind-anweisungen-ohne-figuren-und-das-dorf-bemerkt-sie-nicht), [SP1-15](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-15--die-leute-die-uns-losschicken-wissen-nichts-davon), [GESCH-18](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-18--branniks-glimmererz-lässt-sich-ihm-nicht-geben) (hoch)
   - **Lösung:** Jedes Kapitel bekommt eine Person, die losschickt und sich bedankt. Cutscenes decken davon nur Hedda (S05) und Oles Stimme (S12) ab. Der Weg ins Dorf und der Dank fehlen dort.
     - **Neue Bedingung `did`** `{ op: 'did', kind, personId? }`: Der Schritt rückt vor, wenn gerade eine Aktion dieser Art angenommen wurde. Der Umschlag in `withStory` kennt Art und Nutzdaten schon, er reicht sie an `advance` weiter. Es entsteht kein neuer Datensatz.
@@ -1798,7 +1800,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Bild aus dem Browser: goldene Krone und klarer Himmel vor dem Abspann, auch an einem Regentag. Fahrt mit Blende auf beiden Geräten, auch wenn vorher das Tagebuch offen war. Bild vom geschmückten Dorf am Tag danach.
   - **Umfang:** mittel · **Braucht:** S20, S25 für das ganze Bild. Blende und Wetter gehen vorher, die Blende aus A4 löst die einfache dann ab. B21 ändert ebenfalls den Abspann. Der Schmuck braucht G15 und den Tag aus G22.
 
-- [ ] <a id="g11"></a>**G11 · Das nächste Fest kennt man rechtzeitig**
+- [x] <a id="g11"></a>**G11 · Das nächste Fest kennt man rechtzeitig** · 31.12.2026 · 783a58a8
   - **Behebt:** [GESCH-12](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-12--die-festtermine-erfährt-man-nirgends) (mittel)
   - **Lösung:** Reine Funktion `nextFestival(day, records)` in `sim/village.js` → `{ name, day, inDays, from, to }`. Die Uhrzeiten stehen mit G21 je Fest in `FESTIVALS`: 11 bis 17 Uhr, der Lichterabend 17 bis 22 Uhr. Alle Texte unten setzen sie ein.
     - **Morgenkarte:** zwei Tage vorher „Übermorgen ist {Blütenfest}, 11 bis 17 Uhr auf dem Marktplatz.“ Am Festtag: „Heute ist {Blütenfest}! Ab 11 Uhr auf dem Marktplatz in Lindhain.“ Beides kommt in die Liste `notes`, die [H19](#h19) für die Morgenkarte anlegt.
@@ -1822,7 +1824,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Kein Text im Verlauf steht im Imperativ. Reine Prüfung: Jeder Schritt hat `memory` oder ausdrücklich `null`.
   - **Umfang:** klein · **Braucht:** nichts. Sätze zu neuen Schritten kommen mit G4 bis G6. Mit A5 stehen die Szenen auf einer eigenen Seite daneben.
 
-- [ ] <a id="g19"></a>**G19 · Feste klingen ab dem zweiten Jahr nicht mehr wie das erste**
+- [x] <a id="g19"></a>**G19 · Feste klingen ab dem zweiten Jahr nicht mehr wie das erste** · 31.12.2026 · d9d9a1ce
   - **Behebt:** [GESCH-23](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-23--jahresfeste-sprechen-jedes-jahr-vom-ersten-jahr) (niedrig)
   - **Lösung:** `FESTIVALS_AFTER` bekommt je Fest `again: { description, lines }`. `village.festival` schreibt in `villageFestival[id]` zusätzlich `first`, das Jahr des ersten Fests nach dem Finale. `villageFestival()` und `village.talk` nehmen `again`, sobald das laufende Jahr größer als `first` ist. Fehlt ein Satz, gilt der bisherige. Nur diese Sätze sind an das erste Jahr gebunden:
     - Frühling, Beschreibung: „Die Blüten am Brunnen leuchten von selbst. Lindhain feiert den Frühling, wie es sich gehört: zu laut.“
