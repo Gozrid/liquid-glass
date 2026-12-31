@@ -16,6 +16,7 @@
 //   world.setPlaces(places) → [[cx,cy,cz]…]        ersetzt alle Ortsauflagen; betroffene Teilstücke wie applyChanges
 //   world.edits()           → [{ pos, blockId }…]  letzte Änderung je Position, sortiert nach y, z, x
 //   world.anchors()         → [{ placeId, id, kind, pos }…]   Weltkoordinaten, in Platzierungsreihenfolge
+//   world.inPlace(id,x,y,z) → boolean              Zelle liegt im Quader (origin, size) der Ortsauflage id
 //   world.meshInput([cx,cy,cz], jobId) → { chunkPos, jobId, blocks: Uint16Array(5832), light: Uint8Array(5832) }
 //   world.lightAt(x,y,z)    → { sky: 0…15, local: 0…15 }
 //   world.skyTop(x,z)       → oberste lichtundurchlässige Zelle der Spalte oder null
@@ -71,6 +72,7 @@ export function createWorld({ meta, places = [], blocks, edits = [], cache = 102
   let placeLayer = new Map();
   const editLayer = new Map();
   let placed = [];          // Anker in Weltkoordinaten, beim Platzieren festgehalten
+  let boxes = [];           // Quader der Orte: { id, origin, size }
   // Wirksame leuchtende Blöcke aus Orten und Änderungen: Map(slot → Map(lokaler Index → Leuchtstärke)).
   let glowLayer = new Map();
 
@@ -219,9 +221,11 @@ export function createWorld({ meta, places = [], blocks, edits = [], cache = 102
     const layer = new Map();
     const cells = [];
     const kept = [];
+    const spans = [];
     for (let n = 0; n < list.length; n++) {
       const { origin, place } = list[n];
       if (!Array.isArray(origin) || origin.length !== 3 || !origin.every(Number.isInteger)) throw new Error(`places[${n}].origin ungültig`);
+      if (place.size) spans.push({ id: place.id, origin: [...origin], size: [...place.size] });
       const pal = place.palette.map((id) => {
         const i = blocks.index[id];
         if (i === undefined) throw new Error(`places[${n}] (${place.id}): unbekannter Block ${id}`);
@@ -241,7 +245,7 @@ export function createWorld({ meta, places = [], blocks, edits = [], cache = 102
         kept.push({ placeId: place.id, id: a.id, kind: a.kind, pos: [origin[0] + a.pos[0], origin[1] + a.pos[1], origin[2] + a.pos[2]] });
       }
     }
-    return { layer, cells, kept };
+    return { layer, cells, kept, spans };
   }
 
   /** Quader [x0,y0,z0, x1,y1,z1] (einschließlich) in Stücke von höchstens PIECE Zellen je Achse teilen. */
@@ -396,6 +400,7 @@ export function createWorld({ meta, places = [], blocks, edits = [], cache = 102
       for (const slot of resolved.layer.keys()) drop(slot);
       placeLayer = resolved.layer;
       placed = resolved.kept;
+      boxes = resolved.spans;
       rebuildGlow();
     });
   }
@@ -410,6 +415,7 @@ export function createWorld({ meta, places = [], blocks, edits = [], cache = 102
   }
 
   const anchors = () => placed.map((a) => ({ ...a, pos: [...a.pos] }));
+  const inPlace = (id, ...pos) => boxes.some((b) => b.id === id && pos.every((v, i) => v >= b.origin[i] && v < b.origin[i] + b.size[i]));
 
   function meshInput(chunkPos, jobId) {
     const [cx, cy, cz] = chunkPos;
@@ -430,6 +436,7 @@ export function createWorld({ meta, places = [], blocks, edits = [], cache = 102
     const resolved = resolvePlaces(places);
     placeLayer = resolved.layer;
     placed = resolved.kept;
+    boxes = resolved.spans;
     writeEdits(checkEdits(edits));
     rebuildGlow();
   }
@@ -443,6 +450,7 @@ export function createWorld({ meta, places = [], blocks, edits = [], cache = 102
     setPlaces,
     edits: editList,
     anchors,
+    inPlace,
     meshInput,
     lightAt,
     skyTop: (x, z) => { const t = top(x, z); return t === NONE ? null : t; },

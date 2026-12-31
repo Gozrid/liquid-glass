@@ -2,8 +2,9 @@
 //   node --test plan/glimmertal/tests/unit/k22.test.mjs        Einkauf gegen Verkauf: unit/preise.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { mod } from '../lib.mjs';
+import { open, playedWorld } from '../szenen/welt.mjs';
 
 const load = (file) => import(mod(`glimmer/${file}`));
 const R = await load('content/recipes.js');
@@ -21,6 +22,11 @@ const { CROPS } = await load('content/farm.js');
 const { tickAt } = await load('sim/clock.js');
 const { createWorld } = await load('world/chunks.js');
 const { moveBody, BODY, raycast } = await load('world/collision.js');
+const { oreNeed } = await load('sim/building.js');
+const { decodeWorld } = await load('save/codec.js');
+const { validatePlace } = await load('place-format.js');
+const { liftOf } = await load('save/lift.js');
+const { applyDeltas } = await load('state.js');
 const { oreText, recipeNewsText } = await load('ui/item-info.js');
 
 const blocks = blockTable();
@@ -72,13 +78,90 @@ test('H1 · die beste Spitzhacke im Inventar zählt, die der anderen nicht, eine
   assert.equal(dig({ a: { items: {} }, b: { items: { 'item.tool.pick.glimmer': 1 } } }), 'no_tool');
 });
 
-test('H1 · Ausnahmen: selbst gesetztes Erz und jedes Erz im Ort Kammgebirge', () => {
+test('H1 · Ausnahme: selbst gesetztes Erz geht mit der bloßen Hand', () => {
   for (const ore of ORES) {
     const g = start({ records: bag({ [ore]: 1 }) });
     assert.equal(g.act('a', 'block.set', { pos: ORE_AT, blockId: ore }), 'ok');
     assert.equal(g.act('a', 'block.remove', { pos: ORE_AT }), 'ok', `${ore} selbst gesetzt`);
-    assert.equal(start({ id: 'kammgebirge', extra: [[...ORE_AT, ore]] }).act('a', 'block.remove', { pos: ORE_AT }), 'ok', `${ore} im Kammgebirge`);
   }
+});
+
+const copy = (v) => JSON.parse(JSON.stringify(v));
+/** Gewachsenes Erz eines Orts in der Welt, wie die Partie ihn setzt: [{ pos, blockId }…]. */
+function oresIn(w, placeId) {
+  const { origin, place } = w.setting.places.find((p) => p.place.id === placeId);
+  const cells = place.cells.map(([x, y, z]) => [x + origin[0], y + origin[1], z + origin[2]]);
+  return cells.map((pos) => ({ pos, blockId: w.world.getBlock(...pos) })).filter(({ blockId }) => ORES.includes(blockId));
+}
+/** Beide Figuren neben pos stellen, ohne Gepäck, Aktionsnummern von vorn. Liefert die offene Welt. */
+function bare(checkpoint, pos) {
+  const cp = { ...copy(checkpoint), lastActions: {} };
+  for (const id of Object.keys(cp.actors)) {
+    cp.actors[id].pos = [pos[0] + 0.5, pos[1] - 1, pos[2] + 2.5];
+    (cp.records.inventory ??= {})[id] = { items: {} };
+  }
+  return open(cp);
+}
+let nextAction = 1000;
+const remove = (w, actorId, pos) => w.sim.submitAction({ actorId, actionId: (nextAction += 1), kind: 'block.remove', payload: { pos } }).result.reason ?? 'ok';
+/** Jedes Erz der Ader bricht für beide ohne Spitzhacke, auf zwei Geräten mit demselben Stand gleich. */
+function veinBreaks(checkpoint, what) {
+  const ores = oresIn(open(checkpoint), 'kammgebirge');
+  assert.ok(ores.length >= 3 && ores.every(({ blockId }) => blockId === 'block.ore_glimmer'), `${what}: Ader`);
+  for (const { pos } of ores) {
+    for (const slot of [0, 1]) {
+      const at = `${what}: ${pos} für Figur ${slot + 1}`;
+      const [host, guest] = [bare(checkpoint, pos), bare(checkpoint, pos)], actorId = host.ids[slot];
+      assert.equal(remove(host, actorId, pos), 'ok', at);
+      assert.equal(host.world.getBlock(...pos), 'block.air', at);
+      assert.equal(oreNeed({ world: guest.world, state: guest.sim.readState() }, actorId, pos), null, `${at}, anderes Gerät`);
+    }
+  }
+}
+
+test('H1 · Ausnahme: die echte Ader im Schritt „Die glitzernde Ader“ bricht ohne Spitzhacke', () => {
+  const state = playedWorld('kammgebirge', 'start');
+  assert.equal(state.records.story.kammgebirge.step, 'erzader');
+  assert.ok(!state.places.some(({ place }) => place.id === 'kammgebirge'), 'der Ort kommt erst über records.storyPlace');
+  veinBreaks(state, 'neue Welt');
+});
+
+test('H1 · die Ader bleibt auch in alten Welten und an einem versetzten Ort lösbar', () => {
+  const dir = new URL('../fixtures/saves/', import.meta.url);
+  let seen = 0;
+  for (const file of readdirSync(dir).filter((f) => f.endsWith('.glimmertal.world')).sort()) {
+    let state = decodeWorld(readFileSync(new URL(file, dir), 'utf8'), { blocks, validatePlace });
+    const lift = liftOf(state);
+    if (lift) state = applyDeltas(state, [lift]);
+    if (!open(state).setting.places.some(({ place }) => place.id === 'kammgebirge')) continue;   // Kapitelwelt ohne Geschichte
+    // Haben die beiden dort schon abgebaut, zählt das übrige Erz. Hier geht es um den Ort, also ohne Änderungen.
+    veinBreaks({ ...state, blockEdits: [] }, file);
+    seen += 1;
+  }
+  assert.ok(seen >= 6, `${seen} Welten mit Kammgebirge`);
+  const moved = playedWorld('kammgebirge', 'start');
+  moved.records.storyPlace.kammgebirge.origin[1] += 1;
+  veinBreaks(moved, 'versetzt');
+});
+
+test('H1 · Gegenprobe: gewachsenes Erz außerhalb des Kammgebirges bleibt bei no_tool', () => {
+  const state = playedWorld('kammgebirge', 'start');
+  const { origin, place } = open(state).setting.places.find((p) => p.place.id === 'kammgebirge');
+  const inside = (pos) => pos.every((v, i) => v >= origin[i] && v < origin[i] + place.size[i]);
+  const { world } = open(state), { min, max } = state.bounds, found = {};
+  for (let y = min[1]; y < max[1]; y += 1) for (let z = min[2]; z < max[2]; z += 1) for (let x = min[0]; x < max[0]; x += 1) {
+    const id = world.getBlock(x, y, z);
+    if (NEED[id] && !found[id] && !inside([x, y, z])) found[id] = [x, y, z];
+  }
+  assert.deepEqual(Object.keys(found).sort(), ['block.ore_glimmer', 'block.ore_iron'], 'beides wächst in den Höhlen');
+  for (const [id, pos] of Object.entries(found)) {
+    const w = bare(state, pos);
+    assert.equal(remove(w, w.ids[0], pos), 'no_tool', `${id} an ${pos}`);
+    assert.equal(w.world.getBlock(...pos), id);
+  }
+  // Kein anderer Ort der Geschichte führt Erz, das eine Spitzhacke verlangt.
+  const w = open(state);
+  for (const p of w.setting.places) if (p.place.id !== 'kammgebirge') assert.deepEqual(oresIn(w, p.place.id).filter(({ blockId }) => NEED[blockId]), [], p.place.id);
 });
 
 test('H1 · der Satz im HUD nennt die Spitzhacke', () => {

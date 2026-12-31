@@ -431,12 +431,12 @@ export function digEnergy({ world, state }, actorId, pos) {
 
 /** Orte, in denen jedes Erz mit jedem Werkzeug bricht: Die Geschichte darf nie an einer Spitzhacke hängen (Korrekturen H1). */
 const FREE_ORE = 'kammgebirge';
-const inFreePlace = (state, pos) => (state.places ?? []).some(({ origin, place }) => place.id === FREE_ORE
-  && pos.every((v, i) => v >= origin[i] && v < origin[i] + place.size[i]));
+/** Die Welt fragen, nicht state.places: Dort fehlen die Gebiete der Geschichte, ihr Ursprung steht in records.storyPlace. */
+const inFreePlace = (world, pos) => typeof world.inPlace === 'function' && world.inPlace(FREE_ORE, ...pos);
 
 export function oreNeed({ world, state }, actorId, pos) {
   const need = oreTool(world.getBlock(...pos), inventoryOf(state, actorId));
-  return need && !inFreePlace(state, pos) && !placedCell(world, pos) ? need : null;
+  return need && !inFreePlace(world, pos) && !placedCell(world, pos) ? need : null;
 }
 
 export const buildingRules = Object.freeze({

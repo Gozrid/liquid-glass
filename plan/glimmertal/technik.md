@@ -264,6 +264,7 @@ world.setPlaces(places)   → [[cx,cy,cz]…]                   ersetzt die Orts
 world.edits()          → [BlockEdit…]                       letzte Änderung je Position, sortiert nach y, dann z, dann x
 world.meshInput([cx,cy,cz], jobId) → { chunkPos, jobId, blocks: Uint16Array(5832), light: Uint8Array(5832) }
 world.anchors()        → [{ placeId, id, kind, pos: [x,y,z] in Weltkoordinaten }…]
+world.inPlace(id,x,y,z) → boolean                           Zelle liegt im Quader (origin, size) der Ortsauflage id
 world.skyTop(x,z)      → oberste lichtundurchlässige Zelle der Spalte oder null
 world.stats()          → { cached, generated, cache, edits, placeCells }
 world.meta, world.blocks, world.bounds
@@ -1594,7 +1595,7 @@ Generator 2 für neue Welten: `GENERATORS = [0, 1, 2]`. Generator 0 und 1 bleibe
 
 Gerichte wachsen auf etwa 40. `buff[actorId] = { kind, until }` hält eine Stärke auf Zeit (Tempo, eigenes Licht, Ausdauer), `buffOf(records, actorId, tick)` liest sie. Der Essensbonus gilt am gemeinsamen Tisch. Satt darf man dort nur essen, wenn `pos` den Tisch nennt und die andere höchstens `SHARED_DISTANCE` (4) Blöcke von ihm steht oder in den letzten `SHARED_WINDOW` Schritten an ihm gegessen hat, sonst `full` (H22). `sharedMeal(delta)` erkennt die Revision des Bonus, daraus kommen auf beiden Geräten Satz, Herz (`actors[i].heart`) und Klang. Bis dahin sagt der Hinweis am Tisch „zu zweit gibt es mehr“, gemerkt als `tisch` in `glimmer.hilfe`. Die Glimmerstufe der Werkzeuge wird erreichbar, Spitzhacke und Axt kommen hinzu. Das Abbauen gewachsener Blöcke kostet Kraft nach Block und Werkzeugstufe, selbst gesetzte Baustoffe bleiben frei. Die Läden führen Erz, Barren und Stammholz, damit jede Werkzeugstufe auch in Welten mit Generator 1 erreichbar ist.
 
-- **Erz braucht sein Werkzeug (Korrektur H1).** `ORE_NEEDS` nennt die kleinste Spitzhacke: Eisenerz ab Kupfer, Glimmererz ab Eisen, sonst `no_tool`. Es zählt die beste Spitzhacke im Inventar der handelnden Figur. Ausgenommen sind Kupfererz, selbst gesetztes Erz und alles im Ort `kammgebirge` (Ader der Geschichte).
+- **Erz braucht sein Werkzeug (Korrektur H1).** `ORE_NEEDS` nennt die kleinste Spitzhacke: Eisenerz ab Kupfer, Glimmererz ab Eisen, sonst `no_tool`. Es zählt die beste Spitzhacke im Inventar der handelnden Figur. Ausgenommen sind Kupfererz, selbst gesetztes Erz und alles im Ort `kammgebirge` (Ader der Geschichte). Wo der Ort liegt, sagt `world.inPlace`: In `state.places` fehlen die Gebiete der Geschichte.
 - **Preise (Korrekturen H1, H6, H4).** Kein Weg aus Kaufen, Herstellen und Verkaufen bringt Gewinn, und jedes der 60 Gerichte bringt das 1,25- bis 1,75-Fache seiner Zutaten. [Preisprüfung](tests/unit/preise.test.mjs) rechnet beides für alle Läden, die Versandkiste und alle Rezepte nach. Wer einen Preis, ein Rezept oder einen Laden ändert, lässt sie laufen. Werkzeuge und Waffen haben kein `sell`.
 
 ### 16.6 · Namen, Kleidung und Tageslänge (7N)
