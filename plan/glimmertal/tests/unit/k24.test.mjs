@@ -224,7 +224,7 @@ test('W1: niedriger und hoher Spiegelsee sind gültige Orte und unterscheiden si
   assert.ok(more.every(([, y, , i]) => y >= TOP && i === 0));
 });
 
-test('W1: Wer beim Update auf einem neuen Sims steht, bekommt Luft und schwimmt heraus', () => {
+test('W1: Wer beim Update auf einem neuen Sims steht, bekommt Wasser und Luft und schwimmt heraus', () => {
   const state = open('tal-mitte-1.1');
   const [origin] = settingOf(state).regions.filter(({ place }) => place.id === 'spiegelsee').map((r) => r.origin);
   assert.equal(liftOf(state, { steps: [w1] }).blocks.length, 0, 'niemand dort: nichts zu tun');
@@ -241,13 +241,41 @@ test('W1: Wer beim Update auf einem neuen Sims steht, bekommt Luft und schwimmt 
     assert.ok(stuck(state.actors[id].pos, worldOf(state).world), 'ohne den Schritt im Stein');
     assert.ok(!stuck(after.actors[id].pos), 'danach frei');
   }
-  assert.ok(delta.blocks.every(({ pos, blockId }) => blockId === 'block.air' && inLedge(pos.map((n, i) => n - origin[i]))));
+  assert.ok(delta.blocks.every(({ pos, blockId }) => blockId === (pos[1] - origin[1] <= 5 ? 'block.water' : 'block.air') && inLedge(pos.map((n, i) => n - origin[i]))), 'Wasser bis zum Spiegel, darüber Luft');
   assert.ok(!delta.blocks.some(({ pos }) => pos.join() === [spot[0], spot[1] + 1, spot[2] + 4].join()), 'eigene Änderung bleibt unberührt');
   assert.equal(liftOf(after, { steps: [w1] }), null, 'ein zweites Mal ändert nichts');
   const wet = M.wetOf(waterOf({ world, places }));
   const out = move(world, wet, after.actors[a].pos, (i) => ({ jump: true, forward: 1, yaw: i < 25 ? 0 : Math.PI / 2 }), 100);
   assert.ok(out[1] >= 20 && out[0] < spot[0], `am Ufer: ${out}`);
   assert.deepEqual(applyDelta(state, delta), after);
+});
+
+test('W1: Aus jeder der 120 Standzellen in den Simsen schwimmt man nach dem Update hinaus', () => {
+  const base = open('tal-mitte-1.1'), [a, b] = Object.keys(base.actors).sort();
+  const { origin } = settingOf(base).regions.find(({ place }) => place.id === 'spiegelsee');
+  base.actors[b].pos = [0.5, 20, 50.5];                              // weit weg, auf dem Steg
+  const stuck = [];
+  let n = 0;
+  for (const [k, [from, to]] of LEDGE.entries()) for (let z = from[2]; z <= to[2]; z++) for (let y = from[1]; y <= to[1]; y++) {
+    const state = structuredClone(base), pos = [from[0] + origin[0] + 0.5, y + origin[1], z + origin[2] + 0.5];
+    state.actors[a].pos = pos;
+    const delta = liftOf(state, { steps: [w1] }), { world, places } = worldOf(validate(applyDelta(state, delta)));
+    const water = waterOf({ world, places }), wet = M.wetOf(water);
+    // die laufende Partie meldet nur die geänderten Zellen, der Gast lädt neu: Beide kommen beim selben Wasser an
+    const before = worldOf(state), live = waterOf(before);
+    before.world.applyChanges(delta.blocks);
+    live.changed(delta.blocks);
+    live.settle();
+    assert.equal(live.hash(), water.hash(), `gleiches Wasser: Sims ${k}, ${pos}`);
+    let out = false;
+    for (let d = 0; d < 16 && !out; d++) {
+      move(world, wet, pos, (i) => ({ jump: true, forward: i < 30 ? 0 : 1, yaw: d * Math.PI / 8 }), 200, (actor, motion) => { out ||= motion.onGround && actor.pos[1] >= 19.99; });
+    }
+    if (!out) stuck.push(pos.join('/'));
+    n += 1;
+  }
+  assert.equal(n, 120);
+  assert.deepEqual(stuck, [], `${stuck.length} von ${n} kommen nicht hinaus`);
 });
 
 // ---------- W4/W8 · Generator 3 ----------
