@@ -1,21 +1,28 @@
 # K26 · Leuchtbaum, Herz der Krone, Brunnen, Bauten: P2, G17, G15, G14 (2026-12-31-01)
 
-Geprüft: Zweig `glimmer/k26`, abgezweigt von `glimmer/k21` (9f2299b6). Aufruf und Teile stehen im Kopf von `tests/browser/k26.mjs`, der Lauf in [messwerte.txt](messwerte.txt).
+Geprüft: Zweig `glimmer/k26`, abgezweigt von `glimmer/k21` (9f2299b6), danach das Ziel hineingemergt. Aufruf und Teile stehen im Kopf von `tests/browser/k26.mjs`, der Lauf in [messwerte.txt](messwerte.txt).
+
+**Am Endstand (00298b74, Ziel 4d0ef016 mit k20 bis k25 und k28 hineingemergt):**
 
 | Prüfung | bestanden / fehlgeschlagen |
 | --- | --- |
-| Reine Prüfungen | 1071 / 0 (vorher 1053) |
+| Reine Prüfungen | 1197 / 0 |
 | `szenen/pruefen.mjs alle` | in Ordnung |
 | `k26` (neu, zwei Profile) | 11 / 0 |
-| `szene`: 4 Festszenen · S07 und 5 Nebengeschichten · `neben.hedda` nach der letzten Änderung | 72 / 0 · 108 / 0 · 18 / 0 |
-| `szene`: `finale.tal`, `finale.stein`, `finale.gabe` | alle Punkte grün, im selben Aufruf fielen die zwei Festszenen aus (59 / 2, siehe unten) |
-| `7q` | 60 / 0 |
-| `cs-finale` | 86 / 0 |
-| `7b` · `6d` · `k21` · `6i` | 22 / 0 · 21 / 0 · 19 / 0 · 16 / 0 |
-| `3i-dorf` · `3i-fest` · `6p` · `6fin` | 9 / 0 · 9 / 0 · 4 / 0 · 3 / 0 |
-| `cs-abnahme --weg kampf` | Prolog bis Moor ohne Fehler, dann Zeitgrenze · Finale grün · Nebengeschichten und Feste 116 / 0 |
+| `7q` | 64 / 0 |
+| `cs-finale` · `6fin` | 86 / 0 · 3 / 0 |
+| `k25` · `3i-fest` | 34 / 0 · 9 / 0 |
 
-Danach das Ziel mit k20, k21 und k23 hineingemergt (a51dc51e) und dort wiederholt: reine Prüfungen 1106 / 0, `pruefen.mjs alle` in Ordnung, `k26` 11 / 0, `k23` 38 / 0, `3i-fest` 9 / 0, `3i-dorf` 9 / 0. Mit k20 und k21, noch ohne k23: `szene` für `neben.hedda`, `fest.winter` und die drei Finaleszenen 89 / 0. Alle übrigen Zahlen der Tabelle stammen vom Stand vor dem Mergen.
+**Auf früheren Ständen des Zweigs, danach nicht wiederholt:**
+
+| Prüfung | Stand | bestanden / fehlgeschlagen |
+| --- | --- | --- |
+| `k28` | mit k24 und k28 | 35 / 0 |
+| `k23` · `3i-dorf` | mit k23 | 38 / 0 · 9 / 0 |
+| `szene`: `neben.hedda`, `fest.winter`, `finale.tal`, `finale.stein`, `finale.gabe` | mit k20 und k21 | 89 / 0 |
+| `szene`: die übrigen drei Festszenen, S07 und fünf Nebengeschichten | vor dem Mergen | alle grün |
+| `7b` · `6d` · `k21` · `6i` · `6p` | vor dem Mergen | 22 / 0 · 21 / 0 · 19 / 0 · 16 / 0 · 4 / 0 |
+| `cs-abnahme --weg kampf` | vor dem Mergen | Prolog bis Moor ohne Fehler, dann Zeitgrenze · Finale grün · Nebengeschichten und Feste 116 / 0 |
 
 Zuerst rot, dann geklärt:
 
