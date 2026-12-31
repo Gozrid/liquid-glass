@@ -231,3 +231,137 @@ test('G15 · Am Fest grüßen alle schon beim Ansprechen mit dem Fest, nach dem 
   const late = structuredClone(playedWorld('finale', 'abspann'));
   assert.ok(say(12, late).startsWith(FESTIVALS_AFTER.spring.lines.rosweth.slice(0, 20)));
 });
+
+// ---------------------------------------------------------------------------
+// G14 · Bauten der Bewohner
+// ---------------------------------------------------------------------------
+const { VILLAGE_BUILDS, boardAt, boardText, buildCells, landmarks } = await import(mod('glimmer/content/people/builds.js'));
+const { createBuildSystem } = await import(mod('glimmer/sim/village.js'));
+const { createSimulation, baseRules } = await import(mod('glimmer/sim/actions.js'));
+const { WORLD } = await import(mod('glimmer/content/catalog.js'));
+const { BODY, moveBody, raycast } = await import(mod('glimmer/world/collision.js'));
+const { picture } = await import(mod('glimmer/scene/picture.js'));
+const { personDef } = await import(mod('glimmer/content/people/index.js'));
+
+/** Welt nach dem Abspann, in der an Tag `day` alles erzählt und erledigt wurde. */
+function toldWorld({ day = 5, today = 6, choice } = {}) {
+  const state = structuredClone(playedWorld('finale', 'abspann')), at = Object.keys(state.actors)[0];
+  state.records.villageQuest = Object.fromEntries(PEOPLE.map(({ id }) => [id, { stage: 'completed', day }]));
+  state.records.sideStory = Object.fromEntries(PEOPLE.map(({ id }) => [id, { step: 'frei', done: [], reward: { itemId: 'item.honey', count: 1, by: at, day }, ...(id === 'jorin' && choice ? { choice } : {}) }]));
+  state.records.calendar = { ...state.records.calendar, main: { ...state.records.calendar?.main, day: today } };
+  return state;
+}
+/** Gastgeberin mit dem Bausystem allein. → { sim, world, anchor, village, run(n) → Deltas } */
+function hostOf(state) {
+  const w = open(state, { scenes: [] });
+  const sim = createSimulation({ world: w.world, state, rules: baseRules, config: WORLD.config, physics: { BODY, moveBody, raycast }, blocks: w.blocks, systems: [createBuildSystem({ anchor: w.anchor })] });
+  return { ...w, sim, run: (n = 12) => Array.from({ length: n }, () => sim.step(1 / 20, {}).deltas).flat().map(({ delta }) => delta) };
+}
+const fixed = VILLAGE_BUILDS.filter((b) => b.id !== 'linden.hof');
+const absolute = (w, b) => b.cells.map((c) => [add(w.anchor(b.place, b.anchor), c), c[3]]);
+
+test('G14 · Alle Zellen der Bauten sind in einer frischen Welt frei, keine zwei teilen sich eine', () => {
+  const w = open(playedWorld('finale', 'abspann'), { scenes: [] }), seen = new Set();
+  for (const b of VILLAGE_BUILDS) {
+    const got = buildCells(b, { origin: w.anchor(b.place, b.anchor), getBlock: w.world.getBlock, isSolid });
+    assert.equal(got.length, b.cells.length, b.id);
+    assert.deepEqual(got.map(({ blockId }) => blockId), b.cells.map((c) => c[3]));
+    for (const { pos } of got) { assert.ok(!seen.has(key(pos)), `${b.id} ${pos}`); seen.add(key(pos)); }
+  }
+  assert.equal(new Set(VILLAGE_BUILDS.map((b) => b.id)).size, VILLAGE_BUILDS.length);
+  // nie mehr, als gebracht wurde: Bank 3 Planken (Auftrag 6 …), Wegmarken 2, Bretter 3, Stock 2 Stroh, Tafel 4 von 6 Planken
+  const count = (id, block) => VILLAGE_BUILDS.find((b) => b.id === id).cells.filter((c) => c[3] === block).length;
+  for (const [id, person, block] of [['bank', 'hedda', 'block.plank'], ['marken', 'jorin', 'block.plank'], ['bretter', 'ole', 'block.plank']]) {
+    const { request } = personDef(person).quest;
+    assert.ok(request.itemId !== block || count(id, block) <= request.count, id);
+  }
+});
+
+test('G14 · Der Bau erscheint am nächsten Morgen, einmal, mit Vermerk. Alte Welten holen alles nach', () => {
+  const sameDay = hostOf(toldWorld({ day: 6, today: 6 }));
+  assert.equal(sameDay.run().length, 0, 'am selben Tag steht noch nichts');
+  const none = toldWorld(); none.records.villageQuest = {}; none.records.sideStory = {};
+  assert.equal(hostOf(none).run().length, 0);
+  const w = hostOf(toldWorld()), deltas = w.run();
+  assert.equal(deltas.length, fixed.length, 'je Bau eine Revision');
+  for (const b of fixed) for (const [pos, id] of absolute(w, b)) assert.equal(w.world.getBlock(...pos), id, `${b.id} ${pos}`);
+  const { villageBuild } = w.sim.readState().records;
+  assert.deepEqual(Object.keys(villageBuild).sort(), fixed.map((b) => b.id).sort());
+  assert.deepEqual(villageBuild.bank, { day: 6, cells: absolute(w, VILLAGE_BUILDS[0]).map(([pos]) => pos) });
+  // Abgebautes kommt nicht wieder
+  const later = w.sim.readState();
+  later.blockEdits = later.blockEdits.map((e) => (key(e.pos) === key(villageBuild.bank.cells[0]) ? { ...e, blockId: 'block.air' } : e));
+  assert.equal(hostOf(later).run().length, 0);
+  validateWorld(w.sim.readState(), codec);
+  // ohne Tag im Vermerk (ältere Stände) gilt der Auslöser als längst gefallen
+  const old = toldWorld(); old.records.villageQuest = { hedda: { stage: 'completed' } }; old.records.sideStory = {};
+  assert.deepEqual(hostOf(old).run().flatMap((d) => d.records.filter((r) => r.collection === 'villageBuild').map((r) => r.id)), ['bank']);
+});
+
+test('G14 · Eine zugebaute Zelle bleibt, der Rest entsteht. Wer im Weg steht, hält den Bau auf', () => {
+  const state = toldWorld(), door = open(state, { scenes: [] }).anchor('lindhain', 'door.hedda');
+  const mine = add(door, [-2, 0, -2]);
+  state.blockEdits = [...state.blockEdits, { pos: mine, blockId: 'block.glass' }].sort((a, b) => a.pos[1] - b.pos[1] || a.pos[2] - b.pos[2] || a.pos[0] - b.pos[0]);
+  const w = hostOf(state);
+  w.run();
+  assert.equal(w.world.getBlock(...mine), 'block.glass');
+  assert.equal(w.world.getBlock(...add(door, [-1, 0, -2])), 'block.plank');
+  assert.equal(w.sim.readState().records.villageBuild.bank.cells.length, 2);
+  const waits = toldWorld(), who = Object.keys(waits.actors)[0];
+  waits.actors[who].pos = [door[0] - 2 + 0.5, door[1], door[2] - 2 + 0.5];
+  const held = hostOf(waits), ids = held.run().flatMap((d) => d.records.map((r) => r.id));
+  assert.ok(!ids.includes('bank') && ids.includes('marken'), ids.join());
+});
+
+test('G14 · Alle zwölf gehen mit den Bauten dieselben Wege zu Arbeit, Markt und Fest', () => {
+  for (const choice of ['dorf', 'hof']) {
+    const plain = open(playedWorld('finale', 'abspann'), { scenes: [] }), w = hostOf(toldWorld({ choice }));
+    w.run();
+    w.village.changed();
+    const built = new Set(Object.values(w.sim.readState().records.villageBuild).flatMap(({ cells }) => cells.map(([x, , z]) => `${x},${z}`)));
+    const records = w.sim.readState().records;
+    for (const day of [2, 3, 12]) for (let hour = 6; hour < 20; hour += 0.25) {
+      const tick = tickAt(day, Math.floor(hour), (hour % 1) * 60), old = crowd(plain, tick, records);
+      for (const [id, p] of crowd(w, tick, records)) {
+        assert.ok(!built.has(`${Math.floor(p.pos[0])},${Math.floor(p.pos[2])}`), `${id} steht im Bau`);
+        if (p.activity !== 'walking' && old.get(id).activity !== 'walking') assert.equal(p.activity, old.get(id).activity, `${id} ${day} ${hour}`);
+      }
+    }
+  }
+});
+
+test('G14 · Jorins Linden: ohne Wahl am Weg im Dorf, bei „Hof“ an der ersten freien Stelle des Hofwegs', () => {
+  const hof = hostOf(toldWorld({ choice: 'hof' }));
+  hof.run();
+  const end = hof.anchor('weidenhang', 'path.end'), rec = hof.sim.readState().records.villageBuild;
+  assert.ok(rec['linden.hof'] && !rec['linden.dorf']);
+  assert.equal(hof.world.getBlock(...add(end, [0, 0, -2])), 'block.log');
+  assert.equal(hof.world.getBlock(...add(end, [0, 1, 2])), 'block.leaves');
+  const full = toldWorld({ choice: 'hof' });
+  full.blockEdits = [...full.blockEdits, { pos: add(end, [0, 0, 2]), blockId: 'block.table' }].sort((a, b) => a.pos[1] - b.pos[1] || a.pos[2] - b.pos[2] || a.pos[0] - b.pos[0]);
+  const next = hostOf(full);
+  next.run();
+  assert.equal(next.world.getBlock(...add(end, [0, 0, 2])), 'block.table');
+  assert.equal(next.world.getBlock(...add(end, [-2, 0, -2])), 'block.log', 'zwei Schritte weiter ist Platz für beide');
+});
+
+test('G14 · Die Tafel nennt beide Namen, Glocke und Drache stehen im Bild und weichen denen einer Szene', () => {
+  assert.equal(boardText(['Ada', 'Bo']), 'Tafel · Für Ada und Bo, die das Licht heimgebracht haben. Lindhain');
+  assert.equal(boardText(['Ada', '']), 'Tafel · Für die zwei vom Weidenhang, die das Licht heimgebracht haben. Lindhain');
+  const w = hostOf(toldWorld());
+  w.run();
+  const { records } = w.sim.readState(), look = (more = {}) => landmarks({ records, anchor: w.anchor, getBlock: w.world.getBlock, minute: 720, weather: 'sun', ...more }).map((p) => p.kind);
+  assert.ok(records.villageBuild.tafel.cells.every((pos) => boardAt(records, pos)));
+  assert.ok(!boardAt(records, records.villageBuild.bank.cells[0]) && !boardAt({}, [0, 0, 0]));
+  assert.deepEqual(look(), ['glocke', 'tafel', 'drachen']);
+  for (const more of [{ minute: 60 }, { weather: 'rain' }, { weather: 'snow' }]) assert.deepEqual(look(more), ['glocke', 'tafel'], 'nachts und bei Regen hängt er über dem Bett');
+  assert.deepEqual(look({ records: {} }), ['glocke']);
+  const hides = (props) => picture({ state: { figures: [], props, lights: [], camera: { eye: [0, 0, 0], target: [0, 0, 1] } }, scene: { alone: true }, actorId: 'a', actors: {}, records: {} }).hides;
+  assert.equal(hides([{ kind: 'drachen' }])('drachen', 'dorf.drachen'), true);
+  assert.equal(hides([{ kind: 'drachen' }])('glocke', 'dorf.glocke'), false);
+  assert.equal(hides([])('drachen', 'dorf.drachen'), false);
+});
+
+test('G14 · Die Sätze passen zu dem, was steht', () => {
+  assert.equal(personDef('gerda').familiar, 'Mira könnte hier am Fenster sitzen, da sieht man die Glocke. Aber sie bleibt lieber bei ihren Steinen.');
+});

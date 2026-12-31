@@ -39,7 +39,7 @@
 import { FABIUS_DAYS, FESTIVALS, FESTIVALS_AFTER, PEOPLE, ROUTINES_AFTER, SIDE_END, addressText, personDef, sideStoryOf } from '../content/people/index.js';
 import folgejahr from '../content/chapters/folgejahr.js';
 import { solidAt } from '../world/collision.js';
-import { checkTarget, hasFields } from './building.js';
+import { actorInCell, checkTarget, hasFields } from './building.js';
 import { calendarOf, clockFor, DAY_START, dayLengthOf, DEFAULT_DAY_LENGTH, tickAt, timeOf } from './clock.js';
 import { give, inventoryOf, inventoryRecord, take, toBar } from './inventory.js';
 
@@ -620,3 +620,34 @@ export const friendshipSystem = Object.freeze({
     return { records: out };
   },
 });
+
+// ---------------------------------------------------------------------------
+// Bauten der Bewohner (Korrektur G14). Daten: content/people/builds.js. Eine Aufrufstelle: die Partie hängt das System nach
+// friendshipSystem an die Systeme der Gastgeberin.
+//
+// createBuildSystem({ anchor }) → { id: 'village', run(ctx) }   Ist ein Auslöser an einem früheren Tag gefallen und fehlt villageBuild[id],
+//   entsteht der Bau: am nächsten Morgen, in älteren Welten gleich nach dem Laden. Gesetzt werden nur Zellen aus Luft. Steht eine Figur
+//   dort oder fehlt der Ort noch, wartet er. Der Vermerk entsteht auch, wenn nichts Platz hatte.
+import { VILLAGE_BUILDS, buildCells, buildDay } from '../content/people/builds.js';
+
+export function createBuildSystem({ anchor }) {
+  return Object.freeze({
+    id: 'village',
+    run(ctx) {
+      const { records = {}, actors } = ctx.state, today = records.calendar?.main?.day;
+      if (!Number.isSafeInteger(today)) return null;
+      const isSolid = (id) => ctx.blocks.list[ctx.blocks.index[id]]?.solid === true;
+      for (const build of VILLAGE_BUILDS) {
+        if (records.villageBuild?.[build.id]) continue;
+        const day = buildDay(build, records);
+        if (day === null || day >= today) continue;
+        const origin = anchor(build.place, build.anchor);
+        if (!origin) continue;
+        const cells = buildCells(build, { origin, getBlock: ctx.world.getBlock, isSolid });
+        if (cells.some(({ pos }) => Object.keys(actors).length && actorInCell(ctx, pos))) continue;
+        return { blocks: cells, records: [record('villageBuild', build.id, { day: today, cells: cells.map(({ pos }) => pos) })] };
+      }
+      return null;
+    },
+  });
+}

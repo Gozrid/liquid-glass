@@ -1417,6 +1417,14 @@ Der Brunnen steht drei Blöcke östlich der Platzmitte. `WELL_CELLS` und `WELL_F
 
 Während des Festes grüßt `villageConversation` mit dem Festsatz, bis die Figur in diesem Fest mit der Person gesprochen hat. [Prüfungen](tests/unit/k26.test.mjs)
 
+### Bauten der Bewohner (Korrektur G14)
+
+Was die Bewohner nach einem Auftrag oder einer Nebengeschichte ankündigen, steht am nächsten Morgen in der Welt. `VILLAGE_BUILDS` in `content/people/builds.js` nennt je Bau Auslöser (`when`), Anker und Zellen. Das System `sys.village` der Gastgeberin (`createBuildSystem` in `sim/village.js`) vergleicht den Spieltag des Auslösers mit `calendar.main.day`. Es setzt höchstens einen Bau je Schritt, nur in Zellen aus Luft mit Boden darunter, und wartet, solange eine Figur dort steht oder der Ort noch fehlt. Mit den Blöcken entsteht der Vermerk `villageBuild[id] = { day, cells }`. Er entsteht einmal, auch wenn nichts Platz hatte: Abgebautes kommt nicht wieder. Welten von früher holen ihre Bauten nach dem Laden nach. Neue Bauten kommen hinten in die Tabelle, ihre `id` bleibt für immer.
+
+Wohin Jorins Linden kommen, liest `sideChoice(records, 'jorin')` aus `sideStory.jorin.choice` (`'dorf'` oder `'hof'`). Solange G22 die Frage nicht stellt, gilt „Dorf“, auch in seinem Schlusssatz und in S39.
+
+`landmarks(…)` liefert die Gegenstände, die nur im Bild sind: die Glocke unter dem Vordach des Rathauses, die Schrift auf der Tafel und Pims Drachen (nach seiner Geschichte, 7 bis 19 Uhr bei Sonne). Ihre Kennungen beginnen mit `dorf.`. Zeigt eine Szene einen Gegenstand derselben Art, blendet `picture().hides(kind, id)` das Gegenstück des Dorfs aus. Wer die Tafel ansieht, liest am Fadenkreuz `boardText`, mit den Namen beider Figuren in der Reihenfolge ihrer Plätze. [Prüfungen](tests/unit/k26.test.mjs)
+
 ### 3UI · Pixeloberfläche (03.12.2026)
 
 Store-Fassung 0.7.1 verwendet Protokoll 5 und Weltformat 1. Das Startbild entsteht einmal beim Öffnen. Die Blockvorschauen in Schnellleiste, Baumeister und Inventar verwenden die Ober- und Seitenkacheln aus `render/atlas.js`. Die UI erzeugt jeden Würfel beim ersten Anzeigen des Materials und verwendet ihn anschließend wieder.
