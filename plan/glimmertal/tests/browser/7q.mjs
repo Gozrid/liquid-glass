@@ -170,7 +170,10 @@ async function stationMuster() {
     const kept = await both([a, b], (p) => dbg(p, (d, list) => list.filter(([pos, id]) => d.block(...pos) !== id).length, edits));
     const story = await both([a, b], async (p) => {
       const r = await records(p);
-      return Object.keys(state.records.story ?? {}).filter((id) => JSON.stringify(r.story?.[id]) !== JSON.stringify(state.records.story[id]));
+      // Wer beim Faden stand, beginnt mit Inhaltsstand 6 bei der Saat (G6), alles andere bleibt Zeichen für Zeichen
+      const due = (id, { votes, ...rec }) => (id === 'prolog' && rec.step === 'glimmerfaden' ? { ...rec, step: 'saat' } : votes ? { ...rec, votes } : rec);
+      const same = (x) => JSON.stringify(Object.entries(x ?? {}).sort());
+      return Object.keys(state.records.story ?? {}).filter((id) => same(r.story?.[id]) !== same(due(id, state.records.story[id])));
     });
     const lost = await both([a, b], async (p) => {
       const r = await records(p);

@@ -246,7 +246,7 @@ function render() {
       });
     }
     if (own?.chapterId === prolog.id && own.id === 'glimmerfaden') {
-      button(actions, 'evening', 'Bis 18 Uhr warten', () => { sim.setClock(clockFor(dayLengthOf(state)).tickAt(1, 18)); report('Es ist Abend.'); });
+      button(actions, 'evening', 'Bis 18 Uhr warten', () => { sim.setClock(clockFor(dayLengthOf(state)).tickAt(1, 18)); sim.step(1 / 20, {}); sim.flush(); report('Es ist Abend.'); });
     }
     const talk = talkStep(own);
     if (talk) button(actions, 'talk', 'Reden', () => submit(actor, 'village.talk', { personId: talk.when.personId }));

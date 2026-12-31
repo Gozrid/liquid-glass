@@ -128,7 +128,10 @@ await part('probe', () => { const s = playedWorld('altwald', 'gabe', { day: 2, h
   await placeOn(A, cell);
   await confirmed(A, () => canvas(A).click({ button: 'right' }));
   await step([A, B], 'altwald', 'heimkehr');
-  t.check('G5 · eine Fläche mit dem Formstab genügt, danach wartet Jorin', (await both(A, B, shown)).every((s) => s?.step === 'heimkehr' && !s.tip), J(await shown(A)));
+  // step() wartet auf den Kapitelstand, die Schrittanzeige folgt mit dem nächsten Bild
+  let after = [];
+  for (const end = Date.now() + 5000; Date.now() < end && !(after.length && after.every((x) => x?.step === 'heimkehr')); await sleep(100)) after = await both(A, B, shown);
+  t.check('G5 · eine Fläche mit dem Formstab genügt, danach wartet Jorin', after.every((x) => x?.step === 'heimkehr' && !x.tip), J(after));
 });
 
 await part('nacht', () => { const s = playedWorld('daemmermoor', 'gabe', { day: 6, hour: 20, names: NAMES }); near(s, 'weidenhang', 'path.start'); return s; }, async (A, B) => {

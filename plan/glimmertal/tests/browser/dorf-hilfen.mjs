@@ -132,6 +132,8 @@ export async function deed(pair, chapterId, stepId, { by = pair[0], walk = go, n
   } else if (when.kind === 'form.place') await send('form.place', { from: above, to: above, blockId: 'block.plank' });
   else await send(when.kind, { pos: when.kind === 'gift.stone' ? cell : above, mode: { 'gift.water': 'source', 'gift.stone': 'raise', 'gift.light': 'plant' }[when.kind] });
   await step(pair, chapterId, next);
+  // Eine offene Quelle flutet die Wiese. Spätere Stationen brauchen dort trockenen Rasen, darum hält die Figur sie wieder an
+  if (when.kind === 'gift.water') await send('gift.water', { pos: above, mode: 'stop' });
   if (STORY_CHAPTERS[chapterId].steps.find((x) => x.id === next).when?.op !== 'newDay') return;
   const { day } = await dbg(by, (d) => d.time());
   (note ?? (() => {}))(`Uhr auf Tag ${day + 1}, 8 Uhr gestellt (die Nacht der Lichtsaat)`);
