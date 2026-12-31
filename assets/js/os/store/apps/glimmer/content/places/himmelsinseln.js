@@ -223,6 +223,9 @@ for (let y = 56; y <= 63; y++) for (let z = CROWN[1] - 7; z <= CROWN[1] + 7; z++
 for (const [x, y, z] of LEAVES) put(x, y, z, 'crown_dim');
 export const CROWN_LEAVES = Object.freeze(LEAVES.map((pos) => Object.freeze(worldToPlace(HEART, pos))));
 
+// ---------- Steine der Former mit Inschrift (W3): einer auf der Ballonwiese, drei über den Wolken. Welche Inschrift, bestimmt sim/wild.js. ----------
+for (const [x, y, z] of [[22, 20, -25], [41, 46, -40], [49, 47, -34], [60, 53, -52]]) { put(x, y, z, 'former_stone'); put(x, y + 1, z, 'inscription'); }
+
 // ---------- Anker (Fußzellen) ----------
 const anchors = [
   ['eingang', 'door', [23, 20, -17]],

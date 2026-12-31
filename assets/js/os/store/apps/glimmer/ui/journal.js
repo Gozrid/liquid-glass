@@ -407,6 +407,12 @@ export function createValleyMap({ world, blocks, places = [], budget = 3, auto =
   };
 }
 
+/** Was bei einer Lücke steht (Korrektur W3). Fünf erzählt die Geschichte selbst, sie stehen auf keinem Stein. */
+const LORE_GAP = Object.freeze({
+  stone: 'Noch nicht gefunden. Es gibt Steine am See, im Berg, im Moor und über den Wolken.',
+  chapter: 'Noch nicht erfahren. Davon erzählt euch eure Geschichte.',
+});
+
 function historyCard(history, opened, onToggle, recap) {
   return h('section.glim-inset.glim-journal-card', {},
     h('h3', recap ? 'Erlebnisse wiederholen' : 'Wo waren wir?'),
@@ -807,12 +813,11 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     const read = entries.filter((e) => e.read).length;
     return h('section.glim-inset.glim-journal-card', { dataset: { view: 'lore' } },
       h('div.glim-journal-progress', {}, h('h3', 'Inschriften der Former'), h('span.glim-journal-small', `${read} von ${entries.length} gelesen`)),
-      h('p.glim-journal-small', 'In Ruinen erzählen alte Steine, wie das Tal entstand. Was ihr gelesen habt, steht hier in der Reihenfolge der Geschichte.'),
+      h('p.glim-journal-small', 'An alten Orten und in Ruinen erzählen Steine, wie das Tal entstand. Was ihr gelesen habt, steht hier in der Reihenfolge der Geschichte.'),
       h('ol.glim-journal-lore', {}, entries.map((e) => h('li', { dataset: { id: e.id, read: String(e.read) } },
         e.read ? [h('h4', `${e.n} · ${e.title}`), h('p', e.text),
           h('small.glim-journal-small', e.by === null ? `Erfahren im Kapitel „${data.chapters?.[e.chapter]?.name ?? ''}“` : `Gelesen ${e.by === data.actorId ? 'von dir' : `von ${data.names?.other || 'der anderen'}`}${Number.isSafeInteger(e.tick) ? `, Tag ${recordDay(e.tick, data.records)}` : ''}`)]
-          : [h('h4', `${e.n} · ${titles ? `„${e.title}“` : 'Noch nicht gefunden'}`),
-            h('small.glim-journal-small', titles ? 'Mira kennt den Titel. Die Inschrift selbst müsst ihr noch finden.' : 'Eine Lücke in der Geschichte. Vielleicht in einer Ruine der Former?')]))));
+          : [h('h4', `${e.n} · ${titles ? `„${e.title}“` : 'Eine Lücke'}`), h('small.glim-journal-small', LORE_GAP[e.chapter ? 'chapter' : 'stone'])]))));
   }
 
   /** Szenen (17.9): alles, was ihr gesehen habt, zum Wiedersehen. Nur auf diesem Gerät, ohne Wirkung auf die Welt. */

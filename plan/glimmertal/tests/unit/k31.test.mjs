@@ -128,3 +128,139 @@ test('G3: Auch laufende Welten aus 1.1 bekommen die Inschriften ihrer Kapitel, e
   assert.equal(chapterLore('inschrift.03', {}), null);
   assert.equal(chapterLore('inschrift.01', wide), null);
 });
+
+// ---------------------------------------------------------------------------
+// W3 · Alle 14 Inschriften in jeder Welt, in der richtigen Reihenfolge
+// ---------------------------------------------------------------------------
+const plain = (v) => JSON.parse(JSON.stringify(v));
+const NINE = ['01', '02', '04', '05', '06', '09', '11', '12', '13'].map((n) => `inschrift.${n}`);
+/** Steine der Gebiete einer Welt: Zelle der Inschrift, darunter der Formerstein. */
+const stonesOf = (places) => places.flatMap(({ origin, place }) => {
+  const stone = place.palette.indexOf('block.inscription');
+  return stone < 0 ? [] : place.cells.filter((c) => c[3] === stone).map((c) => origin.map((n, i) => n + c[i]));
+});
+const { REGIONS, storyWorld, WORLD } = await load('content/catalog.js');
+const placesOf = () => [...storyWorld().places, ...REGIONS.map(({ origin, place }) => ({ origin: [...origin], place }))];
+/** Regel lore.read an einem Stein, ohne Weg dorthin: Die Figur steht davor. */
+function reader(state, blockAt) {
+  const world = { inBounds: () => true, getBlock: blockAt }, physics = { BODY: { eye: 1.62, radius: 0.3, height: 1.8 } };
+  return (pos, actorId = 'a') => {
+    const actor = { id: actorId, pos: [pos[0] + 0.5, pos[1] - 1, pos[2] + 1.8] };
+    const out = W.wildRules['lore.read']({ state, world, blocks, physics, actor, config: { reach: 5 } }, { actorId, payload: { pos } });
+    assert.ok(!out.reject, `${pos}: ${out.reject}`);
+    for (const r of out.records ?? []) (state.records.lore ??= {})[r.id] = plain(r.value);
+    return out;
+  };
+}
+
+test('W3: Elf Steine stehen an ihren Plätzen, jeder auf einem Formerstein, vier Gebiete', () => {
+  assert.deepEqual(W.STONE_LORE, NINE);
+  assert.deepEqual(stonesOf(placesOf()).map((p) => [p[0], p[1] - 1, p[2]].join()).sort(), ['-10,20,57', '10,20,57', '20,20,38', '33,13,57', '-31,20,29', '-20,20,33', '-35,20,25',
+    '22,20,-25', '41,46,-40', '49,47,-34', '60,53,-52'].sort());
+  const g = partie();
+  for (const [x, y, z] of stonesOf(placesOf())) {
+    assert.deepEqual([y, y - 1].map((h) => g.world().getBlock(x, h, z)), ['block.inscription', 'block.former_stone']);
+    assert.equal(g.world().getBlock(x, y + 1, z), 'block.air');
+    assert.equal(blocks.list[g.world().getIndex(x, y - 2, z)].solid, true, `${x},${y},${z} steht auf festem Boden`);
+  }
+});
+
+test('W3: 100 Startwerte, alle Generatoren: Neun Inschriften in Reihenfolge ohne eine Ruine, auch wenn zwei Steine verbaut sind', () => {
+  const stones = stonesOf(placesOf());
+  for (const generator of [1, 2, 3]) for (let i = 0; i < 100; i++) {
+    const seed = (Math.imul(i + 1, 0x9e3779b1) ^ 0x5bd1e995) >>> 0;
+    const state = { seed, generator, clock: { tick: 50 + i }, records: {} };
+    // beliebige Reihenfolge, zwei beliebige Steine fehlen
+    const order = [...stones].sort((a, b) => ((Math.imul(a[0] * 31 + a[2], seed) >>> 0) - (Math.imul(b[0] * 31 + b[2], seed) >>> 0)));
+    const gone = order.splice(i % 9, 2);
+    assert.equal(gone.length, 2);
+    const read = reader(state, () => 'block.inscription');
+    order.forEach((pos, n) => {
+      const use = W.wildUse({ state, blockId: 'block.inscription', pos });
+      assert.deepEqual([use.lore.id, use.lore.read], [NINE[n], false], `${seed} Stein ${n}`);
+      read(pos, n % 2 ? 'b' : 'a');
+      assert.deepEqual(state.records.lore[NINE[n]], { by: n % 2 ? 'b' : 'a', tick: 50 + i, pos });
+    });
+    assert.deepEqual(Object.keys(state.records.lore).sort(), NINE);
+    // jeder Stein behält, was auf ihm stand, und ein zweites Lesen ändert nichts
+    const before = JSON.stringify(state.records.lore);
+    order.forEach((pos, n) => { assert.equal(W.stoneLore(state, pos), NINE[n]); assert.deepEqual(read(pos, 'b'), {}); });
+    assert.equal(JSON.stringify(state.records.lore), before);
+    // alles gelesen: die übrigen Steine zeigen die ihrer Stelle
+    for (const pos of gone) assert.equal(W.stoneLore(state, pos), W.loreAt(seed, pos, generator));
+  }
+});
+
+test('W3: Alte Einträge ohne pos bleiben gelesen und stehen weiter an ihrer Ruine, die neuen Steine zeigen nur Neues', async () => {
+  const { wildSites } = await load('world/terrain.js');
+  for (let i = 0; i < 40; i++) {
+    const seed = (Math.imul(i + 1, 0x9e3779b1) ^ 0x5bd1e995) >>> 0, generator = 2;
+    const ruins = wildSites({ seed, generator, bounds: WORLD.bounds }).ruins.map((r) => r.inscription);
+    const old = Object.fromEntries(ruins.map((pos) => [W.loreAt(seed, pos, generator), { by: 'a', tick: 7 }]));
+    const state = { seed, generator, clock: { tick: 900 }, records: { lore: plain(old) } };
+    const read = reader(state, () => 'block.inscription');
+    for (const pos of ruins) { assert.equal(W.stoneLore(state, pos), W.loreAt(seed, pos, generator)); assert.deepEqual(read(pos), {}); }
+    assert.deepEqual(state.records.lore, old);
+    const open = NINE.filter((id) => !old[id]);
+    // jeder Stein bringt etwas Neues, bis alle neun gelesen sind, auch mit zwei verbauten
+    for (const pos of stonesOf(placesOf()).slice(2, 2 + open.length)) read(pos);
+    assert.ok(NINE.every((id) => state.records.lore[id]), `${seed}: ${Object.keys(state.records.lore)}`);
+    for (const [id, value] of Object.entries(old)) assert.deepEqual(state.records.lore[id], value);
+  }
+  // tal-weit-1.1 ist so eine Welt
+  const wide = saved('tal-weit-1.1'), was = plain(wide.records.lore), read = reader(wide, () => 'block.inscription');
+  for (const pos of stonesOf(placesOf())) read(pos);
+  assert.ok(LORE.every((e) => journalLore(LORE, wide.records).find((r) => r.id === e.id).read), 'alle 14 lesbar');
+  for (const [id, value] of Object.entries(was)) assert.deepEqual(wide.records.lore[id], value);
+});
+
+test('W3: Die Steine versperren nichts. Alle Anker und Steine sind erreichbar, wenn die Tore offen sind', async () => {
+  const B = await import(new URL('../../berichte/review/2026-12-22/welt/basis.mjs', import.meta.url));
+  const stones = stonesOf(B.places);
+  // Tore und Brücken, die ein Schritt öffnet
+  const at = new Map(B.places.flatMap(({ origin, place }) => place.anchors.map((a) => [`${place.id}/${a.id}`, a.pos.map((n, i) => n + origin[i])])));
+  const gates = Object.values(STORY_CHAPTERS).flatMap((c) => c.steps.flatMap((s) => (s.then ?? []).filter((e) => ['openPassage', 'bridge'].includes(e.op))
+    .flatMap((e) => e.offsets.map((o) => ({ pos: o.map((n, i) => n + at.get(`${s.mark.placeId}/${s.mark.anchorId}`)[i]), solid: e.op === 'bridge' ? 1 : 0 })))));
+  for (const [i, seed] of B.SEEDS(6).entries()) {
+    const w = B.build(seed, { generator: 1 + i % 3 });
+    for (const { pos, solid } of gates) w.solid[B.at(...pos)] = solid;
+    const reach = () => [[-3, 20, -3], at.get('himmelsinseln/korb-inseln')].map((from) => B.walkFrom(w, from));
+    const after = reach();
+    for (const [x, y, z] of stones) assert.ok(after.some((d) => B.near(d, [x, y - 1, z], 1, 1) < Infinity), `${seed}: Stein ${x},${y},${z}`);
+    for (const [x, y, z] of stones) for (const h of [y, y - 1]) w.solid[B.at(x, h, z)] = 0;
+    const before = reach();
+    for (const [id, pos] of at) assert.deepEqual(after.map((d) => B.near(d, pos, 0, 0) < Infinity), before.map((d) => B.near(d, pos, 0, 0) < Infinity), `${seed} ${id}`);
+    // jede Zelle, die vorher begehbar war, ist es noch, außer den Steinen selbst
+    const own = new Set(stones.flatMap(([x, y, z]) => [B.at(x, y, z), B.at(x, y - 1, z)]));
+    for (const k of [0, 1]) before[k].forEach((d, cell) => { if (d < Infinity && !own.has(cell)) assert.ok(after[k][cell] < Infinity, `${seed} ${B.cellOf(cell)}`); });
+  }
+});
+
+test('W3: In bestehenden Welten erscheinen die Steine, eigene Blöcke bleiben, und keine Figur steckt fest', async () => {
+  const { liftOf } = await load('save/lift.js'), { applyDelta: applied } = await load('state.js');
+  const { createWorld } = await load('world/chunks.js');
+  const { storyPlacement, regionPlacements } = await load('save/migrations.js');
+  const worldOf = (state) => {
+    const wood = storyPlacement(state), more = regionPlacements(state, wood), has = new Set(state.places.map((p) => p.place.id));
+    const places = [...state.places, ...more.filter((p) => !has.has(p.place.id))];
+    return { places, world: createWorld({ meta: state, places, blocks, edits: state.blockEdits }) };
+  };
+  for (const name of ['tal-frueh-1.1', 'tal-mitte-1.1', 'tal-weit-1.1', 'lindhain-nach-dem-abspann-0.95', 'lindhain-0.7']) {
+    const state = saved(name), after = applied(state, liftOf(state)), { world, places } = worldOf(after);
+    const stones = stonesOf(places), own = new Map(after.blockEdits.map((e) => [e.pos.join(), e.blockId]));
+    assert.equal(stones.length, 11, name);
+    for (const p of stones) assert.equal(world.getBlock(...p), own.get(p.join()) ?? 'block.inscription', `${name} ${p}`);
+    assert.ok(stones.filter((p) => world.getBlock(...p) === 'block.inscription').length >= 9, name);
+    if (name === 'lindhain-0.7') continue;               // bekommt die Gebiete erst jetzt, sie weichen Figuren und Bauten aus
+    // Eine Figur steht beim Sichern genau dort, ein eigener Block auf einem anderen Stein
+    const stuck = plain(state), id = Object.keys(stuck.actors)[0], [x, y, z] = stones[4], mine = stones[6];
+    stuck.actors[id].pos = [x + 0.5, y - 1, z + 0.5];
+    stuck.blockEdits = [...stuck.blockEdits.filter((e) => e.pos.join() !== mine.join()), { pos: mine, blockId: 'block.plank' }]
+      .sort((a, b) => a.pos[1] - b.pos[1] || a.pos[2] - b.pos[2] || a.pos[0] - b.pos[0]);
+    const freed = applied(stuck, liftOf(stuck)), there = worldOf(freed).world;
+    assert.deepEqual([there.getBlock(x, y - 1, z), there.getBlock(x, y, z)], ['block.air', 'block.air'], name);
+    assert.equal(there.getBlock(...mine), 'block.plank', name);
+    assert.equal(stones.filter((p) => there.getBlock(...p) === 'block.inscription').length >= 9, true, name);
+    assert.equal(liftOf(freed), null, 'zweimal heben ändert nichts');
+  }
+});
