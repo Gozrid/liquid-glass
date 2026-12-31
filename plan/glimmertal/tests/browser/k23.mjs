@@ -97,17 +97,26 @@ async function watch(p, id, want) {
 
 // ---------- H7 ----------
 const T1 = [-11, 20, -31], T2 = [-12, 20, -30], BARREL = [-15, 20, -36], HIVE = [-12, 20, -36];
+/** Kennung eines Tiers, das in der ersten Minute nah genug vor from bleibt, um es anzusehen. */
+function near(kind, home, from) {
+  for (let i = 0; i < 100000; i++) {
+    const id = `k23-${kind}-${i}`, far = Array.from({ length: 14 }, (_, n) => animalPose({ id, kind: `animal.${kind}`, home }, tickAt(3, 9, 0) + n * 100).pos).map((q) => Math.hypot(q[0] - from[0], q[2] - from[2]));
+    if (far.every((d) => d > 1.4 && d < 3)) return id;
+  }
+  throw new Error(`kein Platz für ${kind}`);
+}
+const COW = near('cow', T1, AT.a), GOAT = near('goat', [-16, 20, -33], AT.b);
 await part('umbau', meadow((s, a, b, put) => {
   put(T1, 'block.trough'); put(BARREL, 'block.barrel'); put(HIVE, 'block.hive');
   bag(s, a, { 'item.feed': 6 }); bag(s, b, {});
   s.records.trough = { [T1.join()]: { pos: T1, feed: 12 } };
   s.records.station = { [BARREL.join()]: { pos: BARREL, recipeId: 'recipe.food.goat_cheese', ready: 9 } };
   s.records.hive = { [HIVE.join()]: { pos: HIVE, since: 4, ready: true } };
-  s.records.animal = Object.fromEntries([['k23-1', 'cow', T1], ['k23-2', 'goat', [-16, 20, -33]]].map(([id, kind, home]) => [id, { id, kind: `animal.${kind}`, home, born: 1, since: 0, mood: 0, fed: 1 }]));
+  s.records.animal = Object.fromEntries([[COW, 'cow', T1], [GOAT, 'goat', [-16, 20, -33]]].map(([id, kind, home]) => [id, { id, kind: `animal.${kind}`, home, born: 1, since: 0, mood: 0, fed: 1 }]));
 }), async (A, B) => {
-  t.check('A · hungrige Kuh: „Streicheln · Kuh, hungrig“', await watch(A, 'k23-1', 'Streicheln · Kuh, hungrig'), await hint(A));
+  t.check('A · hungrige Kuh: „Streicheln · Kuh, hungrig“', await watch(A, COW, 'Streicheln · Kuh, hungrig'), await hint(A));
   await shot(A, 'umbau-hungrig-A');
-  t.check('B · Ziege ohne Trog: „Ziege sucht einen Trog“', await watch(B, 'k23-2', 'Ziege sucht einen Trog'), await hint(B));
+  t.check('B · Ziege ohne Trog: „Ziege sucht einen Trog“', await watch(B, GOAT, 'Ziege sucht einen Trog'), await hint(B));
   await shot(B, 'umbau-sucht-B');
   await aim(A, T1);
   await press(A, 'break');
@@ -128,8 +137,8 @@ await part('umbau', meadow((s, a, b, put) => {
   await aim(A, T2);
   await press(A, 'use');
   await settled(A);
-  await dbg(A, (d, tick) => d.setClock(tick), tickAt(3, 25, 58));
-  t.check('am Morgen fressen Kuh und Ziege am versetzten Trog', await both(A, B, (d, home) => ['k23-1', 'k23-2'].every((id) => { const x = d.records().animal[id]; return x.home.join() === home && x.fed === 4; }), T2.join()), J(await dbg(B, (d) => d.records().animal)));
+  await dbg(A, (d, tick) => d.setClock(tick), tickAt(3, 1, 58));
+  t.check('am Morgen fressen Kuh und Ziege am versetzten Trog', await both(A, B, (d, [home, ids]) => ids.every((id) => { const x = d.records().animal[id]; return x.home.join() === home && x.fed === 4; }), [T2.join(), [COW, GOAT]]), J(await dbg(B, (d) => d.records().animal)));
   t.check('fünf Futter lagen drin, zwei bleiben', await dbg(B, (d, k) => d.records().trough[k]?.feed, T2.join()) === 2);
 });
 
@@ -209,7 +218,7 @@ await part('hof', meadow((s, a, b, put) => {
   await press(B, 'use');
   t.check('B · vierter Stock an drei Blumen: es fehlen Blumen', await hears(B, 'Die Bienen brauchen mehr blühende Blumen im Umkreis.'), J(await heard(B)));
   await shot(B, 'hof-bienen-B');
-  await dbg(A, (d, tick) => d.setClock(tick), tickAt(3, 25, 58));
+  await dbg(A, (d, tick) => d.setClock(tick), tickAt(3, 1, 58));
   t.check('am Morgen haben genau drei Stöcke gesammelt', await both(A, B, (d, keys) => JSON.stringify(keys.map((k) => d.records().hive[k]?.since)) === '[0,1,1,1]', HIVES.map((p) => p.join())), J(await dbg(B, (d) => d.records().hive)));
 });
 
