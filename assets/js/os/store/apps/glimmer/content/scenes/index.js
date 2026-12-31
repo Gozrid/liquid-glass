@@ -22,6 +22,7 @@ export { default as altwaldVogelrufe } from './altwald-vogelrufe.js';
 export { default as spiegelseeNachricht } from './spiegelsee-nachricht.js';
 export { default as spiegelseeSchleuse } from './spiegelsee-schleuse.js';
 export { default as spiegelseeWaechter } from './spiegelsee-waechter.js';
+export { default as spiegelseeGlocke } from './spiegelsee-glocke.js';
 
 // E · Kammgebirge
 export { default as kammgebirgeTiefmine } from './kammgebirge-tiefmine.js';

@@ -169,13 +169,14 @@ test('Entscheidung: beide müssen dasselbe Richtige wählen, dann rückt die Sze
     const { beat } = g.main();
     if (walked.at(-1) !== beat) walked.push(beat);
     const c = s.beats[beat].choice;
-    if (c && !g.read().records.story.altwald.done.includes('waechter')) {
+    if (c && !g.read().records.story.altwald.encounter?.calm) {
       assert.equal(g.act(g.a, 'scene.next', { run: 1, beat }).reason, 'not_ready');
       const agree = (id, choice) => g.act(id, 'story.agree', { chapterId: c.chapter, stepId: c.step, purpose: 'riddle', choice });
       for (const id of [g.a, g.b]) assert.equal(agree(id, 'trennen').accepted, true, 'Stimme zählt am Szenenort');
-      assert.equal(g.read().records.story.altwald.done.includes('waechter'), false);
+      assert.deepEqual(g.read().records.story.altwald.encounter.wrong, { choice: 'trennen', n: 1 });
       for (const id of [g.a, g.b]) assert.equal(agree(id, 'verbinden').accepted, true);
-      assert.equal(g.read().records.story.altwald.done.includes('waechter'), true);
+      assert.deepEqual(g.read().records.story.altwald.encounter.calm, { n: 0 }, 'beantwortet, die Handlung folgt nach der Szene');
+      assert.equal(g.read().records.story.altwald.done.includes('waechter'), false);
     }
     g.act(g.a, 'scene.next', { run: 1, beat });
     g.act(g.b, 'scene.next', { run: 1, beat });
