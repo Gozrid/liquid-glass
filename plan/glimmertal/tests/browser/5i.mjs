@@ -7,7 +7,7 @@ import { BASE, PLAN, WHERE, assertServer, desktop, inRegistry, mod, openProfile,
 import { WIN, connect, dbg, handFree, sameLive, ses, stateIs, until, walkTo, way } from './1i-licht-mess.mjs';
 import { face, openSaved, panel, records } from './2i-hof-hilfen.mjs';
 import { agreeHere } from './6i-hilfen.mjs';
-import { visit } from './dorf-hilfen.mjs';
+import { deed, visit } from './dorf-hilfen.mjs';
 import { go } from './7q-hilfen.mjs';
 const { VERSIONS } = await import(mod('glimmer/versions.js'));
 
@@ -232,11 +232,12 @@ async function explore(pair, chapter) {
   await actTogether(pair, `riddle-${fight.encounter.answer}`);
   await step(pair, chapter.id, fight.next);
   await actTogether(pair, 'agree');
-  await step(pair, chapter.id, 'heimkehr');
+  await step(pair, chapter.id, 'probe');
   for (const p of pair) assert.deepEqual((await records(p)).ability[gift], { from: chapter.id });
   await shot(pair[0], chapter.id);
   checks.check(`${chapter.id} · beide Stationen, Gatter, friedlicher Wächter und gemeinsame Gabe`, true);
   if (chapter === mine) await leaveMine(pair);
+  await deed(pair, chapter.id, 'probe');
   await visit(pair, chapter.id, 'heimkehr', { by: pair[1] });
   checks.check(`${chapter.id} · beginnt und endet bei einem Menschen aus Lindhain`, true);
 }

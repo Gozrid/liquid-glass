@@ -13,6 +13,7 @@ import { WIN, connect, newWorld, sameLive, way } from './1i-licht-mess.mjs';
 import { face } from './2i-hof-hilfen.mjs';
 import { command, confirmed, journalAction, node, openJournal } from './6i-hilfen.mjs';
 import { anchorCell, center, go, records, standNear, step } from './7q-hilfen.mjs';
+import { deed, evening } from './dorf-hilfen.mjs';
 import * as H from './szene-hilfen.mjs';
 
 await assertServer();
@@ -56,13 +57,8 @@ try {
 
   await agree();
   await scene('prolog.empfang');
-  await step(pair, 'prolog', 'glimmerfaden');
-  await meet('weidenhang', 'path.start');
-  await agree();
-  await scene('prolog.glimmstein');
-  await step(pair, 'prolog', 'ankunft');
-  t.check('Beide tragen den Glimmerfaden', (await H.both(pair, records)).every((r) => r.ability?.thread));
-  await quiet('Nach dem Glimmstein');
+  await deed(pair, 'prolog', 'saat');
+  await quiet('Nach der ersten Saat');
 
   await meet('lindhain', 'market', [2, 2.5]);
   const village = '[data-view="village"]:not([hidden])';
@@ -78,8 +74,16 @@ try {
   await meet('lindhain', 'market', [2, 2.5]);
   await agree();
   await scene('prolog.lindhain');
-  await step(pair, 'prolog', 'frei');
+  await step(pair, 'prolog', 'glimmerfaden');
   await quiet('Nach der Ankunft');
+
+  await evening(pair, t.note);
+  await meet('weidenhang', 'path.start');
+  await agree();
+  await scene('prolog.glimmstein');
+  await step(pair, 'prolog', 'frei');
+  t.check('Beide tragen den Glimmerfaden', (await H.both(pair, records)).every((r) => r.ability?.thread));
+  await quiet('Nach dem Glimmstein');
   t.check('Jede Prologszene genau einmal gespielt', J(Object.entries(await seen()).map(([id, s]) => `${id}:${s.how}`).sort()) === J(['prolog.absturz', 'prolog.empfang', 'prolog.glimmstein', 'prolog.lindhain'].map((id) => `${id}:gespielt`)), J(await seen()));
 
   // ---------- Umarmung ----------

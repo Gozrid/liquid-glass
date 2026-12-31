@@ -13,7 +13,7 @@ import { WIN, connect, dbg, loaded, sameLive, stateIs, until, way } from './1i-l
 import { face } from './2i-hof-hilfen.mjs';
 import { agreeHere, closeJournal, node, openJournal } from './6i-hilfen.mjs';
 import { anchorCell, center, go, step } from './7q-hilfen.mjs';
-import { say, talkTo, village, visit } from './dorf-hilfen.mjs';
+import { deed, say, talkTo, village, visit } from './dorf-hilfen.mjs';
 import { open, playedWorld } from '../szenen/welt.mjs';
 
 const { encodeWorld } = await import(mod('glimmer/save/codec.js'));
@@ -123,8 +123,8 @@ await part('ole', () => playedWorld('altwald', 'heimkehr', { day: 4, hour: 9, na
   for (const p of pair) await dbg(p, (d) => d.request('story.agree', { chapterId: 'spiegelsee', stepId: 'waechter', purpose: 'riddle', choice: 'wasser-ableiten' }));
   await step(pair, 'spiegelsee', 'gabe');
   for (const p of pair) await agreeHere(p);
-  await step(pair, 'spiegelsee', 'heimkehr');
-  t.check('G4 · nach der Gabe schickt das Kapitel beide zu Ole', await dbg(B, (d) => d.step()?.id) === 'heimkehr');
+  await deed(pair, 'spiegelsee', 'probe', { by: B });
+  t.check('G4 · nach der Gabe und dem ersten Versuch am Hof (G5) schickt das Kapitel beide zu Ole', await dbg(B, (d) => d.step()?.id) === 'heimkehr');
   await shot(A, 'ole-heimkehr-schritt');
   const after = await visit(pair, 'spiegelsee', 'heimkehr', { by: B });
   t.check('G8 · Ole sagt vor, während und nach dem Spiegelsee drei verschiedene Sätze', new Set([before, during, after]).size === 3 && !!after, J([before, during, after]));
@@ -135,7 +135,7 @@ await part('ole', () => playedWorld('altwald', 'heimkehr', { day: 4, hour: 9, na
 });
 
 await part('brannik', () => {
-  const s = playedWorld('kammgebirge', 'gabe', { day: 6, hour: 9, names: NAMES }), w = open(s), [a, b] = w.ids, [x, y, z] = w.anchor('lindhain', 'work.brannik');
+  const s = playedWorld('kammgebirge', 'probe', { day: 6, hour: 9, names: NAMES }), w = open(s), [a, b] = w.ids, [x, y, z] = w.anchor('lindhain', 'work.brannik');
   for (const id of [a, b]) delete s.records.inventory[id].items[ORE];
   // B hat zwei Stück, A keins: Es genügt, wenn eine von beiden das Erz trägt
   s.records.inventory[b].items[ORE] = 2;

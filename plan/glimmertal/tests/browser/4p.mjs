@@ -6,6 +6,8 @@ import { execFileSync } from 'node:child_process';
 import { BASE, ROOT, WHERE, assertServer, desktop, mod, openProfile, runDir, storeInstall, tally } from '../lib.mjs';
 import { WIN, connect, dbg, sameLive, ses, stateIs, until, way } from './1i-licht-mess.mjs';
 import { go, openSaved } from './2i-hof-hilfen.mjs';
+import { go as walk } from './7q-hilfen.mjs';
+import { deed } from './dorf-hilfen.mjs';
 import { lindhain07, load, legacyFarm } from '../fixtures/saves/4p-hof.mjs';
 const { CONTENT } = await import(mod('glimmer/save/migrations.js'));
 
@@ -56,10 +58,9 @@ async function finishProlog(host, guest, source) {
     assert.ok(await sameLive(host, guest));
   };
   await go(guest, [-3.5, .5], [-3.5, -2.5]);
-  await agree('bruchlandung', 'start', 'glimmerfaden');
-  await Promise.all(profiles.map((profile) => go(profile, [-.5, -2.5], [-.5, -4.5])));
-  await agree('glimmerfaden', 'step', 'ankunft');
-  assert.ok(await dbg(guest, (d) => d.sim.readState().records.ability.thread));
+  await agree('bruchlandung', 'start', 'saat');
+  await deed(profiles, 'prolog', 'saat');
+  await Promise.all(profiles.map((profile) => walk(profile, [-.5, 20, -4.5], { near: .3 })));
 
   const market = [[3.5, -4.5], [3.5, -8.5], [5.5, -8.5], [5.5, -21.5], [-.5, -21.5], [-.5, -31.5]];
   await Promise.all(profiles.map((profile) => go(profile, ...market)));
@@ -68,7 +69,11 @@ async function finishProlog(host, guest, source) {
   await request(host, 'village.quest.accept', { personId: 'hedda' });
   await request(host, 'village.quest.complete', { personId: 'hedda' });
   await go(host, [-16.5, -31.5], [-.5, -31.5]);
-  await agree('ankunft', 'step', 'frei');
+  await agree('ankunft', 'step', 'glimmerfaden');
+  // Am Abend (G6): Es ist schon nach 18 Uhr, also gleich zurück auf den Hofweg
+  await Promise.all(profiles.map((profile, i) => walk(profile, [-.5, 20, -4.5], { near: .5 + i })));
+  await agree('glimmerfaden', 'step', 'frei');
+  assert.ok(await dbg(guest, (d) => d.sim.readState().records.ability.thread));
 
   const result = await sample(host, source);
   assert.deepEqual(result.state.records.story.altwald, { step: 'auftakt', done: [] });

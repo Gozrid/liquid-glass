@@ -99,7 +99,7 @@ async function chapter(peaceful) {
   await last(B, 'agree');
   await scene('spiegelsee.gabe');
   await free('Die Gabe');
-  await step(pair, LAKE, 'heimkehr');
+  await step(pair, LAKE, 'probe');
   check('Beide tragen die Wasserform', (await H.both(pair, records)).every((r) => r.ability?.wasserform));
   const how = Object.entries((await H.film(A)).seen).filter(([id]) => id.startsWith(LAKE)).map(([id, s]) => `${id}:${s.how}`).sort();
   check('Jede Szene des Kapitels genau einmal gespielt', J(how) === J(['ankunft', 'gabe', 'nachricht', 'schleuse', 'waechter'].map((id) => `${LAKE}.${id}:gespielt`)), J(how));
