@@ -518,7 +518,7 @@ const S = {
     await quiet('Folgejahr');
     const top = await at('korb-inseln');
     await basket(top);
-    await useAt(A, [top[0], top[1] - 1, top[2]], 'story.travel');
+    for (const p of pair) await useAt(p, [top[0], top[1] - 1, top[2]], 'story.travel');       // W7: beide stimmen zu
     must('beide fahren zurück ins Tal', (await H.both(pair, (p) => H.until(p, (d, g) => Math.abs(d.me().pos[1] - g[1]) < 1.5 && Math.hypot(d.me().pos[0] - g[0] - 0.5, d.me().pos[2] - g[2] - 0.5) < 3.5, c, 20000))).every(Boolean));
     await quiet('Rückfahrt');
   },

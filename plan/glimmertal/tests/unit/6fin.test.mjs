@@ -323,7 +323,7 @@ test('Aufstieg: nur beide im Korb, eine Revision versetzt beide auf freie Standz
   assert.deepEqual(travelJumps(delta, Object.fromEntries(run.actors.map((who) => [who, { pos: standAt('korb-tal', 1) }]))), [...run.actors].sort());
 });
 
-test('Fahrt: hin und zurück, verlangt Korb und Nähe, bleibt nach dem Finale offen', () => {
+test('Fahrt: hin und zurück, verlangt Korb und beide (W7), bleibt nach dem Finale offen', () => {
   const run = playTo(true, 'inseln');
   const island = stations['korb-inseln'];
   // die andere Figur ist zu weit weg
@@ -333,10 +333,14 @@ test('Fahrt: hin und zurück, verlangt Korb und Nähe, bleibt nach dem Finale of
   assert.equal(run.travel(0, 'himmelsinseln').result.reason, 'out_of_reach', 'vom Landekorb geht es nur ins Tal');
   assert.equal(run.act(0, 'story.travel', { chapterId: id, to: 'mond' }).result.reason, 'invalid');
   assert.equal(run.act(0, 'story.travel', { chapterId: 'daemmermoor', to: 'tal' }).result.reason, 'invalid');
+  // W7: Der erste Druck fragt nur, der zweite der anderen fährt beide
   accept(run.travel(1, 'tal'));
+  assert.ok(bySlot(run.state()).every((a) => a.pos[1] === island[1]), 'die Frage allein bewegt niemanden');
+  accept(run.travel(0, 'tal'));
   const down = bySlot(run.state()).map((a) => a.pos);
   assert.ok(down.every((pos) => Math.abs(pos[0] - stations['korb-tal'][0] - 0.5) <= 1 && pos[1] === 20), JSON.stringify(down));
   accept(run.travel(0, 'himmelsinseln'));
+  accept(run.travel(1, 'himmelsinseln'));
   assert.ok(bySlot(run.state()).every((a) => a.pos[1] === island[1]));
   assert.equal(story(run.state()).step, 'inseln', 'Fahrten ändern den Kapitelstand nicht');
 
@@ -346,9 +350,13 @@ test('Fahrt: hin und zurück, verlangt Korb und Nähe, bleibt nach dem Finale of
   assert.equal(done.travel(0, 'tal').result.reason, 'out_of_reach', 'nur am Korb');
   done.at('korb-inseln');
   accept(done.travel(0, 'tal'));
+  accept(done.travel(1, 'tal'));
   accept(done.travel(1, 'himmelsinseln'));
   done.reload();
+  accept(done.travel(0, 'himmelsinseln'));
   accept(done.travel(0, 'tal'));
+  accept(done.travel(1, 'tal'));
+  assert.ok(bySlot(done.state()).every((a) => a.pos[1] === 20));
 });
 
 test('Inseln und Krone: Harfen öffnen Sturmwand A, Wächter öffnet Sturmwand B, Faden lässt die Krone leuchten', () => {

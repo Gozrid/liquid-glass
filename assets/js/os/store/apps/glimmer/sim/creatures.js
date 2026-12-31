@@ -12,11 +12,13 @@
 //
 // Datensätze
 //   creature[id] = { kind, home: [x,y,z], born, hp, until, leg?: { from, to, at, dur, arc? }, target?, rest?, wary?, touches?,
-//                    hurt?, cave? }
+//                    hurt?, cave?, lit? }
 //     id 'kind.tick.n' · home Ort beim Entstehen (Bau der Läufer) · until Ende der Lust ohne Begegnung · target Figur, der es
-//     zuletzt galt · rest bis dahin berührt es nicht · wary Wegstücke am Rand eines Lichtkreises · hurt Uhr des letzten
+//     zuletzt galt · rest bis dahin berührt es nicht · wary Wegstücke am Rand eines Lichtkreises oder vor einer Wand · hurt Uhr des letzten
 //     Treffers (Darstellung) · touches Berührungen bisher, nach COMBAT.TOUCHES hat es genug und vergeht mit dem nächsten
 //     Wegstück · cave in einer Höhle entstanden (vergeht nicht im Morgengrauen)
+//     · lit Überlegungen in Folge, bei denen ein Glimmerfaden auf das Lichtscheue leuchtet, bei COMBAT.LIT findet es heim (G16)
+//     leg.yaw Blickrichtung eines Wegstücks auf der Stelle
 //   fight[actorId] = { mut, at, swing?, carry?, hit?, down?: { tick, pos }, revived?: { by, tick } }
 //     mut Mut zur Uhr at, dazu kehrt je COMBAT.MUT_REGEN Ticks einer zurück · swing letzter Schlag · carry gehaltenes Licht
 //     hit Uhr der letzten Berührung (Darstellung, Klang) · down gefallen: Uhr und Fußpunkt · revived Wiederbelebung
@@ -29,17 +31,20 @@
 //                                                            die Sperre „einmal je THINK“): Prüfungen und Messungen
 // creatureConfig({ places, anchors }) → { home, safe, regions }   Datenteil für config.creatures (play.js)
 //   places = [{ origin, place }] wie in play.js · anchors = [{ placeId, id, pos }] (world.anchors())
-//   home   { 1: Zelle von weidenhang/spawn.1, 2: …spawn.2 } · safe [{ min, max }] Hofgrenze (kein Entstehen)
+//   home   { 1: Zelle von weidenhang/spawn.1, 2: …spawn.2 } · safe [{ min, max }] Hofgrenze (kein Entstehen, Figuren darin beachtet kein Wesen, W6)
 //   regions [{ id: Orts-ID, min, max }] Ortsboxen der Gegenden aus CREATURES.where
-// combatRules = { 'combat.hit', 'combat.carry', 'combat.wake' }   (eingefroren), die Partie ergänzt sie zu ihren Regeln
+// combatRules = { 'combat.hit', 'combat.carry', 'combat.wake', 'travel.home' }   (eingefroren), die Partie ergänzt sie zu ihren Regeln
 //   combat.hit { creatureId, weapon }   weapon Kennung aus WEAPONS oder null (Hand). Prüfreihenfolge:
 //     invalid (Nutzdaten, unbekannte Waffe) · locked („Friedlich“, Figur gefallen) · no_tool (Waffe nicht im Bestand)
-//     · nothing_there (Wesen fehlt) · not_ready (vor swing + tempo) · out_of_reach (Auge bis Wesenmitte > reach)
+//     · nothing_there (Wesen fehlt) · not_needed (freundlich, siehe friendlyOf) · not_ready (vor swing + tempo) · out_of_reach (Auge bis Wesenmitte > reach)
 //     · no_sight (Blickstrahl, braucht physics.raycast) · no_energy (Kraft je Schlag)
-//     → Treffer an diesem Wesen (und bei area an allen im Umkreis): hp sinkt, Rückstoß, rest; bei 0 vergeht es, ein Schatten
-//       lässt einen Glimmerfunken. fight.swing, energy, creature und inventory teilen eine Revision (flush).
+//     → Treffer an diesem Wesen (und bei area an allen im Umkreis, außer freundlichen): hp sinkt, Rückstoß, rest; bei 0 vergeht
+//       es und lässt seine Beute (CREATURES.loot) der Figur, die den letzten Schlag setzt. fight.swing, energy, creature und inventory teilen eine Revision (flush).
 //   combat.carry { itemId }   itemId aus CARRY_LIGHT oder null. invalid · no_material (nicht im Bestand). Bei „Friedlich“
 //     und ohne Änderung angenommen ohne Datensatz. Schreibt fight.carry.
+//   travel.home {}   „Zum Hof zurück“ (Korrektur W9), jederzeit und kostenlos: invalid · locked (gefallen, oder eine Szene läuft) · not_ready
+//                    (eigene Berührung vor weniger als HOME_CALM Ticks, oder ein Wächterkampf: letzter Treffer vor höchstens GUARDIAN_CALM
+//                    Ticks, story[kapitel].encounter.at) · no_room. → move nur der eigenen Figur an ihren Startplatz; wer ruhte, steht auf
 //   combat.wake {}   invalid · not_needed (nicht gefallen) · not_ready (Frist läuft, die Partnerin kann noch wiederbeleben)
 //     · no_room (kein freier Platz zu Hause). → move auf den Startplatz des eigenen Platzes (travelCells), Kraft −WAKE_COST,
 //     fight ohne down mit vollem Mut. Gegenstände bleiben.
@@ -47,11 +52,13 @@
 //   creaturePose(c, tick) → { pos, yaw, moving }      Fußpunkt (Schweber: unter dem Körper), Gleitkomma-tick erlaubt
 //   creatureCenter(c, tick) → [x,y,z]                 Mitte des Trefferkörpers
 //   creatureProps({ records, tick }) → [{ kind: 'creature', id, type, pos, yaw, moving, lift, hurt, calm }…]   für props
-//   creatureAt({ eye, dir, limit, records, tick }) → { id, distance } oder null   erstes Wesen im Blickstrahl (dir normiert)
+//   creatureAt({ eye, dir, limit, records, tick }) → { id, distance } oder null   erstes Wesen im Blickstrahl (dir normiert), freundliche übergeht es
 //   mutOf(fight, tick) → 0…MUT_MAX · fightOf(records, actorId) → Datensatz oder null · isDown(records, actorId) → boolean
-//   calmOf(def, records) → boolean · combatActive(records) → boolean   Bruchlandung erledigt und nicht „Friedlich“
+//   calmOf(def, records) → boolean   sein Wächter ist beruhigt · friendlyOf(def, records) → boolean   berührt nie: ruhig oder von Natur aus ·
+//   combatActive(records) → boolean   Bruchlandung erledigt und nicht „Friedlich“
 
-import { COMBAT, CREATURES, creatureDef, weaponDef, CARRY_LIGHT, FUNKE } from '../content/creatures.js';
+import { COMBAT, CREATURES, creatureDef, weaponDef, CARRY_LIGHT } from '../content/creatures.js';
+import { THREAD_GLOW, threadActive } from '../content/thread.js';
 import { hasFields } from './building.js';
 import { eyeOf } from './movement.js';
 import { energyOf, spend, timeOf, dayLengthOf } from './clock.js';
@@ -111,6 +118,8 @@ export function calmOf(def, records) {
   return !!records?.story?.[chapterId]?.done?.includes?.(stepId);
 }
 
+export const friendlyOf = (def, records) => !def?.touch || calmOf(def, records);
+
 const fightRecord = (id, value) => ({ collection: 'fight', id, value });
 const creatureRecord = (id, value) => ({ collection: 'creature', id, value });
 const defaultFight = (tick) => ({ mut: C.MUT_MAX, at: tick });
@@ -130,7 +139,7 @@ export function creaturePose(c, tick, id = '') {
     const pos = [0, 1, 2].map((i) => leg.from[i] + (leg.to[i] - leg.from[i]) * e);
     if (leg.arc) pos[1] += Math.sin(Math.PI * t) * leg.arc;
     const dx = leg.to[0] - leg.from[0], dz = leg.to[2] - leg.from[2];
-    return { pos, yaw: Math.hypot(dx, dz) > 1e-3 ? Math.atan2(-dx, -dz) : 0, moving: 1 };
+    return { pos, yaw: Math.hypot(dx, dz) > 1e-3 ? Math.atan2(-dx, -dz) : leg.yaw ?? 0, moving: leg.yaw === undefined ? 1 : 0 };
   }
   const base = leg ? leg.to : isPos(c?.home) ? c.home : [0, 0, 0];
   const since = Math.max(0, tick - (leg ? leg.at + leg.dur : Number(c?.born) || 0));
@@ -168,7 +177,7 @@ export function creatureAt({ eye, dir, limit = 5, records = {}, tick = 0 } = {})
   const all = records.creature ?? {};
   for (const id of Object.keys(all).sort()) {
     const def = creatureDef(all[id]?.kind);
-    if (!def) continue;
+    if (!def || friendlyOf(def, records)) continue;
     const c = creatureCenter(all[id], tick, id);
     const v = [c[0] - eye[0], c[1] - eye[1], c[2] - eye[2]];
     const t = v[0] * dir[0] + v[1] * dir[1] + v[2] * dir[2];
@@ -221,6 +230,24 @@ export function createCreatureSystem({ marks = null } = {}) {
   });
 }
 
+const GAP = 0.5;                                    // so weit vor einer Wand bleibt ein Schwebeweg stehen (Körperradius)
+/** Kommt man von der freien Zelle p in die freie Nachbarzelle q, bei schrägem Wechsel über freie Zellen dazwischen? Sonst ist dort eine Kante ohne Breite. */
+const opens = (solid, p, q) => p.every((v, k) => v === q[k]) || p.some((v, k) => {
+  if (v === q[k]) return false;
+  const step = p.map((w, j) => (j === k ? q[k] : w));
+  return !solid(...step) && opens(solid, step, q);
+});
+/** Wie weit es von a nach b frei ist, in Schritten von 0,25: Abstand bis zum letzten freien Punkt, Infinity ohne Hindernis. */
+function reachOf(solid, a, b) {
+  const far = dist(a, b), n = Math.max(1, Math.ceil(far / 0.25));
+  for (let i = 0, last = null; i <= n; i++) {
+    const cell = a.map((v, k) => Math.floor(v + (b[k] - v) * i / n));
+    if (solid(...cell) || (last && !opens(solid, last, cell))) return far * Math.max(0, i - 1) / n;
+    last = cell;
+  }
+  return Infinity;
+}
+
 /** Lesehilfe für eine Überlegung: Licht, Boden, Figuren. Ergebnisse je Zelle zwischengespeichert. */
 function senses(ctx) {
   const { world, blocks, state } = ctx;
@@ -250,6 +277,11 @@ function senses(ctx) {
   /** Licht an einem Punkt: gehaltene Lichtkreise (für Lichtscheue) oder lokales Licht der Welt. */
   const litByCarry = (p) => actors.some((a) => !a.down && a.carry > 0 && flat(a.pos, p) < a.carry && Math.abs(a.pos[1] - p[1]) < 4);
   const litByWorld = (p) => local(Math.floor(p[0]), Math.floor(p[1] + 0.5), Math.floor(p[2])).local >= C.LIGHT_SAFE;
+  /** Wer mit einem aktiven Faden auf den Punkt leuchtet: von zweien, wer ihn länger hält. Sonst null. */
+  const guideOf = (p) => actors.filter((a) => {
+    const t = records.thread?.[a.id];
+    return !a.down && threadActive(t, a.pos) && dist(t.target, p) <= THREAD_GLOW;
+  }).sort((a, b) => records.thread[a.id].tick - records.thread[b.id].tick || a.n - b.n)[0]?.id ?? null;
   /** Höhle: feste Decke über dem Kopf und wenig Himmelslicht. */
   const cave = (p) => {
     const x = Math.floor(p[0]), y = Math.floor(p[1]), z = Math.floor(p[2]);
@@ -266,9 +298,27 @@ function senses(ctx) {
     }
     return null;
   };
+  /** Freie Sicht von a nach b, in Schritten von 0,25. */
+  const sees = (a, b) => reachOf(solid, a, b) === Infinity;
+  /** Schwebeweg der Körpermitte (lift über dem Fußpunkt): bis ans Ziel, sonst einen oder zwei Blöcke höher über das Hindernis, sonst bis
+   *  kurz davor (GAP). → { to, blocked } blocked: Er endet vor einem festen Block */
+  const glide = (from, to, lift) => {
+    const mid = (p) => [p[0], p[1] + lift, p[2]];
+    let best = null;
+    for (const up of [0, 1, 2]) {
+      const goal = [to[0], to[1] + up, to[2]], far = dist(from, goal), free = reachOf(solid, mid(from), mid(goal));
+      if (free === Infinity) return { to: goal, blocked: false };
+      const go = Math.max(0, free - GAP) / (far || 1);
+      if (!best || go * far > dist(from, best)) best = from.map((v, i) => v + (goal[i] - v) * go);
+    }
+    return { to: best, blocked: true };
+  };
   const minute = timeOf(tick, dayLengthOf(records)).minute;
-  return { records, tick, actors, local, solid, litByCarry, litByWorld, cave, ground, night: minute >= C.NIGHT_FROM };
+  return { records, tick, actors, sees, glide, local, solid, litByCarry, litByWorld, guideOf, cave, ground, night: minute >= C.NIGHT_FROM };
 }
+
+/** Bestand mit der Beute eines Wesens. Ohne Beute derselbe Bestand. */
+const withLoot = (inv, def) => Object.entries(def.loot ?? {}).reduce((stock, [id, n]) => give(stock, id, n), inv);
 
 /** Eine Überlegung der Gastgeberin (reine Funktion von Zustand, Uhr und Welt). */
 export function creatureStep(ctx, quiet = []) {
@@ -297,20 +347,25 @@ export function creatureStep(ctx, quiet = []) {
   const safe = Array.isArray(areas.safe) ? areas.safe : [];
   const regions = Array.isArray(areas.regions) ? areas.regions : [];
   const standing = S.actors.filter((a) => !a.down);
+  const onFarm = (p) => safe.some((box) => within(p, box));
   /** Im ruhigen Kreis um ein Ziel der Geschichte: für Wesen ist dort niemand */
   const inQuiet = (p) => quiet.some(({ pos, radius }) => flat(p, pos) <= radius && Math.abs(p[1] - pos[1]) <= radius);
   const changedFight = new Map();
   const energy = new Map();
+  const stocks = new Map();                   // Bestand der Figuren, die einem Schatten heimgeleuchtet haben
   const fightNow = (id) => changedFight.get(id) ?? fights[id] ?? null;
   const kept = new Map();                     // id → Datensatz nach dieser Überlegung (null = vergeht)
 
-  // ---- bestehende Wesen: vergehen, berühren, neues Wegstück ----
+  // ---- bestehende Wesen, in dieser Reihenfolge ----
+  // (1) vergehen · (2) im Faden stehen bleiben oder heimfinden (G16) · (3) Ziel wählen, niemand auf dem Hof (W6) oder im ruhigen Kreis (W10)
+  // · (4) berühren, nur bei freier Sicht (W6) und nach der Pause (W5) · (5) neues Wegstück mit Wandprüfung (W6) · danach (6) Entstehen
   for (const id of Object.keys(all).sort()) {
-    const c = all[id];
+    let c = all[id];
     const def = creatureDef(c?.kind);
     if (!def || !isPos(c.home)) { kept.set(id, null); continue; }
-    const { pos } = creaturePose(c, tick, id);
-    const center = [pos[0], pos[1] + def.lift + def.size.h / 2, pos[2]];
+    const { pos, yaw } = creaturePose(c, tick, id);
+    const body = def.lift + def.size.h / 2;      // Körpermitte über dem Fußpunkt
+    const center = [pos[0], pos[1] + body, pos[2]];
     const ended = !c.leg || tick >= c.leg.at + c.leg.dur;
     const near = S.actors.some((a) => dist(a.pos, pos) <= C.NEAR);
     const region = def.where === 'shadow' ? null : regions.find((r) => r.id === def.where);
@@ -320,13 +375,23 @@ export function creatureStep(ctx, quiet = []) {
       kept.set(id, null);
       continue;
     }
+    const guide = def.shy ? S.guideOf(center) : null;
+    if (guide) {
+      const lit = (c.lit ?? 0) + 1;
+      if (lit >= C.LIT) {
+        kept.set(id, null);
+        stocks.set(guide, withLoot(stocks.get(guide) ?? inventoryOf(state, guide), def));
+      } else kept.set(id, { ...c, lit, leg: { from: round(pos), to: round(pos), at: tick, dur: C.LEG, yaw: r2(yaw) }, until: tick + C.LIFE });
+      continue;
+    }
+    if (c.lit) { const { lit, ...dark } = c; c = dark; kept.set(id, c); }     // der Faden ist weg, es zählt von vorn
     if (!ended) continue;                     // läuft noch: nichts zu entscheiden
 
     const calm = calmOf(def, records);
     const behavior = calm ? 'follow' : def.behavior;
     const anchor = behavior === 'charge' ? c.home : pos;
     const target = standing
-      .filter((a) => !inQuiet(a.pos))
+      .filter((a) => !onFarm(a.pos) && !inQuiet(a.pos))
       .map((a) => ({ a, d: dist(a.pos, anchor) }))
       .filter(({ d }) => d <= def.notice)
       .sort((x, y) => x.d - y.d || (x.a.id < y.a.id ? -1 : 1))[0]?.a ?? null;
@@ -339,7 +404,7 @@ export function creatureStep(ctx, quiet = []) {
     };
 
     // Berührung am Ende eines Wegstücks
-    if (target && def.touch && !calm && !resting && dist(center, target.heart) <= C.TOUCH && !(def.shy && S.litByCarry(pos))) {
+    if (target && def.touch && !calm && !resting && dist(center, target.heart) <= C.TOUCH && S.sees(center, target.heart) && !(def.shy && S.litByCarry(pos))) {
       const before = fightNow(target.id) ?? defaultFight(tick);
       const mut = mutOf(before, tick) - def.touch.mut;
       const e = energy.get(target.id) ?? energyOf(state, target.id);
@@ -350,9 +415,10 @@ export function creatureStep(ctx, quiet = []) {
       if (fallen) { target.down = true; standing.splice(standing.indexOf(target), 1); }
       const back = away(target.pos, behavior === 'swoop' ? 2 : 3.5);
       if (behavior === 'swoop') back[1] = c.home[1];
+      const last = behavior === 'drift' ? S.glide(pos, back, body).to : fixY(S, def, back, pos);
       const touches = (c.touches ?? 0) + 1;
       kept.set(id, {
-        ...c, leg: leg(fixY(S, def, back, pos), C.LEG), rest: tick + C.REST, target: target.id, until: tick + C.LIFE, touches,
+        ...c, leg: leg(last, C.LEG), rest: tick + C.REST, target: target.id, until: tick + C.LIFE, touches,
         ...(touches >= C.TOUCHES ? { wary: C.WARY } : {}),
       });
       continue;
@@ -362,8 +428,12 @@ export function creatureStep(ctx, quiet = []) {
     if (behavior === 'drift' && target) {
       const d = dist(pos, target.pos) || 1;
       const go = Math.min(step, Math.max(0, d - 0.7));
-      let to = [pos[0] + (target.pos[0] - pos[0]) / d * go, pos[1] + (target.pos[1] - pos[1]) / d * go, pos[2] + (target.pos[2] - pos[2]) / d * go];
-      let wary = c.wary ?? 0;
+      const way = S.glide(pos, [0, 1, 2].map((i) => pos[i] + (target.pos[i] - pos[i]) / d * go), body);
+      const back = (n) => S.glide(pos, away(target.pos, n), body).to;
+      let to = way.to;
+      // die Wand hält es auf. Auch ein freier Ausweichweg kann dort enden, wo es schon schwebt (über einem Dach),
+      // und ganz nah an der Figur kann eine Kante die Sicht verdecken: Dann will es nicht weiter und berührt doch nicht
+      let waits = (way.blocked || go >= C.STUCK || !S.sees(center, target.heart)) && dist(pos, to) < C.STUCK;
       if (def.shy && (S.litByCarry(to) || S.litByWorld(to))) {
         // am Rand des Lichts innehalten: der letzte dunkle Punkt auf dem Weg, sonst zurückweichen
         let best = null;
@@ -371,11 +441,12 @@ export function creatureStep(ctx, quiet = []) {
           const p = pos.map((v, i) => v + (to[i] - v) * k / 5);
           if (!S.litByCarry(p) && !S.litByWorld(p)) { best = p; break; }
         }
-        to = best ?? away(target.pos, 2);
-        wary += 1;
+        to = best ?? back(2);
+        waits = true;
       }
+      if (def.shy && S.litByCarry(pos)) to = back(3);
+      const wary = (c.wary ?? 0) + (waits ? 1 : 0);
       next = { ...c, leg: leg(to, C.LEG), target: target.id, until: tick + C.LIFE, ...(wary ? { wary } : {}) };
-      if (def.shy && S.litByCarry(pos)) next.leg = leg(away(target.pos, 3), C.LEG);
     } else if (behavior === 'follow' && target) {
       const d = flat(pos, target.pos);
       if (d > 3) {
@@ -419,7 +490,7 @@ export function creatureStep(ctx, quiet = []) {
   const moorCalm = !!records.story?.daemmermoor?.done?.includes?.('waechterin');
   for (const a of standing) {
     if (alive() >= C.MAX) break;
-    const inSafe = safe.some((box) => within(a.pos, box));
+    const inSafe = onFarm(a.pos);
     const inCave = S.cave(a.pos);
     const options = [];
     for (let k = 0; k < CREATURES.length; k++) {
@@ -454,6 +525,7 @@ export function creatureStep(ctx, quiet = []) {
   }
   for (const id of [...changedFight.keys()].sort()) out.push(fightRecord(id, changedFight.get(id)));
   for (const id of [...energy.keys()].sort()) out.push({ collection: 'energy', id, value: energy.get(id) });
+  for (const id of [...stocks.keys()].sort()) out.push(inventoryRecord(id, stocks.get(id)));
   return out.length ? { records: out } : null;
 }
 
@@ -501,6 +573,7 @@ function hit(ctx, { actorId, payload }) {
   const all = records.creature ?? {};
   const c = all[payload.creatureId];
   if (!isObj(c) || !creatureDef(c.kind)) return { reject: 'nothing_there' };
+  if (friendlyOf(creatureDef(c.kind), records)) return { reject: 'not_needed' };
   const tick = ctx.state.clock.tick;
   const before = fightOf(records, actorId) ?? defaultFight(tick);
   if (Number.isFinite(before.swing) && tick < before.swing + w.tempo) return { reject: 'not_ready' };
@@ -517,12 +590,12 @@ function hit(ctx, { actorId, payload }) {
   if (w.area) {
     const heart = [ctx.actor.pos[0], ctx.actor.pos[1] + HEART, ctx.actor.pos[2]];
     for (const id of Object.keys(all).sort()) {
-      if (id !== payload.creatureId && creatureDef(all[id]?.kind) && dist(creatureCenter(all[id], tick, id), heart) <= w.area) victims.push(id);
+      const def = creatureDef(all[id]?.kind);
+      if (id !== payload.creatureId && def && !friendlyOf(def, records) && dist(creatureCenter(all[id], tick, id), heart) <= w.area) victims.push(id);
     }
   }
   const out = [];
   let stock = inv;
-  let sparks = 0;
   for (const id of victims) {
     const v = all[id];
     const def = creatureDef(v.kind);
@@ -530,23 +603,22 @@ function hit(ctx, { actorId, payload }) {
     const hp = v.hp - damage;
     if (hp <= 0) {
       out.push(creatureRecord(id, null));
-      if (def.shy) sparks += 1;
+      stock = withLoot(stock, def);
       continue;
     }
     const { pos } = creaturePose(v, tick, id);
     const len = flat(pos, ctx.actor.pos) || 1;
     let to = [pos[0] + (pos[0] - ctx.actor.pos[0]) / len * w.push, pos[1], pos[2] + (pos[2] - ctx.actor.pos[2]) / len * w.push];
-    const cell = to.map((n, i) => Math.floor(n + (i === 1 ? 0.5 : 0)));
-    if (!ctx.world.inBounds(...cell) || ctx.blocks.list[ctx.blocks.index[ctx.world.getBlock(...cell)]]?.solid) to = pos;
+    const cell = to.map((n, i) => Math.floor(n + (i === 1 ? 0.5 : 0))), body = def.lift + def.size.h / 2;
+    // Der Rückstoß endet an Wänden: Sonst stünde ein Schatten danach auf der anderen Seite (W6)
+    const solid = (...p) => ctx.world.inBounds(...p) && ctx.blocks.list[ctx.blocks.index[ctx.world.getBlock(...p)]]?.solid === true;
+    if (!ctx.world.inBounds(...cell) || solid(...cell) || reachOf(solid, [pos[0], pos[1] + body, pos[2]], [to[0], to[1] + body, to[2]]) < Infinity) to = pos;
     out.push(creatureRecord(id, {
-      ...v, hp, hurt: tick, rest: tick + C.REST, target: actorId, until: tick + C.LIFE,
+      ...v, hp, hurt: tick, rest: Math.max(v.rest ?? 0, tick + C.REST_HIT), target: actorId, until: tick + C.LIFE,
       leg: { from: round(pos), to: round(to), at: tick, dur: C.KNOCK },
     }));
   }
-  if (sparks) {
-    stock = give(stock, FUNKE, sparks);
-    out.push(inventoryRecord(actorId, stock));
-  }
+  if (stock !== inv) out.push(inventoryRecord(actorId, stock));
   out.push(paid, fightRecord(actorId, { ...before, swing: tick }));
   return { flush: true, records: out };
 }
@@ -601,4 +673,18 @@ function wake(ctx, { actorId, payload }) {
   };
 }
 
-export const combatRules = Object.freeze({ 'combat.hit': hit, 'combat.carry': carry, 'combat.wake': wake });
+const HOME_CALM = 100;          // 5 s nach einer Berührung
+const GUARDIAN_CALM = 600;      // 30 s nach dem letzten Treffer am Wächter
+/** „Zum Hof zurück“ (W9). Siehe Kopfkommentar. */
+function goHome(ctx, { actorId, payload }) {
+  if (!hasFields(payload, [])) return INVALID;
+  const records = ctx.state.records ?? {}, { tick } = ctx.state.clock;
+  if (isDown(records, actorId) || records.scene?.main) return LOCKED;
+  const since = (at, ticks) => Number.isFinite(at) && tick - at < ticks;
+  if (since(fightOf(records, actorId)?.hit, HOME_CALM) || Object.values(records.story ?? {}).some((s) => since(s?.encounter?.at, GUARDIAN_CALM))) return { reject: 'not_ready' };
+  const foot = homeOf(ctx, actorId);
+  if (!foot) return { reject: 'no_room' };
+  return { flush: true, move: { [actorId]: foot }, records: records.rest?.[actorId] ? [{ collection: 'rest', id: actorId, value: null }] : [] };
+}
+
+export const combatRules = Object.freeze({ 'combat.hit': hit, 'combat.carry': carry, 'combat.wake': wake, 'travel.home': goHome });

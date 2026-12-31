@@ -76,7 +76,7 @@ test('7K · Schlag: Treffer klingt combat.hit, ein aufgelöster Schatten combat.
     const [a] = bySlot(state);
     const t = state.clock.tick;
     state.records.creature = {
-      'schatten.1.0': { born: t, home: [a.pos[0], a.pos[1], a.pos[2] + 2], hp: 2, kind: 'schatten', until: t + COMBAT.LIFE },
+      'schatten.1.0': { born: t, home: [a.pos[0], a.pos[1], a.pos[2] + 2], hp: 3, kind: 'schatten', until: t + COMBAT.LIFE },
     };
     const run = party(state, { systems: false });
     const out = run.act(0, 'combat.hit', { creatureId: 'schatten.1.0', weapon });
@@ -85,10 +85,10 @@ test('7K · Schlag: Treffer klingt combat.hit, ein aufgelöster Schatten combat.
     run.same();
     return out.delta;
   };
-  const staff = hitWith('item.weapon.staff');           // ein Treffer, der Schatten bleibt (hp 2 − 1)
+  const staff = hitWith('item.weapon.staff');           // ein Treffer, der Schatten bleibt (hp 3 − 2)
   assert.ok(staff.records.some((r) => r.collection === 'creature' && r.value?.hp === 1));
   assert.equal(oneSound(staff, 'combat.hit'), 'combat.hit');
-  const sword = hitWith('item.weapon.sword.copper');    // zwei Treffer auf einmal: der Schatten löst sich auf
+  const sword = hitWith('item.weapon.sword.copper');    // drei auf einmal: der Schatten löst sich auf
   assert.ok(sword.records.some((r) => r.collection === 'creature' && r.value === null));
   assert.equal(oneSound(sword, 'combat.hit'), 'combat.dispel');
 });
