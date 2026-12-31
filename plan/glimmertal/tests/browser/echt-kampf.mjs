@@ -68,7 +68,7 @@ for (const chapter of chapters) {
     await Promise.all(both.map(fromStore));
     await A.page.locator(`${WIN} [data-field="world-file"]`).setInputFiles({ name: 'kampf.world', mimeType: 'application/json', buffer: Buffer.from(encodeWorld(world)) });
     await A.page.locator(`${WIN} .glim-world[data-world="${world.worldId}"]`).waitFor();
-    await together(A, B, world);
+    await together(A, B, { worldId: world.worldId, figure: 1 });
     if (!await seen(B, (d) => d.fight().guardians[0] ?? null)) throw new Error('kein Wächter im Bild');
     const start = Date.now(), state = { from: step.id, over: false, falls: 0, mut: {} };
     const stop = setTimeout(() => { state.over = true; state.late = true; }, 240000);

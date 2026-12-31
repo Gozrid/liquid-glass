@@ -113,10 +113,10 @@ function toward(cells, from, good) {
   }
   return null;
 }
-/** Zwei Plätze auf verschiedenen Seiten des Wächters, zwei bis drei Schritte vor ihm. cells: Set aus 'x,z' auf seiner Höhe */
-export function places(cells, mark) {
+/** Zwei Plätze möglichst weit auseinander, zwei Schritte vor ihm und mit room Blöcken Platz nach hinten. cells: Set aus 'x,z' auf seiner Höhe */
+export function places(cells, mark, room = 2) {
   const m = [mark[0] + 0.5, 0, mark[2] + 0.5], list = [...cells].map((c) => middle(c.split(',').map(Number)))
-    .filter((p) => { const d = Math.hypot(p[0] - m[0], p[2] - m[2]); return d >= 1.9 && d <= 2.3 && free(cells, p, [p[0] + (p[0] - m[0]) / d * 2, 0, p[2] + (p[2] - m[2]) / d * 2]); });
+    .filter((p) => { const d = Math.hypot(p[0] - m[0], p[2] - m[2]); return d >= 1.9 && d <= 2.3 && free(cells, p, [p[0] + (p[0] - m[0]) / d * room, 0, p[2] + (p[2] - m[2]) / d * room]); });
   let best = null;
   for (const a of list) for (const b of list) { const d = Math.hypot(a[0] - b[0], a[2] - b[2]); if (!best || d > best.d + 1e-6) best = { d, pair: [a, b] }; }
   if (!best) throw new Error('kein Platz für zwei am Wächter');
@@ -133,7 +133,7 @@ export function moveOf({ me, actorId, g, cells, home }) {
 }
 /** Plätze für die Handlung nach der richtigen Antwort, je Figur einer. */
 export function calmPlaces(kind, cells, mark) {
-  if (kind !== 'zusammen') return places(cells, mark);
+  if (kind !== 'zusammen') return places(cells, mark, 0);          // am Steg des Spiegelsees ist hinter ihm kein Platz zum Ausweichen, aber zum Stehen
   const [a] = places(cells, mark), b = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([x, z]) => [a[0] + x, 0, a[2] + z]).find((p) => free(cells, a, p));
   return [a, b];
 }

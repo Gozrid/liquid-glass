@@ -1000,7 +1000,7 @@ style('glimmer-hud', `
 .glim-hud-fight { position: absolute; left: 50%; top: 24%; margin: 0; transform: translateX(-50%); width: max-content; max-width: min(340px, calc(100cqw - 32px)); box-sizing: border-box; padding: 7px 14px;
   background: rgba(14, 22, 34, .82); border: 2px solid #f3a9c0; color: #fff; font-size: 16px; font-weight: 700; line-height: 1.25; text-align: center; }
 .glim-hud-fight[hidden] { display: none; }
-/* Schmale Fläche: links steht der Schritt, die Zeile daneben. Am Handy über dem Fadenkreuz, quer in der ersten Reihe. Meldungen rücken unter sie, Lernhinweise warten */
+/* Schmale Fläche: links steht der Schritt, die Zeile daneben. Am Handy über dem Fadenkreuz, quer zwischen Münzen und „Kamera“. Meldungen rücken unter sie, Lernhinweise warten */
 @container (max-width: 1099px) {
   .glim-hud-fight { left: auto; right: calc(12px + env(safe-area-inset-right, 0px)); top: calc(12px + env(safe-area-inset-top, 0px)); max-width: calc(50cqw - 20px); transform: none; }
   .glim-input:has(> .glim-touch) .glim-hud-fight { top: calc(66px + env(safe-area-inset-top, 0px)); }
@@ -1008,7 +1008,7 @@ style('glimmer-hud', `
   .glim-hud:has(> .glim-hud-fight:not([hidden])) > .glim-hud-teach { visibility: hidden; }
 }
 @container (min-width: 600px) and (max-width: 1099px) and (max-height: 480px) {
-  .glim-input:has(> .glim-touch) .glim-hud-fight { top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(66px + env(safe-area-inset-right, 0px)); max-width: calc(100cqw - 404px); padding: 4px 10px; font-size: 14px; }
+  .glim-input:has(> .glim-touch) .glim-hud-fight { top: calc(40px + env(safe-area-inset-top, 0px)); left: calc(346px + env(safe-area-inset-left, 0px)); right: auto; max-width: calc(100cqw - 580px); padding: 4px 8px; font-size: 13.5px; }
 }
 @container (max-width: 599px) {
   .glim-hud-fight, .glim-input:has(> .glim-touch) .glim-hud-fight { top: calc(164px + env(safe-area-inset-top, 0px)); max-width: calc(50cqw - 26px); padding: 6px 10px; font-size: 15px; }

@@ -159,6 +159,23 @@ test('W2 · die Angesehene trifft nicht, die andere schon, und nur wenn das Lich
   run.same();
 });
 
+test('W2 · „Schlagen“ steht genau dort, wo der Schlag auch zählt, bei jedem Wächter und mit jeder Waffe für die Nähe', () => {
+  for (const id of FIGHTS) for (const weapon of [null, 'item.weapon.staff', 'item.weapon.sword.copper']) {
+    const run = arena(id, { change: (cp) => { if (weapon) for (const a of Object.keys(cp.actors)) cp.records.inventory[a].items[weapon] = 1; } });
+    run.phase('warn'); dodge(run, run.e().zones); run.phase('offen');
+    const i = 1 - run.target(), [mx, my, mz] = run.mark, clear = (x, z) => [0, 1].every((h) => ['block.air', 'block.water'].includes(run.world().getBlock(x, my + h, z)));
+    const [ux, uz] = [[0, -1], [0, 1], [1, 0], [-1, 0]].find(([x, z]) => [1, 2, 3, 4, 5].every((n) => [-1, 0, 1].every((side) => clear(mx + x * n + z * side, mz + z * n + x * side))));
+    let hit = false, far = 0;
+    for (let d = 4.6; d > 1 && !hit; d -= 0.1) {
+      run.at(i, ux * d, uz * d);
+      const p = run.pos(i), near = E.inReach(run.prop(), [p[0], p[1] + physics.BODY.eye, p[2]], weapon), { reason = null } = run.strike(i, weapon);
+      assert.equal(reason, near ? null : 'out_of_reach', `${id} ${weapon} ${d.toFixed(1)}`);
+      if (near) hit = true; else far += 1;
+    }
+    assert.ok(hit && far > 3, `${id} ${weapon}`);
+  }
+});
+
 test('W2 · Waffen: Schaden, Kraft, Laterne nach Wächter, ohne Kraft bleibt die Hand', () => {
   const open1 = (id, weapon, energy = 100) => {
     const run = arena(id, { change: (cp) => { for (const a of Object.keys(cp.actors)) { cp.records.energy = { ...cp.records.energy, [a]: { value: energy, max: 100 } }; if (weapon) cp.records.inventory[a].items[weapon] = 1; } } });
