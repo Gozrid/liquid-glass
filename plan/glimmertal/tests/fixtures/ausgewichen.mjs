@@ -7,7 +7,7 @@ import { mod } from '../lib.mjs';
 import { legacyFarm, load } from './saves/4p-hof.mjs';
 
 const { encodeWorld } = await import(mod('glimmer/save/codec.js'));
-const { upgradeContent } = await import(mod('glimmer/save/migrations.js'));
+const { liftOf } = await import(mod('glimmer/save/lift.js'));
 const { applyDeltas } = await import(mod('glimmer/state.js'));
 const { REGIONS, STORY_CHAPTERS } = await import(mod('glimmer/content/catalog.js'));
 export const ORDER = ['prolog', 'altwald', 'spiegelsee', 'kammgebirge', 'daemmermoor', 'finale', 'folgejahr'];
@@ -21,7 +21,7 @@ export function movedWorld() {
   }
   old.blockEdits = [...built.values()];
   const before = load(encodeWorld(old));
-  return load(encodeWorld(applyDeltas(before, [upgradeContent(before)])));
+  return load(encodeWorld(applyDeltas(before, [liftOf(before)])));
 }
 
 export function atStart(checkpoint, chapterId) {

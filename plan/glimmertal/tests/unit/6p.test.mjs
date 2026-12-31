@@ -18,6 +18,7 @@ const { createWorldLibrary } = await import(mod('glimmer/save/world-store.js'));
 const { CONTENT, CONTENT_STEPS, contentOf, contentFor, regionPlacements, storyPlacement, storyStartRecords, upgradeContent } = await import(mod('glimmer/save/migrations.js'));
 const { blockTable, STORY_CHAPTERS, WORLD, playablePlaces, storyWorld, worldPlaces, worldStart } = await import(mod('glimmer/content/catalog.js'));
 const { HOF_PATCHES } = await import(mod('glimmer/content/places/weidenhang.js'));
+const { WELL_CELLS, WELL_FROM_MARKET } = await import(mod('glimmer/content/places/lindhain.js'));
 const { default: altwald } = await import(mod('glimmer/content/places/altwald.js'));
 const { default: himmelsinseln, HIMMELSINSELN_ORIGIN } = await import(mod('glimmer/content/places/himmelsinseln.js'));
 const { validatePlace } = await import(mod('glimmer/place-format.js'));
@@ -80,11 +81,20 @@ function checkIslands(state, expectedOrigin) {
   const anchors = new Map(world.anchors().filter(({ placeId }) => placeId === 'himmelsinseln').map((a) => [a.id, a.pos]));
   for (const id of FINALE_MARKS) {
     const [x, y, z] = anchors.get(id);
-    assert.equal(world.getBlock(x, y, z), 'block.air', id);
+    assert.equal(world.getBlock(x, y, z), id === 'herz' ? 'block.crown_heart' : 'block.air', id);
     assert.ok(blocks.list[world.getIndex(x, y - 1, z)].solid, id + ' steht auf festem Grund');
   }
   return islands;
 }
+
+/** Der Brunnen, den g15 in gespeicherten Dörfern baut: seine Zellen, sonst nichts. */
+const well = (state) => {
+  const village = state.places.find(({ place }) => place.id === 'lindhain');
+  if (!village) return new Set();
+  const market = village.place.anchors.find(({ id }) => id === 'market').pos;
+  return new Set(WELL_CELLS.map(([x, y, z, id]) => [...[x, y, z].map((n, i) => n + market[i] + WELL_FROM_MARKET[i] + village.origin[i]), id].join()));
+};
+const withoutWell = (state) => { const cells = well(state); return state.blockEdits.filter(({ pos, blockId }) => !cells.has([...pos, blockId].join())); };
 
 function preserved(before, after, { kit }) {
   assert.deepEqual(after.actors, before.actors, 'Figuren');
@@ -93,7 +103,7 @@ function preserved(before, after, { kit }) {
     // Stand 1 → 2 ergänzt Hofpatches, aber nie an Zellen mit eigener Änderung.
     const now = new Map(after.blockEdits.map(({ pos, blockId }) => [pos.join(), blockId]));
     for (const { pos, blockId } of before.blockEdits) assert.equal(now.get(pos.join()), blockId, 'eigene Änderung bei ' + pos);
-  } else assert.deepEqual(after.blockEdits, before.blockEdits, 'eigene Bauten samt Luft');
+  } else assert.deepEqual(withoutWell(after), before.blockEdits, 'eigene Bauten samt Luft');
   for (const [collection, values] of Object.entries(before.records)) {
     if (collection === 'world') continue;
     if (kit && ['inventory', 'energy', 'purse', 'calendar', 'farmday', 'tradeday'].includes(collection)) continue;
@@ -268,10 +278,11 @@ test('Eine zu kleine Welt bleibt auf Inhaltsstand 4 spielbar', async () => {
   const crowded = load(encodeWorld(base));
   const regions = compose(crowded).regions;
   assert.deepEqual(regions.map(({ place }) => place.id), STAND4, 'Stand 4 bleibt vollständig');
-  // Ohne Inseln bleibt Stand 4. Die Korrekturen, die nicht an ihnen hängen, laufen einmal (technik.md 18.3, seit k24 der Schritt w1)
+  // Ohne Inseln bleibt Stand 4. Die Korrekturen, die nicht an ihnen hängen, laufen einmal (technik.md 18.3, seit k24 der Schritt w1, seit k26 der Brunnen aus G15)
   const onlyFixes = (state) => {
     const fixes = lift(state);
-    assert.deepEqual([fixes.blocks, fixes.records.map(({ collection, id, value }) => [collection, id, value.content])], [[], [['world', 'info', 4]]], 'kein Inhaltsschritt');
+    assert.deepEqual([fixes.blocks.length, fixes.records.map(({ collection, id, value }) => [collection, id, value.content])], [WELL_CELLS.length, [['world', 'info', 4]]], 'nur der Brunnen, kein Inhaltsschritt');
+    assert.ok(fixes.records[0].value.patched.includes('g15'));
     assert.equal(lift(load(encodeWorld(applyDelta(state, fixes)))), null, 'danach nichts mehr');
   };
   onlyFixes(crowded);
@@ -366,14 +377,14 @@ test('Generator 2 erhält Altwald, Gebiete und Himmelsinseln wie Generator 1, Ge
   assert.equal(upgradeContent(flat), null, 'Generator 0 auf Inhaltsstand 2: nichts zu heben');
   const regions = regionPlacements(wild, storyPlacement(wild));
   assert.deepEqual(regions.map(({ place }) => place.id), [...STAND4, 'himmelsinseln']);
-  const delta = upgradeContent(wild, { placement: storyPlacement(wild), regions });
+  const delta = lift(wild);
   assert.equal(delta.cause, 'content.6');
   const after = applyDelta(wild, delta);
   assert.equal(contentOf(after), CONTENT);
   assert.equal(after.generator, 2);
   assert.deepEqual(after.records.story.finale, { step: 'auftakt', done: [] });
   assert.deepEqual(after.records.storyPlace.himmelsinseln, { origin: regions.at(-1).origin });
-  assert.deepEqual(after.blockEdits, wild.blockEdits);
+  assert.deepEqual(withoutWell(after), wild.blockEdits);
   assert.equal(upgradeContent(after), null);
   // Ein Turm im Quader wirkt bei Generator 2 genauso.
   const towered = structuredClone(wild);

@@ -21,6 +21,8 @@
 //   stage.ready([x,y,z], radius = 3) → boolean   sind alle Teilstücke im Umkreis (waagerecht, in Teilstücken) gezeichnet?
 //   stage.overlay([[pos, blockId oder null]…] oder null)   Zellen nur im Bild anders zeigen, null am Eintrag: der echte Block.
 //                           Welt, Kollision und Spielstand bleiben unberührt. Nur geänderte Teilstücke werden neu eingereicht.
+//                           Zweites Argument: die Ebene, Vorgabe 'szene'. Jede Ebene ersetzt nur sich selbst (Festschmuck: 'fest'), an
+//                           derselben Zelle gilt die Szene.
 //   stage.boost(n)          Teilstücke je Bild, solange die Blende zu ist (0: Vorgabe)
 //   stage.draw({ actors, marks, sky, time, lights, props, weather, season })   zeichnet mit der Kamera aus look (sky wie
 //                           render/sky.js, lights wie technik.md 9.4, props, weather und season wie 11.9). Regen und Schnee
@@ -118,9 +120,11 @@ export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode 
   // ---------- Zellen nur im Bild (Szenen) ----------
   let over = new Map();           // 'x,y,z' → { pos, id }
   const inChunk = new Map();      // Teilstück → [{ pos, id }…], Zellen samt Rand
-  function overlay(list) {
+  const layers = { fest: [], szene: [] };
+  function overlay(list, layer = 'szene') {
+    layers[layer] = list || [];
     const next = new Map();
-    for (const [pos, id] of list || []) if (id !== null && blockIndex[id] !== undefined && world.inBounds(...pos)) next.set(key(pos), { pos, id });
+    for (const [pos, id] of [...layers.fest, ...layers.szene]) if (id !== null && blockIndex[id] !== undefined && world.inBounds(...pos)) next.set(key(pos), { pos, id });
     const touched = new Set(), touch = (pos) => {
       // jedes Teilstück, dessen Feld mit Rand die Zelle enthält
       for (const x of new Set([(pos[0] - 1) >> 4, (pos[0] + 1) >> 4])) for (const y of new Set([(pos[1] - 1) >> 4, (pos[1] + 1) >> 4])) for (const z of new Set([(pos[2] - 1) >> 4, (pos[2] + 1) >> 4])) touched.add(`${x},${y},${z}`);

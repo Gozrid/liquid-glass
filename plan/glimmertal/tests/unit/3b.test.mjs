@@ -40,15 +40,17 @@ function walkFrom(world, start) {
   }
   return distances;
 }
+/** Alles außer dem Brunnen: Sein Anker liegt in der Wasserzelle (G15), dort geht niemand hin. */
+const reachable = ({ id }) => id !== 'brunnen';
 
-test('PlaceV1 in Normalform, Weltgrenzen, genau 27 Anker und UTF-8-Teilung eines Zwischenstands', async (t) => {
+test('PlaceV1 in Normalform, Weltgrenzen, genau 28 Anker und UTF-8-Teilung eines Zwischenstands', async (t) => {
   assert.equal(lindhain.id, 'lindhain');
   assert.deepEqual(validatePlace(lindhain, blocks), lindhain);
   assert.deepEqual(decodePlace(encodePlace(lindhain), blocks), lindhain);
   assert.deepEqual(lindhain.anchors.map(({ id }) => id), [
-    ...people.flatMap((id) => [`door.${id}`, `work.${id}`]), 'market', 'spawn.1', 'spawn.2',
+    ...people.flatMap((id) => [`door.${id}`, `work.${id}`]), 'market', 'brunnen', 'spawn.1', 'spawn.2',
   ].sort());
-  assert.equal(new Set(lindhain.anchors.map(({ pos }) => pos.join(','))).size, 27);
+  assert.equal(new Set(lindhain.anchors.map(({ pos }) => pos.join(','))).size, 28);
   for (const [x, y, z] of lindhain.cells) {
     const pos = placeToWorld(LINDHAIN_ORIGIN, [x, y, z]);
     assert.ok(pos.every((value, i) => value >= WORLD.bounds.min[i] && value < WORLD.bounds.max[i]), pos.join(','));
@@ -74,7 +76,7 @@ test('Vom Hof zu beiden Ankunftsplätzen und allen Tageszielen bei ebenerdiger K
     const allStarts = [...hof, ...village.filter(({ kind }) => kind === 'spawn')];
     for (const start of allStarts) {
       const distances = walkFrom(world, start.pos);
-      for (const { id, pos } of village) {
+      for (const { id, pos } of village.filter(reachable)) {
         assert.equal(pos[1], 20);
         assert.ok(distances.has(pos.join(',')), `${seed}: ${start.placeId}/${start.id} → ${id} (${pos})`);
       }
@@ -108,7 +110,7 @@ test('Baumeister versetzt Heddas Haus samt Tür und Vorgarten; Welt liest die ne
     assert.equal(world.getBlock(1, 20, -29), 'block.fence');
     assert.equal(world.getBlock(-3, 24, -27), 'block.roof');
     const distances = walkFrom(world, village.get('market'));
-    for (const [id, pos] of village) assert.ok(distances.has(pos.join(',')), `Nach dem Versetzen: ${id} (${pos})`);
+    for (const [id, pos] of village) if (reachable({ id })) assert.ok(distances.has(pos.join(',')), `Nach dem Versetzen: ${id} (${pos})`);
     if (seed === seeds[2]) t.diagnostic(`Markt → versetzte Tür ${distances.get(movedDoor.join(','))} Schritte, ${result.cells.length} geänderte Zellen`);
   }
 });

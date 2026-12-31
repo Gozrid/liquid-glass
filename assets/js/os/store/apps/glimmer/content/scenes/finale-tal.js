@@ -4,6 +4,8 @@
 // zuletzt an die eigene Haustür. Jedes Gebiet antwortet mit seinem Wächter, seiner Farbe und dem Klang seiner Gabe. Schnitte statt eines
 // Flugs, weil das Spiel etwa sechs Teilstücke weit zeichnet. Musik ist von Anfang an die des Abspanns, sie läuft über das Ende hinweg.
 // Orte nur über Anker: In älteren Welten liegen die Gebiete woanders. Lichtwege zwischen zwei Orten gibt es deshalb nur von Anker zu Anker.
+import { TRUNK_VEINS } from '../places/himmelsinseln.js';
+
 const ab = (anker) => (x, y, z) => [anker, [x, y, z]];
 const herz = ab('herz'), wald = ab('altwald/waechter'), see = ab('spiegelsee/waechter'), berg = ab('kammgebirge/waechter'), ader = ab('kammgebirge/erzader'), moor = ab('daemmermoor/waechterin'), markt = ab('lindhain/market'), hof = ab('weidenhang/path.start');
 const HOF = 'weidenhang/path.start';
@@ -12,6 +14,8 @@ const strom = (at, via, to, more = {}) => ({ kind: 'lichtstrom', at, via, to, ti
 /** Glimmererz, das im Fördergang aus dem Fels tritt: Zellen beider Wände und der Decke, relativ zu kammgebirge/erzader. */
 const ERZ = [[0, 1, -2], [1, 2, -2], [2, 1, -2], [3, 1, -2], [3, 2, -2], [4, 0, 2], [5, 2, -2], [2, 2, 2], [5, 1, -2], [1, 0, 2], [6, 1, -2], [0, 2, 2], [6, 0, 2],
   [1, 1, 2], [2, 4, 0], [3, 1, 2], [4, 4, 1], [4, 2, 2], [5, 4, -1], [6, 2, 2], [7, 4, 0], [8, 4, 1], [8, 1, -2], [3, 4, -1]];
+/** Adern des Leuchtbaums von der Krone zum Boden: Sie leuchten in der Welt schon und erwachen im Bild mit dem Licht, das hinabläuft. */
+const ADERN = TRUNK_VEINS.map((c) => [...c]).sort((a, b) => b[1] - a[1]);
 /** Lichtader zwischen zwei Orten, leicht gebogen: [seitlich, längs] verschiebt ihre Mitte. */
 const aderZwischen = (von, bis, [x, z], more = {}) => strom([von, [0, 1.2, 0]], [[[von, bis], [x, 2.4, z]]], [bis, [0, 1.2, 0]], { size: 3, ...more });
 const wolken = (ort, count, radius, size = 4.6) => ({ kind: 'wolken', at: ort, radius, count, size, color: [150, 160, 200] });
@@ -24,17 +28,18 @@ export default {
     wurzelwaechter: { at: 'altwald/waechter', face: -90, gesture: 'schlafen' }, schleusenwaechter: { at: 'spiegelsee/waechter', face: 0, gesture: 'schlafen' },
     steinwaechter: { at: 'kammgebirge/waechter', face: 0, gesture: 'schlafen' }, moorwaechterin: { at: 'daemmermoor/waechterin', face: 0, gesture: 'schlafen' },
     hedda: { at: markt(-1.2, 0, 1.4), face: markt(1, 0, 4) }, pim: { at: markt(1.6, 0, 2.6), face: markt(0, 0, 0) }, mira: { at: markt(-0.8, 0, -1.6), face: markt(0, 0, 0) }, gerda: { at: markt(-3.4, 0, 0.4), face: markt(0, 0, 0) },
-    brannik: { at: markt(4.6, 0, -2.4), face: markt(0, 0, 0) }, lotte: { at: markt(3, 0, 0.2), face: markt(0, 0, 0) }, ole: { at: markt(1, 0, -3), face: markt(0, 0, 0) }, jorin: { at: markt(-5.4, 0, -1.2), face: markt(0, 0, 0) },
+    brannik: { at: markt(4.6, 0, -2.4), face: markt(0, 0, 0) }, lotte: { at: markt(3.1, 0, 2.3), face: markt(0, 0, 0) }, ole: { at: markt(1, 0, -3), face: markt(0, 0, 0) }, jorin: { at: markt(-5.4, 0, -1.2), face: markt(0, 0, 0) },
     rosweth: { at: markt(-1.4, 0, -4.4), face: markt(0, 0, 0) }, anselm: { at: markt(-3.4, 0, 3), face: markt(0, 0, 0) }, selma: { at: markt(2.8, 0, -4.6), face: markt(0, 0, 0) }, fabius: { at: markt(-5.6, 0, 2.6), face: markt(0, 0, 0) },
   },
   sky: { hour: 21.6 }, weather: 'sun', music: 'abspann',
-  blocks: { erz: { at: 'kammgebirge/erzader', cells: ERZ } },
-  props: { stein: { kind: 'glimmstein', at: herz(0, 0.75, 0), size: 0.85, glow: 1.2, turn: 20 } },
+  blocks: { erz: { at: 'kammgebirge/erzader', cells: ERZ }, adern: { at: 'herz', cells: ADERN, only: 'block.crown_glow', show: 'block.crown_dim' } },
+  props: { stein: { kind: 'glimmstein', at: herz(0, 1.5, 0), size: 0.85, glow: 1.2, turn: 20 } },
   beats: [
     // 0 · Das Herz schlägt, und das Licht läuft den Stamm hinab
-    { camera: { shot: 'fahrt', from: herz(0.6, 0.8, 5), to: herz(1.6, 1.4, 7), look: herz(0, 0.6, 0), time: 3.4 }, props: { stein: { glow: 1.9 } }, light: { at: herz(0, 0.8, 0), radius: 12, strength: 1, time: 1.4 }, sound: [{ name: 'scene.deepbell', start: 0.4, gain: 0.5 }, { name: 'scene.deepbell', start: 1.8, gain: 0.6 }],
+    { camera: { shot: 'fahrt', from: herz(0.6, 0.8, 5), to: herz(1.6, 1.4, 7), look: herz(0, 0.9, 0), time: 3.4 }, props: { stein: { glow: 1.9 } }, light: { at: herz(0, 1.5, 0), radius: 12, strength: 1, time: 1.4 }, sound: [{ name: 'scene.deepbell', start: 0.4, gain: 0.5 }, { name: 'scene.deepbell', start: 1.8, gain: 0.6 }],
       gesture: { ich: { kind: 'startle', start: 1.9 }, du: { kind: 'startle', start: 2 } }, particles: funken(herz(0, -0.6, 0), 2.4, 40, GOLD) },
-    { camera: { shot: 'fahrt', from: herz(-7, 0.4, 9), to: herz(-6, -13, 10), look: herz(0, 0, 0), lookTo: herz(0, -17, 0), time: 4.6, ease: 'an', free: true }, props: { stein: { glow: 1.4 }, stamm: strom(herz(0, 0.4, 0.6), [herz(0.3, -6, 0.9), herz(-0.4, -13, 0.8)], herz(0, -26, 0), { time: 4.2, ease: 'an', size: 1.8 }) },
+    { camera: { shot: 'fahrt', from: herz(-7, 0.4, 9), to: herz(-6, -13, 10), look: herz(0, 0, 0), lookTo: herz(0, -17, 0), time: 4.6, ease: 'an', free: true }, props: { stein: { glow: 1.4 }, stamm: strom(herz(0, 0.9, 0.7), [herz(0.3, -6, 3.2), herz(-0.4, -13, 3.2)], herz(0, -26, 3.6), { time: 4.2, ease: 'an', size: 1.8 }) },
+      build: { adern: { time: 3.4, start: 0.5, order: 'liste' } },
       sound: { name: 'story.gift', start: 0.3 }, particles: [wolken(herz(0, -19, 0), 90, 36), funken(herz(0, -8, 0), 3, 40, GOLD, { size: 2.4 })], light: { at: herz(0, -2, 1), radius: 12, strength: 1 } },
     // 1 · Altwald
     { camera: { shot: 'fahrt', from: wald(11.5, 3.4, 1.4), to: wald(7.4, 2.4, 0.4), look: wald(1, 0.6, 0), lookTo: wald(0, 1.5, 0), time: 4.8 }, fade: { to: 'weiss', time: 0.8 }, props: { stamm: null, wald: strom(wald(16, 0.12, 0.4), [wald(9, 0.12, -0.5), wald(4, 0.12, 0.4)], wald(0.6, 0.12, 0), { color: LAUB }), waldl: strom(wald(1, 0.12, 0), [wald(0, 0.14, -1.6)], wald(-1.4, 3, -1.2), { start: 2.2, time: 1.6, color: LAUB, size: 0.7 }), waldr: strom(wald(1, 0.12, 0), [wald(0, 0.14, 1.6)], wald(-1.4, 3, 1.2), { start: 2.2, time: 1.6, color: LAUB, size: 0.7 }) },
@@ -51,7 +56,7 @@ export default {
     { camera: { shot: 'fahrt', from: moor(5.6, 3.6, -1.6), to: moor(3.4, 2.4, -2.1), look: moor(0, 0.8, -1), lookTo: moor(0, 1.7, 0), time: 5 }, weather: { kind: 'fog', strength: 0.1, time: 4 }, props: { berg: null, moor: strom(moor(0, 0.12, -6), [moor(0.5, 0.12, -3), moor(-0.4, 0.12, -1.6)], moor(0, 0.12, -0.7), { color: MOOR, start: 0.4 }) },
       gesture: { moorwaechterin: { kind: 'aufrichten', start: 2 } }, sound: { name: 'gift.light', start: 0.4 }, light: { at: moor(0, 1.6, -1.4), radius: 13, strength: 1, start: 1.6, time: 1.2 }, particles: funken(moor(-1, -0.6, 1), 7, 90, MOOR, { start: 0.6, size: 1.8 }) },
     // 5 · Lindhain
-    { camera: { shot: 'fahrt', from: markt(2.6, 7, 12.5), to: markt(0.6, 4.2, 9), look: markt(0, 0, 0), lookTo: markt(-0.4, 0.8, 0), time: 5.5 }, weather: 'sun', props: { moor: null, dorfa: strom('lindhain/spawn.1', [markt(5, 0.12, 6)], markt(0.4, 0.12, 0.8), { time: 2 }), dorfb: strom(markt(0.4, 0.12, 0.8), [markt(-6, 0.12, 0)], markt(-14, 0.12, 1), { start: 2, time: 1.8, size: 0.8 }), dorfc: strom(markt(0.4, 0.12, 0.8), [markt(6, 0.12, 0)], markt(16, 0.12, 0), { start: 2, time: 1.8, size: 0.8 }), dorfd: strom(markt(0.4, 0.12, 0.8), [markt(0, 0.12, -6)], markt(0, 0.12, -12), { start: 2, time: 1.8, size: 0.8 }) },
+    { camera: { shot: 'fahrt', from: markt(2.6, 7, 12.5), to: markt(0.6, 4.2, 9), look: markt(0, 0, 0), lookTo: markt(-0.4, 0.8, 0), time: 5.5 }, weather: 'sun', props: { moor: null, dorfa: strom('lindhain/spawn.1', [markt(5, 0.12, 6)], markt(0.4, 0.12, 0.8), { time: 2 }), dorfb: strom(markt(0.4, 0.12, 0.8), [markt(-6, 0.12, 0)], markt(-14, 0.12, 1), { start: 2, time: 1.8, size: 0.8 }), dorfc: strom(markt(0.4, 0.12, 0.8), [markt(3, 0.12, 2.9), markt(7.4, 0.12, 2.9), markt(9, 0.12, 0.4)], markt(16, 0.12, 0), { start: 2, time: 1.8, size: 0.8 }), dorfd: strom(markt(0.4, 0.12, 0.8), [markt(0, 0.12, -6)], markt(0, 0.12, -12), { start: 2, time: 1.8, size: 0.8 }) },
       gesture: { pim: { kind: 'startle', start: 1.7 }, hedda: { kind: 'startle', start: 1.9 }, gerda: { kind: 'startle', start: 2.1 }, mira: { kind: 'startle', start: 2.4 }, brannik: { kind: 'startle', start: 2 }, lotte: { kind: 'startle', start: 2.2 } }, sound: [{ name: 'story.step', start: 1.8 }, { name: 'scene.bell', start: 3.4, gain: 0.7 }],
       light: { at: markt(0.4, 1.4, 0.8), radius: 13, strength: 1, start: 1.6, time: 1.2 }, particles: funken(markt(0, 0, 0), 8, 80, GOLD, { start: 1.8 }) },
     { say: 'pim', text: 'Hedda! Der Boden leuchtet! Unter meinen Füßen!', camera: { shot: 'nah', on: 'pim' }, face: { pim: 'hedda', hedda: 'pim' }, particles: funken(markt(1.6, -0.6, 2.6), 3, 24, GOLD, { size: 1 }) },

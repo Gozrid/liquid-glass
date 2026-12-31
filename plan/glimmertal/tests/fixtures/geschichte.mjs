@@ -124,7 +124,7 @@ export function partie({ seed = 20261222, records = {}, items = {}, state: loade
       if (v.agree === 'stations') { g.stand({ [a]: m, [b]: v.partnerMark }); return [g.vote(a, { station: 'mark' }), g.vote(b, { station: 'partnerMark' })]; }
       const near = v.id === 'vereint' ? [[m[0] - 1, m[1] - 1, m[2]], [m[0] + 1, m[1] - 1, m[2]]] : [m, [m[0], m[1], m[2] + 1]];
       g.stand({ [a]: near[0], [b]: near[1] });
-      if (step.when?.op === 'threadAtMark') { const t = g.act(a, 'thread.hold', { target: [m[0] + 0.5, m[1] + 0.1, m[2] + 0.5] }); if (t !== 'ok') return [`faden: ${t}`]; }
+      if (step.when?.op === 'threadAtMark') { const t = g.act(a, 'thread.hold', { target: v.id === 'vereint' ? [m[0] - 0.02, m[1] + 0.5, m[2] + 0.5] : [m[0] + 0.5, m[1] + 0.1, m[2] + 0.5] }); if (t !== 'ok') return [`faden: ${t}`]; }
       if (v.agree === 'encounter') {
         if (v.peaceful) return ids.map((id) => g.vote(id, { choice: step.encounter.answer }));
         return Array.from({ length: step.encounter.hits }, (_, i) => g.act(ids[i % 2], 'story.strike', { chapterId: v.chapterId, stepId: v.id }));

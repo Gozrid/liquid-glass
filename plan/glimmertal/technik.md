@@ -1438,6 +1438,22 @@ Alle neuen Felder dürfen fehlen. Ältere Welten brauchen keinen Schritt in `sav
 
 Heddas abgeschlossener Auftrag oder gemeinsamer Ruf 3 bei ihr schaltet `recipe.chest` für beide frei. Das Rezept verbraucht sechs Planken an der Werkbank. Eine platzierte Truhe verwendet `block.chest` am Ende der Palette. `chest.put` und `chest.take` schreiben das Inventar der handelnden Figur und das Fach in derselben Revision. `records.chest["x,y,z"]` enthält die Gegenstände genau dieser Truhe. Die letzte Entnahme entfernt den Eintrag. Direkter Abbau und bestätigte Bauvorschläge prüfen vor einer Änderung, ob das Fach leer ist. [Herstellung, Einlagerung und Rollenwechsel](berichte/3m/README.md)
 
+### Brunnen und Festschmuck (Korrektur G15)
+
+Der Brunnen steht drei Blöcke östlich der Platzmitte. `WELL_CELLS` und `WELL_FROM_MARKET` in `content/places/lindhain.js` beschreiben ihn: Wasser in der Mitte, acht Bruchsteine, vier Stämme, drei Dachziegel. Der Anker `lindhain/brunnen` liegt in der Wasserzelle. Neue Welten tragen ihn im Ort. In gespeicherten Dörfern leitet `scene/setting.js` ihn bei jeder Abfrage aus den Blöcken ab (Wasser und mindestens sechs Bruchsteine), er fehlt also, wo kein Brunnen steht. Alte Welten bekommen den Brunnen mit `save/content-6/g15.js` ganz oder gar nicht: Eine bebaute Zelle, ein Anker oder eine Figur auf der Fläche genügt, damit er entfällt. Szenen am Marktplatz gehen um seine Fläche herum und hängen nicht vom Anker ab, damit sie auch ohne ihn stimmen.
+
+`content/people/festschmuck.js` hält den Schmuck je Jahreszeit (`FEST_DECOR`) und passt ihn mit `festDecor(…)` in die Welt ein. Er steht nur im Bild: Kleine Blöcke gehen als eigene Ebene an die Fläche (`stage.overlay(cells, 'fest')`, Szenen nutzen die Ebene `'szene'`), Tische, Körbe und Laternen als `props`. Er hängt den ganzen Festtag (`festivalToday`) und ruht, solange eine Szene läuft. Belegte Zellen, die Platzmitte und die Wege der Gäste (`village.festivalWays()`) bleiben frei. Nach dem Finale kommen `after` und sein Licht dazu.
+
+Während des Festes grüßt `villageConversation` mit dem Festsatz, bis die Figur in diesem Fest mit der Person gesprochen hat. [Prüfungen](tests/unit/k26.test.mjs)
+
+### Bauten der Bewohner (Korrektur G14)
+
+Was die Bewohner nach einem Auftrag oder einer Nebengeschichte ankündigen, steht am nächsten Morgen in der Welt. `VILLAGE_BUILDS` in `content/people/builds.js` nennt je Bau Auslöser (`when`), Anker und Zellen. Das System `sys.village` der Gastgeberin (`createBuildSystem` in `sim/village.js`) vergleicht den Spieltag des Auslösers mit `calendar.main.day`. Es setzt höchstens einen Bau je Schritt, nur in Zellen aus Luft mit Boden darunter, und wartet, solange eine Figur dort steht oder der Ort noch fehlt. Mit den Blöcken entsteht der Vermerk `villageBuild[id] = { day, cells }`. Er entsteht einmal, auch wenn nichts Platz hatte: Abgebautes kommt nicht wieder. Welten von früher holen ihre Bauten nach dem Laden nach. Neue Bauten kommen hinten in die Tabelle, ihre `id` bleibt für immer.
+
+Wohin Jorins Linden kommen, liest `sideChoice(records, 'jorin')` aus `sideStory.jorin.choice` (`'dorf'` oder `'hof'`). Solange G22 die Frage nicht stellt, gilt „Dorf“, auch in seinem Schlusssatz und in S39.
+
+`landmarks(…)` liefert die Gegenstände, die nur im Bild sind: die Glocke unter dem Vordach des Rathauses, die Schrift auf der Tafel und Pims Drachen (nach seiner Geschichte, 7 bis 19 Uhr bei Sonne). Ihre Kennungen beginnen mit `dorf.`. Zeigt eine Szene einen Gegenstand derselben Art, blendet `picture().hides(kind, id)` das Gegenstück des Dorfs aus. Wer die Tafel ansieht, liest am Fadenkreuz `boardText`, mit den Namen beider Figuren in der Reihenfolge ihrer Plätze. [Prüfungen](tests/unit/k26.test.mjs)
+
 ### 3UI · Pixeloberfläche (03.12.2026)
 
 Store-Fassung 0.7.1 verwendet Protokoll 5 und Weltformat 1. Das Startbild entsteht einmal beim Öffnen. Die Blockvorschauen in Schnellleiste, Baumeister und Inventar verwenden die Ober- und Seitenkacheln aus `render/atlas.js`. Die UI erzeugt jeden Würfel beim ersten Anzeigen des Materials und verwendet ihn anschließend wieder.
@@ -1558,6 +1574,14 @@ Das Kapitel führt vom Ballonplatz zur Krone des Leuchtbaums. Die Schritte trage
 - `sim/story.js` kennt zusätzlich die Bedingung `bothAtMark` und die Folgen `spend`, `swap` und `travel`. Der Ballon verlangt zwei Stoff, die beide zusammen tragen (`hasItem` mit `who: 'team'`, H2), und drei Planken je Figur. Das erste Stück Stoff schenkt der Schritt `gabe` im Kammgebirge: Folge `{ op: 'give', itemId, count }` an die nach Kennung erste Figur. Fehlt Stoff, nennt `storyReason` Fabius' nächsten Tag (`have`, `season`, `fabius`).
 - Der Ballon steht auf einer eigenen Wiese im Ort und nicht am Prolog-Anker, damit Hofweg und eigene Bauten frei bleiben. `abspann` wird am Anker `herz` bestätigt.
 - Der Schritt `vereint` schreibt 273 Blockänderungen in einer Revision (rund 13,7 KB).
+
+**Stamm und Wurzeln (Korrektur P2, k26).** Unter der Krone steht der Stamm: von y 50 bis zum Boden der Ortsbox (y 12), im selben Ort, Größe und Ursprung unverändert. Er füllt nur freie Zellen und Wolken. `content/places/himmelsinseln.js` führt dazu aus, alles relativ zu `herz`:
+
+- `TRUNK`: jede Zelle des Stamms samt Wurzeln und Adern (1370)
+- `TRUNK_VEINS`: die äußerste Zelle der vier geraden Wurzeln je Höhe (156), vor dem Finale `block.crown_dim`
+- `CROWN_LEAVES`: Kronendach und Adern. Der `swap` im Schritt `vereint` färbt beides in einer Revision (429 Zellen).
+
+Bestehende Welten bekommen den Stamm beim Laden mit dem Ort. `save/content-6/p2.js` räumt dort Zellen neben eigenen Bauten (bis y 45), unter deren Dach und um Figuren frei und lässt nach dem Finale die übrigen Adern leuchten.
 
 ### 15.3 · Freies Formen (S)
 
