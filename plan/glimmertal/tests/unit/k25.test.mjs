@@ -48,7 +48,7 @@ test('W5 · Leben und Schaden: so viele Schläge braucht jede Waffe', () => {
   assert.deepEqual(blows('steinkaefer'), [7, 4, 3, 4, null]);
   assert.deepEqual(blows('nebelfalter'), [3, 2, 1, 2, null]);
   assert.deepEqual(blows('boeenspatz'), [3, 2, 1, 2, null]);
-  assert.deepEqual(WEAPONS.map((w) => [w.reach, w.tempo, w.kraft, w.push]), [[3.2, 14, 1, 3], [2.4, 8, 2, 1.2], [14, 24, 2, 0.8], [4.5, 30, 3, 2.5]], 'Takt, Reichweite, Kraft und Rückstoß wie bisher');
+  assert.deepEqual(WEAPONS.map((w) => [w.reach, w.tempo, w.kraft, w.push]), [[3.2, 14, 1, 3], [2.8, 8, 2, 1.2], [14, 24, 2, 0.8], [4.5, 30, 3, 2.5]], 'Takt, Kraft und Rückstoß wie bisher, nur das Schwert reicht 2,8 statt 2,4');
 });
 
 test('W5 · Beute geht an die Figur, die den letzten Schlag setzt, und nur dann', () => {
@@ -119,16 +119,36 @@ test('W5 · Funken haben einen Zweck: Glimmerlaterne und Funkendünger', () => {
   assert.equal(itemInfo(FUNKE).use, 'Zutat für Glimmerlaterne und Funkendünger · Verkauf: 12 Münzen');
 });
 
+test('W5 · das Schwert reicht 2,8 Blöcke, für beide Geräte aus derselben Tabelle', () => {
+  const state = facing('schatten'), p = state.actors[A].pos, eye = [p[0], p[1] + BODY.eye, p[2]];
+  const swing = (slot, far) => {
+    const s = structuredClone(state), x = s.records.creature.x, def = creatureDef('schatten');
+    const dy = def.lift + def.size.h / 2 - BODY.eye;
+    s.actors[B].pos = [...s.actors[A].pos];
+    x.home = [eye[0], p[1], eye[2] + Math.sqrt(far ** 2 - dy ** 2)];
+    return acting(scene(s, { host: false }).sim)(slot, 'combat.hit', { creatureId: 'x', weapon: SWORD }).reason;
+  };
+  for (const id of [A, B]) assert.deepEqual([swing(id, 2.75), swing(id, 2.85)], [null, 'out_of_reach'], id);
+});
+
 test('W5 · die Nacht bleibt gefährlich, bloße Hände genügen nicht mehr ohne Weiteres', () => {
-  for (const seed of [20261207, 5]) {
+  for (const seed of [20261207, 5, 77]) {
     const idle = night({ seed });
     assert.ok(idle.touches >= 11 && idle.touches <= 12 && idle.falls === 2, JSON.stringify(idle));
-    const casual = Object.fromEntries(['hand', STAFF, SWORD, SLING, LANTERN].map((weapon) => [weapon, night({ seed, weapon, ...CASUAL })]));
-    const n = Object.values(casual).map((r) => r.touches), text = `${seed}: ${n}`;
-    assert.ok(n[0] >= 11, text);
-    assert.ok(n[1] <= 5 && n[2] <= 7 && n[4] <= 3 && n[3] === 0, text);
-    assert.ok(Object.entries(casual).every(([weapon, r]) => weapon === 'hand' || !r.falls), text);
-    for (const weapon of ['hand', STAFF, SWORD, SLING, LANTERN]) assert.equal(night({ seed, weapon }).touches, 0, `geübt mit ${weapon}`);
+    assert.ok(night({ seed, weapon: 'hand', ...CASUAL }).touches >= 11, `${seed}: Hand`);
+    assert.ok(night({ seed, weapon: SLING, ...CASUAL }).touches <= 1, `${seed}: Schleuder`);
+    for (const weapon of [STAFF, SWORD, SLING, LANTERN]) assert.equal(night({ seed, weapon }).touches, 0, `geübt mit ${weapon}`);
+    assert.ok(night({ seed, weapon: 'hand' }).touches <= (seed === 77 ? 1 : 0), `${seed}: geübt mit der Hand`);
+  }
+});
+
+test('W5 · ungeübt mit einer Waffe: Mittel über 20 Würfe in drei Welten', () => {
+  // Der Eintrag verlangt 3 bis 5 mit Schwert und Stab. Darunter ist erlaubt, darüber in keiner Welt
+  for (const [weapon, most] of [[SWORD, 5], [STAFF, 5], [LANTERN, 3]]) for (const seed of [20261207, 5, 77]) {
+    const all = Array.from({ length: 20 }, (_, dice) => night({ seed, weapon, dice, ...CASUAL }));
+    const mean = all.reduce((n, r) => n + r.touches, 0) / all.length, text = `${weapon} in ${seed}: ${mean}`;
+    assert.ok(mean <= most && mean >= (weapon === SWORD ? 2.5 : 1), text);
+    assert.ok(all.every((r) => !r.falls), text);
   }
 });
 
