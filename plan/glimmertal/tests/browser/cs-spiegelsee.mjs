@@ -14,6 +14,7 @@ import { command, journalAction, openJournal } from './6i-hilfen.mjs';
 import { anchorCell, center, go, records, step } from './7q-hilfen.mjs';
 import { sceneWorld } from '../szenen/welt.mjs';
 import * as H from './szene-hilfen.mjs';
+import { calmDown, fight } from './waechter-hilfen.mjs';
 
 await assertServer();
 const run = runDir('cs-spiegelsee', new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date()));
@@ -81,18 +82,20 @@ async function chapter(peaceful) {
   check('Das Wasser fließt im Spiel dort, wo die Szene es zeigt', dry.every((n) => n === 0) && wet.every(([a, b]) => a > b && b > 0), J({ dry, wet }));
   await H.both(pair, (p) => shot(p, `${peaceful ? 'friedlich' : 'gefahren'}-nach-s14-${p.tag}`));
   if (peaceful) {
-    check('Die Frage kam in der Szene, der Schritt ist damit erledigt', seen.includes(asked) && (await story(B)).step === 'gabe', J(seen));
+    check('Die Frage kam in der Szene, danach steht die Handlung aus', seen.includes(asked) && (await story(B)).step === 'waechter' && !!(await story(B)).encounter.calm, J([seen, await story(B)]));
+    await calmDown(pair, LAKE);
     check('Die Wasserform fehlt noch', !(await records(A)).ability?.wasserform);
   } else {
     check('Keine Frage, der Kampf steht noch aus', !seen.includes(asked) && (await story(B)).step === 'waechter' && !(await story(B)).encounter, J({ seen, story: await story(B) }));
     await quiet('Vor dem Kampf');
     await meet('waechter', [1.4, 1.9]);
     await H.both(pair, (p) => shot(p, `kampf-${p.tag}`));
-    await journalAction(A, 'strike');
-    await journalAction(B, 'strike');
-    await step(pair, LAKE, 'gabe');
-    check('Zwei Schläge im Wechsel beenden den Kampf', true);
+    await fight(pair, LAKE);
+    check('Drei Runden beenden den Kampf', true);
   }
+  await scene('spiegelsee.glocke');
+  await free('Die Glocke');
+  await step(pair, LAKE, 'gabe');
   await quiet('Vor der Gabe');
   await meet('waechter', [1, 1.8]);
   await journalAction(A, 'agree');
@@ -102,7 +105,7 @@ async function chapter(peaceful) {
   await step(pair, LAKE, 'frei');
   check('Beide tragen die Wasserform', (await H.both(pair, records)).every((r) => r.ability?.wasserform));
   const how = Object.entries((await H.film(A)).seen).filter(([id]) => id.startsWith(LAKE)).map(([id, s]) => `${id}:${s.how}`).sort();
-  check('Jede Szene des Kapitels genau einmal gespielt', J(how) === J(['ankunft', 'gabe', 'nachricht', 'schleuse', 'waechter'].map((id) => `${LAKE}.${id}:gespielt`)), J(how));
+  check('Jede Szene des Kapitels genau einmal gespielt', J(how) === J(['ankunft', 'gabe', 'glocke', 'nachricht', 'schleuse', 'waechter'].map((id) => `${LAKE}.${id}:gespielt`)), J(how));
   check('Am Ende tragen beide denselben Stand', !!await sameLive(A, B, 12000));
   await H.both(pair, (p) => H.leave(p));
 }

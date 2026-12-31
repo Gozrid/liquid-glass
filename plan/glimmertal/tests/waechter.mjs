@@ -79,3 +79,61 @@ export function actCalm(run, env) {
     if (was[1]) [, s.records.thread] = was; else delete s.records.thread;
   });
 }
+
+// ---------- Für Browsertore: Was eine Spielerin im Kampf jetzt tut. Rein, liest nur, was auf ihrem Bild zu sehen ist. ----------
+const inside = (z, [x, , y], edge) => {
+  const dx = x - z.at[0], dz = y - z.at[2];
+  if (z.kind === 'kreis') return Math.hypot(dx, dz) < z.r + edge;
+  const along = dx * z.dir[0] + dz * z.dir[1];
+  return along > -edge && along < z.l + edge && Math.abs(dx * z.dir[1] - dz * z.dir[0]) < z.b + edge;
+};
+const danger = (zones, p, edge) => zones.some((z) => inside(z, p, edge));
+const cellOf = (p) => [Math.floor(p[0]), Math.floor(p[2])], middle = ([x, z]) => [x + 0.5, 0, z + 0.5];
+const free = (cells, a, b) => {          // gerade Strecke mit Körperbreite nur über begehbare Zellen
+  const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) / 0.2));
+  for (let i = 1; i <= n; i++) for (const [u, v] of [[-0.31, -0.31], [0.31, -0.31], [-0.31, 0.31], [0.31, 0.31]]) {
+    if (!cells.has(cellOf([a[0] + (b[0] - a[0]) * i / n + u, 0, a[2] + (b[2] - a[2]) * i / n + v]).join())) return false;
+  }
+  return true;
+};
+/** Nächste Wegstelle zur nächsten Zelle, für die good gilt. → [x,0,z] oder null (keine erreichbar) */
+function toward(cells, from, good) {
+  const start = cellOf(from), back = new Map([[start.join(), null]]), queue = [start];
+  for (let i = 0; i < queue.length; i++) {
+    if (good(middle(queue[i]))) {
+      const way = [];
+      for (let c = queue[i]; c; c = back.get(c.join())) way.unshift(middle(c));
+      for (let k = way.length - 1; k > 0; k--) if (free(cells, from, way[k])) return way[k];
+      return way[1] ?? way[0];
+    }
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const c = [queue[i][0] + dx, queue[i][1] + dz], key = c.join();
+      if (cells.has(key) && !back.has(key)) { back.set(key, queue[i]); queue.push(c); }
+    }
+  }
+  return null;
+}
+/** Zwei Plätze auf verschiedenen Seiten des Wächters, zwei bis drei Schritte vor ihm. cells: Set aus 'x,z' auf seiner Höhe */
+export function places(cells, mark) {
+  const m = [mark[0] + 0.5, 0, mark[2] + 0.5], list = [...cells].map((c) => middle(c.split(',').map(Number)))
+    .filter((p) => { const d = Math.hypot(p[0] - m[0], p[2] - m[2]); return d >= 1.9 && d <= 2.3 && free(cells, p, [p[0] + (p[0] - m[0]) / d * 2, 0, p[2] + (p[2] - m[2]) / d * 2]); });
+  let best = null;
+  for (const a of list) for (const b of list) { const d = Math.hypot(a[0] - b[0], a[2] - b[2]); if (!best || d > best.d + 1e-6) best = { d, pair: [a, b] }; }
+  if (!best) throw new Error('kein Platz für zwei am Wächter');
+  return best.pair;
+}
+/** → { go: Stelle oder null, strike: jetzt zuschlagen } */
+export function moveOf({ me, actorId, g, cells, home }) {
+  const m = g.pos, d = Math.hypot(me[0] - m[0], me[2] - m[2]), at = (p, tol) => Math.hypot(me[0] - p[0], me[2] - p[2]) <= tol;
+  if (g.phase === 'warn') return { go: danger(g.zones, me, 0.25) ? toward(cells, me, (p) => !danger(g.zones, p, 0.3)) : null, strike: false };
+  if (g.phase === 'offen' && (g.target !== actorId || g.both)) {
+    return { go: d <= 2.4 ? null : free(cells, me, home) ? home : toward(cells, me, (p) => p[0] === home[0] && p[2] === home[2]), strike: d <= 2.6 };
+  }
+  return { go: at(home, 0.35) ? null : free(cells, me, home) ? home : toward(cells, me, (p) => p[0] === home[0] && p[2] === home[2]), strike: false };
+}
+/** Plätze für die Handlung nach der richtigen Antwort, je Figur einer. */
+export function calmPlaces(kind, cells, mark) {
+  if (kind !== 'zusammen') return places(cells, mark);
+  const [a] = places(cells, mark), b = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([x, z]) => [a[0] + x, 0, a[2] + z]).find((p) => free(cells, a, p));
+  return [a, b];
+}

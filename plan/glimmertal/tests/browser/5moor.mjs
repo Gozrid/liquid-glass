@@ -65,13 +65,19 @@ async function play(mode) {
       await accept(1, 'heimleuchten');
       await accept(2, 'verbergen');
     } else {
-      await accept(1, 'act');
+      await click(1, 'act');
+      assert.equal(await page.locator('#result').getAttribute('data-accepted'), 'false', 'Schlag vor der offenen Phase');
+      await page.evaluate(() => window.waechter.fight(1));
     }
     assert.equal(await step(), 'waechterin');
     const before = await state();
     await page.click('#resume');
     assert.deepEqual(await state(), before);
-    await accept(2, mode === 'peaceful' ? 'heimleuchten' : 'act');
+    if (mode === 'peaceful') {
+      await accept(2, 'heimleuchten');
+      assert.equal(await step(), 'waechterin');
+      await page.evaluate(() => window.waechter.calm());
+    } else await page.evaluate(() => window.waechter.fight());
     assert.equal(await step(), 'gabe');
     await accept(1, 'act');
     assert.equal((await state()).records.ability.lichtsaat, undefined);

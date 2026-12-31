@@ -3,8 +3,9 @@
 // dieselbe Hilfe wie die Partie (travelUse). „Rollen tauschen“ speichert, lädt beide Seiten neu und vertauscht die Rollen.
 import { createStage } from '../../../../../assets/js/os/store/apps/glimmer/stage.js';
 import { BASKET, CROWN_LEAVES } from '../../../../../assets/js/os/store/apps/glimmer/content/places/himmelsinseln.js';
+import { guardian } from './waechter-seite.mjs';
 import {
-  blocks, bySlot, chapter, heartTarget, read, sample, save, scene, sceneState, standAt, stations, useAt,
+  anchor, blocks, bySlot, chapter, chapters, heartTarget, read, sample, save, scene, sceneState, standAt, stations, useAt,
 } from './6fin-fixture.mjs';
 
 const $ = (id) => document.getElementById(id);
@@ -50,6 +51,9 @@ function submit(slot, kind, payload) {
   $('result').textContent = 'Figur ' + slot + (result.accepted ? ' hat gehandelt (' + kind + ').' : ' kann das hier nicht (' + result.reason + ').');
   render();
 }
+
+guardian({ chapters, anchor, blocks, world: () => host.world, state: () => host.sim.readState(), edit: setup,
+  strike(slot) { submit(slot, 'story.strike', { chapterId: chapter.id, stepId: 'krone', weapon: null }); return $('result').dataset.accepted === 'true'; } });
 
 /** „Benutzen“ am nächsten Korb: Randzelle zur Figur hin, Aktion aus travelUse. */
 function use(slot) {
@@ -105,7 +109,7 @@ function render() {
       if (state.records.storySettings.main.peaceful) {
         for (const choice of step.encounter.choices) button(row, choice, choice, () => submit(slot, 'story.agree', { ...payload, purpose: 'riddle', choice }));
       } else {
-        button(row, 'strike', 'Knoten lösen', () => submit(slot, 'story.strike', payload));
+        button(row, 'strike', 'Knoten lösen', () => submit(slot, 'story.strike', { ...payload, weapon: null }));
       }
     }
     if (step.when?.op === 'threadAtMark') button(row, 'thread', 'Faden zum Herz', () => submit(slot, 'thread.hold', { target: heartTarget() }));

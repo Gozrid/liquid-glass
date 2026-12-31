@@ -137,10 +137,13 @@ async function play(peaceful) {
       await ready();
       expect('Unterbrechung erhält Revision, Figuren und Einzelwahlen', await state(), pending);
       await accepted(2, 'verbinden');
+      expect('Die richtige Antwort führt zur Handlung, noch nicht weiter', [await step(), (await state()).records.story.altwald.encounter.calm], ['waechter', { n: 0 }]);
+      await page.evaluate(() => window.waechter.calm());
     } else {
-      await accepted(2, 'strike');
       await reject(2, 'strike', 'not_ready');
-      await accepted(1, 'strike');
+      await page.evaluate(() => window.waechter.fight(1));
+      expect('Eine Runde ist gewonnen', [await step(), (await state()).records.story.altwald.encounter.hits], ['waechter', 1]);
+      await page.evaluate(() => window.waechter.fight());
     }
 
     expect('Nur der Wächterabschluss öffnet die gemeinsame Annahme', await step(), 'gabe');
