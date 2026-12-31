@@ -196,7 +196,7 @@ test('Alle zwölf Nebengeschichten lassen sich durchspielen, jede Belohnung komm
     for (const step of story.steps) if (step.request) items[step.request.itemId] = (items[step.request.itemId] ?? 0) + step.request.count;
   }
   const state = startState({ items });
-  // Figur 2 trägt nichts: ihre Bitten scheitern, Figur 1 bringt alles.
+  // Figur 2 trägt nichts und bringt trotzdem alles: Der Rest kommt aus der Tasche von Figur 1 (Korrekturen H2).
   const second = Object.keys(state.actors).find((id) => state.actors[id].slot === 2);
   state.records.inventory[second] = { items: {} };
   const run = party(state);
@@ -217,11 +217,8 @@ test('Alle zwölf Nebengeschichten lassen sich durchspielen, jede Belohnung komm
         run.send(slot, 'village.side', { personId, stepId: step.id }, 'out_of_reach');
       }
       run.place([standAt(person.pos, 0.4), standAt(person.pos, -0.4)]);
-      // Eine Bitte ohne Material bleibt offen, dann bringt Figur 1 die Sachen.
-      if (step.kind === 'bring') {
-        run.send(1, 'village.side', { personId, stepId: step.id }, 'no_material');
-        slot = 0;
-      }
+      // Figur 2 bringt die Sachen. Reicht es zusammen nicht, bleibt die Bitte offen: k29.test.mjs.
+      if (step.kind === 'bring') slot = 1;
       const actorId = run.ids[slot];
       const before = run.state();
       const last = index === story.steps.length - 1;
@@ -230,7 +227,9 @@ test('Alle zwölf Nebengeschichten lassen sich durchspielen, jede Belohnung komm
       if (step.kind === 'bring') {
         const { itemId, count: n } = step.request;
         const gained = last && story.reward.itemId === itemId ? story.reward.count : 0;
-        assert.equal(count(now, actorId, itemId), count(before, actorId, itemId) - n + gained);
+        const own = Math.min(n, count(before, b, itemId));
+        assert.equal(count(now, b, itemId), count(before, b, itemId) - own + gained, 'zuerst die eigene Tasche');
+        assert.equal(count(now, a, itemId), count(before, a, itemId) - (n - own), 'der Rest von der anderen');
       }
       assert.ok(now.records.sideStory[personId].done.includes(step.id));
       assert.equal(now.records.villageTalk[actorId].text, step.reply);

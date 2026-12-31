@@ -1415,6 +1415,10 @@ Am Festtag bleiben die Mitte des Marktplatzes und ein Ring von einer Zelle für 
 
 Alle neuen Felder dürfen fehlen. Ältere Welten brauchen keinen Schritt in `save/content-6/`.
 
+**Der Ballon im Dorf (Korrekturen H2).** Vom Ende des Kammgebirges bis der Schritt `finale/ballon` getan ist, sprechen Hedda, Fabius und Jorin davon (`BALLOON` in `content/people/lines.js`, `balloonLine` in `sim/village.js`). Heddas Satz richtet sich nach dem Stoff, den beide zusammen haben, ab zwei Stück entfällt er. Er teilt sich den Platz mit `during`: höchstens jeden zweiten Gesprächstag, abwechselnd, der Ballon zuerst (`during.chapter` ist dann `ballon`). Heddas Auftakt geht vor.
+
+**Beide Taschen (H2).** `village.quest.complete` und der Schritt `bring` in `village.side` nehmen über `takeShared(state, actorId, itemId, count)` zuerst aus der eigenen Tasche, den Rest aus der anderen. Reicht es zusammen nicht: `no_material`, nichts ändert sich. Die Belohnung bekommt, wer abgibt. Die Tafel liest `data.shared` und zeigt „Benötigt Holzplanke ×6 · ihr habt zusammen 5“. Geschenke kommen weiter nur aus der eigenen Tasche.
+
 **Feste (Korrekturen G11, G19).** Jedes Fest in `FESTIVALS` trägt seine Zeiten `from` und `to`, danach richten sich Fahrpläne, Regeln und Texte. `nextFestival(day, records)` nennt das nächste Fest mit Abstand in Tagen, `villageDates(day, records)` die beiden Zeilen der Dorfseite (`data-id="fest"`, `data-id="fabius"`). `dayNotes(day, records, { village: true })` stellt zwei Tage vorher und am Festtag eine Zeile auf die Morgenkarte. Ab dem zweiten Fest nach dem Finale gelten `again.description` und `again.lines` aus `FESTIVALS_AFTER`; fehlt dort ein Satz, bleibt der aus dem ersten Jahr.
 
 ### Gemeinschaftstruhe
@@ -1535,7 +1539,7 @@ Das Kapitel führt vom Ballonplatz zur Krone des Leuchtbaums. Die Schritte trage
 - `move` wie in 15.1. Nur Regeln dürfen es liefern, Systeme nicht. Die Partie zeichnet einen Sprung von mehr als acht Blöcken zwischen zwei Ständen ohne Gleiten (`POSE_JUMP` in `play.js`).
 - `story.travel` lehnt in dieser Reihenfolge ab: `invalid`, `locked` (Kapitel nicht spielbar oder `aufstieg` offen), `not_ready`, `out_of_reach` (handelnde Figur nicht am Korb oder die andere weiter als sechs Blöcke entfernt), `no_room`. Die erste Fahrt ist die gemeinsame Zustimmung im Schritt `aufstieg`.
 - `travelUse(chapters, cell, { records, anchor }) → Use | null` (`sim/story.js`) liefert für „Benutzen“ am Korb die Fahrt, im Schritt `aufstieg` die Zustimmung, sonst `{ none: true }`. `play.js` fragt sie vor `useOf`.
-- `sim/story.js` kennt zusätzlich die Bedingung `bothAtMark` und die Folgen `spend`, `swap` und `travel`. Der Ballon verlangt zwei Stoff (eine Figur trägt beide) und drei Planken je Figur.
+- `sim/story.js` kennt zusätzlich die Bedingung `bothAtMark` und die Folgen `spend`, `swap` und `travel`. Der Ballon verlangt zwei Stoff, die beide zusammen tragen (`hasItem` mit `who: 'team'`, H2), und drei Planken je Figur. Das erste Stück Stoff schenkt der Schritt `gabe` im Kammgebirge: Folge `{ op: 'give', itemId, count }` an die nach Kennung erste Figur. Fehlt Stoff, nennt `storyReason` Fabius' nächsten Tag (`have`, `season`, `fabius`).
 - Der Ballon steht auf einer eigenen Wiese im Ort und nicht am Prolog-Anker, damit Hofweg und eigene Bauten frei bleiben. `abspann` wird am Anker `herz` bestätigt.
 - Der Schritt `vereint` schreibt 273 Blockänderungen in einer Revision (rund 13,7 KB).
 

@@ -15,7 +15,7 @@
 //
 // Bedingungen (Cond):
 //   { op: 'threadOn', blockId }                         ein aktiver Faden beleuchtet eine Zelle mit diesem Block
-//   { op: 'hasItem', itemId, min = 1, who }             who 'any': eine Figur hat mindestens min, 'both': jede Figur
+//   { op: 'hasItem', itemId, min = 1, who }             who 'any': eine Figur hat mindestens min, 'both': jede Figur, 'team': beide zusammen (H2)
 //   { op: 'count', collection, has?, min }              mindestens min Datensätze, wahlweise nur mit gesetztem Feld has
 //
 // withChapter: Nach einer angenommenen Gruppe bildet es die Sicht danach (Datensätze der Gruppe ersetzen die bestehenden,
@@ -43,6 +43,7 @@
 //                                            einem älteren Anfang vermerkt haben, den neuen Auftakt. Laufende Kapitel bleiben, wo sie sind.
 //   Folge { op: 'spend', itemId, count }     nimmt count Stück aus den Beständen beider Figuren (nach Figuren-ID sortiert,
 //                                            zuerst die erste), zu wenig zusammen: no_material
+//   Folge { op: 'give', itemId, count }      schenkt count Stück der nach Figuren-ID ersten Figur (Korrekturen H2)
 //   Folge { op: 'swap', blockId, to, offsets }   ersetzt an Marke + Versatz blockId durch to (Luft erlaubt), andere Blöcke
 //                                            bleiben. Ein fester Ersatz in einer Figur: blocked_by_actor
 //   Folge { op: 'travel', mark }             versetzt beide Figuren über move (sim/actions.js) auf freie Standzellen am Anker
@@ -87,7 +88,7 @@ import { knownItem } from '../content/items.js';
 import { dayLengthOf, timeOf } from './clock.js';
 import { AIR, actorInCell, blockDef, checkTarget, hasFields, isCell } from './building.js';
 import { bodyOverlapsCell, eyeOf } from './movement.js';
-import { countOf, inventoryOf, inventoryRecord, take } from './inventory.js';
+import { countOf, give, inventoryOf, inventoryRecord, take, toBar } from './inventory.js';
 import { checkEncounter, encounterView, strike } from './encounters.js';
 
 export const STORY_OPS = Object.freeze(['threadOn', 'hasItem', 'count']);
@@ -160,7 +161,7 @@ function checkCond(when, field, blocks, extended) {
     onlyFields(when, ['op', 'itemId', 'min', 'who'], field);
     if (!knownItem(blocks, when.itemId)) fail(`${field}.itemId`, 'unknown_item', `unbekannter Gegenstand ${JSON.stringify(when.itemId ?? null)}`);
     if (when.min !== undefined && !(isInt(when.min) && when.min >= 1)) fail(`${field}.min`, 'bad_cond', 'min muss eine ganze Zahl ab 1 sein');
-    if (!['any', 'both'].includes(when.who)) fail(`${field}.who`, 'bad_cond', "who muss 'any' oder 'both' sein");
+    if (!['any', 'both', 'team'].includes(when.who)) fail(`${field}.who`, 'bad_cond', "who muss 'any', 'both' oder 'team' sein");
   } else if (when.op === 'threadAtMark' || when.op === 'evening' || when.op === 'newDay') {
     onlyFields(when, ['op'], field);
   } else if (when.op === 'bothAtMark') {
@@ -306,7 +307,7 @@ function checkAgreement(step, field, blocks, anchors) {
     if (effect.op === 'grant') {
       onlyFields(effect, ['op', 'abilityId'], at);
       if (!ABILITIES.includes(effect.abilityId)) fail(`${at}.abilityId`, 'unknown_ability', 'unbekannte Gabe');
-    } else if (effect.op === 'spend') {
+    } else if (effect.op === 'spend' || effect.op === 'give') {
       onlyFields(effect, ['op', 'itemId', 'count'], at);
       if (!knownItem(blocks, effect.itemId)) fail(`${at}.itemId`, 'unknown_item', `unbekannter Gegenstand ${JSON.stringify(effect.itemId ?? null)}`);
       if (!(isInt(effect.count) && effect.count >= 1)) fail(`${at}.count`, 'bad_effect', 'count muss eine ganze Zahl ab 1 sein');
@@ -336,7 +337,7 @@ function checkAgreement(step, field, blocks, anchors) {
     } else {
       fail(`${at}.op`, 'unknown_op', 'unbekannte Folge');
     }
-    const key = effect.op === 'grant' ? `grant.${effect.abilityId}` : effect.op === 'spend' ? `spend.${effect.itemId}` : effect.op;
+    const key = effect.op === 'grant' ? `grant.${effect.abilityId}` : effect.itemId ? `${effect.op}.${effect.itemId}` : effect.op;
     if (effects.has(key)) fail(at, 'bad_effect', 'Folge steht doppelt');
     effects.add(key);
   });
@@ -423,7 +424,9 @@ function holds(when, view, mark = null, rec = null) {
     case 'hasItem': {
       const min = when.min ?? 1;
       const ids = Object.keys(view.actors);
-      const has = (id) => (view.records.inventory?.[id]?.items?.[when.itemId] ?? 0) >= min;
+      const stock = (id) => countOf(view.records.inventory?.[id], when.itemId);
+      const has = (id) => stock(id) >= min;
+      if (when.who === 'team') return ids.reduce((n, id) => n + stock(id), 0) >= min;
       return when.who === 'both' ? ids.length > 0 && ids.every(has) : ids.some(has);
     }
     case 'evening':
@@ -673,6 +676,8 @@ function complete(ctx, chapter, step, rec, mark, anchor) {
         if (n > 0) { charge(id, take(stockOf(id), effect.itemId, n)); missing -= n; }
       }
       if (missing > 0) return { reject: 'no_material' };
+    } else if (effect.op === 'give') {
+      charge(ids[0], toBar(give(stockOf(ids[0]), effect.itemId, effect.count), effect.itemId));
     } else if (effect.op === 'swap') {
       const solid = blockDef(ctx, effect.to)?.solid;
       for (const offset of effect.offsets) {

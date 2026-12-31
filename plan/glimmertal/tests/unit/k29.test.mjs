@@ -10,8 +10,11 @@ import { atStep, partie } from '../fixtures/geschichte.mjs';
 const load = (file) => import(mod(`glimmer/${file}`));
 const { STORY_CHAPTERS, REGIONS, blockTable, storyWorld } = await load('content/catalog.js');
 const { validateChapter, withStory } = await load('sim/story.js');
-const { tickAt, clockFor } = await load('sim/clock.js');
+const { tickAt, calendarOf, clockFor } = await load('sim/clock.js');
 const { wreckProps } = await load('hof.js');
+const { fabiusReturn, takeShared } = await load('sim/village.js');
+const { BALLOON, linesOf } = await load('content/people/lines.js');
+const { PEOPLE, sideStoryOf } = await load('content/people/index.js');
 const { applyDelta } = await load('state.js');
 const { decodeWorld } = await load('save/codec.js');
 const { validatePlace } = await load('place-format.js');
@@ -226,5 +229,125 @@ test('G5 Bedienung: Die Schrittanzeige nennt beim Ausprobieren, wo die Gabe lieg
   for (const id of ['formstab', 'wasserform', 'steinruf', 'lichtsaat']) {
     assert.match(giftUse(id, false), /^Im Tagebuch unter Gaben benutzen: /);
     assert.ok(giftText(id, false).endsWith(giftUse(id, false)));
+  }
+});
+
+// ---------------------------------------------------------------------------
+// H2 · Stoff für den Ballon
+// ---------------------------------------------------------------------------
+const CLOTH = 'item.cloth', PLANK = 'block.plank';
+const bag = (g, slot, item) => g.st().records.inventory[g.ids[slot]].items[item] ?? 0;
+const setBag = (g, slot, item, n) => g.give(g.ids[slot], item, n - bag(g, slot, item));
+const heard = (g, slot, id) => { const out = g.talk(g.ids[slot], id); return out === 'ok' ? g.said(g.ids[slot]) : out; };
+
+test('H2 Geschenk: Mit dem Steinruf kommt genau ein Stück Stoff, Prüfung der Folge give', () => {
+  const g = partie({ records: { story: atStep('kammgebirge', 'gabe'), ability: gifts, ...peaceful } });
+  assert.deepEqual([bag(g, 0, CLOTH), bag(g, 1, CLOTH)], [0, 0]);
+  assert.equal(g.solve().join(), 'ok,ok');
+  const [first] = [...g.ids].sort();
+  assert.deepEqual(g.ids.map((id) => g.st().records.inventory[id].items[CLOTH] ?? 0), g.ids.map((id) => (id === first ? 1 : 0)));
+  assert.ok(g.st().records.inventory[first].bar.includes(CLOTH), 'liegt auf der Leiste');
+  assert.equal(g.act(g.ids[0], 'story.agree', { chapterId: 'kammgebirge', stepId: 'gabe', purpose: 'step' }), 'locked');
+  assert.equal(bag(g, 0, CLOTH) + bag(g, 1, CLOTH), 1, 'nicht zweimal');
+  const places = [...storyWorld().places, ...REGIONS], base = STORY_CHAPTERS.kammgebirge;
+  const broken = (then) => () => validateChapter({ ...base, steps: base.steps.map((s) => (s.id === 'gabe' ? { ...s, then } : s)) }, { blocks, places });
+  const give = { op: 'give', itemId: CLOTH, count: 1 };
+  assert.throws(broken([{ ...give, count: 0 }]), { reason: 'bad_effect' });
+  assert.throws(broken([{ ...give, itemId: 'item.nichts' }]), { reason: 'unknown_item' });
+  assert.throws(broken([give, give]), { reason: 'bad_effect' });
+  assert.doesNotThrow(broken([give, { ...give, op: 'spend' }]));
+});
+
+test('H2 Beide Taschen: Der Ballon gelingt mit 1 + 1 Stoff, mit einem Stück nicht', () => {
+  for (const [own, other, ok] of [[1, 1, true], [2, 0, true], [0, 2, true], [1, 0, false]]) {
+    const g = partie({ records: { story: atStep('finale', 'ballon'), ability: gifts, ...peaceful } });
+    [own, other].forEach((n, slot) => { setBag(g, slot, CLOTH, n); setBag(g, slot, PLANK, 3); });
+    assert.equal(g.solve().join(), ok ? 'ok,ok' : 'locked,locked', `${own} + ${other}`);
+    assert.equal(g.view().id, ok ? 'aufstieg' : 'ballon');
+    if (ok) assert.deepEqual([0, 1].flatMap((slot) => [bag(g, slot, CLOTH), bag(g, slot, PLANK)]), [0, 0, 0, 0]);
+  }
+});
+
+test('H2 Karte, Hedda und Ablehnung nennen die Quelle', () => {
+  const step = STORY_CHAPTERS.finale.steps.find((s) => s.id === 'ballon');
+  assert.match(step.text.both, /Stoff hat Fabius am 3., 8. und 12. Tag, oder ihr webt ihn/);
+  assert.match(BALLOON.hedda.join(), /Fabius bringt welchen mit/);
+  const view = { chapterId: 'finale', id: 'ballon' }, ask = { kind: 'story.agree', payload: { chapterId: 'finale', stepId: 'ballon', purpose: 'step' }, step, view };
+  const says = (day, have) => storyReason('locked', { ...ask, have, season: calendarOf(day).season, fabius: fabiusReturn(day) });
+  assert.equal(says(5, 1), 'Euch fehlt noch 1 Stoff. Fabius ist wieder am 8. da.');
+  assert.equal(says(13, 0), 'Euch fehlt noch 2 Stoff. Fabius ist wieder am 3. der nächsten Jahreszeit da.');
+  assert.equal(says(8, 1), 'Euch fehlt noch 1 Stoff. Fabius hat welchen, er ist heute in Lindhain.');
+  assert.equal(storyReason('no_material', ask), 'Jede von euch braucht drei Planken.');
+  const g = partie({ records: { story: atStep('finale', 'ballon'), ability: gifts, ...peaceful } });
+  for (const slot of [0, 1]) { setBag(g, slot, CLOTH, 1); setBag(g, slot, PLANK, slot ? 1 : 3); }
+  assert.deepEqual(g.solve(), ['ok', 'no_material']);
+  assert.equal(bag(g, 0, CLOTH), 1, 'nichts abgezogen');
+});
+
+test('H2 Dorf: Hedda, Fabius und Jorin sprechen ab dem Ende des Kammgebirges vom Ballon, bis er geflickt ist', () => {
+  const all = [...BALLOON.hedda, BALLOON.fabius, BALLOON.jorin];
+  for (const text of all) assert.ok(text.length <= 170, text);
+  const world = (chapter, step) => partie({ records: { story: atStep(chapter, step), ability: gifts, ...heddaDone } });
+  const early = world('kammgebirge', 'heimkehr');
+  at(early, 3, 13);
+  for (const id of ['hedda', 'fabius', 'jorin']) assert.ok(!all.includes(heard(early, 0, id)), `${id} noch nicht`);
+  const g = world('daemmermoor', 'auftakt');
+  at(g, 3, 13);
+  assert.equal(heard(g, 0, 'hedda'), BALLOON.hedda[0]);
+  assert.equal(heard(g, 1, 'hedda'), BALLOON.hedda[0]);
+  assert.equal(heard(g, 0, 'fabius'), BALLOON.fabius);
+  assert.equal(heard(g, 0, 'jorin'), BALLOON.jorin);
+  at(g, 4, 13);
+  assert.equal(heard(g, 0, 'hedda'), linesOf('hedda').chapters.kammgebirge, 'dazwischen anderes');
+  setBag(g, 1, CLOTH, 1);
+  at(g, 5, 13);
+  assert.equal(heard(g, 0, 'hedda'), BALLOON.hedda[1]);
+  setBag(g, 0, CLOTH, 1);
+  at(g, 7, 13);
+  assert.ok(!all.includes(heard(g, 0, 'hedda')), 'zwei Stück zusammen: Hedda schweigt dazu');
+  const late = world('finale', 'aufstieg');
+  at(late, 3, 13);
+  for (const id of ['hedda', 'fabius', 'jorin']) assert.ok(!all.includes(heard(late, 0, id)), `${id} nicht mehr`);
+});
+
+test('H2 Dorf im Finale: Erst Heddas Auftakt, dann im Wechsel Stoff und ihr Satz zum Kapitel', () => {
+  const g = partie({ records: { story: atStep('finale', 'auftakt'), ability: gifts, ...heddaDone } });
+  const { before, during } = linesOf('hedda').story;
+  const said = [];
+  for (let day = 2; day <= 8; day++) { at(g, day, 13); said.push(heard(g, 0, 'hedda')); }
+  assert.deepEqual([said[0], said[1], said[3], said[5]], [before, BALLOON.hedda[0], during, BALLOON.hedda[0]]);
+  for (const i of [2, 4, 6]) assert.ok(![before, during, ...BALLOON.hedda].includes(said[i]), said[i]);
+});
+
+test('H2 Auftrag und Nebengeschichte nehmen aus beiden Taschen, zuerst aus der eigenen: sechs Planken mit 4 + 2', () => {
+  // Heddas Nebengeschichte verlangt sechs Planken
+  const step = sideStoryOf('hedda').steps[1];
+  assert.deepEqual([step.kind, step.request.itemId, step.request.count], ['bring', PLANK, 6]);
+  const tale = (own, other) => {
+    const g = partie({ records: { story: atStep('folgejahr', 'jahr'), villageReputation: { hedda: { value: 99 } }, sideStory: { hedda: { step: step.id, done: [sideStoryOf('hedda').steps[0].id] } } } });
+    at(g, 3, 13);
+    setBag(g, 0, PLANK, own); setBag(g, 1, PLANK, other);
+    g.beside('hedda');
+    return { g, out: g.act(g.ids[0], 'village.side', { personId: 'hedda', stepId: step.id }) };
+  };
+  for (const [own, other, left] of [[4, 2, [0, 0]], [4, 5, [0, 3]], [7, 5, [1, 5]], [0, 6, [0, 0]]]) {
+    const { g, out } = tale(own, other);
+    assert.equal(out, 'ok', `${own} + ${other}`);
+    assert.deepEqual([bag(g, 0, PLANK), bag(g, 1, PLANK)], left);
+  }
+  const poor = tale(4, 1);
+  assert.equal(poor.out, 'no_material');
+  assert.deepEqual([bag(poor.g, 0, PLANK), bag(poor.g, 1, PLANK)], [4, 1]);
+  assert.equal(takeShared(poor.g.st(), poor.g.ids[0], PLANK, 6), null);
+  // jeder Auftrag: alles bis auf ein Stück in der eigenen Tasche
+  for (const { id, quest: { request, reward } } of PEOPLE) {
+    const g = partie({ records: { villageQuest: { [id]: { stage: 'accepted', day: 3 } } } });
+    at(g, 3, 13);
+    setBag(g, 0, request.itemId, request.count - 1); setBag(g, 1, request.itemId, 1);
+    const had = bag(g, 0, reward.itemId) - (reward.itemId === request.itemId ? request.count - 1 : 0);
+    g.beside(id);
+    assert.equal(g.act(g.ids[0], 'village.quest.complete', { personId: id }), 'ok', id);
+    assert.equal(bag(g, 1, request.itemId), 0, id);
+    assert.equal(bag(g, 0, reward.itemId), had + reward.count, `${id}: Belohnung bei der, die abgibt`);
   }
 });

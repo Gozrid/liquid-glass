@@ -56,7 +56,7 @@ import { blueprintRules, blueprintCells, blueprintNeed, blueprintSkips } from '.
 import { farmRules, farmSystem, hiveSites, troughSites, troughsOf } from './sim/farm.js';
 import { SHARED_BONUS, craftRules, sharedMeal } from './sim/crafting.js';
 import { MAX_COUNT as STORAGE_MAX, tradeRules, tradeSystem, chestRules, shopRules, shopView, orderCatalog } from './sim/trade.js';
-import { createVillage, festivalAhead, villageRules, villageConversation, villageFestival } from './sim/village.js';
+import { createVillage, fabiusReturn, festivalAhead, sharedCount, villageRules, villageConversation, villageFestival } from './sim/village.js';
 import { createWater, sourcesOf } from './sim/water.js';
 import { withStory, chapterView, storyMarks, storyView, stationsAway, storyTargetAt, storyReady, bridgeBlockers, handsTo, travelUse } from './sim/story.js';
 import { PITCH_LIMIT, tempoOf } from './sim/movement.js';
@@ -577,6 +577,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   // 7N: Uhr der Welt aus ihrer Tageslänge (10, 14 oder 20 Minuten), nicht die feste Länge der Hofprobe
   const worldClock = () => clockFor(dayLengthOf(rec));
   const today = () => worldClock().timeOf(lastTick).day;
+  /** Was beide zusammen in den Taschen haben: Aufträge nehmen aus beiden (Korrekturen H2). */
+  const sharedBag = () => Object.fromEntries(Object.values(rec.inventory).flatMap((inv) => Object.keys(inv?.items ?? {})).map((id) => [id, sharedCount(rec, id)]));
   function panelData() {
     if (!panel) return null;
     if (panel.kind === 'village') {
@@ -591,7 +593,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         conversation, blueprint, festival,
         festivalParticipated: !!festival && rec.villageFestival[festival.id]?.year === calendarOf(today()).year,
         shop: shopView({ state, world, actor: cur[actorId], config }, panel.personId),
-        items: inventory().items, coins: rec.purse.main?.coins ?? 0, notice: dialogNotice, day: today(), records: rec, actorId, stalls: freeStalls(rec, allTroughs()),
+        items: inventory().items, shared: sharedBag(), coins: rec.purse.main?.coins ?? 0, notice: dialogNotice, day: today(), records: rec, actorId, stalls: freeStalls(rec, allTroughs()),
       };
     }
     if (panel.kind === 'chest') {
@@ -850,9 +852,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   function refusal(reason, { kind, payload } = {}) {
     if (villagePanel.isOpen() && reason === 'locked') return 'Dafür braucht ihr mehr Ruf.';
     const view = kind?.startsWith('story.') ? storyView(STORY_CHAPTERS, { records: rec, actors: cur }, actorId, { anchor }) : null;
+    const step = view && STORY_CHAPTERS[view.chapterId].steps.find((s) => s.id === view.id);
     return storyReason(reason, {
-      kind, payload, view, step: view && STORY_CHAPTERS[view.chapterId].steps.find((s) => s.id === view.id), peaceful: !!view?.peaceful,
+      kind, payload, view, step, peaceful: !!view?.peaceful,
       partner: playerNames({ records: rec }, actorId).other, thread: controlText('thread', touchOn(root)),
+      have: sharedCount(rec, step?.when?.itemId), season: calendarOf(today()).season, fabius: fabiusReturn(today()),
     }) ?? reasonText(reason || 'unknown_kind', kind);
   }
   /** Ergebnis der eigenen Aktion: Meldung bei Ablehnung, nächsten wartenden Wunsch absenden. */

@@ -14,6 +14,7 @@
 //                       trägt (etwa ein Festtext), wird hier ohne Namen gefüllt, damit nie Platzhalter zu sehen sind.
 //   Kleidung (7N)       Angebote item.wear.<id> (Kleiderschrank in content/looks.js) tragen den Hinweis, dass man sie im
 //                       Figuren-Editor anzieht; ein Stück, das die Welt schon geöffnet hat, sagt das ([data-wear]).
+//   data.shared         { [Sache]: Zahl } aus beiden Taschen, für „Benötigt …“ (H2). Fehlt es, gilt die eigene Tasche.
 //   data.records        wahlfrei: Datensätze der Welt, damit der Laden geöffnete Kleidung erkennt.
 //   data.stalls         freie Plätze an den Trögen: Tiere sagen vor dem Kauf, wo sie wohnen und ob dort Platz ist.
 //   data.day            Spieltag: Saat und Gerichte tragen den Satz aus ui/item-info.js. Passt eine Saat nicht, steht er immer da.
@@ -109,6 +110,8 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
   const defOf = (id) => thingDef(blocks, id);
   const itemName = (id) => defOf(id)?.name || id;
   const itemCount = (id) => data.items?.[id] || 0;
+  const teamCount = (id) => (data.shared ?? data.items)?.[id] || 0;
+  const needText = ({ itemId, count }) => `Benötigt ${itemName(itemId)} ×${count} · ihr habt zusammen ${teamCount(itemId)}`;
   const amountText = ({ itemId, count }) => `${count} × ${itemName(itemId)}`;
   const button = (label, kind, payload, disabled = false, main = false) => runs(h('button', {
     type: 'button', disabled, class: main ? 'main' : '',
@@ -134,11 +137,11 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
       complete ? null : h('p', {}, quest.text),
       blueprint ? h('p.glim-village-details', {}, blueprint) : null,
       complete ? null : [
-        request ? h('p.glim-village-details', {}, `Benötigt ${amountText(request)}`) : null,
+        request ? h('p.glim-village-details', {}, needText(request)) : null,
         reward ? h('p.glim-village-details', {}, `Belohnung ${amountText(reward)}`) : null,
         h('div.glim-village-actions', {},
           stage === 'accepted'
-            ? button('Auftrag abschließen', 'village.quest.complete', { personId }, !request || itemCount(request.itemId) < request.count)
+            ? button('Auftrag abschließen', 'village.quest.complete', { personId }, !request || teamCount(request.itemId) < request.count)
             : button('Auftrag annehmen', 'village.quest.accept', { personId })),
       ]);
   }
@@ -163,11 +166,11 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
         h('p.glim-village-details', {}, `Abgeschlossen · Belohnung ${amountText(reward)} erhalten`));
     }
     const request = step.kind === 'bring' ? step.request : null;
-    const missing = request && itemCount(request.itemId) < request.count;
+    const missing = request && teamCount(request.itemId) < request.count;
     return h('section.glim-village-card.glim-village-side', { dataset: { id: 'side', stage, step: step.id } }, head, steps,
       h('p', {}, step.text),
       h('p.glim-village-details', {}, `Schritt ${index} von ${count}`),
-      request ? h('p.glim-village-details', {}, `Benötigt ${amountText(request)}${missing ? ` · im Inventar ${itemCount(request.itemId)}` : ''}`) : null,
+      request ? h('p.glim-village-details', {}, needText(request)) : null,
       step.kind === 'together' ? h('p.glim-village-details', {}, `Kommt dafür beide nah zu ${name}.`) : null,
       index === count ? h('p.glim-village-details', {}, `Belohnung ${amountText(reward)}`) : null,
       h('div.glim-village-actions', {},

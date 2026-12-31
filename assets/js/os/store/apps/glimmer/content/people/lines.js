@@ -10,12 +10,23 @@
 //             before   beim Schritt auftakt · during  während des Kapitels, wahlweise nur bei den Schritten steps
 //             home     beim Schritt heimkehr. Fehlt es, gilt dort der Satz aus chapters: der Dank
 // FESTIVAL_EVE              Heddas Sätze an den zwei Tagen vor einem Fest, nach der Zahl der Tage (G11)
+// BALLOON                   Sätze zum kaputten Ballon, vom Ende des Kammgebirges bis er geflickt ist (H2): je Person der Satz, bei Hedda
+//                           nach dem Stoff, den beide zusammen haben ([0], [1]). Ab zwei Stück sagt sie nichts mehr dazu.
 
 export const CHAPTER_ORDER = Object.freeze(['prolog', 'altwald', 'spiegelsee', 'kammgebirge', 'daemmermoor', 'finale']);
 
 export const FESTIVAL_EVE = Object.freeze({
   2: 'Übermorgen um elf auf dem Platz. Wer nichts mitbringt, bringt Hunger mit.',
   1: 'Morgen ist es so weit. Ich habe die Leiter schon bereitgestellt.',
+});
+
+export const BALLOON = Object.freeze({
+  hedda: Object.freeze([
+    'Euer Ballon hat vier Risse. Zwei Stück Stoff braucht ihr dafür. Fabius bringt welchen mit, am dritten, achten und zwölften Tag.',
+    'Euer Ballon hat vier Risse. Ein Stück Stoff habt ihr, ein zweites braucht ihr noch. Fabius bringt welchen mit, am dritten, achten und zwölften Tag.',
+  ]),
+  fabius: 'Stoff für einen Ballon? Hintere Lade, 210 Münzen. Wer ein Schaf hat und einen Webstuhl, macht ihn sich selbst.',
+  jorin: 'Für den Korb nehmt gerade Planken. Je drei reichen.',
 });
 
 const lines = (hello, daily, [spring, summer, autumn, winter], [rain, snow], chapters, after, story = null) => Object.freeze({

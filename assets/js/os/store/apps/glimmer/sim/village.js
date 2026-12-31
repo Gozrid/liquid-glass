@@ -34,6 +34,7 @@
 // addressText(text, playerNames(state, actorId)).
 // villageRules: village.talk, village.gift, village.quest.accept, village.quest.complete, village.festival und
 //   village.side { personId, stepId }: führt den aktuellen Schritt der Nebengeschichte aus (talk, bring, together).
+//   Verlangtes nehmen Auftrag und Nebengeschichte zuerst aus der eigenen Tasche, den Rest aus der anderen (takeShared, H2).
 //   Ablehnungen: invalid, nothing_there, out_of_reach (auch: die andere Figur fehlt beim gemeinsamen Gang), locked (vor dem
 //   Finale oder zu wenig Ruf), not_needed (abgeschlossen oder veralteter Schritt), no_material.
 //
@@ -41,13 +42,14 @@
 //   1. Die Geschichte wartet auf diese Person: Schritt auftakt oder heimkehr (G4)       2. Fest
 //   3. Auftrag oder Nebengeschichte heute abgeschlossen: ihr Schlusssatz
 //   4. Hat die andere Figur heute schon gefragt: derselbe Satz
-//   5. Das Kapitel dieser Person läuft: beim ersten Gespräch und danach jeden zweiten Gesprächstag ihr Satz dazu
+//   5. Der Ballon wartet auf Stoff und Planken (H2, BALLOON) oder das Kapitel dieser Person läuft: beim ersten Gespräch und danach jeden
+//      zweiten Gesprächstag ihr Satz dazu, abwechselnd, wenn beides gilt
 //   6. Zuletzt abgeschlossenes Kapitel noch nicht besprochen: der Satz dazu, einmal je Person
 //   7. Hedda an den zwei Tagen vor einem Fest (G11)
 //   8. Vorrat: Alltag, Jahreszeit, Wetter, nach dem Finale zwei mehr. Es kommt der Satz, der am längsten nicht dran war. Weil immer
 //      mindestens neun passen, liegen zwischen zwei gleichen Sätzen mindestens neun Gesprächstage.
 //   villageDaily[personId] = { talkDay, giftDay, n, told: { [actorId]: [Anlass…] }, line, last: { [Kennung]: n }, during: { chapter, n } }
-//     n Gesprächstage mit dieser Person · told und line gelten nur am Tag talkDay
+//     during.chapter 'ballon' steht für den Satz aus BALLOON · n Gesprächstage mit dieser Person · told und line gelten nur am Tag talkDay
 //   villageHeard[personId] = { chapter, day }   zuletzt besprochenes Kapitel. Beides fehlt in älteren Welten, die Regeln beginnen dann neu.
 //
 // villageFestival[id] = { year, day, first }   first: Jahr des ersten Fests nach dem Finale. Danach gelten die Sätze aus again (G19).
@@ -57,12 +59,12 @@
 //   story.folgejahr.done erhält beim ersten Besuch je Fest 'fest.<jahreszeit>', beide Figuren die gemeinsame Gabe.
 
 import { FABIUS_DAYS, FESTIVALS, FESTIVALS_AFTER, PEOPLE, ROUTINES_AFTER, SIDE_END, addressText, personDef, sideStoryOf } from '../content/people/index.js';
-import { CHAPTER_ORDER, FESTIVAL_EVE, linesOf } from '../content/people/lines.js';
+import { BALLOON, CHAPTER_ORDER, FESTIVAL_EVE, linesOf } from '../content/people/lines.js';
 import folgejahr from '../content/chapters/folgejahr.js';
 import { solidAt } from '../world/collision.js';
 import { checkTarget, hasFields } from './building.js';
 import { calendarOf, clockFor, DAY_START, dayLengthOf, DEFAULT_DAY_LENGTH, tickAt, timeOf } from './clock.js';
-import { give, inventoryOf, inventoryRecord, take, toBar } from './inventory.js';
+import { countOf, give, inventoryOf, inventoryRecord, take, toBar } from './inventory.js';
 
 const PLACE_ID = 'lindhain';
 const DIRECTIONS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
@@ -403,6 +405,29 @@ function ownStep(records, story) {
   return step && !chapterDone(records, story.chapter) && chapterDone(records, before) ? step : null;
 }
 
+/** Was beide Figuren zusammen von einer Sache haben. */
+export const sharedCount = (records, itemId) => Object.values(records?.inventory ?? {}).reduce((n, inv) => n + countOf(inv, itemId), 0);
+
+/** count Stück aus beiden Taschen: zuerst aus der eigenen, der Rest aus der anderen. → { [Figur]: Inventar } mit der eigenen und jeder
+ *  geänderten Tasche oder null, wenn es zusammen nicht reicht. */
+export function takeShared(state, actorId, itemId, count) {
+  const out = { [actorId]: inventoryOf(state, actorId) };
+  let missing = count;
+  for (const id of [actorId, ...Object.keys(state.actors).filter((id) => id !== actorId).sort()]) {
+    const inventory = inventoryOf(state, id);
+    const n = Math.min(missing, countOf(inventory, itemId));
+    if (n > 0) { out[id] = take(inventory, itemId, n); missing -= n; }
+  }
+  return missing > 0 ? null : out;
+}
+const bagRecords = (bags) => Object.entries(bags).map(([id, inventory]) => inventoryRecord(id, inventory));
+
+/** Satz zum kaputten Ballon (H2) oder null: ab dem Ende des Kammgebirges, bis er geflickt ist. */
+function balloonLine(records, id) {
+  if (!Object.hasOwn(BALLOON, id) || !chapterDone(records, 'kammgebirge') || chapterDone(records, 'finale') || doneOf(records.story.finale).includes('ballon')) return null;
+  return (id === 'hedda' ? BALLOON.hedda[sharedCount(records, 'item.cloth')] : BALLOON[id]) ?? null;
+}
+
 /** Anlässe, für die „Reden“ am selben Tag noch einmal öffnet: [{ key, text }…], der wichtigste zuerst. */
 function occasions(state, id, tick, day) {
   const { records } = state;
@@ -453,9 +478,13 @@ function talkOf(state, person, actorId, tick, day) {
   if (records.sideStory?.[id]?.reward?.day === day) return { text: sideStoryOf(id).done, daily };
   if (daily.line) return { text: daily.line, daily };
   const step = ownStep(records, own.story);
-  if (step && (!own.story.steps || own.story.steps.includes(step))) {
-    const { chapter } = own.story;
-    if (saved.during?.chapter !== chapter || saved.during.n <= n - 2) return say(own.story.during, { during: { chapter, n } });
+  const balloon = balloonLine(records, id);
+  const topics = [...(balloon ? [['ballon', balloon]] : []),
+    ...(step && (!own.story.steps || own.story.steps.includes(step)) ? [[own.story.chapter, own.story.during]] : [])];
+  const spoken = topics.some(([topic]) => topic === saved.during?.chapter);
+  if (topics.length && (!spoken || saved.during.n <= n - 2)) {
+    const [topic, text] = topics.find(([name]) => name !== saved.during?.chapter) ?? topics[0];
+    return say(text, { during: { chapter: topic, n } });
   }
   const chapter = lastChapter(records);
   if (chapter && records.villageHeard?.[id]?.chapter !== chapter) return say(own.chapters[chapter], {}, chapter);
@@ -538,10 +567,10 @@ export const villageRules = Object.freeze({
     const { id, quest } = person;
     if (state.records.villageQuest?.[id]?.stage !== 'accepted') return { reject: 'not_ready' };
     const { request, reward } = quest;
-    const inventory = take(inventoryOf(state, actorId), request.itemId, request.count);
-    if (!inventory) return { reject: 'no_material' };
-    const next = toBar(give(inventory, reward.itemId, reward.count), reward.itemId);
-    return [inventoryRecord(actorId, next), rep(state, id, 4),
+    const bags = takeShared(state, actorId, request.itemId, request.count);
+    if (!bags) return { reject: 'no_material' };
+    bags[actorId] = toBar(give(bags[actorId], reward.itemId, reward.count), reward.itemId);
+    return [...bagRecords(bags), rep(state, id, 4),
       record('villageQuest', id, { stage: 'completed', day }), message(actorId, id, quest.done, tick)];
   }),
   'village.side': withPerson(['stepId'], ({ ctx, cell, state, actorId, payload, person, tick, day }) => {
@@ -552,11 +581,8 @@ export const villageRules = Object.freeze({
     if (view.stage === 'completed' || payload.stepId !== view.step.id) return { reject: 'not_needed' };
     const story = sideStoryOf(id);
     const step = story.steps[view.index - 1];
-    let inventory = inventoryOf(state, actorId);
-    if (step.kind === 'bring') {
-      inventory = take(inventory, step.request.itemId, step.request.count);
-      if (!inventory) return { reject: 'no_material' };
-    }
+    const bags = step.kind === 'bring' ? takeShared(state, actorId, step.request.itemId, step.request.count) : { [actorId]: inventoryOf(state, actorId) };
+    if (!bags) return { reject: 'no_material' };
     if (step.kind === 'together') {
       const ids = Object.keys(state.actors).sort();
       if (ids.length < 2) return { reject: 'out_of_reach' };
@@ -570,12 +596,12 @@ export const villageRules = Object.freeze({
     const records = [];
     if (last) {
       const { itemId, count } = story.reward;
-      inventory = toBar(give(inventory, itemId, count), itemId);
+      bags[actorId] = toBar(give(bags[actorId], itemId, count), itemId);
       records.push(record('sideStory', id, { step: SIDE_END, done, reward: { itemId, count, by: actorId, day } }), rep(state, id, 3));
     } else {
       records.push(record('sideStory', id, { step: story.steps[view.index].id, done }));
     }
-    if (step.kind === 'bring' || last) records.push(inventoryRecord(actorId, inventory));
+    if (step.kind === 'bring' || last) records.push(...bagRecords(bags));
     records.push(message(actorId, id, step.reply, tick));
     return records;
   }),
