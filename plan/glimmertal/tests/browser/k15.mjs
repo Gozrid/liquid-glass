@@ -7,7 +7,7 @@
 // vorrang: Schaf und Fuchs vor dem Beet, Saat sät, Kanne gießt, sonst wird gestreichelt
 // mittag: am Festtag um 12 Uhr hinlegen, Meldung und Karte in vier Formaten, 6 Uhr mit voller Kraft · tisch: beide satt am selben Tisch
 // tablet: hochkant liegt kein Hinweis auf einer Fläche oder Anzeige, auch mit zwei Zeilen, langem Schritt, Meldung und Gabe
-// karten: Kapitelende und Morgen fallen zusammen, erst die eine Karte, dann die andere
+// karten: Kapitelende (Gespräch mit Jorin) und Morgen fallen zusammen, erst die eine Karte, dann die andere
 // kiste: am Landeplatz die Kiste oder den Leuchtpunkt ansehen, der Hinweis nennt, was die Taste tut (G1)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,6 +15,7 @@ import { answerFigure, assertServer, closeAll, devApp, launch, mod, openContext,
 import { WIN, connect, dbg, loaded, sameLive, stateIs, until, way } from './1i-licht-mess.mjs';
 import { aim, face, panel } from './2i-hof-hilfen.mjs';
 import { chooseGift } from './6i-hilfen.mjs';
+import { say } from './dorf-hilfen.mjs';
 import { open, playedWorld } from '../szenen/welt.mjs';
 
 const { encodeWorld } = await import(mod('glimmer/save/codec.js'));
@@ -500,22 +501,23 @@ await part('tablet', () => lindhain(12, 13, 0, (s) => {
 
 // ---------- H19 und G7: Kapitelkarte und Morgenkarte am selben Morgen ----------
 const CHAPTER = '[data-view="chapter"]', MORNING = '[data-glim-summary]';
+// Das Kapitel endet mit dem Gespräch zu Hause (Korrekturen G4). Jorin steht abends um acht und morgens um sechs an derselben Stelle vor seiner Tür
 const ending = () => {
-  const s = playedWorld('altwald', 'schrein', { day: 12, hour: 20 }), w = open(s);
-  s.records.story.altwald = { step: 'gabe', done: ['start', 'bruecke', 'schrein', 'waechter'] };
-  travelCells((p) => w.world.getBlock(...p), w.blocks, w.anchor('altwald', 'waechter'), 4).slice(2).forEach((c, i) => { s.actors[w.ids[i]].pos = [c[0] + 0.5, c[1], c[2] + 0.5]; });
+  const last = STORY_CHAPTERS.altwald.steps.find((x) => x.next === 'heimkehr').id;
+  const s = playedWorld('altwald', last, { day: 12, hour: 20 }), w = open(s);
+  const [evening, morning] = [tickAt(12, 20), tickAt(13, 6)].map((tick) => w.village.personAt('jorin', tick, s.records).pos);
+  if (J(evening) !== J(morning)) throw new Error(`Jorin steht morgens woanders: ${J([evening, morning])}`);
+  travelCells((p) => w.world.getBlock(...p), w.blocks, evening.map(Math.floor), 4).slice(2).forEach((c, i) => { s.actors[w.ids[i]].pos = [c[0] + 0.5, c[1], c[2] + 0.5]; });
   return s;
 };
 const seenCard = (p, sel) => p.page.evaluate(([w, s]) => !!document.querySelector(`${w} ${s}`)?.getClientRects().length, [WIN, sel]);
 const comes = async (p, sel, ms = 8000) => { for (const end = Date.now() + ms; Date.now() < end;) { if (await seenCard(p, sel)) return true; await sleep(60); } return false; };
 const editorOff = async (p) => { for (let i = 0; i < 12; i++) { await p.page.evaluate((w) => document.querySelector(`${w} .glim-av [data-act="cancel"]`)?.click(), WIN); await sleep(150); } };
-const finish = async (...pair) => {
-  const step = STORY_CHAPTERS.altwald.steps.find((x) => x.id === 'gabe');
-  for (const p of pair) { await dbg(p, (d, payload) => d.request('story.agree', payload), { chapterId: 'altwald', stepId: 'gabe', purpose: step.agree }); await settled(p); }
-};
+const told = (p) => until(p, (d) => d.records().story.altwald?.step === 'frei', null, 15000);
 await part('karten-a', ending, async (A, B) => {
   for (const p of [A, B]) await editorOff(p);
-  await finish(A, B);
+  t.check('vor dem Gespräch steht keine Kapitelkarte', !await seenCard(A, CHAPTER) && !await seenCard(B, CHAPTER));
+  await say(A, 'jorin');
   for (const p of [A, B]) t.check(`${p.tag} · die Kapitelkarte steht`, await comes(p, CHAPTER), J(await dbg(p, (d) => [d.lastResult(), d.step()?.id])));
   await clock(A, B, 12, 1, 58);
   await until(B, (d) => d.records().ledger.main?.day === 13, null, 15000);
@@ -532,7 +534,10 @@ await part('karten-b', ending, async (A, B) => {
   for (const p of [A, B]) await editorOff(p);
   await clock(A, B, 12, 1, 58);
   for (const p of [A, B]) await card(p, 13);
-  await finish(A, B);
+  // Die Morgenkarte liegt auf beiden Geräten noch offen: Das Gespräch geht deshalb als Anfrage hinaus, nicht über das Dorffenster
+  await dbg(A, (d) => d.request('village.talk', { personId: 'jorin' }));
+  await settled(A);
+  for (const p of [A, B]) t.check(`${p.tag} · das Gespräch mit Jorin beendet das Kapitel`, !!await told(p), J(await dbg(p, (d) => [d.lastResult(), d.step()?.id])));
   await sleep(600);
   for (const p of [A, B]) {
     t.check(`${p.tag} · die Kapitelkarte wartet hinter der Morgenkarte`, await seenCard(p, MORNING) && !await seenCard(p, CHAPTER));
