@@ -7,11 +7,12 @@
 //   fight(pair, chapterId, { rounds, watch, hit }) → { hits, ms }   bis der Schritt weiter ist oder rounds Runden gewonnen sind. hit(p): eigener Schlag
 //   vote(pair, choice) → beide wählen diese Antwort im Tagebuch, der Stand auf beiden Geräten
 //   calmDown(pair, chapterId) → tut, was der Wächter nach der richtigen Antwort sagt, bis der nächste Schritt da ist
-import { sleep } from '../lib.mjs';
+import { mod, sleep } from '../lib.mjs';
 import { dbg, sameLive, until, walkTo } from './1i-licht-mess.mjs';
 import { closeJournal, journalAction, lookAt, stride } from './6i-hilfen.mjs';
 import { calmPlaces, moveOf, places } from '../waechter.mjs';
 
+const { STORY_CHAPTERS } = await import(mod('glimmer/content/catalog.js'));
 export const guardianOf = (p) => dbg(p, (d) => d.fight().guardians[0] ?? null);
 /** Begehbare Zellen auf Höhe des Wächters. → Set aus 'x,z' */
 export async function arena(p) {
@@ -76,6 +77,9 @@ export async function vote(pair, choice) {
 export async function calmDown(pair, chapterId, { watch = null, thread = true } = {}) {
   for (const p of pair) await closeJournal(p);
   const g = await until(pair[0], (d) => { const g = d.fight().guardians[0]; return g?.calm ? g : null; }, null, 8000);
+  // Stehen beide nach der Antwort schon richtig, ist die Handlung vielleicht vorbei, bevor diese Prüfung hinsieht (Sturmwächter)
+  const rec = await recOf(pair[0], chapterId);
+  if (!g && !rec.encounter && STORY_CHAPTERS[chapterId].steps.some((s) => s.agree === 'encounter' && rec.done.includes(s.id))) return rec.step;
   if (!g) throw new Error(`${chapterId}: der Wächter wartet auf keine Handlung: ${JSON.stringify(await recOf(pair[0], chapterId))}`);
   const kind = g.look.riddle.calm.kind, cells = await arena(pair[0]), spots = await nearest(pair, calmPlaces(kind, cells, markOf(g))), from = (await recOf(pair[0], chapterId)).step;
   await Promise.all(pair.map(async (p, i) => {

@@ -362,7 +362,7 @@ const S = {
     await stations('spiegelsee', 'schleuse-west', 'schleuse-ost');
     await scene('spiegelsee.schleuse', { more: true });
     await scene('spiegelsee.waechter', { mid: peace() ? null : { at: 2, run: () => reload(B) } });
-    if (!peace()) { await step(pair, 'spiegelsee', 'waechter'); await battle('spiegelsee', 3); } else await calmDown(pair, 'spiegelsee');
+    if (!peace()) { await step(pair, 'spiegelsee', 'waechter'); await meet('spiegelsee', 'waechter', [1.6, 2.4]); await battle('spiegelsee', 3); } else { await meet('spiegelsee', 'waechter', [1.6, 2.4]); await calmDown(pair, 'spiegelsee'); }
     await scene('spiegelsee.glocke');
     await step(pair, 'spiegelsee', 'gabe');
     await meet('spiegelsee', 'waechter', [1, 1.8]);
@@ -458,7 +458,7 @@ const S = {
     await stations('himmelsinseln', 'harfe-nord', 'harfe-sued');
     await scene('finale.windharfen', { more: true });
     await scene('finale.sturmwaechter', { home: ISLAND });
-    if (!peace()) { await step(pair, 'finale', 'krone'); await battle('finale', 5); } else await calmDown(pair, 'finale');
+    if (!peace()) { await step(pair, 'finale', 'krone'); await meet('himmelsinseln', 'waechter', [1.6, 2.4]); await battle('finale', 5); } else await calmDown(pair, 'finale');
     await scene('finale.versoehnung', { home: ISLAND });
     await step(pair, 'finale', 'vereint');
     const plaza = await at('kronenplatz'), heart = await at('herz'), trunk = [heart[0], heart[1] - 1, heart[2]];
