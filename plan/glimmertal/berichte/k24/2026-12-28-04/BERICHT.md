@@ -16,7 +16,7 @@ Geprüft: Zweig `glimmer/k24` mit `glimmer/k21` bei 9f2299b6 und `glimmer/k20` b
 | `k17` | 67 / 0 |
 | `cs-spiegelsee` | 52 / 0 |
 | `k21` | 19 / 0 |
-| `0e` | steht noch aus |
+| `0e` | 76 / 0 |
 
 Die Tore liefen am 28. und 31. Dezember.
 
