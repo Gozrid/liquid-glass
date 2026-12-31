@@ -909,13 +909,17 @@ async function stationFest() {
   const market = await anchorCell(a, 'lindhain', 'market');
   await Promise.all(pair.map((p) => go(p, center(market), { near: 2.2, log: metrics.walked })));
   const before = await music('vor-dem-fest', 'lindhain');
+  // Anrede beim Ansprechen: Am Fest steht dort die Festbeschreibung (G15), deshalb am Tag davor
+  if (today < 11) { helper('Uhr der Gastgeberin auf Tag 11, 12 Uhr vorgestellt (Anrede)'); await clockTo(pair, ctx.host, 11, 12); }
+  await talkTo(b, 'pim');
+  const greeting = await node(b, `${village} [data-talk="pim"]`).innerText().catch(() => '');
+  await closeVillage(b);
   helper('Uhr der Gastgeberin auf Tag 12, 12 Uhr vorgestellt (Blütenfest)');
   await clockTo(pair, ctx.host, 12, 12);
   for (const p of pair) assert.ok(await wait(p, (d) => d.time().day === 12 && d.people().filter((e) => e.activity === 'festival').length === 12, null, 40000), 'Festgäste');
   const fest = await music('fest', 'fest');
   // Anrede: Pim erzählt am Fest von „Lena und Tom“
   await talkTo(b, 'pim');
-  const greeting = await node(b, `${village} [data-talk="pim"]`).innerText().catch(() => '');
   await node(b, `${village} [data-key="village.talk:"]`).click();
   const speaker = await H.actorOf(b);                  // b ist das Gastgerät, je nach Rollenwechsel Lena oder Tom
   const said = await until(b, (d, id) => d.records().villageTalk?.[id]?.text?.includes('über den Wolken'), speaker, 6000);
