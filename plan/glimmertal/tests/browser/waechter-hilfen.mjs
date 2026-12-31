@@ -26,6 +26,11 @@ export async function arena(p) {
   return new Set(list);
 }
 const markOf = (g) => g.pos.map(Math.floor);
+/** Wer welchem Platz näher ist, nimmt ihn: Sonst laufen beide auf dem schmalen Steg ineinander. */
+async function nearest(pair, spots) {
+  const pos = await Promise.all(pair.map((p) => dbg(p, (d) => d.me().pos))), far = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
+  return far(pos[0], spots[0]) + far(pos[1], spots[1]) > far(pos[0], spots[1]) + far(pos[1], spots[0]) ? [spots[1], spots[0]] : spots;
+}
 const recOf = (p, id) => dbg(p, (d, id) => d.records().story[id] ?? null, id);
 const LOOK = 1.4;
 
@@ -56,9 +61,7 @@ async function play(p, chapterId, home, cells, over, watch, hit) {
 export async function fight(pair, chapterId, { rounds = Infinity, watch = null, hit = (p) => dbg(p, (d) => d.act('break')), timeout = 240000 } = {}) {
   const t0 = Date.now(), g = await until(pair[0], (d) => d.fight().guardians[0] ?? null, null, 15000);
   if (!g) throw new Error(`${chapterId}: kein Wächter im Bild`);
-  const cells = await arena(pair[0]), spots = places(cells, markOf(g)), from = (await recOf(pair[0], chapterId)).step;
-  const pos = await Promise.all(pair.map((p) => dbg(p, (d) => d.me().pos))), far = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
-  if (far(pos[0], spots[0]) + far(pos[1], spots[1]) > far(pos[0], spots[1]) + far(pos[1], spots[0])) spots.reverse();
+  const cells = await arena(pair[0]), spots = await nearest(pair, places(cells, markOf(g))), from = (await recOf(pair[0], chapterId)).step;
   const over = { now: false, hits: 0, see(rec) { if (rec.step !== from || (rec.encounter?.hits ?? 0) >= rounds) this.now = true; this.hits = Math.max(this.hits, rec.encounter?.hits ?? 0); } };
   const late = setTimeout(() => { over.now = true; over.late = true; }, timeout);
   try { await Promise.all(pair.map((p, i) => play(p, chapterId, spots[i], cells, over, watch, hit))); } finally { clearTimeout(late); }
@@ -74,7 +77,7 @@ export async function calmDown(pair, chapterId, { watch = null, thread = true } 
   for (const p of pair) await closeJournal(p);
   const g = await until(pair[0], (d) => { const g = d.fight().guardians[0]; return g?.calm ? g : null; }, null, 8000);
   if (!g) throw new Error(`${chapterId}: der Wächter wartet auf keine Handlung: ${JSON.stringify(await recOf(pair[0], chapterId))}`);
-  const kind = g.look.riddle.calm.kind, cells = await arena(pair[0]), spots = calmPlaces(kind, cells, markOf(g)), from = (await recOf(pair[0], chapterId)).step;
+  const kind = g.look.riddle.calm.kind, cells = await arena(pair[0]), spots = await nearest(pair, calmPlaces(kind, cells, markOf(g))), from = (await recOf(pair[0], chapterId)).step;
   await Promise.all(pair.map(async (p, i) => {
     const y = g.pos[1], to = [spots[i][0], y, spots[i][2]];
     await stride(p, to).catch(() => walkTo(p, to, { tol: 0.3 }));

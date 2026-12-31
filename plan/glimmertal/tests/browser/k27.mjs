@@ -13,10 +13,12 @@ import { answerFigure, assertServer, closeAll, devApp, launch, mod, openContext,
 import { WIN, connect, dbg, loaded, sameLive, stateIs, until, way } from './1i-licht-mess.mjs';
 import { closeJournal, command, journalAction, lookAt, openJournal } from './6i-hilfen.mjs';
 import { calmDown, fight, guardianOf, vote } from './waechter-hilfen.mjs';
+import { places } from '../waechter.mjs';
 import { open, playedWorld } from '../szenen/welt.mjs';
 
-const { encodeWorld } = await import(mod('glimmer/save/codec.js'));
-const { STORY_CHAPTERS } = await import(mod('glimmer/content/catalog.js'));
+const { decodeWorld, encodeWorld } = await import(mod('glimmer/save/codec.js'));
+const { STORY_CHAPTERS, blockTable } = await import(mod('glimmer/content/catalog.js'));
+const { validatePlace } = await import(mod('glimmer/place-format.js'));
 const { GUARDIANS } = await import(mod('glimmer/content/creatures.js'));
 await assertServer();
 const only = process.argv.slice(2);
@@ -43,7 +45,9 @@ const touching = (p, sel) => p.page.evaluate(([w, s]) => {
   }
   return hit;
 }, [WIN, sel]);
-const size = async (p, name) => { const [width, height] = FORMATS[name]; await p.page.setViewportSize({ width, height }); await sleep(700); };
+const size = async (p, name) => { const [width, height] = FORMATS[name]; await p.page.setViewportSize({ width, height }); await sleep(700);
+  const anyway = p.page.locator(`${WIN} .glim-turn [data-act="sideways"]`);          // Handy quer: „Bitte hochkant“
+  if (await anyway.count()) await anyway.click(); };
 
 async function pairIn(world) {
   const pair = [];
@@ -82,14 +86,16 @@ async function part(group, name, world, fn) {
   for (const p of pair) { logs.push(...p.logs); await p.close(); }
 }
 const sorted = (s) => { s.blockEdits.sort((x, y) => x.pos[0] - y.pos[0] || x.pos[1] - y.pos[1] || x.pos[2] - y.pos[2]); return s; };
-/** Beide am Wächter, neben der Marke statt darauf. */
+/** Beide am Wächter, mit freier Sicht auf ihn. */
 function guardWorld({ chapter, before, step }, peaceful) {
-  const s = playedWorld(chapter, before, { hour: 10, names: NAMES, peaceful }), w = open(s), [x, y, z] = w.anchor(step.mark.placeId, step.mark.anchorId);
-  const free = (x, z) => w.blocks.list[w.world.getIndex(x, y - 1, z)]?.solid && w.world.getBlock(x, y, z) === 'block.air' && w.world.getBlock(x, y + 1, z) === 'block.air';
-  const spots = [];
-  for (let dx = -4; dx <= 4; dx++) for (let dz = -4; dz <= 4; dz++) if (Math.hypot(dx, dz) >= 2.5 && free(x + dx, z + dz)) spots.push([x + dx, z + dz]);
-  spots.sort((a, b) => Math.hypot(a[0] - x, a[1] - z) - Math.hypot(b[0] - x, b[1] - z));
-  w.ids.forEach((id, i) => { s.actors[id].pos = [spots[i][0] + 0.5, y, spots[i][1] + 0.5]; });
+  return beside(playedWorld(chapter, before, { hour: 10, names: NAMES, peaceful }), step);
+}
+function beside(s, step) {
+  const w = open(s), [x, y, z] = w.anchor(step.mark.placeId, step.mark.anchorId);
+  const solid = (x, h, z) => !!w.blocks.list[w.world.getIndex(x, h, z)]?.solid, cells = new Set();
+  for (let u = x - 12; u <= x + 12; u++) for (let v = z - 12; v <= z + 12; v++) if (solid(u, y - 1, v) && !solid(u, y, v) && !solid(u, y + 1, v) && w.world.getBlock(u, y, v) !== 'block.water') cells.add([u, v].join());
+  const spots = places(cells, [x, y, z]);
+  w.ids.forEach((id, i) => { s.actors[id].pos = [spots[i][0], y, spots[i][2]]; });
   return sorted(s);
 }
 const story = (p, id) => dbg(p, (d, id) => d.records().story[id], id);
@@ -103,6 +109,9 @@ for (const f of FIGHTS) await part('kampf', `kampf-${f.chapter}`, () => guardWor
     seen[`${key}-${p.tag}`] = 'fehlt';
     await sleep(g.phase === 'warn' ? 500 : 60);
     const says = await line(p);
+    // Unter Last kann die Phase inzwischen vorbei sein: dann zählt das nächste Mal
+    const now = await guardianOf(p);
+    if (now?.phase !== g.phase || now.start !== g.start) { delete seen[`${key}-${p.tag}`]; return; }
     if (says) seen[`${key}-${p.tag}`] = says;
     await shot(p, `kampf-${f.chapter}-${key}-${p.tag}`);
   };
@@ -164,7 +173,11 @@ await part('umschalten', 'umschalten', () => guardWorld(FIGHTS[0], false), async
   t.check('W2 · das Rätsel führt zum nächsten Schritt', await calmDown([A, B], 'altwald') === 'gabe');
 });
 
-await part('welt11', 'welt11', () => fs.readFileSync(path.join(import.meta.dirname, '../fixtures/saves/tal-mitte-1.1.glimmertal.world'), 'utf8'), async (A, B) => {
+await part('welt11', 'welt11', () => {
+  // Eine der beiden steht im Stand am Stammplatz im Dorf. Hier fangen beide am Steg an, sonst wartet er, wie er soll
+  const file = fs.readFileSync(path.join(import.meta.dirname, '../fixtures/saves/tal-mitte-1.1.glimmertal.world'), 'utf8');
+  return beside(decodeWorld(file, { blocks: blockTable(), validatePlace }), STORY_CHAPTERS.spiegelsee.steps.find((x) => x.id === 'waechter'));
+}, async (A, B) => {
   const rec = await story(A, 'spiegelsee');
   t.check('W2 · die Welt aus 1.1 steht am Schleusenwächter, ein Treffer zählt als eine Runde', rec.step === 'waechter' && rec.encounter.hits >= 1, J(rec));
   t.check('W2 · „Friedlich“ stand dort aus', (await dbg(A, (d) => d.records().storySettings.main?.peaceful ?? false)) === false);

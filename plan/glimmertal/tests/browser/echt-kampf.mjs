@@ -30,7 +30,6 @@ function before(chapter) {
   w.ids.forEach((id, k) => { world.actors[id].pos = [spots[k][0], y, spots[k][2]]; });
   world.blockEdits.sort((a, b) => a.pos[0] - b.pos[0] || a.pos[1] - b.pos[1] || a.pos[2] - b.pos[2]);
   world.worldId = `w-echtkampf-${chapter}`;
-  world.name = `Kampf ${chapter}`;
   return { world, step, cells, spots, need: step.encounter.hits };
 }
 

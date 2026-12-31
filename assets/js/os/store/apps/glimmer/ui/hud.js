@@ -1000,6 +1000,20 @@ style('glimmer-hud', `
 .glim-hud-fight { position: absolute; left: 50%; top: 24%; margin: 0; transform: translateX(-50%); width: max-content; max-width: min(340px, calc(100cqw - 32px)); box-sizing: border-box; padding: 7px 14px;
   background: rgba(14, 22, 34, .82); border: 2px solid #f3a9c0; color: #fff; font-size: 16px; font-weight: 700; line-height: 1.25; text-align: center; }
 .glim-hud-fight[hidden] { display: none; }
+/* Schmale Fläche: links steht der Schritt, die Zeile daneben. Am Handy über dem Fadenkreuz, quer in der ersten Reihe. Meldungen rücken unter sie, Lernhinweise warten */
+@container (max-width: 1099px) {
+  .glim-hud-fight { left: auto; right: calc(12px + env(safe-area-inset-right, 0px)); top: calc(12px + env(safe-area-inset-top, 0px)); max-width: calc(50cqw - 20px); transform: none; }
+  .glim-input:has(> .glim-touch) .glim-hud-fight { top: calc(66px + env(safe-area-inset-top, 0px)); }
+  .glim-hud:has(> .glim-hud-fight:not([hidden])) > .glim-hud-status { margin-top: 48px; }
+  .glim-hud:has(> .glim-hud-fight:not([hidden])) > .glim-hud-teach { visibility: hidden; }
+}
+@container (min-width: 600px) and (max-width: 1099px) and (max-height: 480px) {
+  .glim-input:has(> .glim-touch) .glim-hud-fight { top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(66px + env(safe-area-inset-right, 0px)); max-width: calc(100cqw - 404px); padding: 4px 10px; font-size: 14px; }
+}
+@container (max-width: 599px) {
+  .glim-hud-fight, .glim-input:has(> .glim-touch) .glim-hud-fight { top: calc(164px + env(safe-area-inset-top, 0px)); max-width: calc(50cqw - 26px); padding: 6px 10px; font-size: 15px; }
+  .glim-hud:has(> .glim-hud-fight:not([hidden])) > .glim-hud-status { margin-top: 0; }
+}
 .glim-hud-hint { position: absolute; left: 50%; top: calc(50% + 26px + var(--hint-down, 0px)); transform: translateX(calc(-50% - var(--hint-side, 0px))); display: flex; align-items: center; gap: 7px;
   max-width: min(86cqw, 380px, var(--hint-room, 380px)); box-sizing: border-box; padding: 3px 12px 3px 4px; border-radius: 12px; background: rgba(10, 16, 26, .7);
   box-shadow: 0 0 0 .5px rgba(255, 255, 255, .24), 0 3px 12px rgba(0, 0, 0, .3); text-shadow: 0 1px 2px rgba(0, 0, 0, .8); font-size: 13px; }

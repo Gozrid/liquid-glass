@@ -78,7 +78,7 @@
 //   Nebelkröte, Steinkäfer, Nebelfalter, Böenspatz. hurt (Sekunden seit dem Treffer) hellt 0,4 s lang auf. Unbekannt: nichts.
 // guardianParts({ id, pos, hits, requiredHits, peaceful }, { time, eye }) → Teile   Wächterfigur aus guardianProps. In Szenen dazu
 //   { scene: true, yaw, pose: { kind, age, prev }, speaking, swing } (technik.md 17.5)
-//   (sim/encounters.js) in den Farben aus prop.look (GUARDIANS, content/creatures.js), wendet sich der Kamera zu. Über dem Kopf je nötigem
+//   (sim/encounters.js) in den Farben aus prop.look (GUARDIANS, content/creatures.js), wendet sich der Kamera zu. Über dem Kopf je nötiger
 //   Runde eine Kugel, gewonnene leuchten. peaceful: sitzt ruhig mit halb geschlossenen Augen, ohne Kugeln.
 //   Kampf (W2): { phase, age (Sekunden seit Beginn), dur (Ticks), zones } → Ausholen, freies Licht in der Brust, Flächen am Boden und ihr Einschlag.
 //   Rätsel (G10): calm { n, at } → das Licht wächst mit n, ab at verneigt er sich (age). no = Sekunden seit einer gemeinsamen falschen Antwort: Kopfschütteln
@@ -1956,7 +1956,12 @@ export function guardianParts(prop, { time = 0, eye = null } = {}) {
   box(at(0, 1.06 - sit, 0), [1.24, 0.14, 0.82], accent, 0.1);
   const heart = 0.3 + 0.32 * (st.heart ?? 0);
   box(at(0, 1.62 - sit, -0.395), [heart, heart, 0.03 + 0.1 * (st.heart ?? 0)], light, 0.95 * Math.max(0.15, st.glow));
-  if (st.heart > 0.05) box(at(0, 1.62 - sit, -0.42), [heart + 0.34, heart + 0.34, 0.02], light, 0.9, 0.35 * st.heart);
+  if (st.heart > 0.05) {
+    box(at(0, 1.62 - sit, -0.42), [heart + 0.34, heart + 0.34, 0.02], light, 0.9, 0.35 * st.heart);
+    // Die andere steht meist hinter ihm: Das freie Licht scheint durch bis auf den Rücken
+    const back = robe ? 0.46 : 0.4;
+    if (st.live) { box(at(0, 1.62 - sit, back), [heart, heart, 0.1 * st.heart], light, 0.95 * st.glow); box(at(0, 1.62 - sit, back + 0.03), [heart + 0.34, heart + 0.34, 0.02], light, 0.9, 0.35 * st.heart); }
+  }
   for (const sx of [-1, 1]) {
     box(at(sx * 0.7, 2.06 - sit, 0), [0.42, 0.2, 0.6], accent, 0.1);
     const talk = talking ? -0.35 - 0.22 * Math.sin(time * 1.9 + sx) : 0;
