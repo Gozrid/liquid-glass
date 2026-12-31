@@ -1202,7 +1202,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Verträglichkeit:** Keine Migration, die Sperre leitet sich aus vorhandenen Datensätzen ab. Die fünf Glimmerrezepte sind auch in laufenden Welten zu, bis Kapitel oder Nebengeschichte geschafft ist. Fertige Gegenstände bleiben.
   - **Entscheidung:** Sollen Rezepte verdient werden? **1. Nur neue Gerichte und die fünf Glimmerrezepte (empfohlen):** Es gibt etwas zu entdecken, und fast nichts Vorhandenes wird weggenommen. 2. Auch bekannte Rezepte sperren, etwa Käse, Kuchen und Kerzen: spürbarer Fortschritt, aber laufende Welten verlieren Rezepte. 3. Alles offen lassen: am einfachsten, das Rezeptbuch bleibt ein Nachschlagewerk.
 
-- [ ] <a id="h7"></a>**H7 · Beim Umbauen geht nichts verloren, und die Tiere ziehen mit**
+- [x] <a id="h7"></a>**H7 · Beim Umbauen geht nichts verloren, und die Tiere ziehen mit** · 31.12.2026 · 9db6ba39
   - **Behebt:** [HOF-04](berichte/review/2026-12-22/hof/BERICHT.md#hof-04--ein-versetzter-trog-lässt-seine-tiere-für-immer-hungern), [HOF-05](berichte/review/2026-12-22/hof/BERICHT.md#hof-05--abgebaute-tröge-fässer-und-bienenstöcke-verlieren-still-ihren-inhalt) (mittel)
   - **Lösung:**
     - **Inhalt kommt mit.** `block.remove` legt den Inhalt in derselben Revision ins Inventar und löscht den Datensatz: beim Trog das Futter, beim Bienenstock mit `ready` einen Honig, bei einer Station mit Auftrag das fertige Gericht oder, wenn es noch nicht fertig ist, die Zutaten aus `recipe.in`. Helfer `contentsOf(ctx, pos, blockId)` → `{ items, records }` in `sim/building.js`. Die Truhe lehnt weiter ab.
@@ -1214,7 +1214,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** mittel · **Braucht:** nichts
   - **Verträglichkeit:** Keine Migration. In bestehenden Welten finden hungernde Tiere beim nächsten Morgen von selbst einen Trog. Protokoll steigt gemeinsam mit H1. Der Satz zum fehlenden Trog in `technik.md` wird ergänzt.
 
-- [ ] <a id="h8"></a>**H8 · Pflanzen und Obstbäume lassen sich wieder ausgraben**
+- [x] <a id="h8"></a>**H8 · Pflanzen und Obstbäume lassen sich wieder ausgraben** · 31.12.2026 · 2bec792e
   - **Behebt:** [HOF-06](berichte/review/2026-12-22/hof/BERICHT.md#hof-06--ein-gesetzter-obstbaum-lässt-sich-nie-wieder-entfernen) (mittel)
   - **Lösung:** „Abbauen“ auf einem besäten Beet gräbt aus, mit einer Rückfrage ohne Fenster.
     - `farm.clear` nimmt zusätzlich `{ pos, uproot: true }`: auf `block.soil_sown` mit lebender, nicht reifer Pflanze wird das Beet wieder leerer Ackerboden, das Feld behält `tilled` und `wet`. Ein Baum gibt seinen Setzling zurück, das Wachstum beginnt neu. Einjährige geben nichts zurück. Reifes lehnt die Regel mit `not_needed` ab.
@@ -1225,7 +1225,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** klein · **Braucht:** nichts
   - **Verträglichkeit:** Keine Migration, auch alte Bäume lassen sich ausgraben. Protokoll steigt gemeinsam mit H1.
 
-- [ ] <a id="h9"></a>**H9 · Drei Blumen ernähren bis zu drei Bienenstöcke, nicht beliebig viele**
+- [x] <a id="h9"></a>**H9 · Drei Blumen ernähren bis zu drei Bienenstöcke, nicht beliebig viele** · 31.12.2026 · 9f55fb6b
   - **Behebt:** [HOF-03](berichte/review/2026-12-22/hof/BERICHT.md#hof-03--beliebig-viele-bienenstöcke-leben-von-denselben-drei-blumen) (mittel)
   - **Lösung:** In `settleDay` zählt jede Blume an einem Morgen für höchstens **drei** Stöcke. Eine Zählung `used` (Blume → Stöcke) läuft über alle Stöcke in der vorhandenen Schlüsselreihenfolge. `flowersNear(fields, pos, used)` sucht Blumen ab Stufe 2 im Umkreis, die noch keine drei Stöcke versorgen, belegt drei davon und liefert `true`, sonst `false`. Honigpreis und Takt bleiben: drei Beete Blumen bringen 90 Münzen in 14 Tagen, so viel wie andere Beete. Hinweis am leeren Stock statt „Schau morgen wieder“: „Die Bienen brauchen mehr blühende Blumen im Umkreis.“ Die Spaß-Prüfung rät, den Eintrag wegzulassen, weil er niemanden störte. Mit drei Stöcken je Blume merkt ein gewöhnlicher Hof davon weiter nichts, nur die unbegrenzte Geldquelle fällt weg, und das ist für das Sparziel aus G25 nötig.
   - **Dateien:** `sim/farm.js:553-563`, `:664-677`, `ui/hud.js` (Text zu `hive.collect` und `not_ready`)
@@ -1233,7 +1233,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** klein · **Braucht:** nichts
   - **Verträglichkeit:** Keine Migration. Nur Höfe mit mehr als drei Stöcken je drei Blumen liefern weniger. Protokoll steigt gemeinsam mit H1.
 
-- [ ] <a id="h11"></a>**H11 · Eine bessere Hacke bearbeitet mehrere Felder auf einmal**
+- [x] <a id="h11"></a>**H11 · Eine bessere Hacke bearbeitet mehrere Felder auf einmal** · 31.12.2026 · d663c691
   - **Behebt:** [HOF-08](berichte/review/2026-12-22/hof/BERICHT.md#hof-08--die-eisenhacke-kann-nichts-was-die-kupferhacke-nicht-kann) (mittel)
   - **Lösung:** `power` in `TOOLS` wird zur Zahl der Felder je Schlag: Holz 1, Kupfer 1, Eisen **3**, Glimmer **9**. Die Kraft je Schlag bleibt 3, 2, 2, 1.
     - `farm.till` nimmt zusätzlich `wide: true`. Dann gilt das Muster der besten Hacke: Eisen eine Reihe aus drei Feldern von der Figur weg, Glimmer drei mal drei mit dem Ziel in der vorderen Mitte. Die Richtung ist die größere waagrechte Komponente von Figur zu Ziel.
@@ -1245,21 +1245,21 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** klein · **Braucht:** nichts
   - **Verträglichkeit:** Keine Migration. Protokoll steigt gemeinsam mit H1.
 
-- [ ] <a id="h12"></a>**H12 · Gießen gibt es nur, wo es wirkt**
+- [x] <a id="h12"></a>**H12 · Gießen gibt es nur, wo es wirkt** · 31.12.2026 · af58b499
   - **Behebt:** [HOF-12](berichte/review/2026-12-22/hof/BERICHT.md#hof-12--ausgewachsene-bäume-nehmen-wasser-an-ohne-dass-es-wirkt) (niedrig)
   - **Lösung:** Neue Hilfe `needsWater(crop)` in `content/farm.js`: falsch bei reif, verdorrt und bei Bäumen mit `days >= def.days`. Benutzt an drei Stellen: `useOf` liefert dann `{ none: true }`, `farm.water` lehnt mit `not_needed` ab, Rosweths Morgenhilfe überspringt das Beet. Leerer Ackerboden lässt sich weiter gießen.
   - **Dateien:** `content/farm.js`, `hof.js:130-132`, `sim/farm.js:190-207`, `sim/village.js:564-568`
   - **Fertig, wenn:** `baum.mjs` aus dem Hof-Review kein Angebot und keinen Verbrauch mehr zeigt und Rosweth bei vier alten Bäumen und zwei Möhren die Möhren gießt.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="h13"></a>**H13 · Tiere verzeihen weiter alles, das ist Absicht**
+- [x] <a id="h13"></a>**H13 · Tiere verzeihen weiter alles, das ist Absicht** · 31.12.2026 · 16cbd04a
   - **Behebt:** [HOF-13](berichte/review/2026-12-22/hof/BERICHT.md#hof-13--zweimal-streicheln-genügt-für-immer) (niedrig)
   - **Lösung:** Nichts ändern. Geplant war, dass die Laune ohne Streicheln nach drei Tagen sinkt. Die Spaß-Prüfung hat recht: Das macht aus Zuneigung eine Pflicht, und „Tiere verzeihen“ steht in Durchlauf 2 unter dem, was gut ist. Gestreichelt wird, weil es schön ist, nicht weil sonst Milch fehlt. In `technik.md` 11.3 kommt ein Satz dazu, der das als Entscheidung festhält: „Laune sinkt nur durch Hunger. Zweimal Streicheln genügt für immer.“
   - **Dateien:** `plan/glimmertal/technik.md` (11.3)
   - **Fertig, wenn:** der Satz im Vertrag steht.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="h14"></a>**H14 · Kraft bleibt großzügig, das ist Absicht**
+- [x] <a id="h14"></a>**H14 · Kraft bleibt großzügig, das ist Absicht** · 31.12.2026 · 406a677c
   - **Behebt:** [HOF-15](berichte/review/2026-12-22/hof/BERICHT.md#hof-15--kraft-begrenzt-den-tag-kaum) (niedrig)
   - **Lösung:** Nichts ändern. Ein gemütlicher Hof mit 30 bis 45 Beeten soll niemanden früh ins Bett schicken, und der Wassergraben ist eine Belohnung fürs Bauen. Kraft zählt dort, wo sie gebraucht wird: beim Graben im Berg (Stein 1 bis 2, Erz 1,5 bis 5 je Block) und gegen Wesen. Damit Gerichte trotzdem einen Grund haben, tragen die neuen Stärken in H4 vor allem Tempo und Licht, und H3 zeigt sie vor dem Essen. In `technik.md` 11.2 kommt ein Satz dazu, der das als Entscheidung festhält.
   - **Dateien:** `plan/glimmertal/technik.md` (11.2)
