@@ -49,9 +49,9 @@ export default freeze({
       id: 'waechter',
       title: 'Der Schleusenwächter',
       text: { both: 'Der Wächter fragt: „Wie schützt ihr das Dorf bei Hochwasser?“ Wechselt euch ab oder entscheidet gemeinsam.' },
-      memory: 'Der Schleusenwächter fragte, wie man ein Dorf vor dem Wasser schützt. Eure Antwort war gut.',
       mark: mark('waechter'),
       agree: 'encounter',
+      memory: 'Der Schleusenwächter fragte, wie man ein Dorf vor dem Wasser schützt. Eure Antwort war gut.',
       when: null,
       encounter: {
         id: 'schleusenwaechter',
