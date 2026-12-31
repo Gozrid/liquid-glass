@@ -69,6 +69,7 @@ for (const [name, make] of [['neue Welt', fresh], ['Welt mit ausgewichenen Orten
       state.actors[actorId].pos = door.map((v, i) => v + (i === 1 ? 0 : 0.5));
       const view = storyView(STORY_CHAPTERS, state, actorId, { anchor: w.anchor });
       assert.equal(view.chapterId, id);
+      if (id !== 'prolog' && id !== 'folgejahr') assert.equal(view.id, 'start', `${id}: Weg in die Gegend, nicht zum Auftakt im Dorf`);
       const text = wayTo(view, state.actors[actorId].pos, actorId);
       const pins = journalPins({ actors: state.actors, actorId, anchors: w.anchors, view });
       const me = pins.find((p) => p.kind === 'self').pos, goal = pins.find((p) => p.id === 'goal').pos;
