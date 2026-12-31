@@ -4,7 +4,7 @@
 // Rein (keine Elemente, kein Speicher):
 //   TEACH       die sechs Hinweise beim ersten Spielen [{ id, key, touch }], TEACH_END der Schluss. **fett** hebt Taste oder Fläche hervor.
 //   NEWS        Hinweise, wenn etwas Neues kommt { ghost }, {Name} steht für die andere
-//   GIFTS       Satz je Gabe mit ihrer Bedienung (G7) · giftText(id, touch) setzt Taste oder Fläche ein
+//   GIFTS       Satz je Gabe mit ihrer Bedienung (G7) · giftText(id, touch) setzt Taste oder Fläche ein · giftUse(id, touch) nur die Bedienung
 //   HAND        Was „Setzen“ und „Abbauen“ mit einer Gabe in der Hand tun (B24) · handText(id, touch) setzt Tasten oder Flächen ein
 //   giftView({ gift, form, corner, freeform, touch }) → Ansicht für hud.setGift | null   form: Formstab an, corner: seine erste Ecke steht,
 //               freeform: Ansicht aus freeformView()
@@ -73,6 +73,8 @@ export function giftView({ gift = null, form = false, corner = false, freeform =
   const now = id === 'freiform' ? `freiform.${freeform?.mode ?? 'copy'}` : corner && form ? 'formstab.ecke' : id;
   return { ...(id === 'freiform' ? freeform : null), gift: id, title: GIFT_NAME[id], keys: handText(now, touch) };
 }
+/** Nur die Bedienung, ohne „Ihr habt …“: für die Schrittanzeige, solange der Schritt probe die neue Gabe braucht (G5). */
+export const giftUse = (id, touch) => giftText(id, touch).replace(/^[^.]*\. /, '');
 export const giftText = (id, touch) => (GIFTS[id] ?? '').replace('{Faden}', controlText('thread', touch));
 export const ROWS = Object.freeze([
   { acts: ['move'], name: 'Laufen', key: 'W A S D oder Pfeiltasten', touch: 'links ziehen' },

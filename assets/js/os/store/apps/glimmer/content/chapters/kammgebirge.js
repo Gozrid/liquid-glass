@@ -1,6 +1,6 @@
 // Herz aus Stein: Glimmererz, Förderwinde und der Steinwächter.
 import { KAMMGEBIRGE_GATE } from '../places/kammgebirge.js';
-import { visit, workOf } from './besuch.js';
+import { visit, workOf, probe } from './besuch.js';
 
 const mark = (anchorId) => ({ placeId: 'kammgebirge', anchorId });
 
@@ -71,8 +71,10 @@ export default freeze({
       use: { verb: 'Annehmen', what: 'Steinruf' },
       when: null,
       then: [{ op: 'grant', abilityId: 'steinruf' }],
-      next: 'heimkehr',
+      next: 'probe',
     },
+    probe('gift.stone', 'Eine Stufe mit Aussicht',
+      'Hebt mit dem Steinruf am Hof eine Stufe, von der ihr abends ins Tal schauen könnt.'),
     {
       id: 'heimkehr',
       title: 'Ein Stück für die Esse',

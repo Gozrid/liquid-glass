@@ -9,8 +9,8 @@ import { atStep, partie } from '../fixtures/geschichte.mjs';
 
 const load = (file) => import(mod(`glimmer/${file}`));
 const { STORY_CHAPTERS, REGIONS, blockTable, storyWorld } = await load('content/catalog.js');
-const { validateChapter } = await load('sim/story.js');
-const { tickAt, calendarOf, clockFor } = await load('sim/clock.js');
+const { validateChapter, withStory } = await load('sim/story.js');
+const { tickAt, clockFor } = await load('sim/clock.js');
 const { wreckProps } = await load('hof.js');
 const { applyDelta } = await load('state.js');
 const { decodeWorld } = await load('save/codec.js');
@@ -29,6 +29,7 @@ const hook = registerHooks({ resolve(specifier, context, next) {
   return result;
 } });
 const { storyReason } = await load('ui/hud.js');
+const { giftText, giftUse } = await load('ui/controls.js');
 hook.deregister();
 
 const blocks = blockTable();
@@ -134,4 +135,96 @@ test('G6 Wrack: liegt bis zur ersten Saat am Landeplatz und weicht, wo gebaut wi
   assert.equal(g.view().id, 'ankunft');
   assert.deepEqual(props(), []);
   assert.deepEqual(wreckProps({ records: { story: {} }, anchor: () => null, world: g.world() }), []);
+});
+
+// ---------------------------------------------------------------------------
+// G5 · Gabe am Hof und eine Nacht
+// ---------------------------------------------------------------------------
+const PROBE = { altwald: 'form.place', spiegelsee: 'gift.water', kammgebirge: 'gift.stone', daemmermoor: 'gift.light' };
+const supplies = { 'block.plank': 40, 'item.cloth': 4, 'block.ore_glimmer': 1 };
+const peaceful = { storySettings: { main: { peaceful: true } } };
+const gifts = Object.fromEntries(['thread', 'formstab', 'wasserform', 'steinruf', 'lichtsaat'].map((id) => [id, { from: 'probe' }]));
+
+test('G5 Aufbau: probe steht zwischen gabe und heimkehr, die Nacht nur im Dämmermoor', () => {
+  for (const [id, kind] of Object.entries(PROBE)) {
+    const ids = STORY_CHAPTERS[id].steps.map((s) => s.id);
+    assert.deepEqual(ids.slice(ids.indexOf('gabe'), ids.indexOf('frei')), id === 'daemmermoor' ? ['gabe', 'probe', 'nacht', 'heimkehr'] : ['gabe', 'probe', 'heimkehr'], id);
+    assert.deepEqual(STORY_CHAPTERS[id].steps.find((s) => s.id === 'probe').when, { op: 'did', kind });
+  }
+  const places = [...storyWorld().places, ...REGIONS];
+  const moor = STORY_CHAPTERS.daemmermoor;
+  const broken = (more) => ({ ...moor, steps: moor.steps.map((s) => (s.id === 'nacht' ? { ...s, ...more } : s)) });
+  for (const more of [{ agree: 'step' }, { when: { op: 'newDay', days: 2 } }]) assert.throws(() => validateChapter(broken(more), { blocks, places }), { name: 'ChapterError' });
+});
+
+test('G5 Durchlauf: Kein Kapitel endet ohne Hof und Dorf, das Finale beginnt frühestens am zweiten Spieltag', () => {
+  const g = partie({ items: supplies, records: { ...heddaDone, ...peaceful } });
+  const day = () => calendarOfTick(g);
+  const seen = {};
+  for (let i = 0; i < 80 && g.view().chapterId !== 'finale'; i++) {
+    const { chapterId, id } = g.view();
+    const { when, mark } = STORY_CHAPTERS[chapterId].steps.find((s) => s.id === id);
+    (seen[chapterId] ??= []).push({ id, place: mark.placeId, kind: when?.kind, day: day() });
+    assert.deepEqual(g.solve().filter((x) => x !== 'ok'), [], `${chapterId}/${id}`);
+  }
+  for (const [id, kind] of Object.entries(PROBE)) {
+    assert.ok(seen[id].some((s) => s.kind === kind && s.place === 'weidenhang'), `${id}: Hof`);
+    assert.ok(seen[id].filter((s) => s.place === 'lindhain').length >= 2, `${id}: Dorf am Anfang und am Ende`);
+    assert.ok(seen[id].some((s) => s.place === id), `${id}: Gegend`);
+    assert.ok(seen[id].length >= 7, `${id}: ${seen[id].length} Schritte`);
+  }
+  assert.equal(seen.prolog[0].day, 1);
+  assert.equal(day(), 2, 'alles an einem Tag gespielt, das Finale trotzdem erst am zweiten');
+});
+const calendarOfTick = (g) => clockFor(14).timeOf(g.st().clock.tick).day;
+
+test('G5 Nacht: merkt sich den Tag, wartet auf einen späteren, auch in einer Welt ohne Bettanker', () => {
+  const g = partie({ records: { story: atStep('daemmermoor', 'probe'), ability: gifts, ...peaceful } });
+  at(g, 5, 20);
+  assert.equal(g.act(g.ids[0], 'story.peaceful', { enabled: true }), 'ok');
+  assert.equal(g.view().id, 'probe');
+  assert.equal(g.deed('gift.light', g.ids[1]), 'ok', 'eine genügt');
+  assert.equal(story(g, 'daemmermoor').step, 'nacht');
+  assert.equal(story(g, 'daemmermoor').day, 5);
+  at(g, 5, 23);
+  g.act(g.ids[0], 'story.peaceful', { enabled: true });
+  assert.equal(g.view().id, 'nacht', 'derselbe Tag');
+  // beide legen sich hin: dieselbe Revision stellt die Uhr auf den Morgen
+  const bed = g.anchor('weidenhang', 'bed.1'), at2 = [];
+  for (let x = -3; x <= 3; x++) for (let z = -3; z <= 3; z++) for (const y of [-1, 0, 1]) { const p = [bed[0] + x, bed[1] + y, bed[2] + z]; if (g.world().getBlock(...p) === 'block.bed') at2.push(p); }
+  assert.ok(at2.length >= 2, 'zwei Betten');
+  g.stand({ [g.ids[0]]: bed, [g.ids[1]]: bed });
+  assert.equal(g.act(g.ids[0], 'rest.start', { pos: at2[0] }), 'ok');
+  assert.equal(g.view().id, 'nacht');
+  assert.equal(g.act(g.ids[1], 'rest.start', { pos: at2.at(-1) }), 'ok');
+  assert.equal(calendarOfTick(g), 6);
+  assert.ok(!('day' in story(g, 'daemmermoor')), 'der Vermerk fällt weg');
+  assert.equal(g.view().id, 'heimkehr');
+});
+
+test('G5 Nacht ohne Bettanker: Der Schritt bleibt nicht stehen', () => {
+  const { steps } = STORY_CHAPTERS.daemmermoor;
+  const chapter = { format: 2, id: 'daemmermoor', name: 'Moor', steps: steps.slice(steps.findIndex((s) => s.id === 'nacht')) };
+  const rules = withStory({ 'probe.tat': () => ({}) }, [chapter], { anchor: () => null });
+  const run = (day, rec) => rules['probe.tat']({ state: { records: { story: { daemmermoor: rec } }, actors: {}, clock: { tick: tickAt(day, 8) } }, world: { getBlock: () => 'block.air' } }, { actorId: 'a', kind: 'probe.tat', payload: {} });
+  assert.equal(run(3, { step: 'nacht', done: [], day: 3 }).records, undefined);
+  assert.equal(run(4, { step: 'nacht', done: [], day: 3 }).records[0].value.step, 'heimkehr');
+});
+
+test('G5 laufende Kapitel aus 1.1: Auch wer die Gabe schon hat, wendet sie einmal an', () => {
+  for (const [id, kind] of Object.entries(PROBE)) {
+    const g = partie({ items: supplies, records: { story: atStep(id, 'gabe'), ability: gifts, ...peaceful } });
+    g.until(id, 'probe');
+    assert.equal(g.act(g.ids[0], 'story.peaceful', { enabled: true }), 'ok');
+    assert.equal(g.view().id, 'probe', id);
+    assert.equal(g.deed(kind), 'ok');
+    assert.equal(g.view().id, id === 'daemmermoor' ? 'nacht' : 'heimkehr');
+  }
+});
+
+test('G5 Bedienung: Die Schrittanzeige nennt beim Ausprobieren, wo die Gabe liegt', () => {
+  for (const id of ['formstab', 'wasserform', 'steinruf', 'lichtsaat']) {
+    assert.match(giftUse(id, false), /^Im Tagebuch unter Gaben benutzen: /);
+    assert.ok(giftText(id, false).endsWith(giftUse(id, false)));
+  }
 });

@@ -74,7 +74,7 @@ import { attachInput } from './ui/input.js';
 import { mountHud, targetMarks, mountInventory, reasonText, storyReason, readyText, stuckText, freeformNext, freeformHand, freeformMarks, freeformView, placePayload,
   copyCheck, COPY_PROBLEMS, touchOn, controlText } from './ui/hud.js';
 import { mountCredits, creditsData } from './ui/credits.js';
-import { GIFTS, HELP_KEY, createTeacher, giftText, giftView } from './ui/controls.js';
+import { GIFTS, HELP_KEY, createTeacher, giftText, giftUse, giftView } from './ui/controls.js';
 import { createInvites, edgeTurn, nearestGhost } from './ui/invite.js';
 import { chapterCard, chapterEnds } from './ui/chapter-card.js';
 import { mountPanels } from './ui/panels.js';
@@ -1503,6 +1503,12 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const op = STORY_CHAPTERS[story.chapterId]?.steps.find((s) => s.id === story.id)?.when?.op;
     return (op === 'threadAtMark' || op === 'threadOn') && story.role === null ? 'thread' : null;
   }
+  /** Verlangt der Schritt die neue Gabe (probe, Korrekturen G5), sagt die Anzeige, wo sie liegt. Die Karte dazu kommt erst am Kapitelende. */
+  function tipOf(story) {
+    const { steps } = STORY_CHAPTERS[story.chapterId];
+    if (!/^(form|gift)\./.test(steps.find((s) => s.id === story.id)?.when?.kind ?? '')) return '';
+    return giftUse(steps.flatMap((s) => s.then ?? []).find((e) => e.op === 'grant')?.abilityId, touchOn(el));
+  }
   /** Womit „Benutzen“ am Leuchtpunkt beschriftet ist. Heißen die beiden Stationen verschieden, stehen beide Wörter da. */
   const verbOf = ({ agree, use: { verb, partner } }) => (agree === 'encounter' ? 'Entscheiden' : partner ? `${verb} oder ${partner.verb}` : verb);
   /** Steht beim Flicken jemand dort, wo ein Brett hin soll, sagt es die Schrittanzeige, bevor jemand zustimmt (Korrekturen G24). */
@@ -1739,7 +1745,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const key = story ? JSON.stringify([story, partner, stuck]) : '';
     if (key !== stepKey) {
       stepKey = key;
-      stepView = hasStory && story ? { ...story, control: storyControl(story), ready, partner, stuck, verb: verbOf(story) } : story;
+      stepView = hasStory && story ? { ...story, control: storyControl(story), ready, partner, stuck, tip: tipOf(story), verb: verbOf(story) } : story;
       hud.setStep?.(stepView);
       hud.setJournalDot(ready === 'other');
     }

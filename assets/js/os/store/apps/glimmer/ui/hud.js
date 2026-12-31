@@ -36,6 +36,7 @@
 //                   view.ready 'none' | 'me' | 'other' mit view.verb und view.partner (Name der anderen): eigene Zeile unter dem Text, wer schon
 //                   bereit ist (readyText), [data-glim-ready] data-ready (Korrekturen G1). „none“ schweigt, solange setWay eine Richtung zeigt.
 //                   view.stuck: Satz statt dieser Zeile, wenn beim Flicken jemand im Weg steht (stuckText, G24), data-ready="stuck"
+//                   view.tip: Bedienung der neuen Gabe an derselben Stelle, wenn der Schritt sie verlangt (G5), data-ready="tip"
 //   setJournalDot(on)   Punkt am Knopf „Tagebuch“: Die andere wartet auf dich · data-dot
 //   setWay(text)    Richtung und Entfernung zum Ziel unter dem Schritttext (wayTo aus ui/compass.js), '' blendet aus. Steht außerhalb der
 //                   vorgelesenen Fläche (.glim-hud-step-live) · [data-glim-way]
@@ -436,7 +437,7 @@ export function stepControl(view) {
   if (Object.hasOwn(view, 'control')) return CONTROLS.includes(view.control) ? view.control : null;
   return view.role === 'light' ? 'thread' : view.role === 'fetch' ? 'use' : 'both';
 }
-const STEP_FIELDS = ['chapterId', 'chapterName', 'id', 'index', 'count', 'title', 'text', 'role', 'final', 'control', 'ready', 'verb', 'partner', 'stuck'];
+const STEP_FIELDS = ['chapterId', 'chapterName', 'id', 'index', 'count', 'title', 'text', 'role', 'final', 'control', 'ready', 'verb', 'partner', 'stuck', 'tip'];
 const sameStep = (a, b) => !!a && !!b && STEP_FIELDS.every((f) => (a[f] ?? null) === (b[f] ?? null));
 const keyName = (act) => String(KEYS[act] || '').replace(/^Key/, '');
 /** Zeigt die Spielfläche, zu der el gehört, gerade Touch-Flächen? Texte nennen dann Flächen statt Tasten. */
@@ -1656,9 +1657,9 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     Object.assign(el.dataset, { glimStep: '', step: String(v.id ?? ''), role: v.role || '', control: ctl || '', final: String(!!v.final), chapter: String(v.chapterId ?? '') });
     step.live.replaceChildren(h('header', h('span.glim-hud-step-count', count), doEl), h('b.glim-hud-step-title', String(v.title ?? '')),
       v.text ? h('p.glim-hud-step-text', String(v.text)) : '');
-    const said = v.stuck ? [v.stuck, ''] : readyText(v.ready, { verb: v.verb, partner: v.partner });
+    const said = v.stuck || v.tip ? [v.stuck || v.tip, ''] : readyText(v.ready, { verb: v.verb, partner: v.partner });
     ready.hidden = !said;
-    ready.dataset.ready = said ? (v.stuck ? 'stuck' : v.ready) : '';
+    ready.dataset.ready = said ? (v.stuck ? 'stuck' : v.tip ? 'tip' : v.ready) : '';
     ready.replaceChildren(...(said ? [said[0], said[1] ? chip('use', said[1]) : ''] : []));
     if (!fresh) return;                                       // Rollenwechsel: nur der Inhalt, keine neue Hervorhebung
     delete el.dataset.gone;

@@ -1,6 +1,6 @@
 // Das flüsternde Holz: gemeinsame Kapitelstationen und Gabe für den Altwald.
 import { ALTWALD_BRIDGE_OFFSETS } from '../places/altwald.js';
-import { visit } from './besuch.js';
+import { visit, probe } from './besuch.js';
 
 const mark = (anchorId) => ({ placeId: 'altwald', anchorId });
 
@@ -74,8 +74,10 @@ export default freeze({
       use: { verb: 'Annehmen', what: 'Formstab' },
       when: null,
       then: [{ op: 'grant', abilityId: 'formstab' }],
-      next: 'heimkehr',
+      next: 'probe',
     },
+    probe('form.place', 'Ein Boden für zwei Stühle',
+      'Zieht am Hof mit dem Formstab einen Boden, auf dem zwei Stühle Platz haben.'),
     visit('heimkehr', 'jorin', 'Gute Nachricht für Jorin',
       'Erzählt Jorin, dass die Vögel zurück sind. Er arbeitet in Lindhain.', 'frei'),
     {

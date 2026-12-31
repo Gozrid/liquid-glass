@@ -7,8 +7,9 @@
 //   g.beside(personId)                              beide neben eine Person stellen
 //   g.talk(id, personId) → 'ok' oder Ablehnung      g.said(id) → zuletzt gehörter Satz (Rohtext)
 //   g.solve() → [Ergebnis…]                         den offenen Schritt für beide lösen: Gespräch, Faden, Begegnung, Zustimmung, Tat am Hof (deed),
-//                                                   Abend (stellt die Uhr auf 18 Uhr, wenn es früher ist)
-//   g.deed(art, id?) → 'ok' oder Ablehnung          eine Tat auf dem Hof mit allem, was sie braucht (k29): 'farm.sow' hackt vorher eine Zelle Wiese
+//                                                   Abend (stellt die Uhr auf 18 Uhr, wenn es früher ist), neuer Tag (Uhr auf den nächsten Morgen)
+//   g.deed(art, id?) → 'ok' oder Ablehnung          eine Tat auf dem Hof mit allem, was sie braucht (k29): 'farm.sow' hackt vorher eine Zelle Wiese,
+//                                                   dazu 'form.place', 'gift.water', 'gift.stone', 'gift.light'
 //   g.until(kapitel, schritt)                       lösen bis zu diesem Schritt; gibt es ihn nicht mehr, bis zum Ende
 // atStep(kapitel, schritt, done?) → story-Datensätze einer Welt, die gerade dort steht: Vorgänger fertig, Nachfolger unberührt
 
@@ -98,7 +99,10 @@ export function partie({ seed = 20261222, records = {}, items = {}, state: loade
           const out = g.act(id, 'farm.till', { pos: [x, y, z] });
           return out === 'ok' ? g.act(id, kind, { pos: [x, y, z], itemId: seed }) : out;
         }
-        throw new Error(`deed: ${kind} fehlt`);
+        const above = [x, y + 1, z];
+        if (kind === 'form.place') { g.give(id, 'block.plank', 1); return g.act(id, kind, { from: above, to: above, blockId: 'block.plank' }); }
+        if (kind === 'gift.stone') return g.act(id, kind, { pos: [x, y, z], mode: 'raise' });
+        return g.act(id, kind, { pos: above, mode: kind === 'gift.water' ? 'source' : 'plant' });
       }
       throw new Error('deed: keine freie Wiese');
     },
@@ -108,6 +112,11 @@ export function partie({ seed = 20261222, records = {}, items = {}, state: loade
       const m = v.mark;
       const step = CHAPTERS[v.chapterId].steps.find((s) => s.id === v.id);
       if (step.when?.op === 'did') return [step.when.kind === 'village.talk' ? g.talk(a, step.when.personId) : g.deed(step.when.kind)];
+      if (step.when?.op === 'newDay') {
+        const length = CL.dayLengthOf(sim.readState());
+        g.tick(CL.tickAt(CL.dayOf(sim.readState()) + 1, 6, 0, length));
+        return [g.act(a, 'story.peaceful', { enabled: sim.readState().records.storySettings?.main?.peaceful === true })];
+      }
       if (step.when?.op === 'evening') {
         const now = sim.readState().clock.tick, { day, minute } = CL.timeOf(now, CL.dayLengthOf(sim.readState()));
         if (minute < 18 * 60) g.tick(CL.tickAt(day, 18, 0, CL.dayLengthOf(sim.readState())));
