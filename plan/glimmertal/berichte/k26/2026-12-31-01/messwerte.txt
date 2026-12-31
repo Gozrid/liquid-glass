@@ -1,0 +1,13 @@
+OK   zehn Bilder aus der Prüfseite
+OK   alle 7 Bauten stehen auf beiden Geräten, der eigene Block bleibt — []
+OK   Fadenkreuz: Tafel mit beiden Namen — Tafel · Für Ada und Bo, die das Licht heimgebracht haben. Lindhain
+OK   Glocke, Tafel und Drache auf beiden Geräten im Bild — [["drachen","glocke","tafel"],["drachen","glocke","tafel"]]
+OK   beide Geräte gleich
+OK   Blütenfest: Das Beet am Brunnen leuchtet auf beiden Geräten, in der Welt steht keine Blüte — [1,1]
+OK   beide Geräte gleich
+OK   alte Welt: Brunnen auf beiden Geräten
+OK   alte Welt: Im Brunnen steht Wasser
+OK   alte Welt: Der Leuchtbaum steht — ["block.log","block.log","block.log"]
+OK   beide Geräte gleich
+Konsole: nichts Unerwartetes
+== 11 bestanden, 0 fehlgeschlagen

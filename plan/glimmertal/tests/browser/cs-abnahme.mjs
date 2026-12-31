@@ -508,6 +508,9 @@ const S = {
     for (const { id, name } of NEBEN) {
       const steps = sideStoryOf(id).steps;
       await morning(8, 17);
+      // Mittags laufen alle zum Marktplatz und zurück. „Kommt beide“ gelänge dann nur, wenn beide mitlaufen
+      const noon = await H.dbg(host, (d) => d.time());
+      if (noon.hour >= 12 && noon.hour < 14) { helper(`Uhr auf 14 Uhr gestellt (Mittagsgang, vor ${name})`); await clockTo(pair, host, noon.day, 14); }
       for (const [i, s] of steps.entries()) {
         const p = i === steps.length - 1 && i % 2 ? B : A, giver = s.kind === 'bring' ? A : p;     // die Bringware trägt A
         if (s.kind === 'together') await talkTo(other(giver), id, { open: false });
