@@ -40,23 +40,25 @@ function compose(state) {
 const MARKS = Object.values(STORY_CHAPTERS).flatMap(({ id, steps }) => steps.flatMap(({ mark, partnerMark }) => [mark, partnerMark])
   .filter(Boolean).map((mark) => ({ chapter: id, ...mark })));
 
-test('Fassungen: neue Geschichtswelten schreiben Generator 2, Kapitel- und Prüfwelten bleiben bei 1', () => {
-  assert.equal(VERSIONS.generator, 2);
-  assert.deepEqual([...SUPPORTED.generator], [...GENERATORS], 'lesbar ist, was world/terrain.js erzeugen kann');
-  assert.equal(WORLD.storyGenerator, VERSIONS.generator);
+test('Fassungen: neue Geschichtswelten schreiben die neueste gebaute Generatorfassung, Kapitel- und Prüfwelten bleiben bei 1', () => {
+  assert.equal(VERSIONS.generator, 3);
+  // k21 hebt die Zahlen für die Stufen 3 und 4 gemeinsam, Generator 3 selbst baut W4 (technik.md 18). Bis dahin fehlt genau er in
+  // world/terrain.js, und keine neue Welt darf ihn tragen. Danach ist wieder lesbar, was sich erzeugen lässt.
+  assert.deepEqual([...SUPPORTED.generator], [...new Set([...GENERATORS, 3])], 'lesbar ist, was world/terrain.js erzeugen kann, dazu der angekündigte Generator 3');
+  assert.equal(WORLD.storyGenerator, GENERATORS.at(-1), 'neue Geschichtswelten nehmen die neueste Fassung, die sich erzeugen lässt');
   assert.equal(WORLD.generator, 1);
   assert.equal(WORLD.content, CONTENT);
-  for (const generator of [1, 2]) {
+  for (const generator of [1, 2, 3]) {
     assert.deepEqual(compatible({ protocol: VERSIONS.protocol, format: VERSIONS.world, generator }), { ok: true }, 'Beitritt mit Generator ' + generator);
   }
   assert.equal(hello({ actorId: 'a' }).generator, VERSIONS.generator);
 });
 
-test('Neue Geschichtswelt: Generator 2, Inhaltsstand 5, alle Kapitel und Gebiete am Standardplatz, nichts zu heben', () => {
+test('Neue Geschichtswelt: neuester Generator und Inhaltsstand, alle Kapitel und Gebiete am Standardplatz, nichts zu heben', () => {
   for (const seed of SEEDS) {
     const state = story(seed);
-    assert.equal(state.generator, 2);
-    assert.equal(contentOf(state), 5);
+    assert.equal(state.generator, WORLD.storyGenerator);
+    assert.equal(contentOf(state), CONTENT);
     assert.deepEqual(Object.keys(state.records.story), Object.keys(STORY_CHAPTERS));
     const { placement, regions, world } = compose(state);
     assert.ok(placement, 'Altwald platziert, Saat ' + seed);
@@ -114,7 +116,7 @@ test('Welten beider Generatoren laden und speichern unverändert, eine 0.9-Welt 
   const { placement, regions, world } = compose(old);
   const lifted = applyDelta(old, upgradeContent(old, { patches: HOF_PATCHES, kit: WORLD.kit, getBlock: world.getBlock, blocks, placement, regions }));
   assert.equal(lifted.generator, 1);
-  assert.equal(contentOf(lifted), 5);
+  assert.equal(contentOf(lifted), CONTENT);
 });
 
 test('Ein Hof ohne gespeichertes Dorf erhält Lindhain bei Generator 1 und 2, die leere Prüfwelt nicht', () => {

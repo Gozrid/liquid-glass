@@ -33,6 +33,7 @@ import { deviceOf, mountControls } from './ui/controls.js';
 import { createFullscreen } from './ui/fullscreen.js';
 import { arrowFocus, dateText, inFront, panelKeys, stampText, trapTab } from './ui/hud.js';
 import { mountLobby, mountChoice, describePause, OPEN_ELSEWHERE } from './ui/lobby.js';
+import { rehearseLift } from './save/lift.js';
 import { newWorld, createVolatileStore, applyDeltas, hashState, worldName, isTestWorld } from './state.js';
 import { WORLD, PLACES, CHAPTERS, STORY_CHAPTERS, blockTable, worldPlaces, worldStart, chapterWorld, storyWorld } from './content/catalog.js';
 import { DEFAULT_LOOKS, colorOf, nameOf } from './content/looks.js';
@@ -143,6 +144,13 @@ const SAVE_TEXT = {
   save_timeout: 'Die andere Seite hat nicht rechtzeitig geantwortet. Der Stand ist auf diesem Gerät gesichert.',
   volatile: 'Nur auf deinem Gerät gesichert. Das andere Gerät kann hier nichts speichern.',
   save_mismatch: 'Die Stände stimmen nicht überein. Verbindet euch neu, dann wird abgeglichen.',
+};
+
+/** Warum eine ältere Welt nicht umgestellt ist (technik.md 18). Schlüssel: Code des Speicherfehlers, sonst backup. */
+const LIFT_TEXT = {
+  failed: 'Beim Umstellen auf die neue Fassung ging etwas schief. An eurer Welt ist nichts geändert. Sichere sie im Startmenü als Datei und versuche es nach dem nächsten Update von Glimmertal noch einmal.',
+  full: 'Vor dem Umstellen legt Glimmertal eine Kopie eurer Welt an. Dafür ist auf diesem Gerät kein Platz mehr. An eurer Welt ist nichts geändert. Macht Platz auf dem Gerät oder löscht im Startmenü alte Welten.',
+  backup: 'Vor dem Umstellen legt Glimmertal eine Kopie eurer Welt an. Das hat nicht geklappt. An eurer Welt ist nichts geändert. Lade die Seite neu und versuche es noch einmal.',
 };
 
 /** Ein Speicher ohne Dauer (privater Modus): Hier darf nirgends „gesichert“ stehen (S3). */
@@ -981,12 +989,33 @@ export function createSession({ win, root, args = {} }) {
     net.play = null;
     stage.replaceChildren();               // die Spielfläche hängt schon, bevor der Renderer scheitert
     dropNet('start_failed');
+    const lift = err?.code === 'lift_failed' ? LIFT_TEXT.failed : err?.code === 'lift_backup' ? (LIFT_TEXT[err.cause?.code] ?? LIFT_TEXT.backup) : null;
     enter('menu', () => panel(over, {
-      title: 'Die Welt startet auf diesem Gerät nicht',
-      text: err?.code === 'no_webgl' ? 'Der Browser stellt keine 3D-Grafik bereit. Schließe andere Tabs, lade die Seite neu oder nimm einen anderen Browser.'
-        : 'Beim Laden der Welt ging etwas schief. Der gespeicherte Stand bleibt erhalten.',
+      title: lift ? 'Diese Welt ist noch nicht umgestellt' : 'Die Welt startet auf diesem Gerät nicht',
+      text: lift ?? (err?.code === 'no_webgl' ? 'Der Browser stellt keine 3D-Grafik bereit. Schließe andere Tabs, lade die Seite neu oder nimm einen anderen Browser.'
+        : 'Beim Laden der Welt ging etwas schief. Der gespeicherte Stand bleibt erhalten.'),
       buttons: [{ id: 'menu', label: 'Zum Startmenü', primary: true, run: () => showMenu() }],
     }));
+  }
+  /**
+   * Eine Welt älterer Fassung vor der ersten Partie: Umstellung zur Probe rechnen, dann den alten Stand als Kopie ablegen (technik.md 18).
+   * Gelingt eines davon nicht, beginnt die Partie nicht, und die Welt bleibt, wie sie war. Öffnet jemand eine solche Kopie, bekommt die
+   * umgestellte Welt einen eigenen Namen: „(vor dem Update)“ heißt nur, was es ist.
+   * → { delta, name, saved } oder null: Delta der Umstellung, neuer Name oder null, Listeneintrag der Kopie oder null
+   */
+  async function beforeLift(store, checkpoint) {
+    const rehearse = (name) => rehearseLift(checkpoint, { name, validate: (cp) => validateWorld(cp, { blocks, validatePlace }) });
+    const plain = rehearse(null);
+    if (!plain) return null;
+    if (isVolatile(store)) return { delta: plain.delta, name: null, saved: null };
+    let name, saved;
+    try {
+      name = await store.liftedName();
+      saved = await store.backup();
+    } catch (cause) {
+      throw Object.assign(new Error('Vor der Umstellung ließ sich keine Kopie anlegen', { cause }), { code: 'lift_backup' });
+    }
+    return { delta: name ? rehearse(name).delta : plain.delta, name, saved };
   }
   async function startPlay({ head, actorId, lasting = true }) {
     const id = net.id;
@@ -997,6 +1026,8 @@ export function createSession({ win, root, args = {} }) {
     // Hat der Abgleich einen anderen Stand gebracht als den der laufenden Partie, entsteht sie daraus neu.
     if (net.play && net.head?.hash !== head.hash) { graphics(null); net.play.dispose(); net.play = null; }
     const n = net;
+    const lift = !n.play && n.role === 'host' ? await beforeLift(n.store, checkpoint) : null;
+    if (n !== net || n.id !== id || state !== 'syncing') return;
     if (!n.play) {
       n.play = createPlay({
         root: stage, role: n.role, actorId, checkpoint,
@@ -1011,6 +1042,12 @@ export function createSession({ win, root, args = {} }) {
       });
     } else n.play.resync();
     n.head = head;
+    // Die Umstellung kommt vor allem, was die andere inzwischen geschickt hat: Sie rechnet mit dem abgeglichenen Stand
+    let lifted = null;
+    if (lift) {
+      n.play.lift(lift.delta);
+      lifted = keep(n);                    // gleich schreiben: Erst dann heißt die Welt umgestellt, und die Liste kennt ihren Namen
+    }
     const both = n.store.confirmed?.();
     const aside = n.store.aside?.();
     showSave(lasting && both && both.hash === head.hash ? 'both' : 'idle');
@@ -1020,6 +1057,9 @@ export function createSession({ win, root, args = {} }) {
     n.early = null;
     for (const [channel, message] of early) { try { n.play.receive(channel, message); } catch (err) { console.error('[glimmer] Nachricht', err); } }
     if (aside) n.play.notify(`Auf diesem Gerät lag ein anderer Stand dieser Welt. Er ist nicht verloren: Im Startmenü heißt er „${aside.name}“.`);
+    if (lift?.saved) lifted.then((done) => {
+      if (done && n === net) n.play?.notify(`Eure Welt ist auf die neue Fassung umgestellt${lift.name ? ` und heißt jetzt „${lift.name}“` : ''}. Der Stand von vorher liegt im Startmenü als „${lift.saved.name}“.`);
+    });
     tellAway();                            // beim ersten Verbinden ist eine oft noch im Messenger
     if (n === net && state === 'playing') { if (n.hold.size) halt(); else n.play.setRunning(true); }
     if (isTestWorld(head.worldId)) library().then((l) => pruneTests(l, head.worldId)).catch(() => {});

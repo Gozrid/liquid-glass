@@ -26,6 +26,7 @@
 // Inventare (Posten und Leiste) tragen nur Kennungen, die knownItem (content/items.js) mit der übergebenen Blocktabelle
 // kennt, sonst unknown_item; es gibt keine feste Liste im Codec. world.info.content ist wahlfrei, eine ganze Zahl von 1 bis
 // CONTENT (migrations.js), größer ergibt too_new (diese App kennt den Inhaltsstand nicht), alles andere bad_record.
+// world.info.patched ist wahlfrei, eine Liste von Schrittkennungen (technik.md 18). Unbekannte Kennungen bleiben erhalten.
 // Die übrigen Sammlungen (look, gesture, ghost, die Hofdaten der Phase 2, scene) prüfen ihre Regeln beim Lesen und nehmen bei
 // Unsinn den Anfangswert. Hier gilt für sie nur die allgemeine Form: Ein volles Schema müsste mit jeder Fassung mitwachsen und
 // könnte gute Welten abweisen.
@@ -53,6 +54,8 @@ const ACTOR_FIELDS = ['id', 'slot', 'pos', 'yaw', 'pitch'];
 const LAST_FIELDS = ['actionId', 'accepted', 'reason', 'rev'];
 const WORLD_ID = /^[A-Za-z0-9_-]{1,64}$/;
 const NAME_MAX = 40;
+/** Kennung eines Schritts aus save/content-6. */
+const STEP_ID = /^[a-z0-9-]{1,32}$/;
 const BAR_SLOTS = 9;
 /** Weiteste Koordinate und größte Höhe einer Welt. */
 const REACH = 512;
@@ -196,6 +199,9 @@ export function validateWorld(value, { blocks, validatePlace } = {}) {
       const c = info.content;
       if (isInt(c) && c > CONTENT) fail('records.world.info.content', 'too_new', `Inhaltsstand ${c} ist neuer als ${CONTENT}. Bitte Glimmertal aktualisieren.`, { theirs: c });
       if (!isInt(c) || c < 1) fail('records.world.info.content', 'bad_record', `Inhaltsstand muss eine ganze Zahl von 1 bis ${CONTENT} sein`);
+    }
+    if (info.patched !== undefined && !(Array.isArray(info.patched) && info.patched.every((id) => typeof id === 'string' && STEP_ID.test(id)))) {
+      fail('records.world.info.patched', 'bad_record', 'patched muss eine Liste von Schrittkennungen sein');
     }
   }
 

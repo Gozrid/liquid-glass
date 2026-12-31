@@ -248,6 +248,7 @@ fixtures/store-contract.mjs    Prüfreihe des Speichervertrags, läuft in Node u
 fixtures/fake-db.mjs           Ersatz-Datenbank für Node mit der tx-Schnittstelle aus save/db.js, Fassung 2 (1B)
 fixtures/fake-idb.mjs          Ersatz für indexedDB in Node unter dem echten save/db.js: Verbindung trennen, Öffnen und Schreiben scheitern lassen
 fixtures/saves/                ab Phase 1: Musterwelten je Speicherformat (world-v1) und fableOS-Sicherungen (backup-v1)
+fixtures/saves/welten-1.1.make.mjs   erzeugt die Musterwelten tal-*-1.1 mit dem Code der Fassung 1.1 (technik.md 18.4)
 fixtures/backups/              kleine fableOS-Sicherungen für das Prüftor Systemsicherung: alt-ohne-abschnitt.json, mit-abschnitt.json (make.mjs)
 szenen/                        Prüfwelten, reine Szenenprüfung, Bildhinweise und Probeszenen (Cutscenes)
 unit/<paket>.test.mjs          reine Funktionen, Serialisierung, deterministische Regeln (node --test)

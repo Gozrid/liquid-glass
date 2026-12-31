@@ -88,7 +88,7 @@ const STAND4 = ['spiegelsee', 'kammgebirge', 'daemmermoor'];
 
 test('Musterwelt Lindhain 0.9: Inhaltsstand 4, alle fünf Kapitel frei, Friedlich und fünf Gaben', () => {
   const saved = decodeWorld(text, codec);
-  assert.equal(CONTENT, 5, 'Inhaltsstand 5 steht für diese Welt noch aus');
+  assert.ok(CONTENT > 4, 'spätere Inhaltsstände stehen für diese Welt noch aus');
   assert.equal(contentOf(saved), 4);
   assert.equal(saved.records.world.info.content, 4);
   assert.deepEqual(saved.records.storyPlace,

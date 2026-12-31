@@ -12,8 +12,9 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { BASE, ROOT, WHERE, assertServer, openProfile, desktop, storeInstall, runDir, tally, sleep } from '../lib.mjs';
+import { BASE, ROOT, WHERE, assertServer, mod, openProfile, desktop, storeInstall, runDir, tally, sleep } from '../lib.mjs';
 import { WIN, dbg, ses, until, frames, way, stateIs, newWorld, connect, head, sameHead, liveHead, sameLive, loaded, walkTo, walkPath } from './1i-licht-mess.mjs';
+const { VERSIONS } = await import(mod('glimmer/versions.js'));
 
 await assertServer();
 const run = runDir('1k');
@@ -211,7 +212,7 @@ try {
   const ways = await A.page.$$eval(`${WIN} [data-way]`, (b) => b.map((x) => [x.dataset.way, x.disabled, x.querySelector('span').textContent]));
   t.check('Startmenü bietet „Hofprobe“ zwischen „Neue Welt“ und „Beitreten“ an', j(ways.map((w) => w[0])) === j(['open', 'probe', 'join', 'build']) && ways[1][1] === false && ways[1][2] === 'Hofprobe', j(ways));
   const versions = await ses(A, (s) => s.versions);
-  t.check('Fassung 1.1 mit Protokoll 10', versions.app === '1.1' && versions.protocol === 10, j(versions));
+  t.check(`Fassung ${VERSIONS.app} mit Protokoll ${VERSIONS.protocol}`, versions.app === VERSIONS.app && versions.protocol === VERSIONS.protocol, j(versions));
   await shot(A, '1-startmenue-A');
   await A.page.click(way('probe'));
   await B.page.click(way('join'));

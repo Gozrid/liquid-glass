@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { BASE, ROOT, WHERE, assertServer, desktop, inRegistry, openProfile, runDir, storeInstall, tally } from '../lib.mjs';
+import { BASE, ROOT, WHERE, assertServer, desktop, inRegistry, mod, openProfile, runDir, storeInstall, tally } from '../lib.mjs';
 import { WIN, connect, dbg, frames, handFree, sameLive, ses, stateIs, until, walkTo, way } from './1i-licht-mess.mjs';
 import { face, openSaved, panel, records, slot } from './2i-hof-hilfen.mjs';
+const { VERSIONS } = await import(mod('glimmer/versions.js'));
 
 await assertServer();
 const run = runDir('4i-store');
@@ -29,7 +30,7 @@ async function setup(name) {
   profile.page.setDefaultTimeout(9000);
   await desktop(profile.page);
   assert.ok(await storeInstall(profile.page));
-  assert.equal(await inRegistry(profile.page, (r) => r.info('glimmer').v), '1.1');
+  assert.equal(await inRegistry(profile.page, (r) => r.info('glimmer').v), VERSIONS.app);
   metrics.chromium = profile.ctx.browser().version();
   return profile;
 }
@@ -140,7 +141,7 @@ async function exportFixture(host, savedHead) {
   const label = 'lindhain-altwald-1.0';
   fs.writeFileSync(path.join(run.dir, label + '.glimmertal.world'), pack.text);
   const expected = {
-    version: '1.1',
+    version: VERSIONS.app,
     worldId: checkpoint.worldId,
     rev: checkpoint.rev,
     hash,

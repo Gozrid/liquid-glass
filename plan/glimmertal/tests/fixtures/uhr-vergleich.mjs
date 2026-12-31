@@ -81,7 +81,10 @@ export async function snapshot({ dayLength } = {}) {
       return { mock: { restore() { if (own) Object.defineProperty(obj, name, own); else delete obj[name]; } } };
     },
   };
-  const pair = new Hofpaar(startWorld(mock));
+  // Die Aufnahme stammt von Inhaltsstand 5. Seine Zahl steht im Fingerabdruck, mit der Uhr hat sie nichts zu tun.
+  const start = startWorld(mock);
+  start.records.world.info.content = 5;
+  const pair = new Hofpaar(start);
   const beds = ['bed.1', 'bed.2'].map((id) => nearBlock(pair, 'block.bed', pair.anchor(id)));
   const hashes = [await pair.compare()];
   for (let i = 0; i < 400; i++) pair.step();

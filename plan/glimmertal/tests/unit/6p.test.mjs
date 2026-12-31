@@ -1,4 +1,4 @@
-// 6P · Bestehende Welten auf Inhaltsstand 5 (technik.md 15.6) — reine Prüfung in Node:
+// 6P · Bestehende Welten auf Inhaltsstand 5 und weiter auf den aktuellen (technik.md 15.6 und 18) — reine Prüfung in Node:
 //   node --test plan/glimmertal/tests/unit/6p.test.mjs
 // Jede Musterwelt einer früheren Fassung wird wie in play.js zusammengesetzt, über das Journal einmal gehoben und zweimal
 // geladen. Eigene Bauten, Inventare, Figurennamen und Kapitelstand bleiben, die Himmelsinseln kommen mit finale und
@@ -61,7 +61,7 @@ function compose(state) {
   return { placement, regions, places, world, anchor: (placeId, id) => byAnchor.get(placeId + '/' + id) ?? null };
 }
 
-/** Das Delta, das die Gastgeberin vor dem ersten Takt schreibt (play.js contentSystem). */
+/** Das Delta, das die Gastgeberin vor dem ersten Takt schreibt (save/lift.js, play.js lift). */
 function lift(state, options = {}) {
   const { placement, regions, world } = compose(state);
   return upgradeContent(state, { patches: HOF_PATCHES, kit: WORLD.kit, getBlock: world.getBlock, blocks, placement, regions, ...options });
@@ -132,7 +132,7 @@ for (const sample of SAMPLES) {
       await first.close();
       return;
     }
-    assert.equal(delta.cause, 'content.5', 'eine Revision bis Stand 5');
+    assert.equal(delta.cause, 'content.6', 'eine Revision bis Stand 6');
     assert.equal(delta.prevRev, before.rev);
     assert.equal(delta.rev, before.rev + 1);
     host.append(delta);
@@ -143,7 +143,7 @@ for (const sample of SAMPLES) {
     for (let i = 0; i < 2; i++) {
       const next = journal(data);
       const state = await (await next.open(worldId)).exportState();
-      assert.equal(contentOf(state), 5);
+      assert.equal(contentOf(state), CONTENT);
       assert.equal(state.rev, before.rev + 1, 'erneutes Öffnen ohne zweite Inhaltsrevision');
       preserved(before, state, { kit: sample.content < 2 });
       for (const id of Object.keys(STORY_CHAPTERS)) {
@@ -174,16 +174,17 @@ test('Stand 4 bleibt bei den drei Gebieten der Phase 5, Stand 5 bringt Inseln, f
   assert.equal(contentFor(null, five), 2);
   assert.equal(contentFor(placement, []), 3);
   assert.equal(contentFor(placement, four), 4);
-  assert.equal(contentFor(placement, five), 5);
+  assert.equal(contentFor(placement, five, 5), 5);
+  assert.equal(contentFor(placement, five), 6, 'Stand 6 braucht kein neues Gebiet (technik.md 18)');
   assert.equal(contentFor(placement, five.slice(3)), 3, 'ohne Stand 4 kein Stand 5');
-  assert.deepEqual(CONTENT_STEPS.map(({ content }) => content), [4, 5]);
+  assert.deepEqual(CONTENT_STEPS.map(({ content }) => content), [4, 5, 6]);
 
   const delta4 = upgradeContent(before, { target: 4 });
   assert.equal(delta4.cause, 'content.4');
   const at4 = applyDelta(before, delta4);
   assert.deepEqual(Object.keys(at4.records.storyPlace).filter((id) => id !== 'altwald').sort(), [...STAND4].sort());
   assert.ok(STAND5_CHAPTERS.every((id) => !at4.records.story[id]));
-  const delta5 = upgradeContent(at4);
+  const delta5 = upgradeContent(at4, { target: 5 });
   assert.equal(delta5.cause, 'content.5');
   assert.deepEqual(delta5.records.map(({ collection, id }) => collection + '.' + id).filter((key) => !key.startsWith('storyPlace.altwald')),
     ['story.finale', 'story.folgejahr', 'storyPlace.himmelsinseln', 'world.info']);
@@ -191,22 +192,22 @@ test('Stand 4 bleibt bei den drei Gebieten der Phase 5, Stand 5 bringt Inseln, f
   assert.deepEqual(at5.records.story.finale, { step: 'start', done: [] });
   assert.deepEqual(at5.records.story.folgejahr, { step: 'jahr', done: [] });
   assert.deepEqual(at5.records.storyPlace.himmelsinseln, { origin: [...HIMMELSINSELN_ORIGIN] });
-  const direct = applyDelta(before, upgradeContent(before));
+  const direct = applyDelta(before, upgradeContent(before, { target: 5 }));
   for (const key of ['story', 'storyPlace', 'ability', 'world']) assert.deepEqual(direct.records[key], at5.records[key], key);
 });
 
-test('Kette 1 → 5 in einer Revision: Hofkit, Altwald, drei Gebiete und Himmelsinseln', async () => {
+test('Kette 1 → 6 in einer Revision: Hofkit, Altwald, drei Gebiete und Himmelsinseln', async () => {
   const before = legacyFarm(1);
   assert.equal(contentOf(before), 1);
   const delta = lift(before);
-  assert.equal(delta.cause, 'content.5');
+  assert.equal(delta.cause, 'content.6');
   assert.equal(delta.rev, before.rev + 1);
   const keys = delta.records.map(({ collection, id }) => collection + '.' + id);
   for (const key of ['purse.main', 'calendar.main', 'storyPlace.altwald', 'storyPlace.himmelsinseln', 'story.prolog', 'story.finale', 'story.folgejahr']) {
     assert.ok(keys.includes(key), key);
   }
   const after = load(encodeWorld(applyDelta(before, delta)));
-  assert.equal(contentOf(after), 5);
+  assert.equal(contentOf(after), CONTENT);
   assert.deepEqual(after.records.figureNames, before.records.figureNames);
   checkIslands(after, HIMMELSINSELN_ORIGIN);
   assert.equal(lift(after), null);
@@ -233,7 +234,7 @@ test('Ein Turm im Standardbereich der Inseln führt zu einem Ersatzplatz, der ge
   assert.deepEqual(host.slice(0, 3).map(({ origin }) => origin), STAND4.map((id) => before.records.storyPlace[id].origin), 'Gebiete der Phase 5 bleiben');
 
   const after = load(encodeWorld(applyDelta(before, lift(before))));
-  assert.equal(contentOf(after), 5);
+  assert.equal(contentOf(after), CONTENT);
   checkIslands(after, islands.origin);
   const { world } = compose(after);
   for (const { pos, blockId } of tower) assert.equal(world.getBlock(...pos), blockId, 'der Turm steht');
@@ -296,7 +297,7 @@ test('Vorhandene Einträge aus 6D und frühere Inselplätze bleiben unangetastet
   base.records.storyPlace.himmelsinseln = { origin: saved };
   const before = load(encodeWorld(base));
   const delta = lift(before);
-  assert.equal(delta.cause, 'content.5');
+  assert.equal(delta.cause, 'content.6');
   const after = applyDelta(before, delta);
   assert.deepEqual(after.records.story.folgejahr, { step: 'jahr', done: ['fest.spring'] });
   assert.deepEqual(after.records.sideStory, before.records.sideStory);
@@ -305,11 +306,11 @@ test('Vorhandene Einträge aus 6D und frühere Inselplätze bleiben unangetastet
   assert.ok(delta.records.every(({ collection, id }) => !(collection === 'storyPlace' && id === 'himmelsinseln')));
 });
 
-test('Neue Welten und Hofentwürfe beginnen auf Stand 5, ein Entwurf ohne Inselplatz trägt Stand 4', () => {
+test('Neue Welten und Hofentwürfe beginnen auf dem aktuellen Stand, ein Entwurf ohne Inselplatz trägt Stand 4', () => {
   const config = { seed: 20261207, generator: WORLD.generator, bounds: WORLD.bounds };
   assert.equal(WORLD.content, CONTENT);
   const regular = newWorld({ ...config, ...storyWorld() });
-  assert.equal(contentOf(regular), 5);
+  assert.equal(contentOf(regular), CONTENT);
   assert.equal(upgradeContent(regular), null);
   checkIslands(regular, HIMMELSINSELN_ORIGIN);
 
@@ -332,9 +333,9 @@ test('Musterwelt Inhaltsstand 5: die gehobene 0.9-Welt liegt eingefroren unter f
   assert.deepEqual([saved.worldId, saved.rev, contentOf(saved)], [expect.worldId, expect.rev, expect.content]);
   assert.deepEqual(saved.records.storyPlace.himmelsinseln, expect.storyPlace.himmelsinseln);
   assert.deepEqual(Object.keys(saved.records.story), expect.chapters);
-  assert.equal(upgradeContent(saved), null);
+  assert.equal(upgradeContent(saved, { target: 5 }), null);
   const source = load(read('../fixtures/saves/lindhain-drei-gaben-0.9.glimmertal.world'));
-  const pure = applyDelta(source, lift(source));
+  const pure = applyDelta(source, lift(source, { target: 5 }));
   assert.equal(await hashState(pure), expect.liftedHash, 'die reine Hebung der 0.9-Welt ergibt den erwarteten Fingerabdruck');
   for (const key of ['story', 'storyPlace', 'ability', 'world', 'inventory', 'figureNames']) assert.deepEqual(saved.records[key], pure.records[key], key);
   assert.deepEqual(saved.blockEdits, source.blockEdits);
@@ -358,9 +359,9 @@ test('Generator 2 erhält Altwald, Gebiete und Himmelsinseln wie Generator 1, Ge
   const regions = regionPlacements(wild, storyPlacement(wild));
   assert.deepEqual(regions.map(({ place }) => place.id), [...STAND4, 'himmelsinseln']);
   const delta = upgradeContent(wild, { placement: storyPlacement(wild), regions });
-  assert.equal(delta.cause, 'content.5');
+  assert.equal(delta.cause, 'content.6');
   const after = applyDelta(wild, delta);
-  assert.equal(contentOf(after), 5);
+  assert.equal(contentOf(after), CONTENT);
   assert.equal(after.generator, 2);
   assert.deepEqual(after.records.story.finale, { step: 'start', done: [] });
   assert.deepEqual(after.records.storyPlace.himmelsinseln, { origin: regions.at(-1).origin });

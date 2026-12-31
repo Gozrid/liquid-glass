@@ -1338,7 +1338,7 @@ Festgehalten am 02.12.2026 beim Anschluss aller neun Lieferungen. Wo dieser Absc
 
 **Heben älterer Welten (zu 11.10, 11.11)**
 
-- Die Sitzung hebt nicht vor dem Eröffnen. `play.js` trägt bei der Gastgeberin ein eigenes System `content` vor den anderen (`[contentSystem, daySystem, farmSystem, tradeSystem]`). Es ruft `upgradeContent(state, { patches: HOF_PATCHES, kit: WORLD.kit, getBlock, blocks })` und liefert die Änderung als erste Revision der Partie (`cause: 'sys.content'`). So läuft sie durch Journal, Abgleich und Gastgerät wie jede andere, und ein Gastgerät hebt nie selbst.
+- Die Sitzung hebt nicht vor dem Eröffnen. Seit k21 rechnet sie die Umstellung vorher zur Probe (`save/lift.js`, Abschnitt 18.2) und gibt der Partie der Gastgeberin genau dieses Delta: `play.lift(delta)` spielt es als erste Revision ein (`cause: 'sys.content'`), vor jeder Nachricht und jedem Schritt. Das frühere System `content` in `play.js` gibt es nicht mehr. So läuft sie durch Journal, Abgleich und Gastgerät wie jede andere, und ein Gastgerät hebt nie selbst.
 - Neue Welten beginnen über `worldStart()` aus `content/catalog.js` mit Inhaltsstand 2: nur `kit.each` je Figur, dazu `purse`, `energy`, `calendar`, `farmday` und `tradeday`. `kit.shared` (zwei Betten, Versandkiste, Werkbank, Futtertrog) bekommen nur gehobene Welten, weil ihr gespeicherter Hof Fassung 1 bleibt.
 - `HOF_PATCHES` trägt nur den Bach samt Ufern (105 Zellen). Die neuen Anker von Fassung 2 (`bed.1`, `bed.2`, `crate`, `trough`, `brook`) bekommt eine gehobene Welt nicht. Nichts im Spiel liest sie bisher.
 
@@ -1549,7 +1549,7 @@ Nach dem Abspann beginnt `folgejahr`. `story.folgejahr` hält wie jedes Kapitel 
 
 Inhaltsstand 5 trägt `storyPlace.himmelsinseln.origin` sowie die Kapitelstarts `finale` und `folgejahr` in bestehende Welten ein. Eigene Blöcke im Zielbereich, auch ausdrücklich entfernte, haben Vorrang. Die Gastgeberin wählt dann einen freien Ersatzplatz. Ohne Platz bleibt die Welt auf Inhaltsstand 4 spielbar. Musterwelten jeder Store-Fassung bleiben ladbar.
 
-**Stand nach der Lieferung 6P (`be03049`).** [Bericht](berichte/6p/2026-12-07-03/BERICHT.md). `CONTENT = 5`. `CONTENT_STEPS` nennt je Inhaltsstand ab 4 seine Gebiete und Kapitel (4: Spiegelsee, Kammgebirge, Dämmermoor · 5: Himmelsinseln mit `finale` und `folgejahr`), nur anhängen. `regionPlacements(state, woodland, { target })` platziert die Gebiete eines Stands gemeinsam und endet vor dem ersten Stand ohne Platz. `contentFor(placement, regions)` nennt den Stand, den eine Platzierung trägt. Alle offenen Schritte teilen sich ein Delta mit `cause: 'content.<Stand>'`. Die Himmelsinseln behalten beim Ausweichen ihre Höhe und weichen nur waagrecht aus, ohne Platz auf dieser Höhe bleibt die Welt auf Stand 4. Am Ersatzplatz liegt die Ballonwiese in einer Senke (offen, siehe Bericht). `storyPlacement` läuft für Generator 1 und 2. Musterwelt des neuen Stands: `tests/fixtures/saves/lindhain-drei-gaben-inhalt5.glimmertal.world`.
+**Stand nach der Lieferung 6P (`be03049`).** [Bericht](berichte/6p/2026-12-07-03/BERICHT.md). `CONTENT = 5`. `CONTENT_STEPS` nennt je Inhaltsstand ab 4 seine Gebiete und Kapitel (4: Spiegelsee, Kammgebirge, Dämmermoor · 5: Himmelsinseln mit `finale` und `folgejahr`), nur anhängen. `regionPlacements(state, woodland, { target })` platziert die Gebiete eines Stands gemeinsam und endet vor dem ersten Stand ohne Platz. `contentFor(placement, regions)` nennt den Stand, den eine Platzierung trägt. Alle offenen Schritte teilen sich ein Delta mit `cause: 'content.<Stand>'`. Die Himmelsinseln behalten beim Ausweichen ihre Höhe und weichen nur waagrecht aus, ohne Platz auf dieser Höhe bleibt die Welt auf Stand 4. Am Ersatzplatz liegt die Ballonwiese in einer Senke (offen, siehe Bericht). `storyPlacement` läuft für Generator 1 und 2. Musterwelt des neuen Stands: `tests/fixtures/saves/lindhain-drei-gaben-inhalt5.glimmertal.world`. Inhaltsstand 6: Abschnitt 18.
 
 ### 15.7 · Integration (I)
 
@@ -1917,3 +1917,87 @@ Die Seite „Szenen“ zeigt alle gesehenen Szenen, auch die als `alt` vermerkte
 - **Szenenlotse.** `GLIMMER_SZENEN=1` vor einem beliebigen Tor schaltet die Szenen ein, und der Lotse in `lib.mjs` bedient sie auf beiden Geräten: Er überspringt sie, eine übersprungene Entscheidung trifft das Tor wie bisher im Tagebuch. `GLIMMER_SZENEN=ganz` spielt alle durch und antwortet richtig, der Kapitelschritt ist danach schon erledigt. Tasten der Prüfung warten so lange, gehaltene Tasten und das offene Tagebuch stellt er danach wieder her. Jede Szene steht im Protokoll. So prüft ein Tor, dass Kapitel und Szenen zusammen laufen, ohne dass es dafür geändert wird.
 - Prüfhaken der Partie: `film()`, `scenes()`, `viewScene(id)`, `startScene(id)` (nur Gastgeberin, ohne Auslöser).
 - Die ganze Reihe: `phase2-pruefen.py --phase 8 <lauf>`.
+
+## 18 · Inhaltsstand 6 und Fassung 1.2 (Korrekturen, k21)
+
+### 18.1 · Zahlen
+
+| Zahl | Wert | Bedeutung |
+| --- | --- | --- |
+| `VERSIONS.app` | `1.2` | ohne neue Nummer böte der Store kein Update an |
+| `VERSIONS.protocol` | `11`, lesbar nur `11` | 1.1 (Protokoll 10) und 1.2 lehnen einander vor dem ersten Weltdatum ab, am Einladungscode (`GLIM10-…`) und an der Nachricht `hello`. Beide Seiten lesen, wer aktualisieren muss |
+| `CONTENT`, `WORLD.content` | `6` | Inhaltsstand neuer Welten |
+| `VERSIONS.generator` | `3`, lesbar `0` bis `3` | `WORLD.storyGenerator` bleibt `2`, bis W4 Generator 3 in `terrain.js` baut und die Zahl dort umstellt. Bis dahin entsteht keine Welt mit Generator 3 |
+
+Alle Pakete der Stufen 3 und 4 teilen sich diese Zahlen. Kein weiteres Paket ändert `versions.js` oder `CONTENT`.
+
+### 18.2 · Ablauf beim Öffnen einer älteren Welt
+
+1. Beide Geräte gleichen den gespeicherten Stand ab wie immer.
+2. Die Gastgeberin rechnet die Umstellung zur Probe (`rehearseLift` in `save/lift.js`): Delta bilden, auf eine Kopie anwenden, wie eine geladene Welt prüfen, dasselbe Delta in einer Simulation wie der der Partie einspielen und denselben Stand verlangen. Ein zweites Heben darf nichts mehr ändern.
+3. Dann legt `store.backup()` den alten Stand als eigene Welt „<Name> (vor dem Update)“ ab. Derselbe Stand ergibt keine zweite Kopie, ein Speicher ohne Dauer bekommt keine. Ist der Name schon vergeben, heißt sie „(vor dem Update 2)“ und so weiter. Stellt jemand eine solche Kopie selbst um, heißt die umgestellte Welt in derselben Revision „<Name> (weitergespielt)“ (`store.liftedName()`): „(vor dem Update)“ trägt nur, was es ist.
+4. Die Partie beginnt. Ihre erste Revision ist die Umstellung (`sys.content`): genau das geprobte Delta, eingespielt mit `play.lift(delta)` über denselben Weg wie beim Gast. Es geht wie jedes andere ins Journal beider Geräte. Der Gast rechnet nichts selbst.
+5. Erst danach gilt, was der Gast inzwischen geschickt hat. Er spielt schon, während die Gastgeberin sichert: Seine Wünsche warten in `net.early` und treffen auf die umgestellte Welt.
+6. Die Gastgeberin schreibt sofort einen Schnappschuss. Erst wenn er steht, meldet sie „umgestellt“.
+
+Scheitert Schritt 2 oder 3, beginnt keine Partie, und eine Tafel nennt den Grund (`LIFT_TEXT` in `session.js`). Bricht das Gerät oder die Verbindung zwischen 3 und 4 ab, liegt der alte Stand unverändert da, und das nächste Öffnen holt die Umstellung nach.
+
+### 18.3 · Einen Schritt eintragen
+
+Jeder Eintrag des Korrekturplans, der bestehende Welten ändert, hat eine Datei unter `save/content-6/`. `index.js` legt die Reihenfolge fest: `p2`, `g15`, `g6`. Ein Paket füllt nur `run` in seiner Datei. Zwei Pakete berühren so nie dieselbe Datei. Braucht ein weiterer Eintrag einen Schritt, kommen eine Datei, eine Zeile am Ende der Liste und ein Platz in `parts` (`catalog/spiele.js`) dazu.
+
+```js
+export default Object.freeze({
+  id: 'g15',                       // bleibt für immer, steht danach in world.info.patched
+  needs: Object.freeze(['lindhain']),   // Orte, die da sein müssen; sonst wartet der Schritt
+  run(ctx) {
+    const at = ctx.placeOf('lindhain').origin;
+    const cells = BRUNNEN.map(({ pos, from, to }) => ({ pos: pos.map((n, i) => n + at[i]), from, to }));
+    if (cells.some(({ pos, from }) => ctx.edited(...pos) || ctx.getBlock(...pos) !== from)) return null;   // hier nichts zu tun
+    return { blocks: cells.map(({ pos, to }) => ({ pos, blockId: to })) };
+  },
+});
+```
+
+- `run: null` heißt: noch nicht gebaut. Der Schritt bleibt offen und läuft nach, sobald es ihn gibt, auch in Welten, die schon auf Stand 6 stehen.
+- `ctx` trägt `state`, `blocks`, `getBlock`, `edited`, `placeOf` und `figures`. Frühere Schritte derselben Umstellung sind in `state.records` und `getBlock` eingerechnet. `ctx` ist bis in die Tiefe eingefroren (Kopien): Direktes Schreiben, auch `sort()` oder `push()` auf einer Liste daraus, wirft einen `TypeError` und bricht die Umstellung schon in der Probe ab. Einen Datensatz baut der Schritt neu: `{ ...alt, step: 'saat' }`. Die Felder beschreibt der Kopf von `content-6/index.js`.
+- Ergebnis: `{ blocks?: [{ pos, blockId }], records?: [{ collection, id, value }] }` oder `null`. Auch `null` gilt als erledigt.
+- Verboten, und die ganze Umstellung bricht ab (`WorldError` `content.6.<id>`, `bad_step`): eine Zelle mit eigener Änderung der Welt überschreiben, eine Zelle oder einen Datensatz zweimal schreiben, `world.info`, `actors`, `clock` oder `lastActions` schreiben (`reserved`), Werte, die JSON nicht unverändert übersteht (`NaN`, `undefined`, `Date` …), leere oder verbotene Namen, `run` als `async`, unbekannte Blöcke, Zellen außerhalb der Welt.
+- Keine Uhr, kein Zufall, nichts Gerätespezifisches.
+- `blockEdits` enthält auch, was das Spiel selbst gesetzt hat (Tore, Krone, Wasserläufe). Ein Schritt kann das nicht von Bauten der Spielerinnen unterscheiden und lässt beides stehen.
+- Die Baupläne der Orte (`places`) und die Figuren ändert ein Schritt nicht. Steht eine Figur im Weg (`ctx.figures`), bekommt ihre Zelle Luft.
+
+`world.info.patched` ist die sortierte Liste der erledigten Kennungen. Neue Welten beginnen mit Stand 6 ohne `patched`: Sie haben alles schon aus dem Code, dort läuft kein Schritt. Ausnahme: Testwelten des Baumeisters ohne Platz für alle Gebiete beginnen auf einem niedrigeren Stand, dort laufen die Schritte. Was eine Umstellung nicht braucht, ist kein Schritt: Regeln, die einen alten Datensatz weiter verstehen, sind einfacher und gehen vor.
+
+### 18.4 · Einen Schritt prüfen
+
+```bash
+node --test plan/glimmertal/tests/unit/k21.test.mjs                 # Vertrag, Abbruch, zweimal heben, alle gebauten Schritte über die Musterwelten 1.1
+node --test plan/glimmertal/tests/unit/<paket>.test.mjs             # eigene Prüfung: was der Schritt ändert und wann er nichts tut
+python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k21.mjs    # Umstellung, Kopie, kein Platz, Code aus 1.1, Gast baut oder geht während der Sicherung
+```
+
+In der eigenen Prüfung hebt `liftOf(state, { steps: [schritt] })` nur mit dem eigenen Schritt, `rehearseLift(state, { validate, steps })` mit Prüfung des Ergebnisses. Die anderen Schritte braucht es dafür nicht.
+
+**Musterwelten 1.1** (`tests/fixtures/saves/tal-*-1.1`), geschrieben vom Code des Commits `9709e0c2`:
+
+| Welt | Stand | Darin |
+| --- | --- | --- |
+| `tal-frueh-1.1` | Tag 3, Prolog auf `glimmerfaden` (G6), Tageslänge 14 | Beete, Truhe, drei Bauvorschläge, offene Lieferung, Heddas Auftrag angenommen, eine Zustimmung am Glimmerfaden |
+| `tal-mitte-1.1` | Tag 3, Spiegelsee, Tageslänge 10 | friedlich aus, Schleusenwächter einmal getroffen, eigene Blöcke auf der Brunnenfläche (G15) und auf der Bank vor dem Rathaus (G14), eine Figur am Platz des künftigen Stamms (P2) |
+| `tal-weit-1.1` | Tag 53, Folgejahr, Winter, Tageslänge 20 | alle Gaben und Aufträge, sechs Nebengeschichten fertig, zwei mittendrin, drei Feste, fünf eigene Bienenstöcke, Fässer (fertig und laufend), Obstbäume, reife und verdorrte Pflanzen, Tiere ohne Trog, Glimmerwesen, Waffe in Versandkiste und Truhe, Ruine mit Kiste und Inschriften, Blaupause, Haus am Fuß des Leuchtbaums, versetzter Story-Stein |
+
+`node plan/glimmertal/tests/fixtures/saves/welten-1.1.make.mjs` rechnet sie neu und vergleicht Byte für Byte, mit `schreiben` legt es sie neu ab. Die Dateien ändern sich nicht mehr: Fehlt ein Fall, baut die Prüfung ihn aus einer der Welten nach oder der Erzeuger bekommt eine weitere Welt.
+
+### 18.5 · Fallen zwischen den Einträgen
+
+Einzelheiten stehen in [korrekturen.md](korrekturen.md) am jeweiligen Eintrag unter „Hinweis aus k21“. Wo ein Eintrag noch „Protokoll 9 → 10“ oder „Protokoll 10“ nennt, gilt 11.
+
+| Einträge | Worauf achten |
+| --- | --- |
+| W4 | `versions.js` ist erledigt, `genGlow` in `world/chunks.js` fehlt in der Dateiliste, Ortsbox Spiegelsee wächst |
+| P2, G17, W1 | Figuren in neuen festen Zellen: Herzblock (62, 54, −54), Simse am Spiegelsee |
+| G15, G4 | neue Anker in gespeicherten Orten: `fallbackAnchors` greift dort nicht |
+| W2, G10 | dieselben `encounter`-Daten |
+| G4, G5, G6 | dieselbe Kapitelfolge und `nextRecord` |
+| G22 | Bedingung des Schritts `jahr` gegenüber gespeicherten Ständen |

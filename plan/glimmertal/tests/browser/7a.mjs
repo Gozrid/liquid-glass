@@ -16,9 +16,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { BASE, PLAN, WHERE, assertServer, desktop, inRegistry, openProfile, runDir, sleep, storeInstall, tally } from '../lib.mjs';
+import { BASE, PLAN, WHERE, assertServer, desktop, inRegistry, mod, openProfile, runDir, sleep, storeInstall, tally } from '../lib.mjs';
 import { WIN, connect, dbg, frames, sameLive, until, walkTo, way } from './1i-licht-mess.mjs';
 import { board, click, face, hud, openSaved, select } from './2i-hof-hilfen.mjs';
+const { VERSIONS } = await import(mod('glimmer/versions.js'));
 
 await assertServer();
 const wanted = process.argv.slice(2).filter((a) => /^7[a-z]$/.test(a));
@@ -43,7 +44,7 @@ async function setup(name, { hasTouch = false, width = 1280, height = 800 } = {}
   p.page.setDefaultTimeout(10000);
   await desktop(p.page);
   assert.ok(await storeInstall(p.page));
-  assert.equal(await inRegistry(p.page, (r) => r.info('glimmer').v), '1.1');
+  assert.equal(await inRegistry(p.page, (r) => r.info('glimmer').v), VERSIONS.app);
   metrics.chromium = p.ctx.browser().version();
   return p;
 }
