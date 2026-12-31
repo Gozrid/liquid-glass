@@ -12,13 +12,15 @@
 //   cropById(id) → Pflanze oder null
 //   STAGES = 4 · stageOf(crop oder cropId, days) → 0…3     0 Keim, 1 Jungpflanze, 2 groß, 3 reif (days ≥ crop.days).
 //                                                          days fehlt (frisch gesät) oder ist keine Zahl: 0. Unbekannt: 0.
+//   needsWater(crop) → Boolean     Hilft Gießen der Pflanze (records.field[…].crop) noch? Nein, wenn sie reif, verdorrt oder ein
+//                                  ausgewachsener Baum ist (H12). Für leeren Ackerboden nicht fragen: Er lässt sich immer gießen
 //   SEED_SOURCES = { [blockId]: { itemId, each } }          Block, aus dem seed.take Saat holt (10.3)
 //
 // Tiere und Bienen
 //   ANIMALS[i] = { id: 'animal.<art>', name, item: 'item.animal.<art>', product, every: Tage, eats: Futter je Tag, roam: Radius }
 //   animalById(id) · animalOfItem(itemId) → Tier oder null
 //   FEED = 'item.feed' · HONEY = 'item.honey'
-//   TROUGH_MAX = 20 · FEED_STEP = 5 · TROUGH_ANIMALS = 4 · HIVE_EVERY = 4 · HIVE_FLOWERS = 3 · HIVE_RADIUS = 5 · MOOD_MAX = 5 · MOOD_START = 3
+//   TROUGH_MAX = 20 · FEED_STEP = 5 · TROUGH_ANIMALS = 4 · HIVE_EVERY = 4 · HIVE_FLOWERS = 3 · HIVES_PER_FLOWER = 3 · HIVE_RADIUS = 5 · MOOD_MAX = 5 · MOOD_START = 3
 //   freeStalls(records, troughs) → freie Plätze an diesen Trögen zusammen: TROUGH_ANIMALS je Trog minus die Tiere mit diesem home.
 //     troughs = [[x,y,z]…], etwa aus sim/farm.js · troughsOf
 //   animalPose(animal, tick) → { pos: [x,y,z], yaw }
@@ -168,6 +170,11 @@ export function stageOf(crop, days) {
   return Math.min(STAGES - 2, Math.floor((d * (STAGES - 1)) / def.days));
 }
 
+export function needsWater(crop) {
+  const def = cropById(crop?.id);
+  return !!def && !crop.ripe && !crop.dead && !(def.tree && (crop.days ?? 0) >= def.days);
+}
+
 export const SEED_SOURCES = freeze({
   'block.seeds': freeze({ itemId: 'item.seed.carrot', each: 3 }),
 });
@@ -182,6 +189,7 @@ export const FEED_STEP = 5;         // so viel legt einmal „Füttern“ höchs
 export const TROUGH_ANIMALS = 4;
 export const HIVE_EVERY = 4;
 export const HIVE_FLOWERS = 3;
+export const HIVES_PER_FLOWER = 3;  // so viele Stöcke versorgt eine Blume an einem Morgen höchstens (H9)
 export const HIVE_RADIUS = 5;
 export const MOOD_MAX = 5;
 export const MOOD_START = 3;

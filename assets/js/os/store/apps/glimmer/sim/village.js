@@ -21,7 +21,7 @@
 //   SideView = { id, personId, title, stage: 'locked' | 'active' | 'completed', requiredReputation, reward, count,
 //                index (ab 1), step: { id, kind, text, label?, request? } oder null, text }
 // villageConversation(state, id, actorId) → { …, side: SideView oder null }
-//   Alle Texte der Sicht sind mit den Namen der Figuren ausgefüllt (7N, addressText aus content/people): text, gift.text,
+//   Alle Texte der Sicht sind mit den Namen der Figuren ausgefüllt (7N, addressText aus content/people): text, gift.text, alsoLikes.text,
 //   quest.text, quest.done, side.text, side.step.text. Angesprochen wird actorId, die andere Figur ist die Partnerin.
 // fabiusReturn(day) → { season, dayOfSeason } oder null   nächster Besuchstag von Fabius, null: Er ist an diesem Spieltag da
 // playerNames(state, actorId) → { self, other }   Namen aus look[actorId].name und dem Aussehen der anderen Figur, sonst ''
@@ -36,7 +36,7 @@
 //   sideStory[personId] = { step, done: [Schritt…] }, abgeschlossen { step: SIDE_END, done, reward: { itemId, count, by, day } }
 //   story.folgejahr.done erhält beim ersten Besuch je Fest 'fest.<jahreszeit>', beide Figuren die gemeinsame Gabe.
 
-import { FABIUS_DAYS, FESTIVALS, FESTIVALS_AFTER, PEOPLE, ROUTINES_AFTER, SIDE_END, addressText, personDef, sideStoryOf } from '../content/people/index.js';
+import { FABIUS_DAYS, FESTIVALS, FESTIVALS_AFTER, PEOPLE, ROUTINES_AFTER, SIDE_END, addressText, giftOf, personDef, sideStoryOf } from '../content/people/index.js';
 import folgejahr from '../content/chapters/folgejahr.js';
 import { solidAt } from '../world/collision.js';
 import { actorInCell, checkTarget, hasFields } from './building.js';
@@ -307,6 +307,9 @@ const sideStep = ({ id, kind, text, label, request }) => ({
   id, kind, text, ...(label ? { label } : {}), ...(request ? { request: { ...request } } : {}),
 });
 
+/** Ist eine Nebengeschichte zu Ende erzählt (Datensatz aus sideStory)? */
+const sideTold = (saved) => isObj(saved) && (saved.step === SIDE_END || isObj(saved.reward));
+
 /** Stand der Nebengeschichte für Regel und Gespräch. Vor dem Finale gibt es keine. */
 export function villageSideStory(state, personId) {
   const records = state?.records;
@@ -316,7 +319,7 @@ export function villageSideStory(state, personId) {
   const saved = isObj(records.sideStory?.[personId]) ? records.sideStory[personId] : null;
   const finished = doneOf(saved);
   const base = { id, personId, title, requiredReputation: story.reputation, reward: { ...reward }, count: steps.length };
-  if (saved && (saved.step === SIDE_END || isObj(saved.reward))) {
+  if (sideTold(saved)) {
     return { ...base, stage: 'completed', index: steps.length, step: null, text: done };
   }
   if (!saved && villageReputation(state, personId) < story.reputation) {
@@ -348,7 +351,7 @@ export function playerNames(state, actorId) {
 export function villageConversation(state, id, actorId) {
   const person = personDef(id);
   if (!person) return null;
-  const { name, role, gift, quest, greeting, familiar } = person;
+  const { name, role, gift, alsoLikes, quest, greeting, familiar } = person;
   const names = playerNames(state, actorId);
   const fill = (text) => (typeof text === 'string' ? addressText(text, names) : text);
   const reputation = villageReputation(state, id);
@@ -360,7 +363,7 @@ export function villageConversation(state, id, actorId) {
   const text = feast ?? (recent?.personId === id ? recent.text : reputation >= 3 ? familiar : greeting);
   const side = villageSideStory(state, id);
   return {
-    id, name, role, text: fill(text), gift: { ...gift, text: fill(gift.text) },
+    id, name, role, text: fill(text), gift: { ...gift, text: fill(gift.text) }, alsoLikes: { ...alsoLikes, text: fill(alsoLikes.text) },
     quest: { ...quest, text: fill(quest.text), done: fill(quest.done), stage }, reputation,
     side: side && { ...side, text: fill(side.text), step: side.step && { ...side.step, text: fill(side.step.text) } },
   };
@@ -399,8 +402,9 @@ export const villageRules = Object.freeze({
     return records;
   }),
   'village.gift': withPerson(['itemId'], ({ state, actorId, person, tick, day, payload }) => {
-    const { id, gift } = person;
-    if (payload.itemId !== gift.itemId) return { reject: 'invalid' };
+    const { id } = person;
+    const gift = giftOf(person, payload.itemId);
+    if (!gift) return { reject: 'invalid' };
     const daily = state.records.villageDaily?.[id] ?? {};
     if (daily.giftDay === day) return { reject: 'not_needed' };
     const inventory = take(inventoryOf(state, actorId), gift.itemId);
@@ -502,15 +506,18 @@ export const villageRules = Object.freeze({
 // friendNext(records, n = 3) → [Unlock+{ missing, name }]   die n nächsten Freischaltungen über alle Personen (wenigste Herzen zuerst)
 // friendNews(before, after) → [Unlock]              zwischen zwei Ständen neu wirksam gewordene Freischaltungen (für eine Meldung)
 // friendText(unlock) → 'Lotte: …'                   Satz der Person zu ihrer Freischaltung, für die Meldung (Korrekturen B26)
-// friendRecipeLock(recipeId, records) → '' | Hinweis  Rezeptsperre der Freundschaft (ohne die Truhe, die sperrt recipeLock selbst)
+// friendRecipeLock(recipeId, records) → '' | Hinweis  Rezeptsperre der Freundschaft (ohne die Truhe, die sperrt recipeLock selbst) und der
+//                                                   verdienten Rezepte aus RECIPE_GIFTS (Korrekturen H5)
+// recipeNews(before, after) → [recipeId…]           zwischen zwei Ständen neu offene Rezepte beider Tabellen, für „Neues Rezept: …“
 // friendHelps(records, help) → [Unlock]             wirksame Hilfen einer Art, je Person nur die höchste Stufe
 // markLimit(records) → 16 oder 32                   eigene Markierungen auf der Karte (Selma, Stufe 2)
 // friendshipSystem = { id: 'friendship', run(ctx) }  Morgenhilfen. friendHelp.main = { day }: Tag der letzten Hilfe. Fehlt der
 //   Datensatz (ältere Welt), nur friendHelp = heute. Sonst einmal je neuem Tag (calendar.main.day) eine Gruppe: Geschenke in
 //   delivery.main (Versandkiste, order.collect), Beete gießen (field.wet = heute, nicht bei Regen), Tröge füllen. Übersprungene Tage
 //   geben nichts nach. Ohne calendar.main nichts.
-import { FRIEND_UNLOCKS, MARK_LIMIT } from '../content/people/unlocks.js';
+import { FRIEND_UNLOCKS, MARK_LIMIT, RECIPE_GIFTS } from '../content/people/unlocks.js';
 import { CROPS, FEED, TROUGH_MAX, ripensFrom, weatherOf, wetsFields } from '../content/farm.js';
+import { needsWater } from '../content/farm.js';
 
 const friendRep = (records, personId) => villageReputation({ records }, personId);
 
@@ -539,7 +546,20 @@ export const friendNews = (before, after) => FRIEND_UNLOCKS.filter((u) =>
 
 export const friendText = (unlock) => `${personDef(unlock.personId).name}: ${unlock.text}`;
 
+/** Ist die Bedingung einer Zeile aus RECIPE_GIFTS erfüllt? Alles steht schon in den Datensätzen, nichts wird dafür gespeichert. */
+function giftEarned({ quest, side, chapter, storyOnly }, records) {
+  if (storyOnly && !records?.story?.kammgebirge) return true;
+  if (quest) return records?.villageQuest?.[quest]?.stage === 'completed';
+  if (side) return sideTold(records?.sideStory?.[side]);
+  return doneOf(records?.story?.[chapter.id]).includes(chapter.step);
+}
+
+const EARNED = [...FRIEND_UNLOCKS.filter((u) => u.kind === 'recipe' && !u.existing), ...RECIPE_GIFTS].flatMap((u) => u.recipes);
+export const recipeNews = (before, after) => EARNED.filter((id) => friendRecipeLock(id, before) && !friendRecipeLock(id, after));
+
 export function friendRecipeLock(recipeId, records) {
+  const gift = RECIPE_GIFTS.find((g) => g.recipes.includes(recipeId));
+  if (gift) return giftEarned(gift, records) ? '' : gift.hint;
   const unlock = FRIEND_UNLOCKS.find((u) => u.kind === 'recipe' && !u.existing && u.recipes.includes(recipeId));
   if (!unlock || friendRep(records, unlock.personId) >= unlock.reputation) return '';
   return `Rezept ab gemeinsamem Ruf ${unlock.reputation} bei ${personDef(unlock.personId).name}.`;
@@ -557,7 +577,7 @@ export const markLimit = (records) => friendHelps(records, 'marks').reduce((n, u
 
 /** Geschenk eines Morgens: Gegenstände oder Saat, nach Plan der Person (ganzzahlig, für beide Geräte gleich). Saat nur, wenn sie ab
  *  heute noch reif wird: keine Bäume, Glimmersaat erst nach dem Finale. Wird am Ende der Jahreszeit nichts mehr reif, gibt es Futter. */
-function giftOf(unlock, day, records) {
+function morningGift(unlock, day, records) {
   const { seasonIndex, dayOfSeason } = calendarOf(day);
   if (unlock.visit) return dayOfSeason === FABIUS_DAYS[0] + 1 ? unlock.items : null;
   const offset = PEOPLE.findIndex((p) => p.id === unlock.personId);
@@ -586,20 +606,20 @@ export const friendshipSystem = Object.freeze({
     let delivery = { ...(isObj(records.delivery?.main?.items) ? records.delivery.main.items : {}) };
     let given = false;
     for (const unlock of friendHelps(records, 'gift')) {
-      const items = giftOf(unlock, today, records);
+      const items = morningGift(unlock, today, records);
       for (const [itemId, n] of Object.entries(items ?? {})) {
         delivery[itemId] = (Number.isSafeInteger(delivery[itemId]) ? delivery[itemId] : 0) + n;
         given = true;
       }
     }
     if (given) out.push(record('delivery', 'main', { items: bagSorted(delivery) }));
-    // Beete gießen (Rosweth): bepflanzt, nicht reif, nicht tot, heute trocken, auf besätem Beet
+    // Beete gießen (Rosweth): bepflanzt, heute trocken, auf besätem Beet, und Wasser hilft noch (H12)
     const beds = friendHelps(records, 'water').reduce((n, u) => n + u.beds, 0);
     if (beds > 0 && !wetsFields(weatherOf(ctx.state.seed, today))) {
       const fields = records.field ?? {};
       const dry = Object.keys(fields).sort().filter((k) => {
         const f = fields[k];
-        return f?.crop && !f.crop.ripe && !f.crop.dead && f.wet !== today && Array.isArray(f.pos)
+        return needsWater(f?.crop) && f.wet !== today && Array.isArray(f.pos)
           && ctx.world.getBlock(...f.pos) === 'block.soil_sown';
       }).slice(0, beds);
       for (const k of dry) out.push(record('field', k, { ...fields[k], wet: today }));

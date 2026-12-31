@@ -16,11 +16,11 @@
 // craftRules = { 'craft.make', 'craft.start', 'craft.collect', 'food.eat' }   eingefroren
 //   craft.make { recipeId, pos?, count = 1 }
 //     invalid (Felder, recipeId kein String, pos keine ganze Zelle, count keine ganze Zahl 1…20)
-//     · unknown_recipe (kein Rezept oder Rezept mit days) · recipe_locked (Bauplan fehlt) · no_station (Rezept braucht eine Station: pos fehlt,
+//     · unknown_recipe (kein Rezept oder Rezept mit days) · recipe_locked (Bauplan oder Rezept fehlt noch) · no_station (Rezept braucht eine Station: pos fehlt,
 //       checkTarget scheitert oder dort steht nicht ihr Block) · no_material (eine Zutat reicht nicht für count)
 //     → inventory: alles aus in weg, alles aus out dazu, je mal count. Ein Rezept von Hand übergeht pos.
 //   craft.start { pos, recipeId }      nur Rezepte mit days
-//     invalid · unknown_recipe (kein Rezept oder Rezept ohne days) · no_station (checkTarget oder nicht ihr Block)
+//     invalid · unknown_recipe (kein Rezept oder Rezept ohne days) · recipe_locked · no_station (checkTarget oder nicht ihr Block)
 //     · occupied (records.station[pos] besteht) · no_material
 //     → station[pos] = { pos, recipeId, ready: heute + days }, inventory
 //   craft.collect { pos }
@@ -145,6 +145,7 @@ export const craftRules = Object.freeze({
     const { pos } = payload;
     const recipe = recipeOf(payload.recipeId);
     if (!recipe || !recipe.days) return { reject: 'unknown_recipe' };
+    if (friendRecipeLock(recipe.id, ctx.state.records)) return { reject: 'recipe_locked' };
     if (!atStation(ctx, pos, recipe.station)) return { reject: 'no_station' };
     if (ctx.state.records?.station?.[key(pos)]) return { reject: 'occupied' };
     const left = takeAll(inventoryOf(ctx.state, actorId), recipe.in, 1);

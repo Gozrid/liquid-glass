@@ -21,12 +21,19 @@
 //   buildingRules = { 'block.set', 'block.remove', 'ghost.set', 'ghost.remove', 'ghost.accept', 'ghost.clear' }
 //     block.set { pos, blockId }     wie 8.4; ein Vorschlag auf der Zelle verschwindet in derselben Revision
 //     block.remove { pos }           wie 8.4; belegte Gemeinschaftstruhe: chest_not_empty. Auf die Leiste nach 9.7.
+//                                    Korrekturen H1: danach no_tool, solange für ein gewachsenes Erz die Spitzhacke fehlt (oreNeed).
 //                                    7G (technik.md 16.5): danach no_energy. Ein gewachsener Block aus DIG (content/recipes.js),
 //                                    der nicht aus einer Spieleränderung stammt, kostet digCost mit dem besten Werkzeug aus dem
 //                                    Inventar, mit Stärke 'stamina' die Hälfte. Der Energiedatensatz gehört in dieselbe Revision.
 //                                    Selbst gesetzte Blöcke (world.edits(), auch über Gaben oder Blaupausen), Baustoffe und Möbel
 //                                    bleiben frei. Ohne Kraft ändert sich nichts.
+//                                    Korrekturen H7: Trog, Bienenstock und Hofgerät geben in derselben Revision her, was in ihnen
+//                                    liegt (contentsOf), und ihr Datensatz entfällt.
+//   contentsOf(ctx, pos, blockId) → { items: [[itemId, n]…], records }   Futter des Trogs, ein Honig aus dem vollen Stock, vom
+//                                    Auftrag am Hofgerät das fertige Gericht oder vorher seine Zutaten. records löscht den Datensatz
 //   digEnergy({ world, state }, actorId, pos) → Kraft, die block.remove dort kosten würde (7G, auch für Hinweise)
+//   oreNeed({ world, state }, actorId, pos) → Spitzhacke (aus TOOLS), die dort noch fehlt, oder null. Selbst gesetztes Erz und alles
+//                                    im Ort Kammgebirge (Ader der Geschichte) geht mit jedem Werkzeug
 //     ghost.set { pos, blockId }     fester Block, Zelle in Grenzen, Reichweite und leer, kein Material nötig
 //     ghost.remove { pos }           jede Figur darf jeden Vorschlag entfernen
 //     ghost.accept { pos }           wie block.set mit dem Block des Vorschlags; Block, Material und Vorschlag in einer Revision
@@ -67,9 +74,12 @@
 //     blueprint.remove { id }             invalid · locked · nothing_there → blueprint[id] entfällt; jede Figur darf
 
 import { eyeOf, bodyOverlapsCell } from './movement.js';
+import { dayOf } from './clock.js';                                   // H7: Ist der Auftrag am Hofgerät fertig?
+import { FEED, HONEY } from '../content/farm.js';
+import { recipeOf, stationOf } from '../content/recipes.js';
 import { inventoryOf, countOf, take, give, toBar, inventoryRecord } from './inventory.js';
 import { spend } from './clock.js';                                   // 7G: Kraft fürs Abbauen
-import { buffOf, digCost } from '../content/recipes.js';              // 7G: Tabelle und Stärke, reine Daten
+import { buffOf, digCost, oreTool } from '../content/recipes.js';              // 7G: Tabelle und Stärke, reine Daten
 
 export const AIR = 'block.air';
 export const GHOST_LIMIT = 64;
@@ -408,6 +418,23 @@ export const blueprintRules = Object.freeze({
   },
 });
 
+const NOTHING = Object.freeze({ items: Object.freeze([]), records: Object.freeze([]) });
+/** H7: Was in einem Trog, Bienenstock oder Hofgerät liegt und beim Abbauen mitkommt. Alte Datensätze unter anderen Blöcken bleiben unberührt. */
+export function contentsOf(ctx, pos, blockId) {
+  const collection = blockId === 'block.trough' ? 'trough' : blockId === 'block.hive' ? 'hive' : stationOf(blockId) ? 'station' : null;
+  const id = ghostKey(pos), value = collection && ctx.state.records[collection]?.[id];
+  if (!value) return NOTHING;
+  let items = [];
+  if (collection === 'trough') items = value.feed > 0 ? [[FEED, value.feed]] : [];
+  else if (collection === 'hive') items = value.ready ? [[HONEY, 1]] : [];
+  else {
+    const recipe = recipeOf(value.recipeId);
+    if (!recipe) return NOTHING;
+    items = Object.entries(dayOf(ctx.state) >= value.ready ? recipe.out : recipe.in).sort(([a], [b]) => (a < b ? -1 : 1));
+  }
+  return { items, records: [{ collection, id, value: null }] };
+}
+
 /** 7G: Stammt der Block an pos aus einer Spieleränderung (block.set, Bauvorschlag, Gabe, Blaupause)? Ohne edits(): nein. */
 function placedCell(world, pos) {
   if (typeof world.edits !== 'function') return false;
@@ -424,6 +451,16 @@ export function digEnergy({ world, state }, actorId, pos) {
   const stamina = buffOf(state.records, actorId, state.clock.tick)?.kind === 'stamina';
   const cost = digCost(id, inventoryOf(state, actorId), stamina);
   return cost > 0 && !placedCell(world, pos) ? cost : 0;
+}
+
+/** Orte, in denen jedes Erz mit jedem Werkzeug bricht: Die Geschichte darf nie an einer Spitzhacke hängen (Korrekturen H1). */
+const FREE_ORE = 'kammgebirge';
+/** Die Welt fragen, nicht state.places: Dort fehlen die Gebiete der Geschichte, ihr Ursprung steht in records.storyPlace. */
+const inFreePlace = (world, pos) => typeof world.inPlace === 'function' && world.inPlace(FREE_ORE, ...pos);
+
+export function oreNeed({ world, state }, actorId, pos) {
+  const need = oreTool(world.getBlock(...pos), inventoryOf(state, actorId));
+  return need && !inFreePlace(world, pos) && !placedCell(world, pos) ? need : null;
 }
 
 export const buildingRules = Object.freeze({
@@ -444,6 +481,7 @@ export const buildingRules = Object.freeze({
     if (id === 'block.chest' && Object.keys(ctx.state.records.chest?.[ghostKey(pos)]?.items ?? {}).length) {
       return { reject: 'chest_not_empty' };
     }
+    if (oreNeed(ctx, actorId, pos)) return { reject: 'no_tool' };
     const records = [inventoryRecord(actorId, toBar(give(inventoryOf(ctx.state, actorId), id, 1), id))];
     // 7G · Graben kostet Kraft: nur gewachsene Blöcke, die keine Figur gesetzt hat
     const cost = digEnergy(ctx, actorId, pos);
@@ -452,6 +490,9 @@ export const buildingRules = Object.freeze({
       if (!energy) return { reject: 'no_energy' };
       records.push(energy);
     }
+    const inside = contentsOf(ctx, pos, id);
+    if (inside.items.length) records[0] = inventoryRecord(actorId, inside.items.reduce((inv, [itemId, n]) => toBar(give(inv, itemId, n), itemId), records[0].value));
+    records.push(...inside.records);
     return { blocks: [{ pos: [...pos], blockId: AIR }], records };
   },
   'ghost.set'(ctx, { actorId, payload }) {
