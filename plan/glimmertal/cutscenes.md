@@ -15,7 +15,7 @@ grep -c '^ *- \[x\]' plan/glimmertal/cutscenes.md; grep -c '^ *- \[ \]' plan/gli
 | **A · System** | A1 bis A9: alles, was Szenen brauchen | – | fertig · 23.12.2026 · c338e27 |
 | **B · Vorlagen und Prolog** | Gabe, neues Gebiet, Umarmung, vier Prologszenen | A | fertig · 23.12.2026 · 10d89179 |
 | **C · Altwald** | vier Szenen | B | fertig · 24.12.2026 · babc8304 |
-| **D · Spiegelsee** | drei Szenen | B | fertig · 24.12.2026 · 03eafb2f |
+| **D · Spiegelsee** | drei Szenen, dazu S46 | B | fertig · 24.12.2026 · 03eafb2f |
 | **E · Kammgebirge** | drei Szenen | B | fertig · 23.12.2026 · 88aab78d |
 | **F · Dämmermoor** | zwei Szenen | B | fertig · 24.12.2026 · 80db2ab5 |
 | **G · Finale** | sechs Szenen | B | fertig · 24.12.2026 · 56fdd8d3 |
@@ -228,7 +228,8 @@ Der Haken kommt erst, wenn alle Punkte stimmen:
 
 - [x] **S12 · Oles Nachricht** (nach `start`): Glocken unter Wasser, Blick vom Steg in die Tiefe, Oles Stimme liest vor. · 24.12.2026 · 03eafb2f
 - [x] **S13 · Die Schleuse** (nach `schleuse`): Das Schütz hebt sich, Wasser strömt ins Ruinenbecken. Danach erscheint der Wächter. · 24.12.2026 · 03eafb2f
-- [x] **S14 · Der Schleusenwächter fragt** (direkt nach S13): Er stellt seine Frage. Friedlich entscheidet ihr in der Szene, sonst beginnt danach der Kampf. · 24.12.2026 · 03eafb2f
+- [x] **S14 · Der Schleusenwächter fragt** (direkt nach S13): Er stellt seine Frage. Friedlich entscheidet ihr in der Szene und zeigt es ihm danach im Spiel (G10), sonst beginnt danach der Kampf (W2). · 24.12.2026 · 03eafb2f · angepasst 31.12.2026 · 69cc2310
+- [x] **S46 · Die Glocke unter dem See** (nach `waechter`, auf beiden Wegen, Korrekturen G10): Das Wasser findet links und rechts seinen Weg, unten läutet wieder die Glocke. Danach folgt S01. · 31.12.2026 · 69cc2310
 
 ## E · Kammgebirge · Herz aus Stein
 
@@ -239,13 +240,13 @@ Der Haken kommt erst, wenn alle Punkte stimmen:
 ## F · Dämmermoor · Nebel über dem Moor
 
 - [x] **S18 · Rufe im Nebel** (nach `start`): nur Umrisse, Lichter und eine Stimme · 24.12.2026 · 80db2ab5
-- [x] ★ **S19 · Die Wächterin findet heim** (nach `waechterin`): Zwei Lichter weisen ihr den Weg aus dem Schatten. Danach folgt S01. · 24.12.2026 · 80db2ab5
+- [x] ★ **S19 · Die Wächterin findet heim** (nach `waechterin`): Zwei Lichter weisen ihr den Weg aus dem Schatten. Danach folgt S01. · 24.12.2026 · 80db2ab5 · angepasst 31.12.2026 · 69cc2310
 
 ## G · Finale · Über den Wolken
 
 - [x] ★ **S20 · Ballonfahrt** (nach `aufstieg`): Aufstieg durch die Wolken, das Tal wird klein. Nur beim ersten Mal, spätere Fahrten bleiben kurz. · 24.12.2026 · 56fdd8d3
 - [x] **S21 · Die Windharfen** (nach `inseln`): Der Wind treibt die Sturmwand vom Steg. · 24.12.2026 · 56fdd8d3
-- [x] **S22 · Der Sturmwächter** (direkt nach S21): Auftritt an der Krone · 24.12.2026 · 56fdd8d3
+- [x] **S22 · Der Sturmwächter** (direkt nach S21): Auftritt an der Krone · 24.12.2026 · 56fdd8d3 · drei Antworten und „Zeigt es mir“ 31.12.2026 · 69cc2310
 - [x] **S23 · Versöhnung im Sturm** (nach `krone`): Der Sturm legt sich. · 24.12.2026 · 56fdd8d3
 - [x] ★ **S24 · Ein Stein aus zwei Hälften** (nach `vereint`): Die Hälften fügen sich zusammen, die Krone leuchtet auf. Danach folgt S01. · 24.12.2026 · 56fdd8d3
 - [x] ★ **S25 · Das Tal leuchtet** (nach `gabe`, vor dem Abspann): Das Licht fließt durch die Wurzeln, Schnitte zu allen Gebieten und zum Hof. Danach öffnet sich der vorhandene Abspann. · 24.12.2026 · 56fdd8d3
