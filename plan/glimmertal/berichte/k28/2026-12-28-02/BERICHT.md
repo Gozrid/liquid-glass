@@ -11,7 +11,7 @@ Geprüft: Zweig `glimmer/k28` mit den Ständen von `glimmer/k20` (295cc375) und 
 | Szenentor `altwald.ankunft`, `kammgebirge.ankunft`, `neben.brannik`, `finale.ballonfahrt` | 62 / 0 |
 | `cs-spiegelsee` | 52 / 0 |
 | `cs-system` | 45 / 0 |
-| `cs-abnahme --weg friedlich`, vom Absturz bis zu den Festen | 349 / 0, alle 53 Szenen von selbst und in der richtigen Reihenfolge. Danach brach der Lauf im Teil wiedersehen ab, weil die Zeitgrenze der eigenen Hintergrundaufgabe den Browser beendete |
+| `cs-abnahme --weg friedlich`, vom Absturz bis zu den Festen | 349 / 2, alle 53 Szenen von selbst und in der richtigen Reihenfolge. Danach brach der Lauf im Teil wiedersehen ab, weil die Zeitgrenze der eigenen Hintergrundaufgabe den Browser beendete. Rot sind deshalb zwei Punkte: der Abbruch selbst und die Schlussprüfung „keine Szene wurde übersprungen“, die keine Daten mehr bekam. Je Szene ist „als gespielt vermerkt“ grün |
 | `cs-abnahme --weg friedlich --ab wiedersehen`, wiederholt am Stand dieses Laufs | 6 / 0 |
 | `cs-abnahme --weg alt` | 27 / 0 |
 | `cs-abnahme --weg kampf` | nicht gelaufen |
