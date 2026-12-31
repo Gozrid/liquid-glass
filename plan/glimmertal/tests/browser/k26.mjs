@@ -1,7 +1,7 @@
 // k26 · Leuchtbaum (P2), Herz der Krone (G17), Brunnen und Festschmuck (G15), Bauten der Bewohner (G14).
 //   GLIMMER_URL=http://127.0.0.1:<port> python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k26.mjs [--bilder]
 // 1 Bilder aus der Prüfseite pages/k26.html: Leuchtbaum vom Hofplateau am Tag und nachts, der Marktplatz an allen vier Festen, der
-//   Brunnen in einer gehobenen 1.1-Welt. --bilder hört danach auf (ein Profil, kurz, ohne Sperre erlaubt).
+//   Brunnen in einer gehobenen 1.1-Welt, Tafel und Bank am Rathaus. --bilder hört danach auf (ein Profil, kurz, ohne Sperre erlaubt).
 // 2 Zwei Profile, Welt mit erledigten Aufträgen und Geschichten: Die Bauten stehen am Morgen auf beiden Geräten, am Fadenkreuz stehen
 //   beide Namen, Pims Drache steht am Himmel. Ein eigener Block an ihrer Stelle bleibt.
 // 3 Blütenfest: Schmuck auf beiden Geräten im Bild, in der Welt kein Block mehr als vorher.
@@ -55,7 +55,13 @@ async function pictures() {
   const lifted = rehearseLift(old, { validate: (state) => validateWorld(state, codec) }).state;
   await world(lifted);
   await shot('alte-welt-brunnen', { ...MARKET, season: 'summer' });
-  t.check('neun Bilder aus der Prüfseite', fs.readdirSync(run.dir).filter((f) => f.endsWith('.png')).length === 9);
+  const built = structuredClone(playedWorld('finale', 'abspann')), door = open(built, { scenes: [] }).anchor('lindhain', 'door.hedda');
+  const [bench, board] = ['bank', 'tafel'].map((id) => VILLAGE_BUILDS.find((x) => x.id === id).cells.map((c) => ({ pos: add(door, c), blockId: c[3] })));
+  built.blockEdits = [...built.blockEdits, ...bench, ...board].sort((x, y) => x.pos[1] - y.pos[1] || x.pos[2] - y.pos[2] || x.pos[0] - y.pos[0]);
+  built.records.villageBuild = { tafel: { day: 5, cells: board.map((x) => x.pos) } };
+  await world(built);
+  await shot('tafel-und-bank', { from: 'lindhain/door.hedda', eye: [-0.6, 1.9, -5], at: [-1, 1.3, -1] });
+  t.check('zehn Bilder aus der Prüfseite', fs.readdirSync(run.dir).filter((f) => f.endsWith('.png')).length === 10);
   logs.push(...ctx.logs);
   await ctx.ctx.close();
 }
@@ -69,6 +75,14 @@ async function player(tag) {
   return p;
 }
 const both = (pair, fn) => Promise.all(pair.map(fn));
+/** Morgenkarte schließen und aus den Augen der Figur sehen, damit nichts vor dem Bild steht. */
+async function clear(p) {
+  const card = p.page.locator(`${WIN} [data-glim-summary]`);
+  await card.waitFor({ timeout: 6000 }).catch(() => {});
+  if (await card.isVisible()) await card.locator('[data-act="close"]').click();
+  await card.waitFor({ state: 'hidden' });
+  await dbg(p, (d) => { d.stage.camera.setMode('first'); });
+}
 const picture = (p, name) => p.page.locator(`${WIN} .glim-play`).screenshot({ path: path.join(run.dir, `${name}.png`) });
 async function begin([a, b], worldId, text) {
   for (const p of [a, b]) if (!await stateIs(p, 'menu', 200)) { await desktop(p.page); await storeInstall(p.page); }
@@ -113,6 +127,7 @@ try {
     const got = await both(pair, (p) => blocksOf(p, cells.map(([pos]) => pos)));
     t.check(`alle ${want.length} Bauten stehen auf beiden Geräten, der eigene Block bleibt`, all.every(Boolean) && got.every((list) => list.every((id, i) => id === cells[i][1])), JSON.stringify(got[0].filter((id, i) => id !== cells[i][1])));
     await both(pair, settled);
+    await both(pair, clear);
     await dbg(a, (d) => d.look(Math.PI, -0.12));
     await dbg(b, (d) => d.look(-Math.atan2(7.5, 7.5), 0.72));
     await sleep(900);
@@ -128,10 +143,11 @@ try {
     await both(pair, (p) => p.page.reload());
     let fest = 1;
     while (festivalToday(tickAt(fest, 12), {})?.season !== 'spring') fest += 1;
-    const spring = world(fest, 12, [['lindhain', 'market', [-0.4, 0, 3.4]], ['lindhain', 'market', [0.9, 0, 3.6]]], 'k26-bluete');
+    const spring = world(fest, 12, [['lindhain', 'market', [-0.4, 0, 3.4]], ['lindhain', 'market', [-1.8, 0, 4.4]]], 'k26-bluete');
     await begin(pair, spring.state.worldId, encodeWorld(spring.state));
     await both(pair, settled);
-    for (const p of pair) await dbg(p, (d) => d.look(-0.75, -0.2));
+    await both(pair, clear);
+    for (const p of pair) await dbg(p, (d) => d.look(-0.79, -0.25));
     await sleep(900);
     const market = spring.w.anchor('lindhain', 'market'), blooms = FEST_DECOR.spring.cells.map(([x, y, z]) => add(market, [x, y, z]));
     const shown = await both(pair, (p) => dbg(p, (d) => d.scene().props.filter((x) => x.kind === 'blumen' && x.mode === 'leuchten').length));

@@ -354,6 +354,9 @@ test('G14 · Die Tafel nennt beide Namen, Glocke und Drache stehen im Bild und w
   assert.ok(records.villageBuild.tafel.cells.every((pos) => boardAt(records, pos)));
   assert.ok(!boardAt(records, records.villageBuild.bank.cells[0]) && !boardAt({}, [0, 0, 0]));
   assert.deepEqual(look(), ['glocke', 'tafel', 'drachen']);
+  // Der Renderer nimmt das Licht aus der Zelle 0,6 über dem Fuß (render/actors.js): Läge sie in der Bank, wäre die Tafel schwarz
+  assert.ok(records.villageBuild.bank.cells.length === 3, 'die Bank steht davor');
+  for (const { kind, pos: [x, y, z] } of landmarks({ records, anchor: w.anchor, getBlock: w.world.getBlock, minute: 720, weather: 'sun' })) assert.equal(w.world.getBlock(...[x, y + 0.6, z].map(Math.floor)), 'block.air', kind);
   for (const more of [{ minute: 60 }, { weather: 'rain' }, { weather: 'snow' }]) assert.deepEqual(look(more), ['glocke', 'tafel'], 'nachts und bei Regen hängt er über dem Bett');
   assert.deepEqual(look({ records: {} }), ['glocke']);
   const hides = (props) => picture({ state: { figures: [], props, lights: [], camera: { eye: [0, 0, 0], target: [0, 0, 1] } }, scene: { alone: true }, actorId: 'a', actors: {}, records: {} }).hides;

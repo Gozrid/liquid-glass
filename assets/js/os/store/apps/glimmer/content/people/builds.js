@@ -77,10 +77,11 @@ export function landmarks({ records, anchor, getBlock, minute, weather }) {
   const out = [], hall = anchor('lindhain', 'door.hedda'), yard = anchor('lindhain', 'work.pim');
   // Unter dem Vordach: ohne Dach hängt keine Glocke
   if (hall && getBlock(...add(hall, [0, 3, -1])) !== 'block.air') out.push({ kind: 'glocke', id: 'dorf.glocke', pos: middle(hall, [0, 2.13, -1]), yaw: 0, size: 0.7, age: 60 });
+  // Über der Bank: Tiefer verdeckt sie die Schrift, und die Tafel nähme ihr Licht aus der Bank und wäre schwarz
   const board = boardCells(records);
   if (board.length === 4 && board.every((cell) => getBlock(...cell) === 'block.plank')) {
     const at = [0, 1, 2].map((i) => Math.min(...board.map((cell) => cell[i])));
-    out.push({ kind: 'tafel', mode: 'gerade', id: 'dorf.tafel', pos: [at[0] + 1, at[1], at[2] - 0.06], yaw: 0, age: 60 });
+    out.push({ kind: 'tafel', mode: 'gerade', id: 'dorf.tafel', pos: [at[0] + 1, at[1] + 0.42, at[2] - 0.06], yaw: 0, age: 60 });
   }
   if (yard && sideDone(records, 'pim') && weather === 'sun' && minute >= KITE.from && minute < KITE.to) {
     out.push({ kind: 'drachen', id: 'dorf.drachen', pos: middle(yard, [4.5, 13, -3]), yaw: 0.5, size: 1.5, age: 60, tie: middle(yard, [0, 1, -1]) });
