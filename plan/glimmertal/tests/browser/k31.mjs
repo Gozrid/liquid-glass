@@ -102,7 +102,7 @@ await part('lesen', () => at(playedWorld('daemmermoor', 'gabe', { day: 6, hour: 
   const told = await node(A, `${journal} .glim-journal-memory p`).allInnerTexts();
   t.check('G18 · der Verlauf erzählt nach, Gabe und Ausprobieren fehlen', told.includes('Mit zehn Planken wurde die alte Brücke wieder begehbar.') && !told.some((x) => /^(Trefft|Bringt|Nehmt|Eine von euch)/.test(x)), J(told));
   await closeJournal(A);
-  await four(A, B, 'verlauf', 'history', async (p) => { const s = node(p, `${journal} [data-key="history-altwald"]`); if (!await s.evaluate((e) => e.parentElement.open)) await s.click(); await s.scrollIntoViewIfNeeded(); await s.evaluate((e) => e.scrollIntoView({ block: 'start' })); });
+  await four(A, B, 'verlauf', 'history', async (p) => { const s = node(p, `${journal} [data-key="history-altwald"]`); if (!await s.evaluate((e) => e.parentElement.open)) await s.click(); await s.evaluate((e) => { const box = e.closest('.glim-journal-body'); box.scrollTop += e.getBoundingClientRect().top - box.getBoundingClientRect().top; }); });
 });
 
 for (const [name, spots, stones] of [['orte eins', [[20, 20, 41], [-29, 20, 31]], [[20, 21, 38], [-31, 21, 29]]], ['orte zwei', [[24, 20, -21], [44, 47, -37]], [[22, 21, -25], [41, 47, -40]]],
