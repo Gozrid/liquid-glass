@@ -223,12 +223,17 @@ export function journalPins({ actors, actorId, anchors, view, balloon = null, na
   return [...sites.values(), ...ballonPins, ...glint, ...figures.filter(({ pos }) => pos), ...goal, ...proposal];
 }
 
+/**
+ * Verlauf: je begonnenem Kapitel die erledigten Schritte und am Ende der Abschluss. Schritte mit memory: null fehlen (G18).
+ * text ist, was der Verlauf erzählt: memory, sonst der Text des Schritts.
+ */
 export function journalHistory(chapters, records) {
   return Object.values(chapters ?? {}).flatMap((chapter) => {
     const record = records?.story?.[chapter.id];
     if (!record) return [];
     const complete = record.step === chapter.steps.at(-1)?.id;
-    const steps = chapter.steps.filter(({ id, next }) => record.done?.includes(id) || (complete && next === null));
+    const steps = chapter.steps.filter(({ id, next, memory }) => (next === null ? complete : record.done?.includes(id) && memory !== null))
+      .map(({ id, title, text, memory }) => ({ id, title, text: memory ?? text.both }));
     return steps.length ? [{ id: chapter.id, name: chapter.name, complete, steps }] : [];
   });
 }
@@ -420,7 +425,7 @@ function historyCard(history, opened, onToggle, recap) {
       const summary = runs(h('summary', { dataset: { key: `history-${id}` } }, name, complete ? ' · abgeschlossen' : ''),
         { click: (event) => onToggle(id, !event.currentTarget.parentElement.open) });
       return h('details', { open: opened.has(id), dataset: { id } }, summary,
-        h('ol.glim-journal-memory', {}, steps.map(({ title, text }) => h('li', {}, h('h4', title), h('p', text.both)))));
+        h('ol.glim-journal-memory', {}, steps.map(({ title, text }) => h('li', {}, h('h4', title), h('p', text)))));
     }) : h('p', 'Eure abgeschlossenen Stationen erscheinen hier.'));
 }
 

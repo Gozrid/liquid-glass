@@ -264,3 +264,58 @@ test('W3: In bestehenden Welten erscheinen die Steine, eigene Blöcke bleiben, u
     assert.equal(liftOf(freed), null, 'zweimal heben ändert nichts');
   }
 });
+
+// ---------------------------------------------------------------------------
+// G18 · Der Verlauf erzählt nach
+// ---------------------------------------------------------------------------
+const { validateChapter, MEMORY_MAX } = await load('sim/story.js');
+const { default: altwaldPlace } = await load('content/places/altwald.js');
+/** Sätze, die mit einer Aufforderung beginnen: „Trefft …“, „Bringt …“. */
+const commands = (text) => text.split(/(?<=[.!?:“])\s+/).map((s) => s.replace(/^[„“]+/, '').split(/[\s,]/)[0]).filter((w) => /^[A-ZÄÖÜ][a-zäöüß]+t$/.test(w) && !['Mit', 'Jetzt', 'Nicht'].includes(w));
+
+test('G18: Jeder Schritt hat eine Erinnerung oder ausdrücklich null, höchstens 200 Zeichen, und keine ist eine Aufforderung', () => {
+  const missing = [], silent = [];
+  for (const chapter of Object.values(STORY_CHAPTERS)) for (const step of chapter.steps) {
+    const at = `${chapter.id}/${step.id}`;
+    if (!Object.hasOwn(step, 'memory') || step.memory === undefined) { missing.push(at); continue; }
+    if (step.memory === null) { silent.push(step.id); continue; }
+    assert.ok(step.memory.length <= MEMORY_MAX, at);
+    assert.deepEqual(commands(step.memory), [], at);
+    assert.notEqual(step.memory, step.text.both, at);
+  }
+  assert.deepEqual(missing, []);
+  assert.deepEqual([...new Set(silent)].sort(), ['frei', 'gabe', 'nacht', 'probe']);
+  // Gegenprobe: Die Aufträge selbst erkennt die Prüfung als Aufforderung
+  const orders = Object.values(STORY_CHAPTERS).flatMap((c) => c.steps.filter((s) => s.next && commands(s.text.both).length));
+  assert.ok(orders.length > 20, `${orders.length} Aufträge`);
+});
+
+test('G18: validateChapter prüft memory', () => {
+  const places = [...placesOf(), { origin: [0, 0, 0], place: altwaldPlace }];
+  const chapter = plain(STORY_CHAPTERS.altwald);
+  const why = (memory) => { chapter.steps[1].memory = memory; try { validateChapter(chapter, { blocks, validatePlace, places }); return 'ok'; } catch (err) { return `${err.field} ${err.reason}`; } };
+  assert.equal(why('Ihr wart im Wald.'), 'ok');
+  assert.equal(why(null), 'ok');
+  assert.equal(why('x'.repeat(MEMORY_MAX)), 'ok');
+  assert.equal(why('x'.repeat(MEMORY_MAX + 1)), 'steps[1].memory text_too_long');
+  assert.equal(why(' '), 'steps[1].memory bad_text');
+  assert.equal(why(3), 'steps[1].memory bad_text');
+  delete chapter.steps[1].memory;
+  assert.equal(validateChapter(chapter, { blocks, validatePlace, places }), chapter);
+});
+
+test('G18: Der Verlauf zeigt nur Erzähltes, in jedem Stand jeder Welt', () => {
+  const texts = (records) => journalHistory(STORY_CHAPTERS, records).flatMap((c) => c.steps.map((s) => [`${c.id}/${s.id}`, s.text]));
+  const check = (records, name) => { for (const [at, text] of texts(records)) assert.deepEqual(commands(text), [], `${name} ${at}: ${text}`); };
+  for (const [id, chapter] of Object.entries(STORY_CHAPTERS)) for (const step of chapter.steps) check({ story: atStep(id, step.id) }, `${id}/${step.id}`);
+  for (const name of ['tal-frueh-1.1', 'tal-mitte-1.1', 'tal-weit-1.1', 'glimmertal-vollversion-1.0']) check(saved(name).records, name);
+  // mitten im Altwald, nach der Gabe: erzählt bis zum Wächter; am Ende steht der Abschluss
+  assert.deepEqual(texts({ story: atStep('altwald', 'heimkehr') }).map(([at]) => at).filter((at) => at.startsWith('altwald')),
+    ['auftakt', 'start', 'bruecke', 'schrein', 'waechter'].map((s) => `altwald/${s}`));
+  const done = texts({ story: atStep('spiegelsee', 'auftakt') });
+  assert.deepEqual(done.at(-1), ['altwald/frei', STORY_CHAPTERS.altwald.steps.at(-1).text.both]);
+  assert.deepEqual(done.find(([at]) => at === 'prolog/bruchlandung')[1], 'Euer Ballon stürzte bei Weidenhang ab. Hedda erzählte vom Leuchtbaum, dessen Licht seit Jahren schwächer wird.');
+  // ohne Angabe gilt der Text des Schritts
+  const old = { alt: { id: 'alt', name: 'Alt', steps: [{ id: 'eins', title: 'Eins', text: { both: 'Damals.' }, next: 'zwei' }, { id: 'zwei', title: 'Zwei', text: { both: 'Ende.' }, next: null }] } };
+  assert.deepEqual(journalHistory(old, { story: { alt: { step: 'zwei', done: ['eins'] } } })[0].steps.map((s) => s.text), ['Damals.', 'Ende.']);
+});
