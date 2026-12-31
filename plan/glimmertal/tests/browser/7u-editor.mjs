@@ -501,6 +501,7 @@ async function sizeRun(p, size) {
   await sleep(300);
   if (size.max) await maximize(p); else if (size.width >= 720) await restore(p);
   await sleep(400);
+  if (size.id === 'handy-quer') await p.page.tap(`${WIN} .glim-turn [data-act="sideways"]`);      // „Bitte hochkant“ (B15): trotzdem weiter
   const win = await p.page.evaluate((w) => { const r = document.querySelector(`${w} .glim`).getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }, WIN);
   t.note(`${size.label}: Spielfläche im Fenster ${win[0]} × ${win[1]}`);
   const editor = await editorAt(p, size);
