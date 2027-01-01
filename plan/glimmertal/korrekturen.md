@@ -26,21 +26,21 @@ Von oben nach unten arbeiten: Innerhalb und zwischen den Stufen steht jeder Eint
 
 Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründung stehen beim Eintrag unter „Entscheidung“. Ohne andere Ansage gilt nichts als beschlossen.
 
-- [ ] **Entscheidung 1 · Vermittlungsserver** ([N6](#n6)): vorerst keiner, dafür klare Hinweise. Erst eine Probe mit euren zwei Anschlüssen zeigt, ob ihr einen braucht. Die Spaß-Prüfung stimmt zu, wenn ihr diese Probe einige Tage vor dem ersten Spielabend macht.
-- [ ] **Entscheidung 2 · Handy im Querformat** ([B15](#b15)): nur um Hochformat bitten. Geändert, zuerst war das volle Querformat empfohlen: Die Spaß-Prüfung rät davon ab, weil ihr am Computer und iPad spielt.
+- [x] **Entscheidung 1 · Vermittlungsserver** ([N6](#n6)): vorerst keiner, dafür klare Hinweise. Erst eine Probe mit euren zwei Anschlüssen zeigt, ob ihr einen braucht. Die Spaß-Prüfung stimmt zu, wenn ihr diese Probe einige Tage vor dem ersten Spielabend macht. · umgesetzt wie empfohlen, 24.12.2026 · 274d5420
+- [x] **Entscheidung 2 · Handy im Querformat** ([B15](#b15)): nur um Hochformat bitten. Geändert, zuerst war das volle Querformat empfohlen: Die Spaß-Prüfung rät davon ab, weil ihr am Computer und iPad spielt. · umgesetzt wie empfohlen, 27.12.2026 · 3913670d
 - [ ] **Entscheidung 3 · Rätsel** ([G2](#g2)): alle vier Gegenden bekommen ein eigenes Rätsel zu zweit.
-- [ ] **Entscheidung 4 · Länge der Kapitel** ([G5](#g5)): Kapitel führen auch über Hof, Dorf und eine Nacht. Die Spaß-Prüfung stimmt nur zu, wenn die neue Gabe einen Wunsch erfüllt statt einer Übung (übernommen) und Entscheidung 15 dazukommt.
-- [ ] **Entscheidung 5 · Wann der Glimmstein zerspringt** ([G6](#g6)): am ersten Abend.
-- [ ] **Entscheidung 6 · Schatten** ([G16](#g16)): lassen sich mit dem Faden heimleuchten.
-- [ ] **Entscheidung 7 · Stoff für den Ballon** ([H2](#h2)): ein Stück geschenkt, eines selbst beschaffen.
-- [ ] **Entscheidung 8 · Rezepte verdienen** ([H5](#h5)): nur neue Gerichte und die fünf Glimmerrezepte.
-- [ ] **Entscheidung 9 · Aus dem Wasser kommen** ([W1](#w1)): mit „Springen“ auftauchen.
-- [ ] **Entscheidung 10 · Wächterkämpfe** ([W2](#w2)): Ausweichen und Rollentausch, etwa 15 bis 30 Sekunden.
-- [ ] **Entscheidung 11 · Wildnis** ([W8](#w8)): alle vier Tage ein neuer Fund, in neuen Welten mehr Ruinen.
-- [ ] **Entscheidung 12 · „Zum Hof zurück“** ([W9](#w9)): jederzeit kostenlos.
-- [ ] **Entscheidung 13 · Vier Lücken aus dem Spielplan** ([P2](#p2)): Leuchtbaum bauen, Moorturm streichen, Baumeister für weitere Orte streichen. Bei den Entscheidungen mit Folgen wollte die Spaß-Prüfung eine kleine sofort, das ist übernommen: Ihr wählt, wo Jorins Linden stehen ([G22](#g22)). Die großen kommen nach den Cutscenes.
-- [ ] **Entscheidung 14 · Leere Nachmittage** ([H17](#h17)): Ausruhen bis zum nächsten Morgen schon ab 12 Uhr, wenn beide liegen.
-- [ ] **Entscheidung 15 · Nebengeschichten** ([G22](#g22)): sechs schon im ersten Jahr nach den Kapiteln, sechs nach dem Abspann, über drei Wochen verteilt. Laut Spaß-Prüfung der größte Gewinn im ganzen Plan.
+- [x] **Entscheidung 4 · Länge der Kapitel** ([G5](#g5)): Kapitel führen auch über Hof, Dorf und eine Nacht. Die Spaß-Prüfung stimmt nur zu, wenn die neue Gabe einen Wunsch erfüllt statt einer Übung (übernommen) und Entscheidung 15 dazukommt. · umgesetzt wie empfohlen, 01.01.2027 · d2b97444
+- [x] **Entscheidung 5 · Wann der Glimmstein zerspringt** ([G6](#g6)): am ersten Abend. · umgesetzt wie empfohlen, 01.01.2027 · 210466cb
+- [x] **Entscheidung 6 · Schatten** ([G16](#g16)): lassen sich mit dem Faden heimleuchten. · umgesetzt wie empfohlen, 31.12.2026 · 1fca3976
+- [x] **Entscheidung 7 · Stoff für den Ballon** ([H2](#h2)): ein Stück geschenkt, eines selbst beschaffen. · umgesetzt wie empfohlen, 01.01.2027 · a137dd2e
+- [x] **Entscheidung 8 · Rezepte verdienen** ([H5](#h5)): nur neue Gerichte und die fünf Glimmerrezepte. · umgesetzt wie empfohlen, 31.12.2026 · 54f65e73
+- [x] **Entscheidung 9 · Aus dem Wasser kommen** ([W1](#w1)): mit „Springen“ auftauchen. · umgesetzt wie empfohlen, 31.12.2026 · 41314852
+- [x] **Entscheidung 10 · Wächterkämpfe** ([W2](#w2)): Ausweichen und Rollentausch, etwa 15 bis 30 Sekunden. · umgesetzt wie empfohlen, 01.01.2027 · 66d582f7
+- [x] **Entscheidung 11 · Wildnis** ([W8](#w8)): alle vier Tage ein neuer Fund, in neuen Welten mehr Ruinen. · umgesetzt wie empfohlen, 31.12.2026 · f10e0de9
+- [x] **Entscheidung 12 · „Zum Hof zurück“** ([W9](#w9)): jederzeit kostenlos. · umgesetzt wie empfohlen, 31.12.2026 · 1148ca0b
+- [x] **Entscheidung 13 · Vier Lücken aus dem Spielplan** ([P2](#p2)): Leuchtbaum bauen, Moorturm streichen, Baumeister für weitere Orte streichen. Bei den Entscheidungen mit Folgen wollte die Spaß-Prüfung eine kleine sofort, das ist übernommen: Ihr wählt, wo Jorins Linden stehen ([G22](#g22)). Die großen kommen nach den Cutscenes. · umgesetzt wie empfohlen, 01.01.2027 · 32344976
+- [x] **Entscheidung 14 · Leere Nachmittage** ([H17](#h17)): Ausruhen bis zum nächsten Morgen schon ab 12 Uhr, wenn beide liegen. · umgesetzt wie empfohlen, 28.12.2026 · 630e76a4
+- [x] **Entscheidung 15 · Nebengeschichten** ([G22](#g22)): sechs schon im ersten Jahr nach den Kapiteln, sechs nach dem Abspann, über drei Wochen verteilt. Laut Spaß-Prüfung der größte Gewinn im ganzen Plan. · umgesetzt wie empfohlen, 01.01.2027 · 252c286d
 - [ ] **Entscheidung 16 · Ziel ab dem Herbst** ([G25](#g25)): Wünsche am Rathaus und vier Vorhaben fürs Dorf, darunter ein Pavillon für 3.000 Münzen.
 
 **Ohne Entscheidung gesetzt, aber spürbar.** Widersprich, wenn etwas davon nicht passt: Der Figuren-Editor öffnet beim ersten Betreten einer Welt ([B10](#b10)). Q ohne Ziel öffnet kein Herstellen mehr ([B9](#b9)). In engen Räumen wechselt die Ansicht von selbst ([D5](#d5)). Ein Wechsel auf der Leiste legt die Gabe ab ([B24](#b24)). Spätere Ballonfahrten starten erst, wenn beide zustimmen ([W7](#w7)). Musik schweigt in Pause und Hintergrund ([D1](#d1)). Handys starten mit kleinerer Sichtweite ([D8](#d8)). Große Honighöfe mit mehr als drei Stöcken brauchen mehr Blumen ([H9](#h9)). Der Baumeister sichert einen Entwurf beim Schließen von selbst ([B6](#b6)). Verlässt eine kurz das Spiel, hält die Welt für beide an ([N2](#n2)). Außerdem:
