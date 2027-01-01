@@ -1,20 +1,26 @@
-// Vier Wächter mit echter Bedienung besiegen (Korrektur W2):
-//   python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/echt-kampf.mjs [altwald] [spiegelsee] [kammgebirge] [daemmermoor] [finale]
+// Fünf Wächter mit echter Bedienung besiegen (Korrekturen W2 und P1):
+//   python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/echt-kampf.mjs [altwald] [spiegelsee] [kammgebirge] [daemmermoor] [finale] [nebengeschichte]
 // Die Gastgeberin spielt mit Maus und Tasten, der Gast am Tablet nur mit Fingern. Für jedes Gebiet öffnen sie eine Welt, die kurz vor dem Kampf steht. Dann
 // weichen beide aus, wenn der Wächter ausholt, ohne sich umzudrehen, und schlagen mit der bloßen Hand zu, sobald sein Licht für sie frei liegt.
-// Ohne Angabe laufen Altwald, Spiegelsee, Kammgebirge und Dämmermoor, den Sturmwächter nennt man eigens.
+// Geprüft ist auch, was danach gilt: Niemand hat etwas verloren, jeder Schlag und jeder Treffer hat die richtige Kraft gekostet, und am Leuchtpunkt geht das
+// Kapitel weiter (Korrektur P1). Die letzte Station führt Heddas Nebengeschichte nach dem Finale bis zur Belohnung. Ohne Angabe laufen alle sechs.
 
+import fs from 'node:fs';
 import path from 'node:path';
 import { assertServer, closeAll, launch, mod, runDir, tally } from '../lib.mjs';
 import { sameLive } from './1i-licht-mess.mjs';
-import { WIN, finish, fromStore, player, press, read, seen, sleep, steer, together, turn } from './echt.mjs';
+import { WIN, button, finish, free, fromStore, goal, player, press, read, scenes, seen, sleep, steer, together, turn, visit } from './echt.mjs';
 import { moveOf, places } from '../waechter.mjs';
 import { open, playedWorld } from '../szenen/welt.mjs';
 
 const { encodeWorld } = await import(mod('glimmer/save/codec.js'));
 const { STORY_CHAPTERS } = await import(mod('glimmer/content/catalog.js'));
-const FIGHTS = ['altwald', 'spiegelsee', 'kammgebirge', 'daemmermoor', 'finale'];
-const only = process.argv.slice(2).filter((c) => FIGHTS.includes(c)), chapters = only.length ? only : FIGHTS.slice(0, 4);
+const { guardianDef } = await import(mod('glimmer/sim/encounters.js'));
+const { CREATURES } = await import(mod('glimmer/content/creatures.js'));
+const FIGHTS = ['altwald', 'spiegelsee', 'kammgebirge', 'daemmermoor', 'finale'], SIDE = 'nebengeschichte';
+const asked = process.argv.slice(2), known = asked.filter((c) => [...FIGHTS, SIDE].includes(c)), stations = known.length ? known : [...FIGHTS, SIDE];
+const chapters = FIGHTS.filter((c) => stations.includes(c));
+const TOUCH = Math.max(...Object.values(CREATURES).map((c) => c.touch?.kraft ?? 0));      // teuerste Berührung eines Wesens, das sich einmischt
 await assertServer();
 const run = runDir('echt-kampf');
 const t = tally(), J = JSON.stringify, logs = [], metrics = { kampf: {} };
@@ -37,10 +43,13 @@ function before(chapter) {
 async function play(p, chapter, home, cells, state) {
   const lean = steer(p), pictures = {};
   let blows = 0;
+  const swings = new Set(), hurts = new Set();
   try {
     while (!state.over) {
-      const s = await read(p, (d, id) => { const f = d.fight(); return { me: d.me().pos, yaw: d.me().yaw, g: f.guardians[0] ?? null, fallen: f.fallen, mut: f.mut, sight: d.sight(), actorId: d.actorId, rec: d.records().story[id] }; }, chapter);
+      const s = await read(p, (d, id) => { const f = d.fight(); return { me: d.me().pos, yaw: d.me().yaw, g: f.guardians[0] ?? null, fallen: f.fallen, mut: f.mut, swing: f.swing ?? null, hit: f.hit ?? null, sight: d.sight(), actorId: d.actorId, rec: d.records().story[id] }; }, chapter);
       if (!s) throw new Error(`${p.name}: keine Partie`);
+      if (s.swing !== null) swings.add(s.swing);
+      if (s.hit !== null) hurts.add(s.hit);
       if (s.rec.step !== state.from) { state.over = true; break; }
       state.mut[p.name] = Math.min(state.mut[p.name] ?? 9, s.mut);
       if (s.fallen) { state.falls += 1; state.over = true; throw new Error(`${p.name} ist gefallen`); }
@@ -56,7 +65,7 @@ async function play(p, chapter, home, cells, state) {
       await sleep(30);
     }
   } finally { await lean(null); }
-  return blows;
+  return { blows, swings: swings.size, hurts: hurts.size };
 }
 
 const browser = await launch();
@@ -70,19 +79,65 @@ for (const chapter of chapters) {
     await A.page.locator(`${WIN} .glim-world[data-world="${world.worldId}"]`).waitFor();
     await together(A, B, { worldId: world.worldId, figure: 1 });
     if (!await seen(B, (d) => d.fight().guardians[0] ?? null)) throw new Error('kein Wächter im Bild');
+    const bag = () => Promise.all(both.map((p) => read(p, (d) => ({ items: d.items(), kraft: d.energy().value })))), had = await bag();
     const start = Date.now(), state = { from: step.id, over: false, falls: 0, mut: {} };
     const stop = setTimeout(() => { state.over = true; state.late = true; }, 240000);
-    const blows = await Promise.all(both.map((p, i) => play(p, chapter, spots[i], cells, state))).finally(() => { clearTimeout(stop); state.over = true; });
+    const fought = await Promise.all(both.map((p, i) => play(p, chapter, spots[i], cells, state))).finally(() => { clearTimeout(stop); state.over = true; });
+    const blows = fought.map((f) => f.blows);
     const end = await Promise.all(both.map((p) => seen(p, (d, [id, next]) => (d.records().story[id].step === next ? next : null), [chapter, step.next], 5000)));
     metrics.kampf[chapter] = { sekunden: Math.round((Date.now() - start) / 1000), runden: need, schlaege: blows, tiefsterMut: state.mut };
     t.check(`${chapter}: Maus und Finger besiegen den Wächter in ${need} Runden, niemand fällt`, end.every((e) => e === step.next) && !state.late, J(metrics.kampf[chapter]));
     t.check(`${chapter}: beide haben getroffen`, blows.every((n) => n > 0), J(blows));
+    const has = await bag(), lost = both.flatMap((p, i) => Object.entries(had[i].items).filter(([id, n]) => (has[i].items[id] ?? 0) < n).map(([id, n]) => `${p.name}: ${id} ${n} → ${has[i].items[id] ?? 0}`));
+    t.check(`${chapter}: niemand hat im Kampf etwas verloren`, !lost.length, lost.join(', '));
+    // Jeder Schlag mit der Hand kostet 1. Ein Treffer des Wächters kostet seine Kraft, die Berührung eines Wesens höchstens TOUCH
+    const kraft = metrics.kampf[chapter].kraft = fought.map((f, i) => ({ vorher: had[i].kraft, nachher: has[i].kraft, schlaege: f.swings, treffer: f.hurts }));
+    const worst = Math.max(guardianDef(step.encounter.id).fight.kraft, TOUCH);
+    t.check(`${chapter}: Die Kraft sinkt genau um Schläge und Treffer`, kraft.every((k) => { const rest = k.vorher - k.nachher - k.schlaege; return k.treffer ? rest >= k.treffer && rest <= k.treffer * worst : rest === 0; }), J(kraft));
+    await scenes(both, 8000);
+    await Promise.all(both.map(free));
+    if (STORY_CHAPTERS[chapter].steps.find((s) => s.id === step.next).when) t.check(`${chapter}: Danach zeigt das Kapitel beiden den nächsten Leuchtpunkt`, (await Promise.all(both.map((p) => seen(p, (d) => d.goals()[0] ?? null)))).every(Boolean), step.next);
+    else {
+      await goal(both, chapter, step.next);
+      await scenes(both, 6000);
+      await Promise.all(both.map(free));
+      const rec = await read(A, (d, id) => d.records().story[id], chapter);
+      t.check(`${chapter}: Danach geht das Kapitel weiter, „${step.next}“ ist mit echter Bedienung getan`, rec.done.includes(step.next), J(rec));
+    }
     t.check(`${chapter}: beide Welten sind danach gleich`, !!await sameLive(A, B));
   } catch (err) {
     t.check(`${chapter}: ohne Abbruch`, false, err.stack);
     for (const p of both) await p.shot(path.join(run.dir, `abbruch-${chapter}-${p.name}.png`));
   }
   t.note(`${chapter}: ${Math.round((Date.now() - t0) / 1000)} s`);
+  for (const p of both) { logs.push(...p.logs); await p.close(); }
+}
+if (stations.includes(SIDE)) {
+  // Nach dem Finale stehen beide auf einer Anhöhe im Osten. Hedda hat ihre Geschichte erzählt und wartet auf sechs Planken
+  const file = new URL('../fixtures/saves/glimmertal-vollversion-1.0.glimmertal.world', import.meta.url), { worldId } = JSON.parse(fs.readFileSync(file, 'utf8')).world;
+  const A = await player(browser, { name: 'A' }), B = await player(browser, { name: 'B', touch: true }), both = [A, B];
+  const side = (p) => read(p, (d) => d.records().sideStory?.hedda ?? null), lamps = () => Promise.all(both.map((p) => read(p, (d) => d.items()['block.lantern'] ?? 0)));
+  try {
+    await Promise.all(both.map(fromStore));
+    await A.page.locator(`${WIN} [data-field="world-file"]`).setInputFiles(file.pathname);
+    await A.page.locator(`${WIN} .glim-world[data-world="${worldId}"]`).waitFor();
+    await together(A, B, { worldId, figure: 1 });
+    await scenes(both);
+    const before = await lamps(), from = await side(A), planks = await read(A, (d) => d.items()['block.plank']);
+    await Promise.all(both.map((p) => visit(p, 'hedda')));
+    await button(A, 'village.side:', async () => (await side(A)).done.includes('holz'));
+    t.check('Nebengeschichte: Hedda nimmt sechs Planken für die Tafel', from.step === 'holz' && await read(A, (d) => d.items()['block.plank']) === planks - 6, J(await side(A)));
+    await button(B, 'village.side:', async () => !!(await side(B)).reward);
+    await A.shot(path.join(run.dir, 'nebengeschichte-A.png'));
+    const end = await side(A), after = await lamps();
+    t.check('Nebengeschichte: Mit beiden an der Glocke ist sie zu Ende, die drei Laternen sind da', end.done.includes('glocke') && end.reward.itemId === 'block.lantern' && after[0] + after[1] === before[0] + before[1] + 3, J({ end, before, after }));
+    await Promise.all(both.map(free));
+    await scenes(both);
+    t.check('Nebengeschichte: beide Welten sind danach gleich', !!await sameLive(A, B));
+  } catch (err) {
+    t.check('Nebengeschichte: ohne Abbruch', false, err.stack);
+    for (const p of both) await p.shot(path.join(run.dir, `abbruch-${SIDE}-${p.name}.png`));
+  }
   for (const p of both) { logs.push(...p.logs); await p.close(); }
 }
 await closeAll(browser);
