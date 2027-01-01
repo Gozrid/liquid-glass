@@ -75,12 +75,26 @@
 //   heimkehr +HOME_REPUTATION bei der Person, die dankt; abspann hebt den Ruf bei allen auf mindestens FINALE_REPUTATION und merkt sich den Tag
 // paceNote(day, records) → Satz für die Morgenkarte oder ''
 //
+// Wünsche und Vorhaben (G25, content/people/wishes.js):
+//   villageWish.main = { n, open: [{ n, id }…], done, day, last: { [id]: n } }   n zählt die ausgehängten Wünsche, done die erfüllten, day der
+//     letzte Morgen, an dem ausgehängt wurde, last je Wunsch seine letzte Nummer. Fehlt der Datensatz, gibt es noch keine Wünsche.
+//   villageFund.main = { coins, done: { [id]: Spieltag } }   coins gilt dem ersten Vorhaben, das in done fehlt. Der Bau steht am Morgen danach
+//   village.wish { n }        bei Hedda oder der Person, die es sich wünscht. Bezahlt wird aus beiden Taschen (takeShared), der Lohn geht in die
+//                             gemeinsame Kasse. Ablehnungen: invalid, not_needed (hängt nicht mehr), nothing_there, out_of_reach, no_material, full
+//   village.fund { amount }   bei Hedda. Nimmt höchstens den Rest. Ablehnungen: invalid, locked (noch keine Wünsche), not_needed (Geld
+//                             beisammen oder alles gebaut), nothing_there, out_of_reach, no_coins (weniger Geld als amount und Rest)
+//   villageWishes(state) → { open: [{ n, id, personId, name, text, itemId, count, have, reward }…], done, fund } oder null
+//     fund = { id, name, text, coins, price, rest, wishes, missing, built: [id…] }, ohne weiteres Vorhaben { id: null, built }
+//   fundLine(fund) → 'Pavillon: 1.850 von 3.000 Münzen, noch 2 Wünsche' · wishLimit(records) → 2, mit Heddas dritter Stufe 3
+//   wishSystem   einmal je neuem Tag, vor tradeSystem · wishNote(day, records) → Satz für die Morgenkarte oder ''
+//
 // Datensätze nach dem Finale:
 //   story.folgejahr.done erhält beim ersten Besuch je Fest 'fest.<jahreszeit>', beide Figuren die gemeinsame Gabe.
 
 import { FABIUS_DAYS, FESTIVALS, FESTIVALS_AFTER, PEOPLE, ROUTINES_AFTER, SIDE_END, addressText, giftOf, personDef, sideStoryOf } from '../content/people/index.js';
 import { BALLOON, CHAPTER_ORDER, FESTIVAL_EVE, FESTIVAL_EVE_LATE, linesOf } from '../content/people/lines.js';
 import { FEST_SHARE, festLight, litByThread } from '../content/people/festbeitrag.js';
+import { FUNDS, WISHES, WISH_LIMIT, WISH_QUESTS, WISH_THANKS, fundDef, wishCrops, wishDef, wishInSeason, wishOpen, wishReward } from '../content/people/wishes.js';
 import { WELL_FROM_MARKET } from '../content/places/lindhain.js';
 import { itemDef } from '../content/items.js';
 import { threadActive } from '../content/thread.js';
@@ -805,7 +819,109 @@ export const villageRules = Object.freeze({
     else out.push(record('villageFestival', event.id, value), ...bagRecords(bags));
     return { records: out, flush: true };
   },
+  'village.wish'(ctx, { actorId, payload }) {
+    if (!hasFields(payload, ['n']) || !Number.isSafeInteger(payload.n)) return { reject: 'invalid' };
+    const { state } = ctx, { records } = state, main = records.villageWish?.main;
+    const entry = main?.open.find(({ n }) => n === payload.n), wish = entry && wishDef(entry.id);
+    if (!wish) return { reject: 'not_needed' };
+    const near = [wish.personId, 'hedda'].map((id) => ({ id, problem: besideProblem(ctx, id) })), host = near.find(({ problem }) => !problem);
+    if (!host) return { reject: near[1].problem };
+    const bags = takeShared(state, actorId, wish.itemId, wish.count);
+    if (!bags) return { reject: 'no_material' };
+    const coins = purseOf(records) + wishReward(wish);
+    if (!Number.isSafeInteger(coins)) return { reject: 'full' };
+    const tick = state.clock.tick, { day } = timeOf(tick, dayLengthOf(state)), next = { ...main, open: main.open.filter((o) => o !== entry), done: main.done + 1 };
+    const closed = closeFund(records.villageFund?.main, next.done, day);
+    return { records: [...bagRecords(bags), record('purse', 'main', { coins }), record('villageWish', 'main', next), ...(closed ? [record('villageFund', 'main', closed.main)] : []),
+      message(actorId, host.id, host.id === 'hedda' && closed ? closed.fund.ready : WISH_THANKS[host.id === wish.personId ? host.id : 'hall'], tick)], flush: true };
+  },
+  'village.fund'(ctx, { actorId, payload }) {
+    if (!hasFields(payload, ['amount']) || !Number.isSafeInteger(payload.amount) || payload.amount < 1) return { reject: 'invalid' };
+    const { state } = ctx, { records } = state, view = villageWishes(state)?.fund;
+    if (!view) return { reject: 'locked' };
+    if (!view.id || !view.rest) return { reject: 'not_needed' };
+    const problem = besideProblem(ctx, 'hedda');
+    if (problem) return { reject: problem };
+    const paid = Math.min(payload.amount, view.rest), coins = purseOf(records);
+    if (coins < paid) return { reject: 'no_coins' };
+    const tick = state.clock.tick, { day } = timeOf(tick, dayLengthOf(state)), main = { done: {}, ...records.villageFund?.main, coins: view.coins + paid };
+    const closed = closeFund(main, records.villageWish.main.done, day);
+    return { records: [record('purse', 'main', { coins: coins - paid }), record('villageFund', 'main', closed?.main ?? main), ...(closed ? [message(actorId, 'hedda', closed.fund.ready, tick)] : [])], flush: true };
+  },
 });
+
+// ---------------------------------------------------------------------------
+// Wünsche und Vorhaben (Korrektur G25). Vertrag im Kopfkommentar.
+// ---------------------------------------------------------------------------
+const purseOf = (records) => (Number.isSafeInteger(records?.purse?.main?.coins) ? records.purse.main.coins : 0);
+/** '' in Reichweite der Person, sonst der Grund. */
+function besideProblem(ctx, id) {
+  const target = ctx.config.village?.personAt(id, ctx.state.clock.tick, ctx.state.records);
+  return target ? checkTarget(ctx, target.pos.map(Math.floor)) ?? '' : 'nothing_there';
+}
+
+const openFund = (main) => FUNDS.find(({ id }) => main?.done?.[id] === undefined) ?? null;
+/** Sind Münzen und Wünsche des laufenden Vorhabens beisammen: { fund, main: neuer Datensatz } oder null. Höchstens eines je Tag. */
+function closeFund(main, done, day) {
+  const fund = openFund(main);
+  if (!fund || (main?.coins ?? 0) < fund.price || done < fund.wishes || Object.values(main?.done ?? {}).some((d) => d >= day)) return null;
+  return { fund, main: { coins: 0, done: { ...main?.done, [fund.id]: day } } };
+}
+
+export const wishLimit = (records) => friendHelps(records, 'wishes').reduce((n, u) => Math.max(n, u.limit), WISH_LIMIT);
+
+export function villageWishes(state) {
+  const records = state?.records, main = records?.villageWish?.main;
+  if (!main) return null;
+  const open = main.open.flatMap(({ n, id }) => {
+    const wish = wishDef(id);
+    return wish ? [{ n, ...wish, name: personDef(wish.personId).name, have: sharedCount(records, wish.itemId), reward: wishReward(wish) }] : [];
+  });
+  const saved = records.villageFund?.main, fund = openFund(saved), built = Object.keys(saved?.done ?? {}), coins = saved?.coins ?? 0;
+  return { open, done: main.done, fund: fund ? { id: fund.id, name: fund.name, text: fund.text, coins, price: fund.price, rest: Math.max(0, fund.price - coins), wishes: fund.wishes, missing: Math.max(0, fund.wishes - main.done), built } : { id: null, built } };
+}
+
+const thousands = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
+export function fundLine(fund) {
+  if (!fund?.id) return '';
+  const parts = [...(fund.price ? [`${thousands(fund.coins)} von ${thousands(fund.price)} Münzen`] : []), ...(fund.missing ? [`noch ${fund.missing} ${fund.missing > 1 ? 'Wünsche' : 'Wunsch'}`] : [])];
+  return `${fund.name.replace(/^Der /, '')}: ${fund.missing || fund.rest ? parts.join(', ') : 'Alles ist beisammen'}`;
+}
+
+/** Der nächste Wunsch für heute: nie zwei von derselben Person, einer der offenen geht das ganze Jahr, sonst der, der am längsten nicht hing. */
+function nextWish({ n, open, last }, day) {
+  const held = open.map(({ id }) => wishDef(id)).filter(Boolean), steady = held.some((w) => !wishCrops(w).length);
+  const rank = WISHES.map((wish, i) => ({ wish, key: [(wishCrops(wish).length === 0) === steady ? 1 : 0, last?.[wish.id] ?? 0, (i * 11 + n * 5) % WISHES.length] }))
+    .filter(({ wish }) => wishOpen(wish, day) && !held.some((w) => w.personId === wish.personId || w.itemId === wish.itemId));
+  return rank.sort((a, b) => a.key[0] - b.key[0] || a.key[1] - b.key[1] || a.key[2] - b.key[2])[0]?.wish ?? null;
+}
+
+export const wishSystem = Object.freeze({
+  id: 'wish',
+  run({ state }) {
+    const { records } = state, today = records.calendar?.main?.day, main = records.villageWish?.main;
+    if (!Number.isSafeInteger(today) || main?.day >= today) return null;
+    if (!main) {
+      if (Object.values(records.villageQuest ?? {}).filter((q) => q?.stage === 'completed').length < WISH_QUESTS) return null;
+      return { records: [record('villageWish', 'main', { n: 0, open: [], done: 0, day: today, last: {} })] };
+    }
+    // Was in dieser Jahreszeit nicht mehr wächst, geht ab, außer ihr habt es schon beisammen
+    const next = { ...main, day: today, last: { ...main.last }, open: main.open.filter(({ id }) => { const w = wishDef(id); return w && (wishInSeason(w, today) || sharedCount(records, w.itemId) >= w.count); }) };
+    for (let wish; next.open.length < wishLimit(records) && (wish = nextWish(next, today));) {
+      next.n += 1;
+      next.open = [...next.open, { n: next.n, id: wish.id }];
+      next.last[wish.id] = next.n;
+    }
+    const closed = closeFund(records.villageFund?.main, next.done, today);
+    return { records: [record('villageWish', 'main', next), ...(closed ? [record('villageFund', 'main', closed.main)] : [])] };
+  },
+});
+
+export function wishNote(day, records) {
+  const main = records?.villageWish?.main, done = Object.entries(records?.villageFund?.main?.done ?? {}).sort((a, b) => b[1] - a[1])[0];
+  if (done && done[1] < day && (records.villageBuild?.[done[0]]?.day ?? day) === day) return fundDef(done[0])?.note ?? '';
+  return main?.day === day && main.done === 0 && main.open.length && main.open.length === main.n ? 'Am Rathaus hängen die ersten Wünsche aus. Hedda weiß mehr.' : '';
+}
 
 // ---------------------------------------------------------------------------
 // Freundschaft (7M, technik.md 16.9). Daten: content/people/unlocks.js. Eigener Block, eine Aufrufstelle: die Partie hängt

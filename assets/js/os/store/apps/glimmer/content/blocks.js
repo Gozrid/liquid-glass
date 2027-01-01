@@ -154,6 +154,11 @@ export const BLOCKS = Object.freeze([
   decor('block.lamp_post', 'Laternenpfahl', [60, 62, 66], 'light', 'cut', 15),
   // Korrektur G17 · Ziel des Fadens an der Krone, steht nur dort (content/places/himmelsinseln.js)
   { id: 'block.crown_heart', name: 'Herz der Krone', solid: true, transparent: false, lightThrough: false, breakable: false, light: 12, color: [240, 176, 64], style: 'crown_heart' },
+  // Korrektur G25 · Einzelstücke aus Fabius' Wagen, jedes gibt es einmal (content/recipes.js · SHOPS.fabius, rare)
+  decor('block.sky_globe', 'Himmelsglobus', [44, 58, 112], 'furniture', 'cut', 6),
+  decor('block.music_box', 'Spieluhr', [122, 62, 58], 'furniture'),
+  decor('block.painted_cupboard', 'Bemalter Schrank', [92, 142, 150], 'furniture'),
+  decor('block.mosaic_table', 'Mosaiktisch', [150, 108, 72], 'furniture', 'cut'),
 ].map((def) => Object.freeze({ ...def, color: def.color && Object.freeze(def.color) })));
 
 const FLAGS = ['solid', 'transparent', 'lightThrough', 'breakable'];

@@ -4,6 +4,7 @@
 //   Bau = { id, when, place, anchor, cells: [[x, y, z, blockId]…], along?, on?, loose? }
 //   when    { quest: personId }                 Auftrag abgeschlossen
 //           { side: personId, choice? }         Nebengeschichte abgeschlossen, bei choice nur mit dieser Wahl (sideChoice)
+//           { fund: id }                        Vorhaben beisammen (G25, FUNDS in wishes.js)
 //   cells   relativ zum Anker, y 0 ist Fußhöhe
 //   along   [[x, y, z]…] Versätze: Es gilt der erste, bei dem alle Zellen frei sind und auf `on` stehen
 //   loose   Zellen dürfen ohne Boden darunter stehen (Bretter am Steg)
@@ -20,6 +21,15 @@
 
 const freeze = (v) => { if (v && typeof v === 'object') { Object.values(v).forEach(freeze); Object.freeze(v); } return v; };
 const linde = (x, z) => [[x, 0, z, 'block.log'], [x, 1, z, 'block.leaves'], [x - 1, 0, z, 'block.fence'], [x + 1, 0, z, 'block.fence']];
+// Vorhaben (G25)
+const lamp = (x, z) => [[x, 0, z, 'block.fence'], [x, 1, z, 'block.lantern']];
+const bed = (z, x, row) => row.map((name, i) => [x + i, 0, z, `block.${name}`]);
+const square = (r, y, block, rim = true) => { const out = []; for (let x = -r; x <= r; x++) for (let z = -r; z <= r; z++) if (!rim || Math.max(Math.abs(x), Math.abs(z)) === r) out.push([x, y, z + 7, block]); return out; };
+const PAVILION = [
+  ...[5, 9].flatMap((z) => [-2, 2].flatMap((x) => [0, 1, 2].map((y) => [x, y, z, 'block.log']))),
+  ...[-2, 2].flatMap((x) => [6, 7, 8].map((z) => [x, 0, z, 'block.settle'])),
+  ...square(2, 3, 'block.shingle_mint'), ...square(1, 4, 'block.shingle_mint', false), [0, 3, 7, 'block.lampion'], [0, 5, 7, 'block.lantern'],
+];
 
 export const VILLAGE_BUILDS = freeze([
   { id: 'bank', when: { quest: 'hedda' }, place: 'lindhain', anchor: 'door.hedda', cells: [-3, -2, -1].map((x) => [x, 0, -2, 'block.plank']) },
@@ -31,6 +41,14 @@ export const VILLAGE_BUILDS = freeze([
   { id: 'bretter', when: { quest: 'ole' }, place: 'spiegelsee', anchor: 'waechter', cells: [-1, 0, 1].map((x) => [x, -1, 4, 'block.plank']), loose: true },
   { id: 'steglicht', when: { side: 'ole' }, place: 'spiegelsee', anchor: 'waechter', cells: [[-1, 0, 3, 'block.log'], [-1, 1, 3, 'block.lantern']] },
   { id: 'stock', when: { side: 'anselm' }, place: 'lindhain', anchor: 'work.anselm', cells: [0, 1].map((y) => [-1, y, 1, 'block.thatch']) },
+  { id: 'heimweg', when: { fund: 'heimweg' }, place: 'lindhain', anchor: 'spawn.1',
+    cells: [...lamp(-1, 2), ...lamp(3, 2), ...lamp(-1, 6), ...lamp(3, 5), ...lamp(0, 16), ...lamp(2, 18)] },
+  { id: 'bluehen', when: { fund: 'bluehen' }, place: 'lindhain', anchor: 'market', cells: [
+    ...bed(4, -11, ['planter', 'wild_poppy', 'wild_daisy', 'wild_bluebell', 'planter']), ...bed(4, -3, ['wild_bluebell', 'planter']),
+    ...bed(5, 3, ['planter', 'wild_poppy', 'wild_daisy', 'planter']), ...bed(-4, -3, ['planter', 'wild_poppy']),
+    ...bed(-2, -11, ['planter']), ...bed(-2, -9, ['planter']), ...bed(0, 9, ['planter'])] },
+  { id: 'pavillon', when: { fund: 'pavillon' }, place: 'lindhain', anchor: 'market', loose: true, cells: PAVILION },
+  { id: 'bild', when: { fund: 'bild' }, place: 'lindhain', anchor: 'door.hedda', cells: [[0, 4, -1, 'block.painting']] },
 ]);
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -43,6 +61,7 @@ export const sideChoice = (records, personId) => (records?.sideStory?.[personId]
 
 export function buildDay({ when }, records) {
   if (when.quest) { const q = records?.villageQuest?.[when.quest]; return q?.stage === 'completed' ? dayOf(q.day) : null; }
+  if (when.fund) { const day = records?.villageFund?.main?.done?.[when.fund]; return day === undefined ? null : dayOf(day); }
   if (!sideDone(records, when.side) || (when.choice && sideChoice(records, when.side) !== when.choice)) return null;
   return dayOf(records.sideStory[when.side].reward.day);
 }

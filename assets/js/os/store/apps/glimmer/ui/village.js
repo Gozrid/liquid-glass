@@ -12,6 +12,7 @@
 //   conversation.giftOpen   false: Diese Woche gab es schon ein Geschenk, die Knöpfe ruhen und ein Satz sagt es (G23).
 //   festival.after      Fassung des Folgejahrs aus villageFestival(tick, records): Name, Gabe und Vermerk.
 //   festival.share      festShare aus sim/village.js: eigener Beitrag, was noch fehlt, Auswahl oder Leihgabe (G21) · festival.here  am Platz, sonst ohne Knöpfe
+//   data.wishes         { open, fund?, line? } (G25): Wünsche zum Erfüllen, bei Hedda alle, sonst der eigene. fund und line nur bei Hedda (villageWishes, fundLine)
 //   conversation        Texte kommen mit Anrede gefüllt aus villageConversation (7N). Ein Text, der doch noch Anredestellen
 //                       trägt (etwa ein Festtext), wird hier ohne Namen gefüllt, damit nie Platzhalter zu sehen sind.
 //   Kleidung (7N)       Angebote item.wear.<id> (Kleiderschrank in content/looks.js) tragen den Hinweis, dass man sie im
@@ -56,6 +57,9 @@ style('glimmer-village-panel', `
 @container (max-height: 480px) { .glim-village .glim-village-pick { min-height: 0; }
   .glim-village:not([data-sel=""]) .glim-village-pick { position: sticky; bottom: 0; }
   .glim-village:not([data-sel=""]) .glim-pan-box { scroll-padding-bottom: 120px; } }
+.glim-village .glim-village-wish { display: grid; gap: 6px; }
+.glim-village .glim-village-wish + .glim-village-wish { padding-top: 10px; border-top: 2px solid rgba(0,0,0,.25); }
+.glim-village .glim-village-fund { width: 100%; height: 12px; accent-color: #ffd678; }
 .glim-village .glim-village-status:empty { display: none; }
 .glim-village .glim-village-status { color: #ffe2a6; }
 .glim-village .glim-village-side, .glim .glim-village .glim-village-side { border-color: #8f7445;
@@ -193,7 +197,7 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
   }
 
   function shopOffer(offer) {
-    const { itemId, price, requiredReputation, locked } = offer;
+    const { itemId, price, requiredReputation, locked, rare } = offer;
     const buying = view === 'buy';
     const affordable = (data.coins ?? 0) >= price;
     const wear = buying ? pieceOfItem(itemId) : null;
@@ -215,7 +219,7 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
     },
       icon,
       h('span.glim-village-offer', {}, h('b', {}, itemName(itemId)), h('span', {}, coinsText(price)),
-        short ? h('small', {}, short) : null, told ? h('small', { class: info.state === 'full' ? 'miss' : '' }, told) : null),
+        rare ? h('small', { dataset: { rare: '' } }, '„Davon gibt es genau eins. Also bis heute Abend.“') : null, short ? h('small', {}, short) : null, told ? h('small', { class: info.state === 'full' ? 'miss' : '' }, told) : null),
     ), { click: () => { sel = on ? null : itemId; count = 1; render(); if (sel) at(`shop.${view}:${sel}`)?.scrollIntoView({ block: 'nearest' }); } });
   }
 
@@ -223,7 +227,7 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
   function picked() {
     const offer = sel && !data.shop?.closed && data.shop?.[view]?.find((x) => x.itemId === sel && !x.locked);
     if (!offer) return null;
-    const max = view === 'sell' ? Math.min(MAX_COUNT, itemCount(sel)) : Math.min(pieceOfItem(sel) ? 1 : COUNT_MAX, Math.floor((data.coins ?? 0) / offer.price));
+    const max = view === 'sell' ? Math.min(MAX_COUNT, itemCount(sel)) : Math.min(pieceOfItem(sel) || offer.rare ? 1 : COUNT_MAX, Math.floor((data.coins ?? 0) / offer.price));
     return { ...offer, max };
   }
   function pickBox(offer) {
@@ -266,6 +270,30 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
         : h('p.glim-village-details', {}, 'Hier gibt es gerade keine Angebote.')]);
   }
 
+  /** G25: offene Wünsche, bei Hedda dazu die Dorfkasse mit dem laufenden Vorhaben. */
+  function wishCard({ open, fund }) {
+    if (!open.length && !fund) return null;
+    return h('section.glim-village-card', { dataset: { id: 'wishes' } }, h('h3', {}, fund ? 'Wünsche im Dorf' : 'Ein Wunsch'),
+      open.length ? open.map((wish) => h('div.glim-village-wish', { dataset: { wish: wish.id } },
+        h('p', {}, `${wish.text} Lohn: ${coinsText(wish.reward)}`),
+        h('p.glim-village-details', {}, needText(wish)),
+        h('div.glim-village-actions', {}, runs(h('button', { type: 'button', disabled: wish.have < wish.count, dataset: { key: `village.wish:${wish.n}` } }, 'Wunsch erfüllen'),
+          { click: () => onAct('village.wish', { n: wish.n }) }))))
+        : h('p', {}, 'Heute sind alle Wünsche erfüllt. Morgen hängen neue aus.'));
+  }
+  function fundCard({ fund, line }) {
+    const coins = data.coins ?? 0, all = Math.min(fund.rest ?? 0, coins);
+    const steps = [...[10, 100, 500].filter((n) => n < all), ...(all ? [all] : [])];
+    return h('section.glim-village-card', { dataset: { id: 'fund', fund: fund.id ?? '' } },
+      h('h3', {}, fund.id ? `Dorfkasse · ${fund.name}` : 'Dorfkasse'),
+      h('p', {}, fund.id ? fund.text : 'Alles gebaut, was wir uns gewünscht haben. Die Kasse darf jetzt einfach leer sein.'),
+      line ? h('p.glim-village-details', { dataset: { fund: 'line' } }, line) : null,
+      fund.price ? h('progress.glim-village-fund', { max: fund.price, value: fund.coins, 'aria-label': line }) : null,
+      fund.rest ? h('div.glim-village-actions', {}, steps.length ? steps.map((amount) => runs(h('button', { type: 'button', dataset: { key: `village.fund:${amount === all ? 'all' : amount}`, amount: String(amount) } },
+        `${coinsText(amount)} ${amount === all ? (all === fund.rest ? '· der ganze Rest' : '· alles') : 'einzahlen'}`), { click: () => onAct('village.fund', { amount }) }))
+        : h('p.glim-village-details', {}, 'Eure Kasse ist gerade leer.')) : null);
+  }
+
   /** G21: Was fehlt, was man beitragen kann (nur am Platz) und was es gab. */
   function festivalCard(festival) {
     const { after, share, here } = festival;
@@ -288,7 +316,7 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
     const offer = picked();
     if (!offer) sel = null;
     count = Math.max(1, Math.min(Math.max(1, offer?.max ?? 1), count));
-    const next = JSON.stringify([view, sel, count, conversation, shop, festival, data.blueprint, data.names, data.items, data.coins, data.day, data.stalls]);
+    const next = JSON.stringify([view, sel, count, conversation, shop, festival, data.wishes, data.blueprint, data.names, data.items, data.coins, data.day, data.stalls]);
     if (notice.textContent !== (data.notice || '')) notice.textContent = data.notice || '';
     if (next === signature) return;
     signature = next;
@@ -306,9 +334,11 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
     title.textContent = label;
     box.setAttribute('aria-label', label);
     purse.textContent = coinsText(data.coins ?? 0);
-    purse.hidden = !shop;
+    purse.hidden = !shop && !data.wishes?.fund;
     patch(body, [
       conversation && conversationCard(conversation),
+      data.wishes && wishCard(data.wishes),
+      data.wishes?.fund && fundCard(data.wishes),
       conversation?.side && sideCard(conversation.id, conversation.name, conversation.side),
       conversation?.quest && questCard(conversation.id, conversation.quest, data.blueprint),
       festival && festivalCard(festival),
