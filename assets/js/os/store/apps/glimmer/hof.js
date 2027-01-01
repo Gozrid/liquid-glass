@@ -33,7 +33,7 @@
 //   goalFirst({ goal, …wie handUse }) → Boolean     Geht der Leuchtpunkt im Blick (sim/story.js · storyTargetAt) allem
 //       vor, was hier steht (G1)? Nein, wenn ein Ding mit eigener Bedienung (hasOwnUse) direkt im Blick ist und außerhalb des Kastens
 //       der Marke steht: Wer auf die Kiste schaut, will die Kiste. Ebenso mit Hacke, Saat oder Kanne in der Hand, wenn sie an der
-//       Stelle im Blick etwas zu tun haben. Im Kasten bleibt beides nachrangig (das Fass am Schleusenrad).
+//       Stelle im Blick etwas zu tun haben. Im Kasten bleibt beides nachrangig.
 //   clearOf(target, records) → { kind, payload, verb, confirm? } | { none: true, hint } oder null     „Abbauen“ auf dem Beet: leerer
 //       Ackerboden wird Gras, Verdorrtes kommt weg, eine wachsende Pflanze wird ausgegraben (H8). confirm = Rückfrage beim ersten Mal,
 //       none = reif, dann gilt der Satz hint
