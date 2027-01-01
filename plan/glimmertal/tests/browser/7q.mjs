@@ -774,8 +774,7 @@ async function stationFinale() {
   const plaza = await anchorCell(a, 'himmelsinseln', 'kronenplatz');
   const heart = await anchorCell(a, 'himmelsinseln', 'herz');
   await Promise.all([go(a, center(plaza), { log: metrics.walked }), go(b, [plaza[0] - 0.5, plaza[1], plaza[2] + 0.5], { log: metrics.walked })]);
-  const trunk = [heart[0], heart[1] - 1, heart[2]];
-  await aimCell(a, trunk, [trunk[0] + 0.5, trunk[1] + 0.95, trunk[2] + 0.5]);
+  await aimCell(a, heart, heart.map((v) => v + 0.5));
   await confirmed(a, () => a.page.keyboard.press('KeyT'));
   await agreeBoth(pair);
   await step(pair, 'finale', 'gabe');

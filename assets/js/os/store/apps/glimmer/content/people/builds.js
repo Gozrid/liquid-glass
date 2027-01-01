@@ -1,0 +1,90 @@
+// builds.js — Glimmertal: Was die Bewohner ankündigen, steht danach in der Welt (Korrektur G14). Rein, in Node ladbar. Vertrag: technik.md 12.
+//
+// VILLAGE_BUILDS = [Bau…], Reihenfolge fest, neue hinten anhängen. Die id steht in Spielständen und bleibt für immer.
+//   Bau = { id, when, place, anchor, cells: [[x, y, z, blockId]…], along?, on?, loose? }
+//   when    { quest: personId }                 Auftrag abgeschlossen
+//           { side: personId, choice? }         Nebengeschichte abgeschlossen, bei choice nur mit dieser Wahl (sideChoice)
+//   cells   relativ zum Anker, y 0 ist Fußhöhe
+//   along   [[x, y, z]…] Versätze: Es gilt der erste, bei dem alle Zellen frei sind und auf `on` stehen
+//   loose   Zellen dürfen ohne Boden darunter stehen (Bretter am Steg)
+// buildDay(bau, records) → Spieltag, an dem der Auslöser fiel, oder null    ältere Stände ohne Tag: 0
+// buildCells(bau, { origin, getBlock, isSolid }) → [{ pos, blockId }…]      was davon jetzt Platz hat, nur Zellen aus Luft
+// sideChoice(records, personId) → 'dorf' | 'hof'   Jorins Linden: sideStory.jorin.choice (G22), ohne Wahl 'dorf'
+//
+// Vermerk: villageBuild[id] = { day, cells: [[x, y, z]…] } mit den gesetzten Zellen. Er entsteht einmal, danach baut hier niemand nach.
+//
+// boardAt(records, pos) → boolean        gehört diese Zelle zu Heddas Tafel?
+// boardText(names) → Text am Fadenkreuz  names = [erste, zweite] Figur nach Platz, ohne beide Namen die Fassung ohne
+// landmarks({ records, anchor, getBlock, minute, weather }) → Gegenstände fürs Bild: Glocke über der Rathaustür, Schrift auf der Tafel,
+//                                        Pims Drache. In einer Szene mit eigener Glocke, Tafel oder eigenem Drachen ruht das Gegenstück.
+
+const freeze = (v) => { if (v && typeof v === 'object') { Object.values(v).forEach(freeze); Object.freeze(v); } return v; };
+const linde = (x, z) => [[x, 0, z, 'block.log'], [x, 1, z, 'block.leaves'], [x - 1, 0, z, 'block.fence'], [x + 1, 0, z, 'block.fence']];
+
+export const VILLAGE_BUILDS = freeze([
+  { id: 'bank', when: { quest: 'hedda' }, place: 'lindhain', anchor: 'door.hedda', cells: [-3, -2, -1].map((x) => [x, 0, -2, 'block.plank']) },
+  { id: 'tafel', when: { side: 'hedda' }, place: 'lindhain', anchor: 'door.hedda', cells: [0, 1].flatMap((y) => [-2, -1].map((x) => [x, y, -1, 'block.plank'])) },
+  { id: 'marken', when: { quest: 'jorin' }, place: 'altwald', anchor: 'eingang', cells: [-2, 2].map((z) => [0, 0, z, 'block.plank']) },
+  { id: 'linden.dorf', when: { side: 'jorin', choice: 'dorf' }, place: 'lindhain', anchor: 'spawn.1', cells: [...linde(-1, -4), ...linde(-1, -1)] },
+  { id: 'linden.hof', when: { side: 'jorin', choice: 'hof' }, place: 'weidenhang', anchor: 'path.end', cells: [...linde(0, -2), ...linde(0, 2)],
+    along: Array.from({ length: 16 }, (_, i) => [-i, 0, 0]), on: 'block.grass' },
+  { id: 'bretter', when: { quest: 'ole' }, place: 'spiegelsee', anchor: 'waechter', cells: [-1, 0, 1].map((x) => [x, -1, 4, 'block.plank']), loose: true },
+  { id: 'steglicht', when: { side: 'ole' }, place: 'spiegelsee', anchor: 'waechter', cells: [[-1, 0, 3, 'block.log'], [-1, 1, 3, 'block.lantern']] },
+  { id: 'stock', when: { side: 'anselm' }, place: 'lindhain', anchor: 'work.anselm', cells: [0, 1].map((y) => [-1, y, 1, 'block.thatch']) },
+]);
+
+const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const dayOf = (day) => (Number.isSafeInteger(day) ? day : 0);
+/** Wie villageSideStory (sim/village.js): Mit dem Lohn ist eine Nebengeschichte erzählt. */
+const sideDone = (records, id) => isObj(records?.sideStory?.[id]?.reward);
+
+export const sideChoice = (records, personId) => (records?.sideStory?.[personId]?.choice === 'hof' ? 'hof' : 'dorf');
+
+export function buildDay({ when }, records) {
+  if (when.quest) { const q = records?.villageQuest?.[when.quest]; return q?.stage === 'completed' ? dayOf(q.day) : null; }
+  if (!sideDone(records, when.side) || (when.choice && sideChoice(records, when.side) !== when.choice)) return null;
+  return dayOf(records.sideStory[when.side].reward.day);
+}
+
+export function buildCells(build, { origin, getBlock, isSolid }) {
+  const free = (pos) => getBlock(...pos) === 'block.air', below = ([x, y, z]) => getBlock(x, y - 1, z);
+  let from = origin;
+  if (build.along) {
+    const fits = (at) => build.cells.every((c) => { const pos = add(at, c); return free(pos) && (c[1] > 0 || below(pos) === build.on); });
+    const step = build.along.find((s) => fits(add(origin, s)));
+    if (!step) return [];
+    from = add(origin, step);
+  }
+  const out = [], own = new Set();
+  for (const c of build.cells) {
+    const pos = add(from, c);
+    if (!free(pos) || !(build.loose || isSolid(below(pos)) || own.has(String(add(pos, [0, -1, 0]))))) continue;
+    own.add(String(pos));
+    out.push({ pos, blockId: c[3] });
+  }
+  return out;
+}
+
+const same = (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
+const boardCells = (records) => { const cells = records?.villageBuild?.tafel?.cells; return Array.isArray(cells) ? cells : []; };
+export const boardAt = (records, pos) => boardCells(records).some((cell) => same(cell, pos));
+export const boardText = ([a = '', b = ''] = []) => `Tafel · Für ${a && b ? `${a} und ${b}` : 'die zwei vom Weidenhang'}, die das Licht heimgebracht haben. Lindhain`;
+
+const middle = ([x, y, z], [dx, dy, dz]) => [x + 0.5 + dx, y + dy, z + 0.5 + dz];
+const KITE = { from: 7 * 60, to: 19 * 60 };
+export function landmarks({ records, anchor, getBlock, minute, weather }) {
+  const out = [], hall = anchor('lindhain', 'door.hedda'), yard = anchor('lindhain', 'work.pim');
+  // Unter dem Vordach: ohne Dach hängt keine Glocke
+  if (hall && getBlock(...add(hall, [0, 3, -1])) !== 'block.air') out.push({ kind: 'glocke', id: 'dorf.glocke', pos: middle(hall, [0, 2.13, -1]), yaw: 0, size: 0.7, age: 60 });
+  // Über der Bank: Tiefer verdeckt sie die Schrift, und die Tafel nähme ihr Licht aus der Bank und wäre schwarz
+  const board = boardCells(records);
+  if (board.length === 4 && board.every((cell) => getBlock(...cell) === 'block.plank')) {
+    const at = [0, 1, 2].map((i) => Math.min(...board.map((cell) => cell[i])));
+    out.push({ kind: 'tafel', mode: 'gerade', id: 'dorf.tafel', pos: [at[0] + 1, at[1] + 0.42, at[2] - 0.06], yaw: 0, age: 60 });
+  }
+  if (yard && sideDone(records, 'pim') && weather === 'sun' && minute >= KITE.from && minute < KITE.to) {
+    out.push({ kind: 'drachen', id: 'dorf.drachen', pos: middle(yard, [4.5, 13, -3]), yaw: 0.5, size: 1.5, age: 60, tie: middle(yard, [0, 1, -1]) });
+  }
+  return out;
+}

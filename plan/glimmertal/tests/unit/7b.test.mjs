@@ -112,7 +112,8 @@ test('Kacheln: jede neue Art hat eigene Kacheln hinter den bisherigen, alte Kach
     }
     assert.ok(coverOf(atlas.layerOf[N[id] * 3 + A.KIND.side]) > 0.12, `${id}: seitlich sichtbar`);
   }
-  assert.equal(seen.size, atlas.layers - before, 'keine leeren Ebenen');
+  const until = A.buildAtlas(B.createBlocks(B.BLOCKS.slice(0, Math.max(...ALL.map((id) => N[id])) + 1))).layers;   // dahinter hängen spätere Pakete an
+  assert.equal(seen.size, until - before, 'keine leeren Ebenen');
   assert.ok(atlas.layers <= 200, `${atlas.layers} Ebenen: Platz für 7W und 7F unter 256 (WebGL-2-Mindestwert für MAX_ARRAY_TEXTURE_LAYERS)`);
   // gleiche Eingabe → gleiche Pixel
   assert.ok(Buffer.from(A.buildAtlas(B.createBlocks()).pixels).equals(Buffer.from(atlas.pixels)));

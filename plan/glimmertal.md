@@ -173,7 +173,7 @@ Stardew Valley und Minecraft sind Vorbilder für Genre und Mechaniken. Welt, Fig
 | Geschichte | Dorf mit Bewohnern als Heimat und ein großes Geheimnis, das in fremde Gegenden führt; Gerüst aus Abschnitt 3 freigegeben |
 | Bewohner | **zwölf**, jede mit Tagesablauf, Freundschaft und Nebengeschichte |
 | Welt | Dorf, Hof und Orte der Geschichte von Hand gebaut, drumherum erzeugte Wildnis |
-| Baumeister-Modus | Hof, Dorf und weitere handgebaute Orte direkt in der lokalen App bearbeiten, ablaufen und als Bauplan sichern |
+| Baumeister-Modus | Hof und Dorf direkt in der lokalen App bearbeiten, ablaufen und als Bauplan sichern |
 | Licht | Nachts bleibt der Hofweg im Mondlicht erkennbar. In tiefen Höhlen ist ohne Laterne nur die unmittelbare Umgebung sichtbar. |
 | Gefahr | leichte Kämpfe, Wächter am Ende der Kapitel; Schalter „Friedlich“ |
 | Persönliches | Figuren-Editor; die Bewohner sprechen die Spielerinnen mit Namen an; keine Insider |
@@ -186,7 +186,7 @@ Stardew Valley und Minecraft sind Vorbilder für Genre und Mechaniken. Welt, Fig
 
 ### Grundidee: der Glimmer und der geteilte Stein
 
-Das Tal lebte einst vom **Glimmer**, einem warmen Licht, das aus dem **Leuchtbaum** in der Talmitte über die Wurzeln in Erde, Wasser und Fels floss. Erbaut wurde das Tal von den **Formern**, einem verschwundenen Volk, das die Landschaft Block für Block geformt hat. Seit Jahren wird der Baum dunkel: die Ernten werden karger, die Jahreszeiten geraten durcheinander, und nachts kommen Schattenwesen aus den Höhlen.
+Das Tal lebte einst vom **Glimmer**, einem warmen Licht, das aus dem **Leuchtbaum** unter den Himmelsinseln über die Wurzeln in Erde, Wasser und Fels floss. Erbaut wurde das Tal von den **Formern**, einem verschwundenen Volk, das die Landschaft Block für Block geformt hat. Seit Jahren wird der Baum dunkel: die Ernten werden karger, die Jahreszeiten geraten durcheinander, und nachts kommen Schattenwesen aus den Höhlen.
 
 Der Ballon der beiden brennt mit einem **Glimmstein**. Bei der Bruchlandung zerspringt er in zwei Hälften, jede trägt eine. Die Hälften leuchten, wenn die beiden einander nahe sind, und zwischen ihnen kann sich der **Glimmerfaden** spannen, ein Lichtband für Rätsel und Kämpfe. Das ist der rote Faden: Gemeinsam sind sie der Schlüssel, um das Tal wieder zum Leuchten zu bringen.
 
@@ -198,7 +198,7 @@ Jedes Kapitel gehört zu einer Gegend und einer Jahreszeit (die Gegend bleibt au
 | --- | --- | --- | --- | --- |
 | P | **Bruchlandung** | Hof Weidenhang, Dorf Lindhain | Absturz; Bürgermeisterin Hedda überlässt den beiden den verlassenen Hof, wenn sie dem Dorf helfen. Erste Felder, erste Nacht, der Stein zerspringt. | Glimmerfaden |
 | 1 | **Das flüsternde Holz** | Altwald (Frühling) | Die Tiere des Waldes verstummen. Erster Former-Schrein, der Wurzelwächter. | **Formstab**: Blöcke in Linien und Flächen setzen |
-| 2 | **Was der See vergisst** | Spiegelsee mit versunkenem Dorf (Sommer) | Fischer Ole erzählt von Glocken unter Wasser. Tauchen, Schleusen, Rätsel mit Wasserständen. | **Wasserform**: Wasser setzen, lenken, halten |
+| 2 | **Was der See vergisst** | Spiegelsee mit versunkenem Dorf (Sommer) | Fischer Ole erzählt von Glocken unter Wasser. Schleusen und zwei Pegel, die nur die andere sieht. | **Wasserform**: Wasser setzen, lenken, halten |
 | 3 | **Herz aus Stein** | Kammgebirge und Tiefminen (Herbst) | Schmied Brannik braucht Glimmererz. Die Minen führen zu einer Halle der Former. | **Steinruf**: Gelände anheben und absenken |
 | 4 | **Nebel über dem Moor** | Dämmermoor (Winter) | Die Schatten kommen von hier – von einer alten Former-Wächterin, die sich verirrt hat, statt von einem Bösewicht. | **Lichtsaat**: Glimmerlicht pflanzen, das Schatten fernhält und Pflanzen beschleunigt |
 | F | **Über den Wolken** | Himmelsinseln | Mit dem reparierten Ballon zur Krone des Leuchtbaums. Die beiden Hälften des Steins werden wieder eins. | **Freies Formen**: Blaupausen, Kopieren und Spiegeln ganzer Bauwerke |
@@ -212,7 +212,7 @@ Jedes Kapitel gehört zu einer Gegend und einer Jahreszeit (die Gegend bleibt au
 - Manche Kapitel brauchen etwas vom Hof oder aus dem Dorf (eine reparierte Brücke, Proviant, Licht für die Mine). Das verbindet Alltag und Geschichte, ohne sie an Tageszahlen zu binden.
 - **Gemeinsame Entscheidungen:** Jede wählt für sich. Sind die Wahlen gleich, geht es weiter; sonst sieht jede die Wahl der anderen, und die beiden einigen sich.
 - **Tagebuch** mit allem, was bisher geschah, „Wo waren wir?“ beim Start und eine Karte mit Markierungen – auch nach Pausen von Wochen.
-- **Rätsel für zwei:** Platten, die gleichzeitig gedrückt werden; eine hält mit dem Glimmerfaden Licht, die andere klettert; Spiegel und Strahlen; Wasserstände; Kristalle, die nur auf beide Steinhälften zugleich antworten.
+- **Rätsel für zwei:** Eine hält mit dem Faden Licht, die andere geht. Eine sieht, was die andere dreht. Zwei Fäden führen ein Irrlicht. Zwei Harfen klingen im selben Moment.
 
 ### Die Bewohner von Lindhain
 
@@ -279,7 +279,7 @@ Ein Editor für Körperform, Hautton, Frisur, Haarfarbe, Augen, Kleidung und Far
 ## 5 · Die Welt
 
 - Eine **endliche Welt** mit klaren Grenzen (Größe: Abschnitt 9).
-- **Handgebaut:** Lindhain, der Hof Weidenhang, die Schreine, das versunkene Dorf, die Former-Halle, der Moorturm, der Leuchtbaum und die Himmelsinseln.
+- **Handgebaut:** Lindhain, der Hof Weidenhang, die Schreine, das versunkene Dorf, die Former-Halle, der Leuchtbaum und die Himmelsinseln.
 - **Erzeugt:** die Wildnis dazwischen (Wälder, Wiesen, Berge, Höhlen, Seen) aus einem Startwert je Spielstand, mit weichen Übergängen zu den gebauten Orten.
 - Reparierte Brücken, gelichteter Nebel und geöffnete Wasserwege erschließen reguläre Wege. Wer sich früher über eine Schlucht baut, darf das andere Ufer erkunden. Erst die erfüllten Kapitelbedingungen und die gemeinsame Zustimmung schalten den nächsten Geschichtsschritt und seine Gabe frei.
 
