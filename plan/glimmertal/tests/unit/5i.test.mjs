@@ -113,7 +113,7 @@ test('Musterwelt Lindhain 0.9: Gatter offen, Erz abgebaut und genau die sechs Ho
   const { world, regions, anchor } = compose(saved);
   assert.deepEqual(regions.map(({ place }) => place.id), [...STAND4, 'himmelsinseln'], 'die Partie legt die Himmelsinseln dazu');
   for (const id of STAND4) {
-    const stations = STORY_CHAPTERS[id].steps.find((s) => s.agree === 'stations');
+    const stations = STORY_CHAPTERS[id].steps.find((s) => s.then?.[0].op === 'openPassage' && s.partnerMark);
     const [x, y, z] = anchor(stations.mark.placeId, stations.mark.anchorId);
     for (const offset of stations.then[0].offsets) {
       assert.equal(world.getBlock(x + offset[0], y + offset[1], z + offset[2]), 'block.air', `${id}: Gatter bei ${offset}`);

@@ -30,6 +30,8 @@ try {
   await walk(2, 6, 28);
   await action(1, 'partnerMark');
   assert.match(await page.locator('#result').textContent(), /out_of_reach/);
+  // Zwei Pegel (G2): das Westrad zweimal, das Ostrad einmal
+  await action(1, 'mark');
   await action(1, 'mark');
   assert.equal(await step(), 'schleuse');
   await profile.shot(path.join(dir, 'beide-ufer.png'));
@@ -52,7 +54,7 @@ try {
   assert.equal(await step(), 'probe');       // weiter am Hof mit der Wasserform (G5)
   await profile.shot(path.join(dir, 'wasserform.png'));
   assert.deepEqual(logs, []);
-  console.log(`${id} · 2 Figuren, 2 Uferhebel, 1 friedliches Rätsel, Gabe nach Neuaufbau sichtbar · 0 Konsolenfehler`);
+  console.log(`${id} · 2 Figuren, 2 Räder mit Pegeln, 1 friedliches Rätsel, Gabe nach Neuaufbau sichtbar · 0 Konsolenfehler`);
 } finally {
   await profile.close();
 }

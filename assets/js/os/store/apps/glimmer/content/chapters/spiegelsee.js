@@ -1,5 +1,5 @@
 // Was der See vergisst: Oles Spur, zwei Bedienstellen und die Wasserform.
-import { SPIEGELSEE_GATE_BLOCK, SPIEGELSEE_GATE_OFFSETS } from '../places/spiegelsee.js';
+import { SPIEGELSEE_DIALS, SPIEGELSEE_GATE_BLOCK, SPIEGELSEE_GATE_OFFSETS } from '../places/spiegelsee.js';
 import { visit, probe } from './besuch.js';
 
 const mark = (anchorId) => ({ placeId: 'spiegelsee', anchorId });
@@ -35,11 +35,12 @@ export default freeze({
     {
       id: 'schleuse',
       title: 'Die Schleuse am Spiegelsee',
-      text: { both: 'Nehmt je einen Uferweg zu den Hebeln. Öffnet gemeinsam das Schütz und leitet Wasser ins Ruinenbecken.' },
-      memory: 'Jede drehte das Rad der anderen, bis beide Pegel stimmten.',
+      text: { both: 'Jedes Rad bewegt den Pegel am anderen Ufer. Sagt euch an, wann das Licht an der Kerbe steht.' },
+      memory: 'Jede drehte für die andere, bis beide Pegel stimmten.',
       mark: mark('schleuse-west'),
       partnerMark: mark('schleuse-ost'),
-      agree: 'stations',
+      agree: 'dials',
+      puzzle: SPIEGELSEE_DIALS,
       use: { verb: 'Drehen', what: 'Schleusenrad' },
       when: null,
       then: [{ op: 'openPassage', blockId: SPIEGELSEE_GATE_BLOCK, offsets: SPIEGELSEE_GATE_OFFSETS }],

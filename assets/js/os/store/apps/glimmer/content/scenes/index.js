@@ -34,6 +34,7 @@ export { default as kammgebirgeHeimkehr } from './kammgebirge-heimkehr.js';
 
 // F · Dämmermoor
 export { default as daemmermoorRufe } from './daemmermoor-rufe.js';
+export { default as daemmermoorIrrlicht } from './daemmermoor-irrlicht.js';
 export { default as daemmermoorHeimweg } from './daemmermoor-heimweg.js';
 export { default as daemmermoorHeimkehr } from './daemmermoor-heimkehr.js';
 

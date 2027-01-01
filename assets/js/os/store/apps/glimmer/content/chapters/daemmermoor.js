@@ -1,5 +1,5 @@
-// Nebel über dem Moor: zwei Moorlichter führen die verlorene Wächterin heim.
-import { DAEMMERMOOR_GATE_OFFSETS } from '../places/daemmermoor.js';
+// Nebel über dem Moor: ein Irrlicht folgt beiden Fäden bis zum Tor, dahinter findet die verlorene Wächterin heim.
+import { DAEMMERMOOR_GATE_OFFSETS, DAEMMERMOOR_WISP } from '../places/daemmermoor.js';
 import { visit, probe } from './besuch.js';
 
 const mark = (anchorId) => ({ placeId: 'daemmermoor', anchorId });
@@ -33,13 +33,19 @@ export default freeze({
     },
     {
       id: 'moorlichter',
-      title: 'Zwei Lichter am Torfbecken',
-      text: { both: 'Eine von euch geht ans westliche Licht, die andere ans östliche. Bestätigt an beiden Lichtern, um das Tor zu öffnen.' },
+      title: 'Das Irrlicht im Dämmermoor',
+      text: { both: 'Ein Irrlicht schwebt über dem Moor, aber immer nur eine von euch sieht es. Haltet beide Fäden darauf, dann folgt es.' },
       memory: 'Mit beiden Fäden habt ihr ein Irrlicht bis zum Tor geführt.',
       mark: mark('moorlicht-west'),
       partnerMark: mark('moorlicht-ost'),
-      agree: 'stations',
-      use: { verb: 'Bestätigen', what: 'Moorlicht' },
+      agree: 'guide',
+      puzzle: {
+        stations: DAEMMERMOOR_WISP,
+        text: {
+          self: 'Nur du siehst das Irrlicht. Sag, wo es schwebt. Es folgt, sobald beide Fäden darauf leuchten.',
+          other: '{P} sieht das Irrlicht. Fragt euch, wo es ist, und haltet beide Fäden darauf.',
+        },
+      },
       when: null,
       then: [{ op: 'openPassage', blockId: 'block.fence', offsets: DAEMMERMOOR_GATE_OFFSETS }],
       next: 'waechterin',

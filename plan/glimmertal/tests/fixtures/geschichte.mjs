@@ -1,6 +1,7 @@
 // geschichte.mjs — echte Geschichtswelt für reine Prüfungen: Generator 2, alle Orte, dieselben Regeln wie play.js, zwei Figuren, ohne Browser.
 //
-// partie({ records?, items?, state? }) → g          records und items kommen zur neuen Welt dazu; state lädt einen fertigen Stand
+// partie({ records?, items?, state?, systems? }) → g    records und items kommen zur neuen Welt dazu; state lädt einen fertigen Stand
+//   systems({ chapters, anchor }) → Systeme der Gastgeberin, sie rechnen in g.run(n) → Deltas
 //   g.ids · g.st() · g.view(id?) · g.anchor(ort, marke) · g.world() · g.village()
 //   g.act(id, art, daten) → 'ok' oder Ablehnung     g.edit(state => …)  Stand ändern und neu laden     g.tick(schritt)
 //   g.stand({ [id]: Zelle })                        g.give(id, sache, zahl)
@@ -15,6 +16,7 @@
 
 import { mod } from '../lib.mjs';
 import { actCalm, winFight } from '../waechter.mjs';
+import { solvePuzzle } from '../raetsel.mjs';
 
 const im = (file) => import(mod(`glimmer/${file}`));
 const CAT = await im('content/catalog.js'), ST = await im('sim/story.js'), V = await im('sim/village.js');
@@ -41,7 +43,7 @@ export function atStep(chapterId, stepId, done = null) {
   }));
 }
 
-export function partie({ seed = 20261222, records = {}, items = {}, state: loaded = null } = {}) {
+export function partie({ seed = 20261222, records = {}, items = {}, state: loaded = null, systems = () => [] } = {}) {
   let state = loaded ? plain(loaded) : newWorld({ seed, generator: CAT.WORLD.storyGenerator, bounds: CAT.WORLD.bounds, ...CAT.storyWorld() });
   const ids = Object.keys(state.actors).sort((a, b) => state.actors[a].slot - state.actors[b].slot);
   for (const [k, v] of Object.entries(records)) state.records[k] = { ...(state.records[k] ?? {}), ...plain(v) };
@@ -60,7 +62,7 @@ export function partie({ seed = 20261222, records = {}, items = {}, state: loade
       village = V.createVillage({ world, places, records: () => sim?.readState().records ?? state.records });
     }
     sim = A.createSimulation({ world, state, blocks, physics: { moveBody, BODY, raycast }, config: { ...CAT.WORLD.config, village },
-      rules: ST.withStory(RULES, { ...CAT.CHAPTERS, ...CHAPTERS }, { anchor }), systems: [] });
+      rules: ST.withStory(RULES, { ...CAT.CHAPTERS, ...CHAPTERS }, { anchor }), systems: systems({ chapters: CHAPTERS, anchor }) });
   }
   edit();
   const guardians = createGuardianSystem({ chapters: CHAPTERS, anchor });
@@ -69,8 +71,11 @@ export function partie({ seed = 20261222, records = {}, items = {}, state: loade
     st: () => sim.readState(),
     world: () => world,
     village: () => village,
+    run(n = 1, inputs = {}) { const out = []; for (let i = 0; i < n; i++) out.push(...sim.step(1 / 20, inputs).deltas.map(({ delta }) => delta)); return out; },
+    apply: (delta) => sim.applyDelta(delta).applied,
+    send: (id, kind, payload) => sim.submitAction({ actorId: id, actionId: (sim.readState().lastActions?.[id]?.actionId ?? 0) + 1, kind, payload }),
     act(id, kind, payload) {
-      const out = sim.submitAction({ actorId: id, actionId: (sim.readState().lastActions?.[id]?.actionId ?? 0) + 1, kind, payload });
+      const out = g.send(id, kind, payload);
       return out.result.accepted ? 'ok' : out.result.reason;
     },
     stand: (map) => edit((s) => { for (const [id, p] of Object.entries(map)) s.actors[id].pos = [p[0] + 0.5, p[1], p[2] + 0.5]; }),
@@ -124,7 +129,7 @@ export function partie({ seed = 20261222, records = {}, items = {}, state: loade
         const now = sim.readState().clock.tick, { day, minute } = CL.timeOf(now, CL.dayLengthOf(sim.readState()));
         if (minute < 18 * 60) g.tick(CL.tickAt(day, 18, 0, CL.dayLengthOf(sim.readState())));
       }
-      if (v.agree === 'stations') { g.stand({ [a]: m, [b]: v.partnerMark }); return [g.vote(a, { station: 'mark' }), g.vote(b, { station: 'partnerMark' })]; }
+      if (v.puzzle) return solvePuzzle(g.puzzle());
       const near = v.id === 'vereint' ? [[m[0] - 1, m[1] - 1, m[2]], [m[0] + 1, m[1] - 1, m[2]]] : [m, [m[0], m[1], m[2] + 1]];
       g.stand({ [a]: near[0], [b]: near[1] });
       if (step.when?.op === 'threadAtMark') { const t = g.act(a, 'thread.hold', { target: v.id === 'vereint' ? [m[0] - 0.02, m[1] + 0.5, m[2] + 0.5] : [m[0] + 0.5, m[1] + 0.1, m[2] + 0.5] }); if (t !== 'ok') return [`faden: ${t}`]; }
@@ -140,6 +145,14 @@ export function partie({ seed = 20261222, records = {}, items = {}, state: loade
         return votes;
       }
       return [g.vote(a), g.vote(b)];
+    },
+    /** Antrieb für raetsel.mjs am offenen Rätsel. */
+    puzzle() {
+      const v = g.view(), step = CHAPTERS[v.chapterId].steps.find((s) => s.id === v.id), solid = (p) => blocks.list[blocks.index[world.getBlock(...p)]].solid;
+      return { step, ids, mark: anchor(step.mark.placeId, step.mark.anchorId), partnerMark: anchor(step.partnerMark.placeId, step.partnerMark.anchorId), rec: () => g.st().records.story[v.chapterId],
+        at: (p, q) => g.stand({ [ids[0]]: p, [ids[1]]: q }), agree: (id, station) => g.vote(id, { station }), hold: (id, target) => g.act(id, 'thread.hold', { target }),
+        stand: ([x, y, z]) => solid([x, y - 1, z]) && !solid([x, y, z]) && !solid([x, y + 1, z]),
+        clear: (eye, to) => { const dir = to.map((n, i) => n - eye[i]), d = Math.hypot(...dir); return !raycast(world, eye, dir, d - 0.5); } };
     },
     until(chapterId, stepId) {
       for (let i = 0; i < 80; i++) {

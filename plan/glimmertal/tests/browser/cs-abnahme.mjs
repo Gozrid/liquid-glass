@@ -21,6 +21,7 @@ import { BASE, WHERE, PLAN, assertServer, closeAll, closeApp, desktop, launch, m
 import { WIN, connect, newWorld, sameLive, ses, stateIs, way } from './1i-licht-mess.mjs';
 import { face, openSaved, panel } from './2i-hof-hilfen.mjs';
 import { agreeHere, aimCell, closeJournal, command, confirmed, journalAction, node, openJournal, route, statusText, useAt } from './6i-hilfen.mjs';
+import { puzzleTogether } from './raetsel-hilfen.mjs';
 import { anchorCell, canvas, center, clockTo, exportShelf, go, records, replaceWorld, standNear, step } from './7q-hilfen.mjs';
 import * as H from './szene-hilfen.mjs';
 import { calmDown, fight, vote } from './waechter-hilfen.mjs';
@@ -149,11 +150,8 @@ async function bookStayed(what) {
   const seen = await H.both(pair, (p) => p.page.evaluate(() => window.__buecher));
   check(`${what}: ganz ohne Tagebuch, jede Zustimmung mit „Benutzen“ am Leuchtpunkt`, seen.every((n) => n === 0), J(seen));
 }
-async function stations(placeId, one, two) {
-  await Promise.all([[one, A], [two, B]].map(async ([id, p]) => walk(p, center(await anchorCell(p, placeId, id)))));
-  await journalAction(A, 'mark');
-  await last(B, 'partnerMark');
-}
+/** Das Rätsel des Kapitels (G2). Der letzte Zug löst die Szene aus. */
+const puzzle = () => puzzleTogether(pair, { go: walk, last: (p, tun) => tun() });
 
 // ---------- Kampf ----------
 /** Schatten, die einer Figur zu nah kommen (im Moor am hellen Tag), fliegen sonst vor den Wächter: erst wehren, wie eine Spielerin es täte. */
@@ -370,7 +368,7 @@ const S = {
     await meet('spiegelsee', 'story-stein', [1, 1.8], 'spiegelsee.ankunft');
     await agree();
     await scene('spiegelsee.nachricht');
-    await stations('spiegelsee', 'schleuse-west', 'schleuse-ost');
+    await puzzle();
     await scene('spiegelsee.schleuse', { more: true });
     await scene('spiegelsee.waechter', { mid: peace() ? null : { at: 2, run: () => reload(B) } });
     if (!peace()) { await step(pair, 'spiegelsee', 'waechter'); await meet('spiegelsee', 'waechter', [1.6, 2.4]); await battle('spiegelsee', 3); } else { await meet('spiegelsee', 'waechter', [1.6, 2.4]); await calmDown(pair, 'spiegelsee'); }
@@ -399,7 +397,7 @@ const S = {
     await agree();
     await step(pair, 'kammgebirge', 'winde');
     await quiet('nach der Erzader');
-    await stations('kammgebirge', 'winde', 'gegengewicht');
+    await puzzle();
     await scene('kammgebirge.gatter');
     await meet('kammgebirge', 'waechter', [1.6, 2.4]);
     if (peace()) await riddle('kammgebirge', 'waechter', 'entlasten');
@@ -425,9 +423,9 @@ const S = {
     await meet('daemmermoor', 'story-stein', [1, 1.8], 'daemmermoor.ankunft');
     await agree();
     await scene('daemmermoor.rufe');
-    await stations('daemmermoor', 'moorlicht-west', 'moorlicht-ost');
+    await puzzle();
+    await scene('daemmermoor.irrlicht');
     await step(pair, 'daemmermoor', 'waechterin');
-    await quiet('nach den Moorlichtern');
     await meet('daemmermoor', 'waechterin', [1.6, 2.4]);
     if (peace()) await riddle('daemmermoor', 'waechterin', 'heimleuchten'); else await battle('daemmermoor', 4);
     await scene('daemmermoor.heimweg', { mid: peace() ? { at: 4, run: () => reload(host) } : null });
@@ -469,7 +467,7 @@ const S = {
     await B.page.keyboard.press('KeyQ');
     await scene('finale.ballonfahrt', { more: true });
     await scene('himmelsinseln.ankunft', { home: ISLAND });
-    await stations('himmelsinseln', 'harfe-nord', 'harfe-sued');
+    await puzzle();
     await scene('finale.windharfen', { more: true });
     await scene('finale.sturmwaechter', { home: ISLAND });
     if (!peace()) { await step(pair, 'finale', 'krone'); await meet('himmelsinseln', 'waechter', [1.6, 2.4]); await battle('finale', 5); } else await calmDown(pair, 'finale');
@@ -623,7 +621,7 @@ const folge = () => ['prolog.absturz', 'prolog.empfang', 'prolog.lindhain', 'pro
   'altwald.ankunft', 'altwald.stille', 'altwald.bruecke', 'altwald.erwachen', 'altwald.vogelrufe', 'altwald.gabe', 'altwald.heimkehr',
   'spiegelsee.ankunft', 'spiegelsee.nachricht', 'spiegelsee.schleuse', 'spiegelsee.waechter', 'spiegelsee.glocke', 'spiegelsee.gabe', 'spiegelsee.heimkehr',
   'kammgebirge.ankunft', 'kammgebirge.tiefmine', 'kammgebirge.gatter', 'kammgebirge.herz', 'kammgebirge.gabe', 'kammgebirge.heimkehr',
-  'daemmermoor.ankunft', 'daemmermoor.rufe', 'daemmermoor.heimweg', 'daemmermoor.gabe', 'daemmermoor.heimkehr',
+  'daemmermoor.ankunft', 'daemmermoor.rufe', 'daemmermoor.irrlicht', 'daemmermoor.heimweg', 'daemmermoor.gabe', 'daemmermoor.heimkehr',
   'finale.ballonfahrt', 'himmelsinseln.ankunft', 'finale.windharfen', 'finale.sturmwaechter', 'finale.versoehnung', 'finale.stein', 'finale.gabe', 'finale.tal',
   ...NEBEN.map((p) => sideScene(p.id)), 'fest.fruehling', 'fest.sommer', 'fest.herbst', 'fest.winter'];
 

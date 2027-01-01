@@ -54,7 +54,7 @@ const DIRT = [134, 96, 67];
 export const STYLES = new Set(['lantern', 'grass', 'stone', 'wood', 'glass', 'water', 'dirt', 'sand', 'leaves', 'soil', 'sown', 'seeds', 'plain',
   'gravel', 'log', 'cobble', 'brick', 'roof', 'thatch', 'hay', 'fence', 'ore_copper', 'ore_iron', 'ore_glimmer', 'lichtsaat', 'bed', 'crate', 'trough', 'hive', 'table',
   'workbench', 'oven', 'stove', 'forge', 'loom', 'barrel', 'chest',
-  'cloud', 'skystone', 'storm', 'basket', 'envelope', 'crown_dim', 'crown_glow', 'crown_heart']);
+  'cloud', 'skystone', 'storm', 'basket', 'envelope', 'crown_dim', 'crown_glow', 'crown_heart', 'former_wheel', 'former_dark', 'former_light']);
 
 /** Stil einer Blockdefinition: def.style, sonst aus der Kennung (block.grass → grass); unbekannte Kennungen zeichnen schlicht. */
 export function styleOf(def) {
@@ -940,7 +940,7 @@ const FACES = {
   basket: { top: 'basketTop', side: 'basketSide', bottom: 'woodDark' },
 };
 /** Stile mit einer Kachel für alle Flächen, deren Maler anders heißt als der Stil. */
-const SINGLE = { ore_copper: 'ore', ore_iron: 'ore', ore_glimmer: 'ore', crown_dim: 'crownDim', crown_glow: 'crownGlow', crown_heart: 'crownHeart' };
+const SINGLE = { ore_copper: 'ore', ore_iron: 'ore', ore_glimmer: 'ore', crown_dim: 'crownDim', crown_glow: 'crownGlow', crown_heart: 'crownHeart', former_dark: 'gaugeStone', former_light: 'gaugeStone' };
 
 /** Texturstapel für die Blocktabelle. Siehe Kopfkommentar. */
 export function buildAtlas(blocks, { size = TILE } = {}) {
@@ -964,7 +964,7 @@ export function buildAtlas(blocks, { size = TILE } = {}) {
       const face = (kind, salt) => (f.like?.[kind] ? layerOf[list.findIndex((b) => b.id === f.like[kind]) * 3 + KIND[kind]] : add(painters[f[kind]](size, c, rng(seed + salt), style)));
       layerOf[n * 3 + KIND.top] = face('top', 0);
       layerOf[n * 3 + KIND.side] = face('side', 1);
-      layerOf[n * 3 + KIND.bottom] = f.like ? layerOf[n * 3 + KIND.top] : f.bottom === f.side ? layerOf[n * 3 + KIND.side] : f.bottom === f.top ? layerOf[n * 3 + KIND.top]
+      layerOf[n * 3 + KIND.bottom] = f.like?.bottom ? face('bottom', 2) : f.like ? layerOf[n * 3 + KIND.top] : f.bottom === f.side ? layerOf[n * 3 + KIND.side] : f.bottom === f.top ? layerOf[n * 3 + KIND.top]
         : add(painters[f.bottom](size, c, rng(seed + 2), style));
       return;
     }
@@ -978,6 +978,8 @@ export function buildAtlas(blocks, { size = TILE } = {}) {
 
 // ---------- 7W · Wildnis (technik.md 16.1): Ruinen der Former und Wiesenpflanzen ----------
 //   former_stone       seitlich versetzte helle Quader mit eingeritzten Glimmerrillen, oben Platte mit Kreisglyphe
+//   former_wheel       Rad aus hellem Stein mit acht Speichen und goldener Nabe, oben und unten wie der Formerstein (G2)
+//   former_dark        dunkle Steinplatte mit erloschener Raute · former_light dieselbe Platte, die Raute leuchtet (G2)
 //   former_cache       Steintruhe: seitlich Deckelfuge, Glimmerband und goldenes Schloss, oben Deckel mit Sternglyphe
 //   former_cache_open  dieselbe Truhe geöffnet: Band erloschen, oben dunkles, leeres Inneres
 //   inscription        seitlich Sandsteintafel mit vier Zeilen Formerzeichen, oben schlichte Platte
@@ -1127,6 +1129,27 @@ Object.assign(painters, {
     g.rect(7, 7, 8, 8, (x, y) => g.set(x, y, GLYPH, 1.1));
     return g.out(size);
   },
+  wheelSide(size, c, r) {
+    const g = grid16();
+    g.each((x, y) => {
+      const dx = x - 7.5, dy = y - 7.5, d = Math.hypot(dx, dy);
+      const spoke = Math.abs(dx) < 1 || Math.abs(dy) < 1 || Math.abs(Math.abs(dx) - Math.abs(dy)) < 0.9;
+      if (d < 2.2) g.set(x, y, GOLD, d < 1.2 ? 1.2 : 0.9);
+      else if (d > 5.4 && d < 7.6) g.set(x, y, c, (dy < 0 ? 1.14 : 0.92) + (r() - 0.5) * 0.06);
+      else if (d <= 5.4 && spoke) g.set(x, y, c, 0.98);
+      else g.set(x, y, [58, 60, 66], 0.84 + r() * 0.2);
+    });
+    return g.out(size);
+  },
+  gaugeStone(size, c, r, style) {
+    const g = grid16(), lit = style === 'former_light';
+    g.each((x, y) => {
+      const d = Math.abs(x - 7.5) + Math.abs(y - 7.5), rim = x === 0 || y === 0 || x === 15 || y === 15;
+      if (d < 6) g.set(x, y, lit ? (d < 3 ? [244, 255, 250] : [176, 246, 232]) : [60, 66, 74], lit ? 1 : d < 3 ? 0.9 : 0.6);
+      else g.set(x, y, c, rim ? 0.5 : 0.92 + r() * 0.12);
+    });
+    return g.out(size);
+  },
   cacheSide(size, c, r, style) {
     const g = grid16();
     const open = style === 'former_cache_open';
@@ -1180,8 +1203,9 @@ for (const [style, plan] of Object.entries(PLANTS)) {
 }
 Object.assign(FACES, {
   former_stone: { top: 'formerTop', side: 'formerSide', bottom: 'formerTop' },
-  former_cache: { top: 'cacheTop', side: 'cacheSide', bottom: 'stoneBase' },
-  former_cache_open: { top: 'cacheTop', side: 'cacheSide', bottom: 'stoneBase' },
+  former_wheel: { side: 'wheelSide', like: { top: 'block.former_stone' } },
+  former_cache: { top: 'cacheTop', side: 'cacheSide', like: { bottom: 'block.forge' } },          // steht immer auf, die Unterseite sieht niemand
+  former_cache_open: { top: 'cacheTop', side: 'cacheSide', like: { bottom: 'block.forge' } },
   inscription: { top: 'inscriptionTop', side: 'inscriptionSide', bottom: 'inscriptionTop' },
 });
 for (const style of ['former_stone', 'former_cache', 'former_cache_open', 'inscription']) STYLES.add(style);
@@ -1622,7 +1646,6 @@ Object.assign(painters, {
       g.set(x, y, col, (x % 2 === y % 2 ? 1.04 : 0.92) * (0.97 + r() * 0.04));
     });
   }),
-  mirrorTop: draw16((g, c, r) => planks(g, r, DARK_WOOD, { h: 4 })),
   mirrorSide: draw16((g, c, r) => {
     g.each((x, y) => {
       if (x <= 1 || y <= 1 || x >= 14 || y >= 14) { g.set(x, y, DARK_WOOD, (x === 0 || y === 0 ? 1.25 : 0.9) * (0.95 + r() * 0.08)); return; }
@@ -1833,7 +1856,7 @@ Object.assign(FACES, {
   dresser: { top: 'dresserTop', side: 'dresserSide', bottom: 'dresserSide' },
   clock: { top: 'clockTop', side: 'clockSide', bottom: 'clockTop' },
   painting: { top: 'paintingTop', side: 'paintingSide', bottom: 'paintingTop' },
-  mirror: { top: 'mirrorTop', side: 'mirrorSide', bottom: 'mirrorTop' },
+  mirror: { side: 'mirrorSide', like: { top: 'block.plank_dark' } },
   flowerpot: { top: 'flowerpotTop', side: 'flowerpotSide', bottom: 'flowerpotTop' },
   planter: { top: 'planterTop', side: 'planterSide', bottom: 'planterSide' },
   tiled_stove: { top: 'stoveTileTop', side: 'stoveTileSide', bottom: 'stoveTileTop' },

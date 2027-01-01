@@ -213,7 +213,7 @@ const CHAPTERS = {
     step('frei', null),
   ]),
   see: chapter('see', [
-    step('schleuse', 'ende', { agree: 'stations', mark: mark('start'), partnerMark: mark('prolog'),
+    step('schleuse', 'ende', { agree: 'together', mark: mark('start'), partnerMark: mark('prolog'),
       then: [{ op: 'openPassage', blockId: 'block.stone', offsets: [[3, 0, 0], [3, 1, 0]] }] }),
     step('ende', 'frei', { agree: 'step', mark: mark('start') }),
     step('frei', null),
@@ -269,8 +269,10 @@ test('echte Regeln: Zustimmung, Schritt, Gabe, Wächtertreffer, Rätsel und Kapi
   expect(send.last, 'story.strike', 'story.step', 'letzter Treffer');
   agree('a', 'altwald', 'gabe');
   expect(agree('b', 'altwald', 'gabe'), 'story.agree', 'story.gift', 'Gabe und Kapitelende: die Gabe geht vor');
-  expect(agree('a', 'see', 'schleuse', 'stations', { station: 'mark' }), 'story.agree', 'story.agree', 'erste Station');
-  const passage = agree('b', 'see', 'schleuse', 'stations', { station: 'partnerMark' });
+  expect(agree('a', 'see', 'schleuse', 'together', { station: 'mark' }), 'story.agree', 'story.agree', 'erster Ton');
+  expect(agree('b', 'see', 'schleuse', 'together', { station: 'partnerMark' }), 'story.agree', 'story.solve', 'ein Akkord löst eine Reihe');
+  agree('a', 'see', 'schleuse', 'together', { station: 'mark' });
+  const passage = agree('b', 'see', 'schleuse', 'together', { station: 'partnerMark' });
   assert.ok(passage.blocks.some((b) => b.blockId === AIR));
   expect(passage, 'story.agree', 'story.solve', 'Rätsel für zwei öffnet den Durchgang');
   expect(send('a', 'story.peaceful', { enabled: true }), 'story.peaceful', 'ui.tap', 'Spielweise');

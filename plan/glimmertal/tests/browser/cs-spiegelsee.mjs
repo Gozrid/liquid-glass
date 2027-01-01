@@ -3,7 +3,7 @@
 //   GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:<port> GLIMMER_PLAYWRIGHT=<playwright> \
 //     python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/cs-spiegelsee.mjs
 //
-// Das Szenentor prüft jede Szene für sich. Hier zählt der Zusammenhang: Ankunft (S02) · Oles Nachricht (S12) · beide Hebel · Schleuse (S13) und
+// Das Szenentor prüft jede Szene für sich. Hier zählt der Zusammenhang: Ankunft (S02) · Oles Nachricht (S12) · die Räder und Pegel · Schleuse (S13) und
 // gleich danach der Wächter (S14). Friedlich: erst verschiedene Antworten, dann gemeinsam die falsche, dann die richtige, danach Gabe (S01).
 // Mit Gefahren: keine Frage, danach der Kampf im Wechsel, dann die Gabe. Das Wasser im Spiel ist nach der Szene dasselbe wie im Bild.
 import fs from 'node:fs';
@@ -11,6 +11,7 @@ import path from 'node:path';
 import { BASE, WHERE, PLAN, assertServer, closeAll, launch, mod, runDir, sleep, tally } from '../lib.mjs';
 import { sameLive } from './1i-licht-mess.mjs';
 import { command, journalAction, openJournal } from './6i-hilfen.mjs';
+import { puzzleTogether } from './raetsel-hilfen.mjs';
 import { anchorCell, center, go, records, step } from './7q-hilfen.mjs';
 import { sceneWorld } from '../szenen/welt.mjs';
 import * as H from './szene-hilfen.mjs';
@@ -70,10 +71,7 @@ async function chapter(peaceful) {
   await free('Oles Nachricht');
   await step(pair, LAKE, 'schleuse');
   const dry = await outflow(A);
-  await Promise.all([['schleuse-west', A], ['schleuse-ost', B]].map(async ([id, p]) => go(p, center(await anchorCell(p, LAKE, id)), { log: metrics.walked })));
-  await quiet('Vor den Hebeln');
-  await journalAction(A, 'mark');
-  await last(B, 'partnerMark');
+  await puzzleTogether(pair, { go: (p, to) => go(p, to, { log: metrics.walked }), look: async (what) => { if (what === 'bereit') await quiet('Vor den Rädern'); }, last: (p, tun) => tun() });
   await scene('spiegelsee.schleuse');
   const asked = byId.get('spiegelsee.waechter').beats.findIndex((b) => b.choice);
   const seen = await scene('spiegelsee.waechter', peaceful ? disagree : null);

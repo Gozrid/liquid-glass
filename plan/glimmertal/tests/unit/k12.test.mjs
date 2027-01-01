@@ -48,13 +48,12 @@ test('G13 · Zeile zum Ziel: ab 5 Blöcken weg, ohne Marke leer, in ganzen Blöc
   assert.equal(wayTo(null, [0, 0, 0], 'a'), '');
 });
 
-test('G13 · zwei Stationen: die nähere freie, nach der eigenen Wahl die eigene', () => {
-  const view = (stations) => ({ mark: [-20, 20, 0], partnerMark: [30, 20, 0], votes: stations ? { stations } : {} });
-  const way = (stations) => wayTo(view(stations), [0, 20, 0], 'a');
-  assert.equal(way(), '20 Blöcke Richtung Westen');
-  assert.equal(way({ b: 'mark' }), '30 Blöcke Richtung Osten');
-  assert.equal(way({ b: 'partnerMark' }), '20 Blöcke Richtung Westen');
-  assert.equal(way({ a: 'partnerMark' }), '30 Blöcke Richtung Osten');
+test('G13 · zwei Stationen: die nähere, zu der das Rätsel diese Figur gerade schickt (G2)', () => {
+  const way = (...goals) => wayTo({ mark: [-20, 20, 0], partnerMark: [30, 20, 0], puzzle: { goals } }, [0, 20, 0]);
+  assert.equal(way('mark', 'partnerMark'), '20 Blöcke Richtung Westen');
+  assert.equal(way('partnerMark'), '30 Blöcke Richtung Osten');
+  assert.equal(way('mark'), '20 Blöcke Richtung Westen');
+  assert.equal(way(), '', 'das Irrlicht sieht gerade die andere');
 });
 
 for (const [name, make] of [['neue Welt', fresh], ['Welt mit ausgewichenen Orten', movedWorld]]) {

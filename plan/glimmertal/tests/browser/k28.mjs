@@ -12,6 +12,7 @@ import { answerFigure, assertServer, closeAll, devApp, launch, mod, openContext,
 import { WIN, connect, dbg, loaded, sameLive, stateIs, until, way } from './1i-licht-mess.mjs';
 import { face } from './2i-hof-hilfen.mjs';
 import { agreeHere, closeJournal, node, openJournal } from './6i-hilfen.mjs';
+import { puzzleTogether } from './raetsel-hilfen.mjs';
 import { anchorCell, center, go, step } from './7q-hilfen.mjs';
 import { calmDown } from './waechter-hilfen.mjs';
 import { deed, say, talkTo, village, visit } from './dorf-hilfen.mjs';
@@ -117,8 +118,7 @@ await part('ole', () => playedWorld('altwald', 'heimkehr', { day: 4, hour: 9, na
   await Promise.all(pair.map((p, i) => at('story-stein').then((c) => go(p, c, { near: 1 + i * 0.7 }))));
   for (const p of pair) await agreeHere(p);
   await step(pair, 'spiegelsee', 'schleuse');
-  await Promise.all([[A, 'schleuse-west'], [B, 'schleuse-ost']].map(async ([p, id]) => go(p, await at(id))));
-  await agreeHere(A, 'mark'); await agreeHere(B, 'partnerMark');
+  await puzzleTogether(pair, { go });
   await step(pair, 'spiegelsee', 'waechter');
   await Promise.all(pair.map(async (p, i) => go(p, await at('waechter'), { near: 1 + i * 0.7 })));
   for (const p of pair) await dbg(p, (d) => d.request('story.agree', { chapterId: 'spiegelsee', stepId: 'waechter', purpose: 'riddle', choice: 'wasser-ableiten' }));

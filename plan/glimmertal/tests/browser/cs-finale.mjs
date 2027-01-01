@@ -13,6 +13,7 @@ import path from 'node:path';
 import { BASE, WHERE, PLAN, assertServer, closeAll, desktop, launch, mod, runDir, sleep, storeInstall, tally } from '../lib.mjs';
 import { WIN, connect, sameLive, stateIs, way } from './1i-licht-mess.mjs';
 import { aimCell, confirmed, creditsSeen, journalAction, node, openJournal, command, useAt } from './6i-hilfen.mjs';
+import { puzzleTogether } from './raetsel-hilfen.mjs';
 import { anchorCell, center, go, musicOf, records, step, watchCredits } from './7q-hilfen.mjs';
 import * as H from './szene-hilfen.mjs';
 import { calmDown, fight } from './waechter-hilfen.mjs';
@@ -63,11 +64,7 @@ async function ride(from, to) {
   for (const p of pair) if (!await H.until(p, (d, g) => { const q = d.me().pos; return Math.hypot(q[0] - g[0] - 0.5, q[2] - g[2] - 0.5) < 3.5 && Math.abs(q[1] - g[1]) < 1.5; }, g, 20000)) throw new Error(`Fahrt ${from} → ${to}`);
 }
 async function harps() {
-  const [n, s] = [await at('harfe-nord'), await at('harfe-sued')];
-  await Promise.all([go(A, center(n), { log: metrics.walked }), go(B, center(s), { log: metrics.walked })]);
-  await journalAction(A, 'mark');
-  await openJournal(B);
-  await command(B, 'partnerMark').click();
+  await puzzleTogether(pair, { go: (p, to) => go(p, to, { log: metrics.walked }), last: (p, tun) => tun() });
 }
 async function crown() {
   const plaza = await at('kronenplatz'), heart = await at('herz');
