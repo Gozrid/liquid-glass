@@ -49,7 +49,7 @@ test('Wiederholung folgt der Reihenfolge im Kapitel und enthält keine offenen E
     altwald: { step: 'bruecke', done: ['start'] },
   } };
   const [prolog, altwald] = journalHistory(STORY_CHAPTERS, records);
-  assert.deepEqual(prolog.steps.map(({ id }) => id), ['bruchlandung', 'glimmerfaden', 'ankunft', 'frei']);
+  assert.deepEqual(prolog.steps.map(({ id }) => id), ['bruchlandung', 'ankunft', 'glimmerfaden', 'frei']);
   assert.equal(prolog.complete, true);
   assert.deepEqual(altwald.steps.map(({ id }) => id), ['start']);
   assert.equal(altwald.complete, false);

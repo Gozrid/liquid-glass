@@ -1,10 +1,15 @@
-// dorf-hilfen.mjs — Hilfen für Kapitelschritte, die in Lindhain gelöst werden (Korrekturen G4): hingehen, „Reden“ wählen, etwas übergeben.
+// dorf-hilfen.mjs — Hilfen für Kapitelschritte, die in Lindhain oder am Hof gelöst werden (Korrekturen G4 bis G6): hingehen, „Reden“ wählen, etwas übergeben, säen, die neue Gabe ausprobieren.
 //
 // daytime(pair)                         außerhalb von 8 bis 15 Uhr den nächsten Morgen stellen: Dann stehen alle an ihrem Arbeitsplatz
 // talkTo(p, personId, { walk?, open? }) zur Person gehen, ansehen, mit Q ansprechen; das Dorffenster ist danach offen
 // say(p, personId, { walk? })           ansprechen, „Reden“ wählen, Fenster schließen → der gehörte Satz (Rohtext)
 // visit(pair, chapterId, stepId, …)     den Gesprächsschritt auftakt oder heimkehr lösen, danach steht der nächste Schritt auf beiden Geräten.
 //                                       Schritte mit Zustimmung (Brannik nimmt das Glimmererz): beide gehen hin und drücken „Geben“
+// deed(pair, chapterId, stepId, { by?, walk?, note? })   den Schritt saat oder probe am Hof lösen (G6, G5): by geht hin, sucht sich eine Zelle Wiese
+//                                       und handelt über die Regeln der Partie (d.request); danach steht der nächste Schritt auf beiden Geräten.
+//                                       Die Quelle vom Spiegelsee kommt, wie die Anzeige es sagt, in ein Loch und bleibt dort. Läuft sie über, bricht deed ab.
+//                                       Im Dämmermoor folgt darauf die Nacht: Uhr auf den nächsten Morgen. Die Bedienung selbst prüft k29.mjs
+// evening(pair, note?)                  vor 18 Uhr die Uhr auf 18 Uhr stellen (Schritt glimmerfaden, G6)
 // walk(p, ziel, { near }) ist austauschbar, Vorgabe go aus 7q-hilfen.mjs.
 import { mod } from '../lib.mjs';
 import { dbg, until } from './1i-licht-mess.mjs';
@@ -74,4 +79,71 @@ export async function visit(pair, chapterId, stepId, { by = pair[0], walk = go, 
   const text = await say(by, personId, { walk });
   await step(pair, chapterId, s.next);
   return text;
+}
+
+const hostOf = async (pair) => pair[(await Promise.all(pair.map((p) => dbg(p, (d) => d.role)))).indexOf('host')];
+
+export async function evening(pair, note = () => {}) {
+  const now = await dbg(pair[0], (d) => d.time());
+  if (now.hour >= 18 || now.hour < 6) return;
+  note(`Uhr auf Tag ${now.day}, 18 Uhr gestellt (es war ${now.hour} Uhr)`);
+  await clockTo(pair, await hostOf(pair), now.day, 18);
+}
+
+/** Eine Zelle Wiese in Reichweite mit freier Sicht und Luft darüber, neben der Figur. */
+const meadow = (p) => dbg(p, (d) => {
+  const [x, y, z] = d.me().pos.map(Math.floor), other = d.other()?.pos.map(Math.floor);
+  for (let r = 2; r <= 3; r++) for (let i = -r; i <= r; i++) for (let k = -r; k <= r; k++) for (const h of [0, 1, -1]) {
+    if (Math.max(Math.abs(i), Math.abs(k)) !== r) continue;
+    const c = [x + i, y - 1 + h, z + k];
+    if (d.block(...c) === 'block.grass' && d.block(c[0], c[1] + 1, c[2]) === 'block.air' && d.block(c[0], c[1] + 2, c[2]) === 'block.air'
+      && !(other && other[0] === c[0] && other[2] === c[2])) return c;
+  }
+  return null;
+});
+
+export async function toMeadow(p, walk = go) {
+  const home = await anchorCell(p, 'weidenhang', 'path.start');
+  if (await dbg(p, (d, c) => Math.hypot(d.me().pos[0] - c[0], d.me().pos[2] - c[2]) > 9, home)) await walk(p, center(home), { near: 2 });
+  const here = await meadow(p);
+  if (here) return here;
+  for (const spot of await standNear(p, home, { min: 2, max: 9 })) {
+    if (!await walk(p, spot).then(() => true, () => false)) continue;
+    const cell = await meadow(p);
+    if (cell) return cell;
+  }
+  throw new Error('keine freie Wiese am Hof');
+}
+
+export async function deed(pair, chapterId, stepId, { by = pair[0], walk = go, note } = {}) {
+  await step(pair, chapterId, stepId);
+  const { when, next } = STORY_CHAPTERS[chapterId].steps.find((x) => x.id === stepId);
+  const cell = await toMeadow(by, walk), above = [cell[0], cell[1] + 1, cell[2]];
+  const send = (kind, payload) => confirmed(by, () => dbg(by, (d, [k, x]) => d.request(k, x), [kind, payload]));
+  if (when.kind === 'farm.sow') {
+    const seed = await dbg(by, async (d) => {
+      const { CROPS } = await import(new URL('assets/js/os/store/apps/glimmer/content/farm.js', document.baseURI).href);
+      const { calendarOf } = await import(new URL('assets/js/os/store/apps/glimmer/sim/clock.js', document.baseURI).href);
+      const { season } = calendarOf(d.time().day);
+      return CROPS.find((c) => !c.glimmer && (c.plant ?? c.seasons).includes(season) && d.items()[c.seed] > 0)?.seed ?? null;
+    });
+    if (!seed) throw new Error('keine passende Saat in der Tasche');
+    await send('farm.till', { pos: cell });
+    await send('farm.sow', { pos: cell, itemId: seed });
+  } else if (when.kind === 'gift.water') {
+    if (!await until(by, (d) => /^Grabt neben dem Beet ein Loch/.test(d.step()?.tip), null, 5000)) throw new Error(`die Anzeige schickt niemanden zum Graben: ${await dbg(by, (d) => d.step()?.tip)}`);
+    const cells = await dbg(by, (d) => { d.settleWater(); return d.water().cells; });
+    await send('block.remove', { pos: cell });
+    await send('gift.water', { pos: cell, mode: 'source' });
+    const more = await dbg(by, (d) => { d.settleWater(); return d.water().cells; }) - cells;
+    if (more !== 1) throw new Error(`die Quelle im Loch ${cell} läuft über: ${more} Zellen`);
+  } else if (when.kind === 'form.place') await send('form.place', { from: above, to: above, blockId: 'block.plank' });
+  else await send(when.kind, { pos: when.kind === 'gift.stone' ? cell : above, mode: { 'gift.stone': 'raise', 'gift.light': 'plant' }[when.kind] });
+  await step(pair, chapterId, next);
+  if (STORY_CHAPTERS[chapterId].steps.find((x) => x.id === next).when?.op !== 'newDay') return;
+  const { day } = await dbg(by, (d) => d.time());
+  (note ?? (() => {}))(`Uhr auf Tag ${day + 1}, 8 Uhr gestellt (die Nacht der Lichtsaat)`);
+  await clockTo(pair, await hostOf(pair), day + 1, 8);
+  await send('story.peaceful', { enabled: await dbg(by, (d) => d.records().storySettings?.main?.peaceful === true) });
+  await step(pair, chapterId, 'heimkehr');
 }

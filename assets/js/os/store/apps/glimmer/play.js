@@ -59,14 +59,14 @@ import { SHARED_BONUS, craftRules, sharedMeal } from './sim/crafting.js';
 import { MAX_COUNT as STORAGE_MAX, tradeRules, tradeSystem, chestRules, shopRules, shopView, orderCatalog } from './sim/trade.js';
 import { festDecor } from './content/people/festschmuck.js';
 import { boardAt, boardText, landmarks } from './content/people/builds.js';
-import { createVillage, festivalAhead, festivalToday, villageRules, villageConversation, villageFestival } from './sim/village.js';
+import { createVillage, fabiusReturn, festivalAhead, festivalToday, sharedCount, villageRules, villageConversation, villageFestival } from './sim/village.js';
 import { createWater, sourcesOf } from './sim/water.js';
 import { withStory, chapterView, storyMarks, storyView, storyTargetAt, storyReady, bridgeBlockers, handsTo, travelEnd, travelJoin, travelUse } from './sim/story.js';
 import { PITCH_LIMIT, inWater, tempoOf, wetOf } from './sim/movement.js';
 import { createForecast } from './sim/forecast.js';
 import { barOf } from './sim/inventory.js';
 import { daySystem, calendarOf, LATE_FROM, MORNING } from './sim/clock.js';
-import { animalAt, waterAt, handUse, goalFirst, clearOf, askTwice, CONFIRM_MS, hintOf, canLevel, packedText, propsOf, troughProps, animalProps, shadowsAtNight, shadowPropsOf, dateOf } from './hof.js';
+import { animalAt, waterAt, spillOf, handUse, goalFirst, clearOf, askTwice, CONFIRM_MS, hintOf, canLevel, packedText, propsOf, troughProps, animalProps, wreckProps, shadowsAtNight, shadowPropsOf, dateOf } from './hof.js';
 import { skyAt } from './render/sky.js';
 import { aimFrom, EYE } from './render/camera.js';
 import { mountFigure } from './render/figure.js';
@@ -77,7 +77,7 @@ import { attachInput } from './ui/input.js';
 import { mountHud, targetMarks, mountInventory, reasonText, storyReason, readyText, stuckText, freeformNext, freeformHand, freeformMarks, freeformView, placePayload,
   copyCheck, COPY_PROBLEMS, touchOn, controlText } from './ui/hud.js';
 import { mountCredits, creditsData } from './ui/credits.js';
-import { GIFTS, HELP_KEY, createTeacher, giftText, giftView } from './ui/controls.js';
+import { GIFTS, HELP_KEY, createTeacher, giftText, giftUse, giftView, spillText } from './ui/controls.js';
 import { createInvites, edgeTurn, nearestGhost } from './ui/invite.js';
 import { chapterCard, chapterEnds } from './ui/chapter-card.js';
 import { mountPanels } from './ui/panels.js';
@@ -295,6 +295,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let readyTold = '';             // Schritt, zu dem die Meldung „ist bereit und wartet auf dich“ schon kam
   let stepView = null;            // Schritt der Hofprobe, wie ihn das HUD zuletzt erhielt
   let stepKey = '';
+  let spill = null, spillDue = true;             // selbst gesetzte Quelle, die überläuft (G5), und ob nach dem Fließen neu zu suchen ist
+  const oldSprings = new Set(sourcesOf({ world, edits: checkpoint.blockEdits }).map(String));   // standen schon beim Laden da: kein Hinweis, außer über einem Beet
   let wayAt = -Infinity;         // letzte Prüfung der Richtungszeile, höchstens zweimal je Sekunde
   let holding = false;            // die eigene Figur hält einen aktiven Faden
   let use = null;                 // was „Benutzen“ jetzt täte (hof.js useOf), je Bild neu
@@ -305,6 +307,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let decorKey = null;                       // G15: Festschmuck, gilt für diesen Tag und Stand
   let decor = null;
   let shadowProps = null;
+  let wreck = null;               // G6: Ballonwrack neben dem Landeplatz (null = neu prüfen)
   let feedProps = null;           // Futter in den Trögen für die Darstellung (null = neu bilden)
   let troughs = null;             // stehende Tröge der Welt (null = neu suchen)
   let hudKey = { energy: '', coins: '', date: '', hint: '', rest: '', scene: '' };
@@ -365,6 +368,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (delta.blocks?.length) { water.changed(delta.blocks); village?.changed(delta.blocks); decorKey = null; }
     if (touched.has('field') || touched.has('station')) fixedProps = null;
     if (touched.has('field') || delta.blocks?.length) shadowProps = null;
+    if (touched.has('story') || delta.blocks?.length) wreck = null;
     if (touched.has('trough') || delta.blocks?.length) troughs = feedProps = null;
     if (!rec.rest[actorId]) stopAsked = false;
     if (PANEL_TOUCH.some((name) => touched.has(name))) refreshPanel();
@@ -591,6 +595,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   // 7N: Uhr der Welt aus ihrer Tageslänge (10, 14 oder 20 Minuten), nicht die feste Länge der Hofprobe
   const worldClock = () => clockFor(dayLengthOf(rec));
   const today = () => worldClock().timeOf(lastTick).day;
+  /** Was beide zusammen in den Taschen haben: Aufträge nehmen aus beiden (Korrekturen H2). */
+  const sharedBag = () => Object.fromEntries(Object.values(rec.inventory).flatMap((inv) => Object.keys(inv?.items ?? {})).map((id) => [id, sharedCount(rec, id)]));
   function panelData() {
     if (!panel) return null;
     if (panel.kind === 'village') {
@@ -605,7 +611,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         conversation, blueprint, festival,
         festivalParticipated: !!festival && rec.villageFestival[festival.id]?.year === calendarOf(today()).year,
         shop: shopView({ state, world, actor: cur[actorId], config }, panel.personId),
-        items: inventory().items, coins: rec.purse.main?.coins ?? 0, notice: dialogNotice, day: today(), records: rec, actorId, stalls: freeStalls(rec, allTroughs()),
+        items: inventory().items, shared: sharedBag(), coins: rec.purse.main?.coins ?? 0, notice: dialogNotice, day: today(), records: rec, actorId, stalls: freeStalls(rec, allTroughs()),
       };
     }
     if (panel.kind === 'chest') {
@@ -748,12 +754,12 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   }
   /**
    * Gabe und Kapitelende (Korrekturen G7), je Bild. Beides wartet, bis nichts mehr offen ist und keine Szene läuft oder ansteht. Zeigt S01 die
-   * Gabe oder kommt gleich die Karte, entfällt die Meldung. Den Glimmerfaden nennt keine Karte sofort, seine Meldung kommt darum auch nach einer Szene.
+   * Gabe oder kommt gleich die Karte, entfällt die Meldung. Der Glimmerfaden beendet den Prolog (G6), ihn erklärt also die Karte.
    */
   function storyNews() {
     if (!giftDue && !cardsDue.length) return;
     const scene = player.busy() || !!(rec.scene.meta && sceneAhead());
-    if (giftDue && (cardsDue.length || (scene && giftDue !== 'thread'))) giftDue = null;
+    if (giftDue && (cardsDue.length || scene)) giftDue = null;
     if (scene || !running || viewOpen() || rec.rest[actorId] || isDown(rec, actorId)) return;
     if (giftDue) { hud.setStatus(giftText(giftDue, touchOn(el))); giftDue = null; }
     if (!cardsDue.length) return;
@@ -763,7 +769,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   /** Nach dem Prolog einmal je Gerät: Stehen beide im Dunkeln nah beieinander, zeigt eine Meldung auf die leuchtenden Hälften. */
   let halvesSeen = !!prefs.get(HALVES_KEY, null);
   function halvesHint(poses) {
-    if (halvesSeen || !hasStory || !rec.story.prolog?.done?.includes('ankunft') || prefs.get(HELP_KEY, null)?.off) return;
+    if (halvesSeen || !hasStory || rec.story.prolog?.step !== 'frei' || prefs.get(HELP_KEY, null)?.off) return;
     const { hour } = worldClock().timeOf(lastTick);
     const [a, b] = Object.values(poses);
     if ((hour < 21 && hour >= 6) || !b || !running || viewOpen() || Math.hypot(...a.pos.map((v, i) => v - b.pos[i])) > GLOW_NEAR) return;
@@ -884,9 +890,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const view = kind?.startsWith('story.') ? storyView(STORY_CHAPTERS, { records: rec, actors: cur }, actorId, { anchor }) : null;
     // H9: Fehlen dem leeren Stock Blumen, oder sammeln seine Bienen noch?
     if (kind === 'hive.collect' && reason === 'not_ready' && hivesFed({ world, sites: config.hives, records: rec }).get(payload.pos.join(','))?.fed) reason = 'wait';
+    const step = view && STORY_CHAPTERS[view.chapterId].steps.find((s) => s.id === view.id);
     return storyReason(reason, {
-      kind, payload, view, step: view && STORY_CHAPTERS[view.chapterId].steps.find((s) => s.id === view.id), peaceful: !!view?.peaceful,
+      kind, payload, view, step, peaceful: !!view?.peaceful,
       partner: playerNames({ records: rec }, actorId).other, thread: controlText('thread', touchOn(root)),
+      have: sharedCount(rec, step?.when?.itemId), season: calendarOf(today()).season, fabius: fabiusReturn(today()),
     }) ?? reasonText(reason || 'unknown_kind', kind);
   }
   /** Ergebnis der eigenen Aktion: Meldung bei Ablehnung, nächsten wartenden Wunsch absenden. */
@@ -1586,6 +1594,12 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (story.agree === 'guide') return story.role === 'light' ? null : 'thread';           // G2: Das Irrlicht braucht beide Fäden
     return (op === 'threadAtMark' || op === 'threadOn') && story.role === null ? 'thread' : null;
   }
+  /** Verlangt der Schritt die neue Gabe (probe, Korrekturen G5), sagt die Anzeige, wo sie liegt. Die Karte dazu kommt erst am Kapitelende. */
+  function tipOf(story) {
+    const { steps } = STORY_CHAPTERS[story.chapterId];
+    if (!/^(form|gift)\./.test(steps.find((s) => s.id === story.id)?.when?.kind ?? '')) return '';
+    return giftUse(steps.flatMap((s) => s.then ?? []).find((e) => e.op === 'grant')?.abilityId, touchOn(el));
+  }
   /** Womit „Benutzen“ am Leuchtpunkt beschriftet ist. Heißen die beiden Stationen verschieden, stehen beide Wörter da. */
   const verbOf = ({ agree, use: { verb, partner } }) => (agree === 'encounter' ? 'Entscheiden' : partner ? `${verb} oder ${partner.verb}` : verb);
   /** Steht beim Flicken jemand dort, wo ein Brett hin soll, sagt es die Schrittanzeige, bevor jemand zustimmt (Korrekturen G24). */
@@ -1808,6 +1822,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     else if (story?.mark) marks.push({ pos: story.mark.map((v, i) => v + (wisp ? 0.5 : GOAL_LIFT[i])), kind: 'goal' });
     else if (story && !story.final && goals[story.id]) marks.push({ pos: goals[story.id], kind: 'goal' });
     if (story?.partnerMark && !stall) marks.push({ pos: story.partnerMark.map((v, i) => v + GOAL_LIFT[i]), kind: 'goal' });
+    if (spill) marks.push({ pos: spill, kind: 'adjacent' });
     if (formActive && formStart) marks.push({ pos: formStart, kind: 'adjacent' });
     // Freies Formen: Zeile am HUD und Vorschau der Ecken oder des Bauwerks. Die Vorschau rechnet nur neu, wenn Hand oder Ziel wechseln.
     const strip = gift === 'freiform' ? freeformView({ hand: freeform, blueprints: rec.blueprint, inventory: inventory(), aim: target, helpers: FREEFORM }) : null;
@@ -1822,11 +1837,12 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (hasStory && (!viewOpen() || (player.closing() && !covered())) && !(rec.scene.meta && sceneAhead())) credits.offer(story, actorId, creditsFor);
     const ready = hasStory && !isCreditsStep(story) ? storyReady(story, actorId, { actors: poses, eye: BODY.eye, reach: config.reach }) : null;
     const partner = ready ? playerNames({ records: rec }, actorId).other : '';
-    const stuck = ready ? stuckOf(story, poses, partner) : '';
+    const waits = ready === 'me' || ready === 'other';       // wer schon zugestimmt hat, geht der Quelle vor
+    const stuck = (ready ? stuckOf(story, poses, partner) : '') || (spill && !waits ? spillText(touchOn(el)) : '');
     const key = story ? JSON.stringify([story, ready, partner, stuck]) : '';
     if (key !== stepKey) {
       stepKey = key;
-      stepView = hasStory && story ? { ...story, control: storyControl(story), ready, partner, stuck, verb: verbOf(story) } : story;
+      stepView = hasStory && story ? { ...story, control: storyControl(story), ready, partner, stuck, tip: tipOf(story), verb: verbOf(story) } : story;
       hud.setStep?.(stepView);
       hud.setJournalDot(ready === 'other');
     }
@@ -1871,6 +1887,14 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // Wasser: ein Stück weiterrechnen, geänderte Teilstücke an die Darstellung
     const flow = water.step(WATER_BUDGET);
     for (const c of flow.chunks) stage.setWater(c, water.cells(c));
+    if (flow.chunks.length) spillDue = true;
+    if (spillDue && flow.done) {
+      const before = spill;
+      spillDue = false;
+      for (const k of oldSprings) if (world.getBlock(...k.split(',').map(Number)) !== 'block.water') oldSprings.delete(k);   // fortgenommen: Hier zählt die nächste wieder
+      spill = spillOf({ world, water, old: oldSprings });
+      if (spill && !before) hud.setStatus(spillText(touchOn(el)));       // auch ohne Schrittanzeige und am Handy quer, wo sie unten abgeschnitten ist
+    }
     // Hof im Bild: Felder, Pflanzen und Aufträge (nur bei Änderung neu), Tiere an ihrem Ort zur laufenden Uhr
     if (!fixedProps || propsDay !== day) { fixedProps = propsOf({ records: rec, today: day, weather: date?.weather }); propsDay = day; }
     feedProps ??= troughProps({ records: rec, troughs: allTroughs() });
@@ -1878,6 +1902,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     props.push(...creatureProps({ records: rec, tick: lastTick + part }), ...guardians);   // 7K: Wesen und Wächter
     props.push(...pets);                                                                    // 7F: Glimmerwesen
     if (wisp) props.push({ kind: 'teilchen', mode: 'funken', pos: story.mark.map((v) => v + 0.5), age: (lastTick + part) * TICK, radius: 0.5, count: 18, size: 1.4, color: [170, 255, 196] });
+    wreck ??= wreckProps({ records: rec, anchor, world });                                  // G6: In Szenen mit eigenem Ballon fehlt es
+    if (!scene?.props?.some((p) => p.kind === 'ballon')) props.push(...wreck);
     const festive = decorNow(!!scene);                                                      // G15: Festschmuck, in Szenen ruht er
     if (festive) { props.push(...festive.props); lights.push(...festive.lights); }
     if (village) props.push(...landmarks({ records: rec, anchor, getBlock: world.getBlock, minute, weather: date?.weather ?? 'sun' }));   // G14: Glocke, Tafel, Pims Drache
@@ -2011,6 +2037,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       buffer.length = 0;
       fixedProps = null;
       shadowProps = null;
+      wreck = null;
       troughs = feedProps = null;
       stopAsked = false;
       carrySent = 'off';                                       // 7K: gehaltenes Licht nach dem Abgleich neu melden

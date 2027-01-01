@@ -35,7 +35,8 @@
 //                   final: zeigt den Abschluss und blendet nach STEP_FADE ms aus (data-gone, hidden). null entfernt die Anzeige.
 //                   view.ready 'none' | 'me' | 'other' mit view.verb und view.partner (Name der anderen): eigene Zeile unter dem Text, wer schon
 //                   bereit ist (readyText), [data-glim-ready] data-ready (Korrekturen G1). „none“ schweigt, solange setWay eine Richtung zeigt.
-//                   view.stuck: Satz statt dieser Zeile, wenn beim Flicken jemand im Weg steht (stuckText, G24), data-ready="stuck"
+//                   view.stuck: Satz statt dieser Zeile, wenn beim Flicken jemand im Weg steht (stuckText, G24) oder eine eigene Quelle überläuft (spillText, G5), data-ready="stuck"
+//                   view.tip: Bedienung der neuen Gabe an derselben Stelle, wenn der Schritt sie verlangt (G5), data-ready="tip"
 //   setJournalDot(on)   Punkt am Knopf „Tagebuch“: Die andere wartet auf dich · data-dot
 //   setWay(text)    Richtung und Entfernung zum Ziel unter dem Schritttext (wayTo aus ui/compass.js), '' blendet aus. Steht außerhalb der
 //                   vorgelesenen Fläche (.glim-hud-step-live) · [data-glim-way]
@@ -96,8 +97,8 @@
 //   · ITEM_GROUPS · groupIds(ids, defOf) → [{ type, name, ids }] · arrowFocus(box, key) · trapTab(box, e) (auch für die anderen Tafeln)
 // buffText({ name, left }) → 'Flinke Füße · 2:05' (7G), ohne Stärke ''
 // reasonText(code, kind?) → deutscher Satz zu einer Ablehnungskennung, sonst code selbst · REASONS · ACTION_REASONS · SAVE_TEXT
-// storyReason(code, { kind, payload, step, view, peaceful, partner, thread }) → Satz | null   rein: Ablehnungen der Geschichte mit dem
-//   wahren Grund (Korrekturen B1). null: reasonText gilt.
+// storyReason(code, { kind, payload, step, view, peaceful, partner, thread, have, season, fabius }) → Satz | null   rein: Ablehnungen der
+//   Geschichte mit dem wahren Grund (Korrekturen B1, H2). null: reasonText gilt.
 // Freies Formen (15.3, 15.5), rein. Hand = { mode: 'copy', corners: [Zelle…] } | { mode: 'place', id, turn 0–3, mirror null|'x'|'z' }
 //   freeformHand(hand) → Hand · freeformNext(hand, event) → Hand (Ereignisse im Kommentar der Funktion)
 //   copyCheck({ hand, blueprints, getBlock?, skips? }) → { ok, reason, from, to, size, blocks } · COPY_PROBLEMS[reason] → Satz
@@ -292,12 +293,21 @@ export const buffText = (b) => {
 export const reasonText = (code, kind = null) => (kind && ACTION_REASONS[kind]?.[code]) || REASONS[code] || String(code ?? '');
 
 const thingName = (id) => (itemDef(id) ?? BLOCKS.find((b) => b.id === id))?.name ?? id;
+const NUMBER = ['', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs'];
+/** Wann es bei Fabius Stoff gibt. fabius: sein nächster Besuchstag { season, dayOfSeason }, null: Er ist heute da. */
+const fabiusText = (season, fabius) => (!fabius ? 'Fabius hat welchen, er ist heute in Lindhain.'
+  : `Fabius ist wieder am ${fabius.dayOfSeason}. ${fabius.season === season ? '' : 'der nächsten Jahreszeit '}da.`);
 /** Warum ein laufender Schritt gesperrt ist: der Satz zu seiner Bedingung. */
-function lockedText(when, chapterId, thread) {
+function lockedText(when, chapterId, thread, { have, season, fabius }) {
   switch (when?.op) {
     case 'bothAtMark': return 'Steigt beide in den Korb, dann geht es los.';
+    case 'evening': return 'Noch ist es hell. Ab 18 Uhr geht es hier weiter.';
     case 'questDone': return 'Erfüllt zuerst Heddas Auftrag in Lindhain.';
-    case 'hasItem': return when.who === 'both' ? `Jede von euch braucht ${when.min ?? 1} × ${thingName(when.itemId)}.`
+    case 'hasItem': if (when.who === 'team') {
+      const missing = `Euch fehlt noch ${Math.max(1, when.min - have)} ${thingName(when.itemId)}.`;
+      return when.itemId === 'item.cloth' ? `${missing} ${fabiusText(season, fabius)}` : missing;
+    }
+      return when.who === 'both' ? `Jede von euch braucht ${when.min ?? 1} × ${thingName(when.itemId)}.`
       : `Eine von euch muss ${when.min ?? 1} × ${thingName(when.itemId)} dabeihaben.`;
     case 'threadAtMark': return `Eine von euch muss den Glimmerfaden auf ${chapterId === 'finale' ? 'das Herz der Krone' : 'den Boden am Tor'
     } halten (${thread}), bis ihr beide zugestimmt habt.`;
@@ -315,9 +325,10 @@ export function stuckText(blockers, actorId, chapterId, partner = '') {
 /**
  * Satz zu einer abgelehnten Aktion der Geschichte (Korrekturen B1) oder null, dann gilt reasonText.
  * step: laufender Schritt aus STORY_CHAPTERS · view: storyView · partner: Name der anderen, sonst 'Die andere' ·
- * thread: controlText('thread', …), also 'Taste T' oder 'Fläche „Faden“'.
+ * thread: controlText('thread', …), also 'Taste T' oder 'Fläche „Faden“' · have: was beide zusammen vom Verlangten haben (who: 'team') ·
+ * season: heutige Jahreszeit · fabius: fabiusReturn(heute)
  */
-export function storyReason(reason, { kind, payload = {}, step = null, view = null, peaceful = false, partner = '', thread = '' } = {}) {
+export function storyReason(reason, { kind, payload = {}, step = null, view = null, peaceful = false, partner = '', thread = '', have = 0, season = null, fabius = null } = {}) {
   const P = partner || 'Die andere';
   const { purpose } = payload ?? {};
   const strike = kind === 'story.strike';
@@ -327,7 +338,11 @@ export function storyReason(reason, { kind, payload = {}, step = null, view = nu
     case 'locked':
       if (payload?.stepId !== view?.id || payload.chapterId !== view.chapterId) return 'Diesen Schritt habt ihr schon geschafft.';
       if (strike && peaceful) return 'Im friedlichen Spiel löst ihr den Wächter im Tagebuch.';
-      return lockedText(step?.when, view.chapterId, thread);
+      return lockedText(step?.when, view.chapterId, thread, { have, season, fabius });
+    case 'no_material': {
+      const bridge = step?.then?.find((e) => e.op === 'bridge');
+      return bridge ? `Jede von euch braucht ${NUMBER[bridge.costPerActor] ?? bridge.costPerActor} Planken.` : null;
+    }
     case 'not_ready':
       if (strike) return 'Noch nicht. Weicht aus, bis das Licht frei liegt. Dann trifft die von euch, die nicht angesehen wird.';
       if (purpose === 'hold') return `Erst muss ${P === 'Die andere' ? 'die andere' : P} die Winde halten. Dann gibt das Gegengewicht nach.`;
@@ -444,7 +459,7 @@ export function stepControl(view) {
   if (Object.hasOwn(view, 'control')) return CONTROLS.includes(view.control) ? view.control : null;
   return view.role === 'light' ? 'thread' : view.role === 'fetch' ? 'use' : 'both';
 }
-const STEP_FIELDS = ['chapterId', 'chapterName', 'id', 'index', 'count', 'title', 'text', 'role', 'final', 'control', 'ready', 'verb', 'partner', 'stuck'];
+const STEP_FIELDS = ['chapterId', 'chapterName', 'id', 'index', 'count', 'title', 'text', 'role', 'final', 'control', 'ready', 'verb', 'partner', 'stuck', 'tip'];
 const sameStep = (a, b) => !!a && !!b && STEP_FIELDS.every((f) => (a[f] ?? null) === (b[f] ?? null));
 const keyName = (act) => String(KEYS[act] || '').replace(/^Key/, '');
 /** Zeigt die Spielfläche, zu der el gehört, gerade Touch-Flächen? Texte nennen dann Flächen statt Tasten. */
@@ -1682,9 +1697,9 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     Object.assign(el.dataset, { glimStep: '', step: String(v.id ?? ''), role: v.role || '', control: ctl || '', final: String(!!v.final), chapter: String(v.chapterId ?? '') });
     step.live.replaceChildren(h('header', h('span.glim-hud-step-count', count), doEl), h('b.glim-hud-step-title', String(v.title ?? '')),
       v.text ? h('p.glim-hud-step-text', String(v.text)) : '');
-    const said = v.stuck ? [v.stuck, ''] : readyText(v.ready, { verb: v.verb, partner: v.partner });
+    const said = v.stuck || v.tip ? [v.stuck || v.tip, ''] : readyText(v.ready, { verb: v.verb, partner: v.partner });
     ready.hidden = !said;
-    ready.dataset.ready = said ? (v.stuck ? 'stuck' : v.ready) : '';
+    ready.dataset.ready = said ? (v.stuck ? 'stuck' : v.tip ? 'tip' : v.ready) : '';
     ready.replaceChildren(...(said ? [said[0], said[1] ? chip('use', said[1]) : ''] : []));
     if (!fresh) return;                                       // Rollenwechsel: nur der Inhalt, keine neue Hervorhebung
     delete el.dataset.gone;

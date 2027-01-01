@@ -25,7 +25,7 @@ import { puzzleTogether } from './raetsel-hilfen.mjs';
 import { anchorCell, canvas, center, clockTo, exportShelf, go, records, replaceWorld, standNear, step } from './7q-hilfen.mjs';
 import * as H from './szene-hilfen.mjs';
 import { calmDown, fight, vote } from './waechter-hilfen.mjs';
-import { visit } from './dorf-hilfen.mjs';
+import { deed, evening, visit } from './dorf-hilfen.mjs';
 
 const arg = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : null);
 await assertServer();
@@ -296,9 +296,8 @@ const S = {
     check(`Spielweise: ${peace() ? 'friedlich' : 'mit Gefahren'}`, ((await records(B)).storySettings?.main?.peaceful ?? false) === peace());
     await agree();
     await scene('prolog.empfang');
-    await meet('weidenhang', 'path.start');
-    await agree();
-    await scene('prolog.glimmstein');
+    await deed(pair, 'prolog', 'saat', { walk });
+    await quiet('nach der ersten Saat');
     await meet('lindhain', 'market', [2, 2.5]);
     await talkTo(A, 'hedda');
     for (const event of ['village.quest.accept', 'village.quest.complete']) await confirmed(A, () => node(A, `${village} [data-key^="${event}:"]`).click());
@@ -306,8 +305,13 @@ const S = {
     await meet('lindhain', 'market', [2, 2.5]);
     await agree();
     await scene('prolog.lindhain');
-    await step(pair, 'prolog', 'frei');
     await quiet('nach der Ankunft in Lindhain');
+    await step(pair, 'prolog', 'glimmerfaden');
+    await evening(pair);
+    await meet('weidenhang', 'path.start');
+    await agree();
+    await scene('prolog.glimmstein');
+    await step(pair, 'prolog', 'frei');
     await bookStayed('Prolog');
     // Umarmung, wie mit der Geste aus der Leiste
     await go(B, (await standNear(B, (await H.dbg(A, (d) => d.me().pos)).map(Math.floor), { min: 1, max: 2 }))[0]);
@@ -345,6 +349,7 @@ const S = {
       await last(B, 'agree');
     } else await agree();
     await scene('altwald.gabe');
+    await deed(pair, 'altwald', 'probe', { walk });
     await visit(pair, 'altwald', 'heimkehr', { walk, by: B });
     await scene('altwald.heimkehr');
     await step(pair, 'altwald', 'frei');
@@ -366,6 +371,7 @@ const S = {
     await meet('spiegelsee', 'waechter', [1, 1.8]);
     await agree();
     await scene('spiegelsee.gabe');
+    await deed(pair, 'spiegelsee', 'probe', { walk });
     await visit(pair, 'spiegelsee', 'heimkehr', { walk, by: B });
     await scene('spiegelsee.heimkehr');
     await step(pair, 'spiegelsee', 'frei');
@@ -400,6 +406,7 @@ const S = {
     await meet('kammgebirge', 'waechter');
     await agree();
     await scene('kammgebirge.gabe');
+    await deed(pair, 'kammgebirge', 'probe', { walk });
     await visit(pair, 'kammgebirge', 'heimkehr', { walk });
     await scene('kammgebirge.heimkehr');
     await step(pair, 'kammgebirge', 'frei');
@@ -420,6 +427,7 @@ const S = {
     await meet('daemmermoor', 'waechterin');
     await agree();
     await scene('daemmermoor.gabe');
+    await deed(pair, 'daemmermoor', 'probe', { walk });
     await visit(pair, 'daemmermoor', 'heimkehr', { walk, by: B });
     await scene('daemmermoor.heimkehr');
     await step(pair, 'daemmermoor', 'frei');
@@ -602,7 +610,7 @@ async function openFestival(p) {
 
 const KAPITEL = ['prolog', 'altwald', 'spiegelsee', 'kammgebirge', 'moor', 'finale', 'neben', 'feste', 'wiedersehen'];
 /** Reihenfolge, in der die Szenen auf diesem Weg kommen müssen. */
-const FOLGE = ['prolog.absturz', 'prolog.empfang', 'prolog.glimmstein', 'prolog.lindhain', 'umarmung',
+const FOLGE = ['prolog.absturz', 'prolog.empfang', 'prolog.lindhain', 'prolog.glimmstein', 'umarmung',
   'altwald.ankunft', 'altwald.stille', 'altwald.bruecke', 'altwald.erwachen', 'altwald.vogelrufe', 'altwald.gabe', 'altwald.heimkehr',
   'spiegelsee.ankunft', 'spiegelsee.nachricht', 'spiegelsee.schleuse', 'spiegelsee.waechter', 'spiegelsee.glocke', 'spiegelsee.gabe', 'spiegelsee.heimkehr',
   'kammgebirge.ankunft', 'kammgebirge.tiefmine', 'kammgebirge.gatter', 'kammgebirge.herz', 'kammgebirge.gabe', 'kammgebirge.heimkehr',

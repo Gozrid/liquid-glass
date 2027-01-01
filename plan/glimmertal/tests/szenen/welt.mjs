@@ -22,7 +22,7 @@ const { BODY, moveBody, raycast } = await load('world/collision.js');
 const { createSimulation, baseRules } = await load('sim/actions.js');
 const { withStory, travelCells } = await load('sim/story.js');
 const { createVillage, villageRules, villageFestival } = await load('sim/village.js');
-const { tickAt } = await load('sim/clock.js');
+const { tickAt, dayOf } = await load('sim/clock.js');
 const { SIDE_END, sideStoryOf } = await load('content/people/index.js');
 const { settingOf } = await load('scene/setting.js');
 const { SCENES, allScenes } = await load('scene/list.js');
@@ -86,11 +86,12 @@ function play(w, chapterId, stepId) {
   let last = null;
   for (const id of order) {
     const chapter = STORY_CHAPTERS[id], done = [];
+    const started = (next) => (chapter.steps.find((s) => s.id === next).when?.op === 'newDay' ? { day: dayOf(w.sim.readState()) } : {});   // wie nextRecord
     for (const step of chapter.steps) {
       if (step.next === null) break;
       done.push(step.id);
       const fx = effects(w, chapter, step);
-      put(w, { blocks: fx.blocks, records: [...fx.records, { collection: 'story', id, value: { step: step.next, done: [...done] } }] });
+      put(w, { blocks: fx.blocks, records: [...fx.records, { collection: 'story', id, value: { step: step.next, done: [...done], ...started(step.next) } }] });
       if (step.mark) last = step.mark;
       if (id === chapterId && step.id === stepId) return last;
     }

@@ -36,7 +36,7 @@ export default freeze({
     {
       id: 'start',
       title: 'Der Ballon hinter dem Hof',
-      text: { both: 'Hedda hat euren Ballon auf die Wiese hinter dem Hof bringen lassen. Trefft euch am Story-Stein daneben.' },
+      text: { both: 'Euer Ballon wartet auf der Wiese hinter dem Hof. Trefft euch am Story-Stein daneben.' },
       mark: mark('story-stein'),
       agree: 'start',
       when: null,
@@ -45,11 +45,11 @@ export default freeze({
     {
       id: 'ballon',
       title: 'Flicken für Hülle und Korb',
-      text: { both: 'Die Hülle ist gerissen, der Korb hat Lücken. Bringt zwei Stoff und je drei Planken mit und stimmt am Korb zu.' },
+      text: { both: 'Hülle und Korb brauchen zwei Stoff und je drei Planken. Stoff hat Fabius am 3., 8. und 12. Tag, oder ihr webt ihn.' },
       mark: mark('korb-tal'),
       agree: 'step',
       use: { verb: 'Flicken', what: 'Ballon' },
-      when: { op: 'hasItem', itemId: 'item.cloth', min: 2, who: 'any' },
+      when: { op: 'hasItem', itemId: 'item.cloth', min: 2, who: 'team' },
       then: [
         { op: 'spend', itemId: 'item.cloth', count: 2 },
         { op: 'swap', blockId: 'block.air', to: 'block.envelope', offsets: BALLOON_REPAIR.tears },

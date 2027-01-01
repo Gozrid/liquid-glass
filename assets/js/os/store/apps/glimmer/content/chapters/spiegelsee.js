@@ -1,6 +1,6 @@
 // Was der See vergisst: Oles Spur, zwei Bedienstellen und die Wasserform.
 import { SPIEGELSEE_DIALS, SPIEGELSEE_GATE_BLOCK, SPIEGELSEE_GATE_OFFSETS } from '../places/spiegelsee.js';
-import { visit } from './besuch.js';
+import { visit, probe } from './besuch.js';
 
 const mark = (anchorId) => ({ placeId: 'spiegelsee', anchorId });
 
@@ -65,8 +65,10 @@ export default freeze({
       use: { verb: 'Annehmen', what: 'Wasserform' },
       when: null,
       then: [{ op: 'grant', abilityId: 'wasserform' }],
-      next: 'heimkehr',
+      next: 'probe',
     },
+    probe('gift.water', 'Wasser bis ans Beet',
+      'Legt mit der Wasserform eine Quelle so nah ans Beet, dass ihr nie mehr zum Bach laufen müsst.'),
     visit('heimkehr', 'ole', 'Nachricht für Ole',
       'Sagt Ole, wer unter dem See geläutet hat. Er wartet in Lindhain.', 'frei'),
     {

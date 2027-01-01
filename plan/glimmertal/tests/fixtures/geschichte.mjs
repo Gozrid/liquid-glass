@@ -7,7 +7,10 @@
 //   g.stand({ [id]: Zelle })                        g.give(id, sache, zahl)
 //   g.beside(personId)                              beide neben eine Person stellen
 //   g.talk(id, personId) → 'ok' oder Ablehnung      g.said(id) → zuletzt gehörter Satz (Rohtext)
-//   g.solve() → [Ergebnis…]                         den offenen Schritt für beide lösen: Gespräch, Faden, Begegnung, Zustimmung
+//   g.solve() → [Ergebnis…]                         den offenen Schritt für beide lösen: Gespräch, Faden, Begegnung, Zustimmung, Tat am Hof (deed),
+//                                                   Abend (stellt die Uhr auf 18 Uhr, wenn es früher ist), neuer Tag (Uhr auf den nächsten Morgen)
+//   g.deed(art, id?) → 'ok' oder Ablehnung          eine Tat auf dem Hof mit allem, was sie braucht (k29): 'farm.sow' hackt vorher eine Zelle Wiese,
+//                                                   dazu 'form.place', 'gift.water', 'gift.stone', 'gift.light'
 //   g.until(kapitel, schritt)                       lösen bis zu diesem Schritt; gibt es ihn nicht mehr, bis zum Ende
 // atStep(kapitel, schritt, done?) → story-Datensätze einer Welt, die gerade dort steht: Vorgänger fertig, Nachfolger unberührt
 
@@ -19,6 +22,7 @@ const im = (file) => import(mod(`glimmer/${file}`));
 const CAT = await im('content/catalog.js'), ST = await im('sim/story.js'), V = await im('sim/village.js');
 const A = await im('sim/actions.js'), B = await im('sim/building.js'), FA = await im('sim/farm.js'), CR = await im('sim/crafting.js'), T = await im('sim/trade.js');
 const W = await im('sim/wild.js'), CB = await im('sim/creatures.js'), TH = await im('sim/thread.js'), M = await im('sim/map.js');
+const CL = await im('sim/clock.js'), { CROPS } = await im('content/farm.js');
 const { createGuardianSystem } = await im('sim/encounters.js'), { GUARDIANS } = await im('content/creatures.js');
 const { newWorld } = await im('state.js'), { createWorld } = await im('world/chunks.js'), { moveBody, BODY, raycast } = await im('world/collision.js');
 
@@ -88,12 +92,43 @@ export function partie({ seed = 20261222, records = {}, items = {}, state: loade
       const v = g.view(id);
       return g.act(id, 'story.agree', { chapterId: v.chapterId, stepId: v.id, purpose: v.agree === 'encounter' ? 'riddle' : v.agree, ...extra });
     },
+    deed(kind, id = ids[0]) {
+      const [ox, oy, oz] = anchor('weidenhang', 'path.start');
+      const at = (x, y, z) => world.getBlock(x, y, z);
+      // eine freie Zelle Wiese am Hofweg, daneben Platz für die Figur
+      for (let r = 2; r < 12; r++) for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) for (const dy of [0, 1, -1]) {
+        const [x, y, z] = [ox + dx, oy - 1 + dy, oz + dz];
+        if (at(x, y, z) !== 'block.grass' || at(x, y + 1, z) !== 'block.air' || !world.getBlock(x - 1, y, z).match(/grass|dirt|path/) || at(x - 1, y + 1, z) !== 'block.air' || at(x - 1, y + 2, z) !== 'block.air') continue;
+        g.stand({ [id]: [x - 1, y + 1, z] });
+        if (kind === 'farm.sow') {
+          const { season } = CL.calendarOf(CL.dayOf(sim.readState()));
+          const seed = CROPS.find((c) => !c.glimmer && c.seasons.includes(season)).seed;
+          g.give(id, seed, 1);
+          const out = g.act(id, 'farm.till', { pos: [x, y, z] });
+          return out === 'ok' ? g.act(id, kind, { pos: [x, y, z], itemId: seed }) : out;
+        }
+        const above = [x, y + 1, z];
+        if (kind === 'form.place') { g.give(id, 'block.plank', 1); return g.act(id, kind, { from: above, to: above, blockId: 'block.plank' }); }
+        if (kind === 'gift.stone') return g.act(id, kind, { pos: [x, y, z], mode: 'raise' });
+        return g.act(id, kind, { pos: above, mode: kind === 'gift.water' ? 'source' : 'plant' });
+      }
+      throw new Error('deed: keine freie Wiese');
+    },
     solve() {
       const [a, b] = ids;
       const v = g.view();
       const m = v.mark;
       const step = CHAPTERS[v.chapterId].steps.find((s) => s.id === v.id);
-      if (step.when?.op === 'did') return [g.talk(a, step.when.personId)];
+      if (step.when?.op === 'did') return [step.when.kind === 'village.talk' ? g.talk(a, step.when.personId) : g.deed(step.when.kind)];
+      if (step.when?.op === 'newDay') {
+        const length = CL.dayLengthOf(sim.readState());
+        g.tick(CL.tickAt(CL.dayOf(sim.readState()) + 1, 6, 0, length));
+        return [g.act(a, 'story.peaceful', { enabled: sim.readState().records.storySettings?.main?.peaceful === true })];
+      }
+      if (step.when?.op === 'evening') {
+        const now = sim.readState().clock.tick, { day, minute } = CL.timeOf(now, CL.dayLengthOf(sim.readState()));
+        if (minute < 18 * 60) g.tick(CL.tickAt(day, 18, 0, CL.dayLengthOf(sim.readState())));
+      }
       if (v.puzzle) return solvePuzzle(g.puzzle());
       const near = v.id === 'vereint' ? [[m[0] - 1, m[1] - 1, m[2]], [m[0] + 1, m[1] - 1, m[2]]] : [m, [m[0], m[1], m[2] + 1]];
       g.stand({ [a]: near[0], [b]: near[1] });

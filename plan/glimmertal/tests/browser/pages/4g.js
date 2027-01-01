@@ -1,4 +1,6 @@
-import { baseRules, createSimulation } from '../../../../../assets/js/os/store/apps/glimmer/sim/actions.js';
+import { baseRules, createSimulation, formRules } from '../../../../../assets/js/os/store/apps/glimmer/sim/actions.js';
+import { clockFor, dayLengthOf } from '../../../../../assets/js/os/store/apps/glimmer/sim/clock.js';
+import { CROPS } from '../../../../../assets/js/os/store/apps/glimmer/content/farm.js';
 import { createVillage, villageRules } from '../../../../../assets/js/os/store/apps/glimmer/sim/village.js';
 import { farmRules } from '../../../../../assets/js/os/store/apps/glimmer/sim/farm.js';
 import { storyView, validateChapter, withStory } from '../../../../../assets/js/os/store/apps/glimmer/sim/story.js';
@@ -28,7 +30,7 @@ const STATIONS = new Map();
 const selectedStation = () => STATIONS.get($('station').value);
 let sim, world, village, target, mapOrigin, action, resumeCount = 0;
 const anchor = (placeId, anchorId) => world.anchors().find((a) => a.placeId === placeId && a.id === anchorId)?.pos ?? null;
-const rules = withStory({ ...baseRules, ...farmRules, ...villageRules }, chapters, { anchor });
+const rules = withStory({ ...baseRules, ...formRules, ...farmRules, ...villageRules }, chapters, { anchor });
 
 function setup(state) {
   world = createWorld({ meta: state, places: state.places, edits: state.blockEdits, blocks });
@@ -59,7 +61,17 @@ function view(state, actorId) {
   return storyView(chapters, state, actorId, { anchor });
 }
 
-const talkStep = (current) => chapters.find(({ id }) => id === current?.chapterId)?.steps.find((s) => s.id === current.id && s.when?.op === 'did');
+const talkStep = (current) => chapters.find(({ id }) => id === current?.chapterId)?.steps.find((s) => s.id === current.id && s.when?.op === 'did' && s.when.personId);
+const deedStep = (current) => chapters.find(({ id }) => id === current?.chapterId)?.steps.find((s) => s.id === current.id && s.when?.op === 'did' && !s.when.personId)?.when.kind;
+
+/** Eine Zelle Wiese neben der Figur, für die Schritte saat und probe am Hof (Korrekturen G6, G5). */
+function meadow(actor) {
+  const [x, y, z] = actor.pos.map(Math.floor);
+  for (let r = 1; r <= 3; r++) for (let i = -r; i <= r; i++) for (let k = -r; k <= r; k++) {
+    if (world.getBlock(x + i, y - 1, z + k) === 'block.grass' && air(x + i, y, z + k) && air(x + i, y + 1, z + k) && Math.max(Math.abs(i), Math.abs(k)) === r) return [x + i, y - 1, z + k];
+  }
+  return null;
+}
 
 function syncStations(current, state) {
   STATIONS.clear();
@@ -223,6 +235,23 @@ function render() {
       const quest = state.records.villageQuest?.hedda;
       if (!quest) button(actions, 'quest-accept', 'Heddas Auftrag annehmen', () => submit(actor, 'village.quest.accept', { personId: 'hedda' }));
       if (quest?.stage === 'accepted') button(actions, 'quest-complete', 'Hedda vier Planken geben', () => submit(actor, 'village.quest.complete', { personId: 'hedda' }));
+    }
+    const deed = deedStep(own);
+    if (deed === 'farm.sow') {
+      button(actions, 'sow', 'Hacken und säen', () => {
+        const pos = meadow(actor);
+        submit(actor, 'farm.till', { pos });
+        submit(actor, 'farm.sow', { pos, itemId: CROPS.find((c) => state.records.inventory[actor.id].items[c.seed] > 0 && c.seasons.includes('spring'))?.seed });
+      });
+    }
+    if (deed === 'form.place') {
+      button(actions, 'form', 'Formstab am Boden', () => {
+        const [x, y, z] = meadow(actor);
+        submit(actor, 'form.place', { from: [x, y + 1, z], to: [x, y + 1, z], blockId: 'block.plank' });
+      });
+    }
+    if (own?.chapterId === prolog.id && own.id === 'glimmerfaden') {
+      button(actions, 'evening', 'Bis 18 Uhr warten', () => { sim.setClock(clockFor(dayLengthOf(state)).tickAt(1, 18)); sim.step(1 / 20, {}); sim.flush(); report('Es ist Abend.'); });
     }
     const talk = talkStep(own);
     if (talk) button(actions, 'talk', 'Reden', () => submit(actor, 'village.talk', { personId: talk.when.personId }));

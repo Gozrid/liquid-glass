@@ -1,6 +1,6 @@
 // Herz aus Stein: Glimmererz, Förderwinde und der Steinwächter.
 import { KAMMGEBIRGE_GATE, KAMMGEBIRGE_WHEELS } from '../places/kammgebirge.js';
-import { visit, workOf } from './besuch.js';
+import { visit, workOf, probe } from './besuch.js';
 
 const mark = (anchorId) => ({ placeId: 'kammgebirge', anchorId });
 
@@ -75,14 +75,16 @@ export default freeze({
     {
       id: 'gabe',
       title: 'Das Herz der Former',
-      text: { both: 'Der Steinwächter gibt den Steinruf frei. Nehmt beide an. Ihr könnt damit Gelände anheben und absenken.' },
+      text: { both: 'Nehmt beide den Steinruf an, er hebt und senkt Gelände. Dazu liegt ein Stück Stoff bereit: für euren Ballon.' },
       mark: mark('waechter'),
       agree: 'step',
       use: { verb: 'Annehmen', what: 'Steinruf' },
       when: null,
-      then: [{ op: 'grant', abilityId: 'steinruf' }],
-      next: 'heimkehr',
+      then: [{ op: 'grant', abilityId: 'steinruf' }, { op: 'give', itemId: 'item.cloth', count: 1 }],
+      next: 'probe',
     },
+    probe('gift.stone', 'Eine Stufe mit Aussicht',
+      'Hebt mit dem Steinruf am Hof eine Stufe, von der ihr abends ins Tal schauen könnt.'),
     {
       id: 'heimkehr',
       title: 'Ein Stück für die Esse',

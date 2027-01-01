@@ -51,7 +51,7 @@ try {
   await action(1, 'step');
   await action(2, 'step');
   await page.click('#resume');
-  assert.equal(await step(), 'heimkehr');       // Ole wartet in Lindhain (G4)
+  assert.equal(await step(), 'probe');       // weiter am Hof mit der Wasserform (G5)
   await profile.shot(path.join(dir, 'wasserform.png'));
   assert.deepEqual(logs, []);
   console.log(`${id} · 2 Figuren, 2 Räder mit Pegeln, 1 friedliches Rätsel, Gabe nach Neuaufbau sichtbar · 0 Konsolenfehler`);

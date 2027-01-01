@@ -47,10 +47,15 @@
 //   troughProps({ records, troughs }) → [{ kind: 'feed', pos, level: 1…3 }…]     Stroh in den Trögen (H18)
 //   animalProps({ records, tick }) → [prop…]                 Tiere an ihrem Ort zur Uhr tick (ändert sich je Bild)
 //   shadowsAtNight(records, minute) → Boolean                Nacht 21:00–6:00, Bruchlandung erledigt, „Friedlich“ aus
+//   wreckProps({ records, anchor, world }) → [{ kind: 'ballon', mode: 'liegen', … }] oder []   Wrack am Landeplatz bis zum Schritt saat (G6)
 //   shadowPropsOf({ records, world, hof }) → [{ kind: 'shadow', pos }…]   bis zu SHADOW_MAX Schatten über freien Hofbeeten
 //       Reine Darstellung (5F-Schatten): beide Geräte leiten die Liste aus records.field und der Blockwelt ab. Beete in
 //       Schlüsselreihenfolge, nur in der Ortsbox hof = { origin, place: { size } }, Boden block.soil oder block.soil_sown mit
 //       Luft darüber, ohne Lichtsaat im Wirkradius (lightSeedNear) und mindestens SHADOW_GAP Blöcke vom vorigen Schatten.
+//   spillOf({ world, water, old? }) → Zelle [x,y,z] der ersten selbst gesetzten Quelle (Wasserform), die überläuft, oder null (G5): Ihr
+//       Auslauf steht über einem Beet, oder er bedeckt auf dem Hof mehr als SPILL_MAX Zellen und läuft dort offen aus: Mehr als SPILL_RIM
+//       Ränder sind trocken, und dahinter liegen mehr als SPILL_OPEN freie Zellen auf gleicher Höhe. Loch, Rinne, Teich und Becken
+//       bleiben ohne. old = Set 'x,y,z' der Quellen, die schon beim Laden da waren: Für sie gilt nur das Beet.
 //   dateOf({ day, seed }) → { day, season, dayOfSeason, year, weather }            für hud.setDate und die Darstellung
 //   ANIMAL_RADIUS = 0.7 · ANIMAL_LIFT = 0.45 · RAY_STEP = 0.1 · SHADOW_MAX = 3 · SHADOW_GAP = 3
 
@@ -60,6 +65,7 @@ import { CHEST_BLOCK, isClock } from './content/blocks.js';
 import { stationOf, toolOf, TOOLS } from './content/recipes.js';
 import { calendarOf, SLEEP_FROM } from './sim/clock.js';
 import { farmUseOf, lightSeedNear } from './sim/farm.js';
+import { sourcesOf } from './sim/water.js';
 
 export const ANIMAL_RADIUS = 0.7;
 export const ANIMAL_LIFT = 0.45;
@@ -88,6 +94,45 @@ export function animalAt({ eye, dir, limit, animals, tick, reach = Infinity }) {
     bestT = t;
   }
   return best;
+}
+
+export const SPILL_MAX = 30;
+export const SPILL_RIM = 8;
+export const SPILL_OPEN = 256;
+const SOIL = new Set(['block.soil', 'block.soil_sown']);
+const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const besides = ([x, y, z]) => SIDES.map(([dx, dz]) => [x + dx, y, z + dz]);
+
+/** Liegt hinter den trockenen Rändern freies Gelände? Eine Grube oder ein Becken ist vorher zu Ende. */
+function opensOut(rims, dry) {
+  const cells = [...new Map(rims.map((c) => [c.join(), c])).values()], seen = new Set(cells.map(String));
+  for (let i = 0; i < cells.length && cells.length <= SPILL_OPEN; i++) {
+    for (const c of besides(cells[i])) if (!seen.has(String(c)) && dry(c)) { seen.add(String(c)); cells.push(c); }
+  }
+  return cells.length > SPILL_OPEN;
+}
+
+export function spillOf({ world, water, old = null }) {
+  const dry = (c) => world.getBlock(...c) === 'block.air' && !(water.levelAt(...c) > 0);
+  for (const spring of sourcesOf({ world, edits: world.edits() })) {
+    const seen = new Set([spring.join()]), cells = [spring], rims = [];
+    let bed = false;
+    for (let i = 0; i < cells.length && !bed; i++) {
+      const [x, y, z] = cells[i], level = water.levelAt(x, y, z), sides = besides(cells[i]);
+      bed = SOIL.has(world.getBlock(x, y - 1, z));
+      if (world.getBlock(x, y - 1, z) !== 'block.air') rims.push(...sides.filter(dry));   // fallendes Wasser hat keinen Rand
+      // Der Auslauf wird zur Seite schwächer und fällt nach unten: So bleibt das Wasser anderer Quellen außen vor
+      const next = [[x, y - 1, z], ...sides.filter((c) => water.levelAt(...c) < level)];
+      for (const c of next) {
+        if (seen.has(c.join()) || world.getBlock(...c) !== 'block.air' || !(water.levelAt(...c) > 0)) continue;
+        seen.add(c.join());
+        cells.push(c);
+      }
+    }
+    if (bed) return spring;
+    if (cells.length > SPILL_MAX && rims.length > SPILL_RIM && !old?.has(spring.join()) && world.inPlace('weidenhang', ...spring) && opensOut(rims, dry)) return spring;
+  }
+  return null;
 }
 
 export function waterAt({ eye, dir, limit, world, water }) {
@@ -331,6 +376,23 @@ export function shadowPropsOf({ records = {}, world, hof } = {}) {
     if (shadows.length === SHADOW_MAX) break;
   }
   return shadows;
+}
+
+/** Das Wrack neben dem Landeplatz: Lage zum Anker spawn.1, dieselbe wie in den Szenen S04 und S05. */
+const WRECK_AT = [5.4, 0, 3.4], WRECK_YAW = 24, WRECK_REACH = 2;
+
+/** Der abgestürzte Ballon (Korrektur G6): liegt am Hof, bis der Prologschritt saat getan ist. Reine Darstellung, man geht hindurch.
+ *  Er weicht, wo jemand gebaut oder gehackt hat. age: Die Hülle ist längst zusammengefallen. */
+export function wreckProps({ records = {}, anchor = () => null, world } = {}) {
+  const prolog = records.story?.prolog, spawn = anchor('weidenhang', 'spawn.1');
+  if (!spawn || !world || (prolog?.step !== 'bruchlandung' && prolog?.step !== 'saat')) return [];
+  const pos = [spawn[0] + 0.5 + WRECK_AT[0], spawn[1] + WRECK_AT[1], spawn[2] + 0.5 + WRECK_AT[2]];
+  const [cx, y, cz] = pos.map(Math.floor);
+  for (let x = cx - WRECK_REACH; x <= cx + WRECK_REACH; x++) for (let z = cz - WRECK_REACH; z <= cz + WRECK_REACH; z++) {
+    const ground = world.getBlock(x, y - 1, z);
+    if (world.getBlock(x, y, z) !== 'block.air' || ground === 'block.air' || ground === 'block.soil' || ground === 'block.soil_sown') return [];
+  }
+  return [{ kind: 'ballon', id: 'hof.wrack', mode: 'liegen', pos, yaw: (WRECK_YAW * Math.PI) / 180, age: 9 }];
 }
 
 export function animalProps({ records = {}, tick = 0 } = {}) {
