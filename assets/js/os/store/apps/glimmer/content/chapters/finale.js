@@ -127,10 +127,11 @@ export default freeze({
     {
       id: 'abspann',
       title: 'Das Tal leuchtet',
-      text: { both: 'Seht gemeinsam zu, wie das Licht durch die Wurzeln ins Tal zurückfließt. Bestätigt danach beide den Abspann.' },
+      text: { both: 'Seht hinunter ins Tal. Das Licht läuft durch die Wurzeln nach Hause.' },
       memory: 'Das Licht lief durch die Wurzeln ins ganze Tal.',
       mark: mark('herz'),
       agree: 'step',
+      use: { verb: 'Zusehen', what: 'Herz der Krone' },
       when: null,
       next: 'frei',
     },
