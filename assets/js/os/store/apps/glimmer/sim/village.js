@@ -2,7 +2,7 @@
 // Rein: läuft auf der Gastgeberin, im Gast und in Node. Vertrag: technik.md 12 und 15.4.
 //
 // createVillage({ world, places, records?, dayLength? }) → { personAt(id, tick, records?, part?), peopleAt(tick, records?, part?),
-//                                                changed(blocks?), marketAt(), rules }
+//                                                changed(blocks?), marketAt(), festivalWays(), rules }
 //   records       wahlfrei: () → aktuelle Datensätze (state.records). Nach dem Finale wechseln einzelne Tagesziele
 //                 (ROUTINES_AFTER). personAt und peopleAt lesen den Stand aus ihrem dritten bzw. zweiten Argument, sonst aus
 //                 diesem Zugriff, sonst gilt der Stand vor dem Finale. Die Regeln reichen immer ctx.state.records herein.
@@ -13,6 +13,7 @@
 // villageFestival(tick, records?, dayLength?) → Fest oder null   mit records nach dem Finale die Fassung des Folgejahrs:
 //                                                       { ...Fest, name, description, after: { marker, gift, visited } }
 //                                                       dayLength fehlt: Tageslänge aus records, sonst 14
+// festivalToday(tick, records?, dayLength?) → Fest des Tages oder null, den ganzen Tag lang: { ...Fest, finale, from } (Festschmuck, G15)
 // nextFestival(day, records?) → { id, name, short, season, dayOfSeason, day, inDays, from, to }   das nächste Fest ab diesem Spieltag, am Festtag
 //                                                       selbst inDays 0 (G11). name wie auf der Tafel, short der Name im Satz, from
 //                                                       und to volle Stunden aus FESTIVALS
@@ -62,7 +63,7 @@ import { FABIUS_DAYS, FESTIVALS, FESTIVALS_AFTER, PEOPLE, ROUTINES_AFTER, SIDE_E
 import { BALLOON, CHAPTER_ORDER, FESTIVAL_EVE, linesOf } from '../content/people/lines.js';
 import folgejahr from '../content/chapters/folgejahr.js';
 import { solidAt } from '../world/collision.js';
-import { checkTarget, hasFields } from './building.js';
+import { actorInCell, checkTarget, hasFields } from './building.js';
 import { calendarOf, clockFor, DAY_START, dayLengthOf, DEFAULT_DAY_LENGTH, tickAt, timeOf } from './clock.js';
 import { countOf, give, inventoryOf, inventoryRecord, take, toBar } from './inventory.js';
 
@@ -76,6 +77,13 @@ function festivalOn(day) {
   const { seasonIndex, dayOfSeason } = calendarOf(day);
   const event = FESTIVALS[seasonIndex];
   return event.dayOfSeason === dayOfSeason ? event : null;
+}
+
+/** Das Fest dieses Kalendertags, zu jeder Uhrzeit: { ...Fest, finale, from } oder null. from = Uhrstand, zu dem es beginnt. */
+export function festivalToday(tick, records, dayLength = dayLengthOf(records)) {
+  if (!Number.isSafeInteger(tick) || tick < 0) return null;
+  const { day } = timeOf(tick, dayLength), event = festivalOn(day);
+  return event && { ...event, finale: finaleDone(records), from: tickAt(day, event.from, 0, dayLength) };
 }
 
 const isObj = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -342,7 +350,9 @@ export function createVillage({ world, places, records: current = null, dayLengt
   }
 
   const peopleAt = (tick, records = recordsNow(), part = 0) => PEOPLE.map(({ id }) => personAt(id, tick, records, part)).filter(Boolean);
-  return Object.freeze({ personAt, peopleAt, changed, marketAt: () => ensurePlan()?.market?.slice() ?? null, rules: villageRules });
+  /** Zellen 'x,z', auf denen die Gäste eines Festes gehen und stehen: Dort steht kein sperriger Festschmuck. */
+  const festivalWays = () => new Set([...(ensurePlan()?.routes.values() ?? [])].flatMap(({ toFestival }) => (toFestival ?? []).map(keyOf)));
+  return Object.freeze({ personAt, peopleAt, changed, festivalWays, marketAt: () => ensurePlan()?.market?.slice() ?? null, rules: villageRules });
 }
 
 export function villageReputation(state, id) {
@@ -508,9 +518,10 @@ export function villageConversation(state, id, actorId) {
   const stage = state?.records?.villageQuest?.[id]?.stage ?? 'available';
   const recent = state?.records?.villageTalk?.[actorId];
   const tick = state?.clock?.tick ?? 0;
-  const { day } = timeOf(tick, dayLengthOf(state));
-  const today = recent?.personId === id && timeOf(recent.tick, dayLengthOf(state)).day === day;
-  const text = today ? recent.text : villageFestival(tick, state?.records)?.description ?? linesOf(id).hello;
+  const { day } = timeOf(tick, dayLengthOf(state)), event = villageFestival(tick, state?.records);
+  // Heute gesprochen, am Fest erst nach seinem Beginn: Dann gilt das Gesagte. Sonst grüßt das Fest (G15) oder die Person (G8)
+  const spoke = recent?.personId === id && timeOf(recent.tick, dayLengthOf(state)).day === day && (!event || recent.tick >= festivalToday(tick, state.records).from);
+  const text = spoke ? recent.text : event?.description ?? linesOf(id).hello;
   const side = villageSideStory(state, id);
   return {
     id, name, role, text: fill(text), talkOpen: talkOf({ ...state, records: state?.records ?? {} }, person, actorId, tick, day) !== null, gift: { ...gift, text: fill(gift.text) }, alsoLikes: { ...alsoLikes, text: fill(alsoLikes.text) },
@@ -789,3 +800,34 @@ export const friendshipSystem = Object.freeze({
     return { records: out };
   },
 });
+
+// ---------------------------------------------------------------------------
+// Bauten der Bewohner (Korrektur G14). Daten: content/people/builds.js. Eine Aufrufstelle: die Partie hängt das System nach
+// friendshipSystem an die Systeme der Gastgeberin.
+//
+// createBuildSystem({ anchor }) → { id: 'village', run(ctx) }   Ist ein Auslöser an einem früheren Tag gefallen und fehlt villageBuild[id],
+//   entsteht der Bau: am nächsten Morgen, in älteren Welten gleich nach dem Laden. Gesetzt werden nur Zellen aus Luft. Steht eine Figur
+//   dort oder fehlt der Ort noch, wartet er. Der Vermerk entsteht auch, wenn nichts Platz hatte.
+import { VILLAGE_BUILDS, buildCells, buildDay } from '../content/people/builds.js';
+
+export function createBuildSystem({ anchor }) {
+  return Object.freeze({
+    id: 'village',
+    run(ctx) {
+      const { records = {}, actors } = ctx.state, today = records.calendar?.main?.day;
+      if (!Number.isSafeInteger(today)) return null;
+      const isSolid = (id) => ctx.blocks.list[ctx.blocks.index[id]]?.solid === true;
+      for (const build of VILLAGE_BUILDS) {
+        if (records.villageBuild?.[build.id]) continue;
+        const day = buildDay(build, records);
+        if (day === null || day >= today) continue;
+        const origin = anchor(build.place, build.anchor);
+        if (!origin) continue;
+        const cells = buildCells(build, { origin, getBlock: ctx.world.getBlock, isSolid });
+        if (cells.some(({ pos }) => Object.keys(actors).length && actorInCell(ctx, pos))) continue;
+        return { blocks: cells, records: [record('villageBuild', build.id, { day: today, cells: cells.map(({ pos }) => pos) })] };
+      }
+      return null;
+    },
+  });
+}

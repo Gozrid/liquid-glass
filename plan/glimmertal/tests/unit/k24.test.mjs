@@ -24,6 +24,8 @@ const T = await import(mod('glimmer/world/terrain.js'));
 const { keepDistance } = await import(mod('glimmer/world/features.js'));
 const { loreAt } = await import(mod('glimmer/sim/wild.js'));
 const lake = await import(mod('glimmer/content/places/spiegelsee.js'));
+const { TRUNK } = await import(mod('glimmer/content/places/himmelsinseln.js'));
+const { WELL_CELLS, WELL_FROM_MARKET } = await import(mod('glimmer/content/places/lindhain.js'));
 
 const blocks = blockTable();
 const physics = { moveBody, BODY, solidAt };
@@ -159,7 +161,9 @@ const stonesOf = (places, state) => {
     return stone < 0 ? [] : place.cells.filter((c) => c[3] === stone).flatMap((c) => [0, 1].map((down) => [c[0] + origin[0], c[1] + origin[1] - down, c[2] + origin[2]].join()));
   }).filter((key) => !own.has(key)));
 };
-/** Fingerabdruck einer geladenen Welt, ohne die Zellen, die sich am Spiegelsee ändern dürfen. Die Steine zählen als Luft. */
+// k26, je Ort relativ zu einem Anker: Stamm des Leuchtbaums (P2), das Herz und die Kronenzelle darüber (G17), der Brunnen (G15)
+const K26 = [['himmelsinseln', 'herz', [...TRUNK, [0, 0, 0], [0, 2, 0]]], ['lindhain', 'market', WELL_CELLS.map((c) => WELL_FROM_MARKET.map((n, i) => n + c[i]))]];
+/** Fingerabdruck einer geladenen Welt, ohne die Zellen, die sich am Spiegelsee, am Leuchtbaum und am Brunnen ändern dürfen. Die Steine aus W3 zählen als Luft. */
 function print(state) {
   const { world, places } = worldOf(state);
   const at = places.find(({ place }) => place.id === 'spiegelsee');
@@ -169,10 +173,14 @@ function print(state) {
     return inLedge(p) || (p[0] >= 0 && p[0] < 25 && p[2] >= 0 && p[2] < 29 && p[1] >= TOP && p[1] < 22);
   };
   const stones = stonesOf(places, state);
+  const k26 = new Set(K26.flatMap(([id, anchor, cells]) => {
+    const spot = places.find(({ place }) => place.id === id), from = spot?.place.anchors.find((a) => a.id === anchor)?.pos;
+    return from ? cells.map((c) => from.map((n, i) => n + c[i] + spot.origin[i]).join()) : [];
+  }));
   const { min, max } = state.bounds;
   let h = 0x811c9dc5;
   for (let y = min[1]; y < max[1]; y++) for (let z = min[2]; z < max[2]; z++) for (let x = min[0]; x < max[0]; x++) {
-    h = Math.imul(h ^ (free(x, y, z) ? 0xffff : stones.has(`${x},${y},${z}`) ? 0 : world.getIndex(x, y, z)), 0x01000193);
+    h = Math.imul(h ^ (free(x, y, z) || k26.has(`${x},${y},${z}`) ? 0xffff : stones.has(`${x},${y},${z}`) ? 0 : world.getIndex(x, y, z)), 0x01000193);
   }
   return { cells: h >>> 0, places: places.map(({ origin, place }) => `${place.id}@${origin}`).join(' ') };
 }

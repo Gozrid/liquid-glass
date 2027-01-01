@@ -27,7 +27,7 @@ export async function snapshot({ dayLength } = {}) {
   const { WORLD, blockTable, worldPlaces } = await load('content/catalog.js');
   const { createWorld } = await load('world/chunks.js');
   const { createVillage, villageFestival } = await load('sim/village.js');
-  const { default: lindhain, LINDHAIN_ORIGIN } = await load('content/places/lindhain.js');
+  const { default: lindhain, LINDHAIN_ORIGIN, WELL_CELLS, WELL_FROM_MARKET } = await load('content/places/lindhain.js');
   const extra = dayLength === undefined ? [] : [dayLength];
   const timeOf = (tick) => clock.timeOf(tick, ...extra);
   const tickAt = (d, h, m) => clock.tickAt(d, h, m, ...extra);
@@ -53,7 +53,10 @@ export async function snapshot({ dayLength } = {}) {
   // Tageswege in Lindhain: Alltag, Fabius-Tag, Fest, Sommer und nach dem Finale
   const blocks = blockTable();
   const places = [...worldPlaces().filter(({ place }) => place.id !== 'lindhain'), { origin: LINDHAIN_ORIGIN, place: lindhain }];
-  const world = createWorld({ meta: { ...WORLD, seed: 277 }, places, blocks });
+  // Die Aufnahme stammt aus der Zeit vor dem Brunnen (G15), er verschiebt nur Festplätze. Verglichen wird deshalb ohne ihn.
+  const market = lindhain.anchors.find(({ id }) => id === 'market').pos;
+  const edits = (WELL_CELLS ?? []).map(([x, y, z]) => ({ pos: [x, y, z].map((n, i) => n + market[i] + WELL_FROM_MARKET[i] + LINDHAIN_ORIGIN[i]), blockId: 'block.air' }));
+  const world = createWorld({ meta: { ...WORLD, seed: 277 }, places, blocks, edits });
   const village = createVillage({ world, places, ...(dayLength === undefined ? {} : { dayLength }) });
   const after = { story: { finale: { step: 'frei', done: ['abspann'] } } };
   d = digest();

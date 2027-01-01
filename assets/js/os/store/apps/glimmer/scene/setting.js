@@ -14,6 +14,18 @@ import { GUARDIANS } from '../content/creatures.js';
 import { personDef } from '../content/people/index.js';
 import { nameOf } from '../content/looks.js';
 import { playerNames } from '../sim/village.js';
+import { WELL_CELLS, WELL_FROM_MARKET } from '../content/places/lindhain.js';
+
+/**
+ * Mitte des Brunnens in einem Dorf, dessen gespeicherter Ort den Anker nicht kennt (G15): die Zelle neben dem Markt, solange dort Wasser und
+ * mindestens sechs der acht Bruchsteine stehen, sonst null. Fragt die Welt bei jedem Aufruf, die Umstellung baut ihn erst nach dem Öffnen.
+ */
+function wellAt(world, market) {
+  if (!market) return null;
+  const at = market.map((n, i) => n + WELL_FROM_MARKET[i]), there = ([x, y, z, id]) => world.getBlock(at[0] + x, at[1] + y, at[2] + z) === id;
+  const [water, ...rest] = WELL_CELLS;
+  return there(water) && rest.filter((cell) => cell[3] === 'block.cobble' && there(cell)).length >= 6 ? at : null;
+}
 
 export function settingOf(checkpoint) {
   const placement = storyPlacement(checkpoint);
@@ -28,7 +40,9 @@ export function settingOf(checkpoint) {
       list.push({ placeId, id, pos });
     }
     const byId = new Map(list.map((a) => [`${a.placeId}/${a.id}`, a.pos]));
-    return { list, anchor: (placeId, id) => byId.get(`${placeId}/${id}`) ?? null };
+    const well = byId.has('lindhain/brunnen') ? null : wellAt(world, byId.get('lindhain/market'));
+    if (well) list.push({ placeId: 'lindhain', id: 'brunnen', pos: well });
+    return { list, anchor: (placeId, id) => byId.get(`${placeId}/${id}`) ?? (placeId === 'lindhain' && id === 'brunnen' ? wellAt(world, byId.get('lindhain/market')) : null) };
   }
   return { places, placement, regions, anchorsOf };
 }

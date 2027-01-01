@@ -152,6 +152,8 @@ export const BLOCKS = Object.freeze([
   decor('block.fireplace', 'Kamin', [120, 116, 112], 'light', 'solid', 13),
   decor('block.chandelier', 'Kronleuchter', [200, 150, 80], 'light', 'cut', 14),
   decor('block.lamp_post', 'Laternenpfahl', [60, 62, 66], 'light', 'cut', 15),
+  // Korrektur G17 · Ziel des Fadens an der Krone, steht nur dort (content/places/himmelsinseln.js)
+  { id: 'block.crown_heart', name: 'Herz der Krone', solid: true, transparent: false, lightThrough: false, breakable: false, light: 12, color: [240, 176, 64], style: 'crown_heart' },
 ].map((def) => Object.freeze({ ...def, color: def.color && Object.freeze(def.color) })));
 
 const FLAGS = ['solid', 'transparent', 'lightThrough', 'breakable'];
@@ -246,7 +248,7 @@ const BASE_GROUP = Object.freeze({
   'block.bed': 'furniture', 'block.crate': 'furniture', 'block.trough': 'furniture', 'block.hive': 'furniture',
   'block.table': 'furniture', 'block.workbench': 'furniture', 'block.oven': 'furniture', 'block.stove': 'furniture',
   'block.forge': 'furniture', 'block.loom': 'furniture', 'block.barrel': 'furniture', 'block.chest': 'furniture',
-  'block.ore_glimmer': 'nature', 'block.lichtsaat': 'nature', 'block.crown_glow': 'nature',
+  'block.ore_glimmer': 'nature', 'block.lichtsaat': 'nature', 'block.crown_glow': 'nature', 'block.crown_heart': 'nature',
 });
 const DEF_BY_ID = new Map(BLOCKS.map((def) => [def.id, def]));
 

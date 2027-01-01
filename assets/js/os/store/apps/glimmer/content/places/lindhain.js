@@ -1,6 +1,16 @@
 // Lindhain als PlaceV1. Der Kiesweg am Südrand führt zum Hof Weidenhang.
 export const LINDHAIN_ORIGIN = Object.freeze([-21, 12, -51]);
 
+/** Brunnen auf dem Marktplatz (G15), Zellen relativ zu seiner Mitte: acht Bruchsteine um das Wasser, zwei Stützen, ein Dach. */
+export const WELL_CELLS = Object.freeze([
+  [0, 0, 0, 'block.water'],
+  ...[-1, 0, 1].flatMap((dz) => [-1, 0, 1].filter((dx) => dx || dz).map((dx) => [dx, 0, dz, 'block.cobble'])),
+  ...[-1, 1].flatMap((dx) => [1, 2].map((dy) => [dx, dy, 0, 'block.log'])),
+  ...[-1, 0, 1].map((dx) => [dx, 3, 0, 'block.roof']),
+].map((cell) => Object.freeze(cell)));
+/** Seine Mitte, von der Platzmitte (Anker market) aus. Der Anker brunnen liegt dort, in der Wasserzelle. */
+export const WELL_FROM_MARKET = Object.freeze([3, 0, 0]);
+
 const SIZE = Object.freeze([43, 26, 37]);
 const GROUND = 7; // Welt y 19, dieselbe Bodenhöhe wie am Hof
 const FEET = GROUND + 1;
@@ -131,6 +141,8 @@ for (const [x, roof] of [[17, 'roof'], [25, 'thatch'], [31, 'roof']]) {
   box(x - 1, x + 1, z - 1, z + 1, FEET + 3, FEET + 3, roof);
   put(x, FEET + 2, z, 'lantern');
 }
+for (const [dx, dy, dz, block] of WELL_CELLS) put(23 + dx, FEET + dy, 18 + dz, block.slice(6));
+anchor('brunnen', 'path', 23, 18);
 box(3, 5, 19, 20, GROUND, GROUND, 'soil');
 box(8, 8, 19, 21, GROUND, GROUND, 'soil');
 box(2, 4, 16, 18, GROUND, GROUND, 'cobble');

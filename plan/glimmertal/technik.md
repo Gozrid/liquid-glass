@@ -1438,6 +1438,22 @@ Alle neuen Felder dürfen fehlen. Ältere Welten brauchen keinen Schritt in `sav
 
 Heddas abgeschlossener Auftrag oder gemeinsamer Ruf 3 bei ihr schaltet `recipe.chest` für beide frei. Das Rezept verbraucht sechs Planken an der Werkbank. Eine platzierte Truhe verwendet `block.chest` am Ende der Palette. `chest.put` und `chest.take` schreiben das Inventar der handelnden Figur und das Fach in derselben Revision. `records.chest["x,y,z"]` enthält die Gegenstände genau dieser Truhe. Die letzte Entnahme entfernt den Eintrag. Direkter Abbau und bestätigte Bauvorschläge prüfen vor einer Änderung, ob das Fach leer ist. [Herstellung, Einlagerung und Rollenwechsel](berichte/3m/README.md)
 
+### Brunnen und Festschmuck (Korrektur G15)
+
+Der Brunnen steht drei Blöcke östlich der Platzmitte. `WELL_CELLS` und `WELL_FROM_MARKET` in `content/places/lindhain.js` beschreiben ihn: Wasser in der Mitte, acht Bruchsteine, vier Stämme, drei Dachziegel. Der Anker `lindhain/brunnen` liegt in der Wasserzelle. Neue Welten tragen ihn im Ort. In gespeicherten Dörfern leitet `scene/setting.js` ihn bei jeder Abfrage aus den Blöcken ab (Wasser und mindestens sechs Bruchsteine), er fehlt also, wo kein Brunnen steht. Alte Welten bekommen den Brunnen mit `save/content-6/g15.js` ganz oder gar nicht: Eine bebaute Zelle, ein Anker oder eine Figur auf der Fläche genügt, damit er entfällt. Szenen am Marktplatz gehen um seine Fläche herum und hängen nicht vom Anker ab, damit sie auch ohne ihn stimmen.
+
+`content/people/festschmuck.js` hält den Schmuck je Jahreszeit (`FEST_DECOR`) und passt ihn mit `festDecor(…)` in die Welt ein. Er steht nur im Bild: Kleine Blöcke gehen als eigene Ebene an die Fläche (`stage.overlay(cells, 'fest')`, Szenen nutzen die Ebene `'szene'`), Tische, Körbe und Laternen als `props`. Er hängt den ganzen Festtag (`festivalToday`) und ruht, solange eine Szene läuft. Belegte Zellen, die Platzmitte und die Wege der Gäste (`village.festivalWays()`) bleiben frei. Nach dem Finale kommen `after` und sein Licht dazu.
+
+Während des Festes grüßt `villageConversation` mit dem Festsatz, bis die Figur in diesem Fest mit der Person gesprochen hat. [Prüfungen](tests/unit/k26.test.mjs)
+
+### Bauten der Bewohner (Korrektur G14)
+
+Was die Bewohner nach einem Auftrag oder einer Nebengeschichte ankündigen, steht am nächsten Morgen in der Welt. `VILLAGE_BUILDS` in `content/people/builds.js` nennt je Bau Auslöser (`when`), Anker und Zellen. Das System `sys.village` der Gastgeberin (`createBuildSystem` in `sim/village.js`) vergleicht den Spieltag des Auslösers mit `calendar.main.day`. Es setzt höchstens einen Bau je Schritt, nur in Zellen aus Luft mit Boden darunter, und wartet, solange eine Figur dort steht oder der Ort noch fehlt. Mit den Blöcken entsteht der Vermerk `villageBuild[id] = { day, cells }`. Er entsteht einmal, auch wenn nichts Platz hatte: Abgebautes kommt nicht wieder. Welten von früher holen ihre Bauten nach dem Laden nach. Neue Bauten kommen hinten in die Tabelle, ihre `id` bleibt für immer.
+
+Wohin Jorins Linden kommen, liest `sideChoice(records, 'jorin')` aus `sideStory.jorin.choice` (`'dorf'` oder `'hof'`). Solange G22 die Frage nicht stellt, gilt „Dorf“, auch in seinem Schlusssatz und in S39.
+
+`landmarks(…)` liefert die Gegenstände, die nur im Bild sind: die Glocke unter dem Vordach des Rathauses, die Schrift auf der Tafel und Pims Drachen (nach seiner Geschichte, 7 bis 19 Uhr bei Sonne). Ihre Kennungen beginnen mit `dorf.`. Zeigt eine Szene einen Gegenstand derselben Art, blendet `picture().hides(kind, id)` das Gegenstück des Dorfs aus. Wer die Tafel ansieht, liest am Fadenkreuz `boardText`, mit den Namen beider Figuren in der Reihenfolge ihrer Plätze. [Prüfungen](tests/unit/k26.test.mjs)
+
 ### 3UI · Pixeloberfläche (03.12.2026)
 
 Store-Fassung 0.7.1 verwendet Protokoll 5 und Weltformat 1. Das Startbild entsteht einmal beim Öffnen. Die Blockvorschauen in Schnellleiste, Baumeister und Inventar verwenden die Ober- und Seitenkacheln aus `render/atlas.js`. Die UI erzeugt jeden Würfel beim ersten Anzeigen des Materials und verwendet ihn anschließend wieder.
@@ -1485,7 +1501,7 @@ Ein Schritt mit `agree: 'stations'` nennt zwei verschiedene Anker in `mark` und 
 **Auftakt und Heimkehr (Korrekturen G4).** Altwald, Spiegelsee, Kammgebirge und Dämmermoor beginnen mit dem Schritt `auftakt` und enden vor `frei` mit `heimkehr`, beide bei derselben Person in Lindhain: Jorin, Ole, Brannik, Mira. Das Finale beginnt bei Hedda und endet mit dem Abspann. `visit(id, personId, title, both, next)` aus `content/chapters/besuch.js` baut einen solchen Schritt, `workOf(personId)` die Marke am Arbeitsplatz.
 
 - **Bedingung `did`.** `when: { op: 'did', kind: 'village.talk', personId? }` ist erfüllt, sobald eine Figur diese Aktion gelungen ausführt. Der Schritt braucht kein `agree` und verträgt auch keines. Eine Tat zählt für höchstens einen Schritt, die Marke ist nur Wegweiser. `probe` in `tests/unit` und `partie` in `tests/fixtures/geschichte.mjs` kennen die Bedingung.
-- **Gabe ausprobieren (G5).** Zwischen `gabe` und `heimkehr` steht `probe`: `probe(kind, title, both, next)` aus `besuch.js` mit `did` auf `form.place`, `gift.water`, `gift.stone` oder `gift.light`. Jede Anwendung zählt, auch außerhalb des Hofs, der Text ist nur ein Wunsch. Eine führt aus, der Schritt gilt für beide. Die Karte zur Gabe kommt erst am Kapitelende, deshalb zeigt die Schrittanzeige ihre Bedienung (`view.tip`, `giftUse` in `ui/controls.js`).
+- **Gabe ausprobieren (G5).** Zwischen `gabe` und `heimkehr` steht `probe`: `probe(kind, title, both, next)` aus `besuch.js` mit `did` auf `form.place`, `gift.water`, `gift.stone` oder `gift.light`. Jede Anwendung zählt, auch außerhalb des Hofs, der Text ist nur ein Wunsch. Eine führt aus, der Schritt gilt für beide. Die Karte zur Gabe kommt erst am Kapitelende, deshalb zeigt die Schrittanzeige ihre Bedienung (`view.tip`, `giftUse` in `ui/controls.js`). Die Wasserform schickt dabei zuerst zum Graben: Im Loch neben dem Beet bleibt die Quelle eine Zelle, auf ebenem Boden flutet sie den Hof. Läuft eine selbst gesetzte Quelle über (`spillOf` in `hof.js`: Wasser über einem Beet oder auf dem Hof mehr als 30 Zellen), sagt es beiden Geräten eine Meldung, und in der Schrittanzeige steht, wie man sie fortnimmt (`spillText`, `view.stuck`). Ein Rahmen zeigt die Quelle, bis sie weg ist. Nur „… ist bereit“ geht dem vor.
 - **Bedingung `newDay` (G5).** Im Dämmermoor folgt auf `probe` der Schritt `nacht` mit `when: { op: 'newDay' }`. `nextRecord` schreibt beim Betreten den Spieltag als `story[chapterId].day`, erfüllt ist die Bedingung an jedem späteren Tag, beim Weiterrücken fällt `day` weg. Legen sich beide schlafen, rückt der Schritt in derselben Revision vor, sonst bei der nächsten angenommenen Aktion. Kein `agree`, die Marke ist nur Wegweiser.
 - **Nächstes Kapitel.** `openNext` setzt am Kapitelende das nächste noch unberührte Kapitel auf seinen ersten Schritt, wie er im Katalog steht. Ein Kapitel, das schon läuft, bleibt an seiner Stelle: Alte Welten auf `start` oder später überspringen den Auftakt und bekommen die Heimkehr. Ein Kapitel, das schon auf `frei` steht, bleibt fertig.
 - **Brannik** bekommt sein Glimmererz: `heimkehr` im Kammgebirge ist `agree: 'step'` mit `hasItem` (`who: 'any'`) und verbraucht ein Stück. `handsTo(step, personId, goal, …)` lässt „Geben · Glimmererz“ dem Ansprechen vorgehen, solange jemand das Erz trägt.
@@ -1559,6 +1575,14 @@ Das Kapitel führt vom Ballonplatz zur Krone des Leuchtbaums. Die Schritte trage
 - `sim/story.js` kennt zusätzlich die Bedingung `bothAtMark` und die Folgen `spend`, `swap` und `travel`. Der Ballon verlangt zwei Stoff, die beide zusammen tragen (`hasItem` mit `who: 'team'`, H2), und drei Planken je Figur. Das erste Stück Stoff schenkt der Schritt `gabe` im Kammgebirge: Folge `{ op: 'give', itemId, count }` an die nach Kennung erste Figur. Fehlt Stoff, nennt `storyReason` Fabius' nächsten Tag (`have`, `season`, `fabius`).
 - Der Ballon steht auf einer eigenen Wiese im Ort und nicht am Prolog-Anker, damit Hofweg und eigene Bauten frei bleiben. `abspann` wird am Anker `herz` bestätigt.
 - Der Schritt `vereint` schreibt 273 Blockänderungen in einer Revision (rund 13,7 KB).
+
+**Stamm und Wurzeln (Korrektur P2, k26).** Unter der Krone steht der Stamm: von y 50 bis zum Boden der Ortsbox (y 12), im selben Ort, Größe und Ursprung unverändert. Er füllt nur freie Zellen und Wolken. `content/places/himmelsinseln.js` führt dazu aus, alles relativ zu `herz`:
+
+- `TRUNK`: jede Zelle des Stamms samt Wurzeln und Adern (1370)
+- `TRUNK_VEINS`: die äußerste Zelle der vier geraden Wurzeln je Höhe (156), vor dem Finale `block.crown_dim`
+- `CROWN_LEAVES`: Kronendach und Adern. Der `swap` im Schritt `vereint` färbt beides in einer Revision (429 Zellen).
+
+Bestehende Welten bekommen den Stamm beim Laden mit dem Ort. `save/content-6/p2.js` räumt dort Zellen neben eigenen Bauten (bis y 45), unter deren Dach und um Figuren frei und lässt nach dem Finale die übrigen Adern leuchten.
 
 ### 15.3 · Freies Formen (S)
 

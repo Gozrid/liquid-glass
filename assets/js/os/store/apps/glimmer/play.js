@@ -57,14 +57,16 @@ import { blueprintRules, blueprintCells, blueprintNeed, blueprintSkips } from '.
 import { farmRules, farmSystem, hiveSites, hivesFed, troughSites, troughsOf } from './sim/farm.js';
 import { SHARED_BONUS, craftRules, sharedMeal } from './sim/crafting.js';
 import { MAX_COUNT as STORAGE_MAX, tradeRules, tradeSystem, chestRules, shopRules, shopView, orderCatalog } from './sim/trade.js';
-import { createVillage, fabiusReturn, festivalAhead, sharedCount, villageRules, villageConversation, villageFestival } from './sim/village.js';
+import { festDecor } from './content/people/festschmuck.js';
+import { boardAt, boardText, landmarks } from './content/people/builds.js';
+import { createVillage, fabiusReturn, festivalAhead, festivalToday, sharedCount, villageRules, villageConversation, villageFestival } from './sim/village.js';
 import { createWater, sourcesOf } from './sim/water.js';
 import { withStory, chapterView, storyMarks, storyView, stationsAway, storyTargetAt, storyReady, bridgeBlockers, handsTo, travelEnd, travelJoin, travelUse } from './sim/story.js';
 import { PITCH_LIMIT, inWater, tempoOf, wetOf } from './sim/movement.js';
 import { createForecast } from './sim/forecast.js';
 import { barOf } from './sim/inventory.js';
 import { daySystem, calendarOf, LATE_FROM, MORNING } from './sim/clock.js';
-import { animalAt, waterAt, handUse, goalFirst, clearOf, askTwice, CONFIRM_MS, hintOf, canLevel, packedText, propsOf, troughProps, animalProps, wreckProps, shadowsAtNight, shadowPropsOf, dateOf } from './hof.js';
+import { animalAt, waterAt, spillOf, handUse, goalFirst, clearOf, askTwice, CONFIRM_MS, hintOf, canLevel, packedText, propsOf, troughProps, animalProps, wreckProps, shadowsAtNight, shadowPropsOf, dateOf } from './hof.js';
 import { skyAt } from './render/sky.js';
 import { aimFrom, EYE } from './render/camera.js';
 import { mountFigure } from './render/figure.js';
@@ -75,7 +77,7 @@ import { attachInput } from './ui/input.js';
 import { mountHud, targetMarks, mountInventory, reasonText, storyReason, readyText, stuckText, freeformNext, freeformHand, freeformMarks, freeformView, placePayload,
   copyCheck, COPY_PROBLEMS, touchOn, controlText } from './ui/hud.js';
 import { mountCredits, creditsData } from './ui/credits.js';
-import { GIFTS, HELP_KEY, createTeacher, giftText, giftUse, giftView } from './ui/controls.js';
+import { GIFTS, HELP_KEY, createTeacher, giftText, giftUse, giftView, spillText } from './ui/controls.js';
 import { createInvites, edgeTurn, nearestGhost } from './ui/invite.js';
 import { chapterCard, chapterEnds } from './ui/chapter-card.js';
 import { mountPanels } from './ui/panels.js';
@@ -114,7 +116,7 @@ import { buffLight, buffOf } from './sim/crafting.js';
 import { BUFF_NAME } from './content/recipes.js';
 // 7M · Karte und Geschichte
 import { mapRules, createMapSystem, stoneGlow, storyPlace, GLOW_NEAR } from './sim/map.js';
-import { friendshipSystem, friendNews, friendRecipeLock, friendText, recipeNews } from './sim/village.js';
+import { createBuildSystem, friendshipSystem, friendNews, friendRecipeLock, friendText, recipeNews } from './sim/village.js';
 import { createFindSystem, findCircle } from './sim/finds.js';   // W8
 import { createValleyMap } from './ui/journal.js';
 import { LORE } from './content/lore.js';
@@ -139,7 +141,7 @@ const HAND = 1.15;              // Höhe eines gehaltenen Lichts über dem Fußp
 const SELF_HIDE = 1.2;           // rückt die Schulterkamera näher an den Kopf (Wand im Rücken), entfällt die eigene Figur im Bild
 const LOOK_RANGE = 48;          // so weit reicht der Blick für „Schau hier!“ (die Regel erlaubt 64)
 const EARNING = ['villageReputation', 'villageQuest', 'sideStory', 'story'];   // daraus leiten sich Freischaltungen und verdiente Rezepte ab
-const VILLAGE_RECORDS = ['villageReputation', 'villageDaily', 'villageTalk', 'villageQuest', 'villageFestival', 'villageHeard', 'sideStory'];
+const VILLAGE_RECORDS = ['villageReputation', 'villageDaily', 'villageTalk', 'villageQuest', 'villageFestival', 'villageHeard', 'sideStory', 'villageBuild'];
 const COMBAT_RECORDS = ['creature', 'fight'];   // 7K: Wesen und Kampfstand der Figuren
 const PET_STEP = 0.05;           // 7F: Blöcke Weg, ab denen ein Glimmerwesen die Richtung seiner Figur übernimmt
 const MIRRORED = [...VILLAGE_RECORDS, 'inventory', 'look', 'gesture', 'ghost', 'thread', 'field', 'story', 'storySettings', 'ability',
@@ -234,7 +236,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const wet = wetOf(water);
   const sim = createSimulation({
     world, state: checkpoint, rules: withStory({ ...RULES, ...sceneRules.rules }, { ...CHAPTERS, ...STORY_CHAPTERS }, { anchor }), config, physics: { moveBody, BODY, raycast }, blocks,
-    systems: host ? [daySystem, createCreatureSystem({ marks: (records) => storyMarks(STORY_CHAPTERS, records, anchor) }), farmSystem, createFindSystem({ places }), tradeSystem, createMapSystem({ places }), friendshipSystem] : [], water,
+    systems: host ? [daySystem, createCreatureSystem({ marks: (records) => storyMarks(STORY_CHAPTERS, records, anchor) }), farmSystem, createFindSystem({ places }), tradeSystem, createMapSystem({ places }), friendshipSystem, createBuildSystem({ anchor })] : [], water,
   });
   const TICK = 1 / config.tickRate;
   const otherId = Object.keys(checkpoint.actors).find((id) => id !== actorId);
@@ -291,6 +293,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let readyTold = '';             // Schritt, zu dem die Meldung „ist bereit und wartet auf dich“ schon kam
   let stepView = null;            // Schritt der Hofprobe, wie ihn das HUD zuletzt erhielt
   let stepKey = '';
+  let spill = null, spillDue = true;             // selbst gesetzte Quelle, die überläuft (G5), und ob nach dem Fließen neu zu suchen ist
   let wayAt = -Infinity;         // letzte Prüfung der Richtungszeile, höchstens zweimal je Sekunde
   let holding = false;            // die eigene Figur hält einen aktiven Faden
   let use = null;                 // was „Benutzen“ jetzt täte (hof.js useOf), je Bild neu
@@ -298,6 +301,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let people = [];
   let fixedProps = null;          // Felder, Pflanzen und Aufträge für die Darstellung (null = neu bilden)
   let propsDay = -1;
+  let decorKey = null;                       // G15: Festschmuck, gilt für diesen Tag und Stand
+  let decor = null;
   let shadowProps = null;
   let wreck = null;               // G6: Ballonwrack neben dem Landeplatz (null = neu prüfen)
   let feedProps = null;           // Futter in den Trögen für die Darstellung (null = neu bilden)
@@ -357,7 +362,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (touched.has('rest') && rec.rest[actorId]) dropGift();             // B24: am nächsten Morgen ist die Hand frei
     if (touched.has('inventory') || touched.has('can')) paintSlots();
     if (delta.blocks?.length || touched.has('thread')) litKey = '';
-    if (delta.blocks?.length) { water.changed(delta.blocks); village?.changed(delta.blocks); }
+    if (delta.blocks?.length) { water.changed(delta.blocks); village?.changed(delta.blocks); decorKey = null; }
     if (touched.has('field') || touched.has('station')) fixedProps = null;
     if (touched.has('field') || delta.blocks?.length) shadowProps = null;
     if (touched.has('story') || delta.blocks?.length) wreck = null;
@@ -926,6 +931,15 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     }
     if (!result.accepted) { hud.setStatus(why); sounds.play('reject'); }
     nextWish();
+  }
+  /** Schmuck des Marktplatzes am Festtag (content/people/festschmuck.js) oder null. Seine Zellen stehen nur im Bild. */
+  function decorNow(inScene) {
+    const event = village && !inScene ? festivalToday(lastTick, rec) : null, key = event ? `${event.id}:${event.finale}` : '';
+    if (key === decorKey) return decor;
+    decorKey = key;
+    decor = event && festDecor({ season: event.season, after: event.finale, market: village.marketAt(), getBlock: world.getBlock, isSolid: (id) => blocks.list[blocks.index[id]]?.solid === true, ways: village.festivalWays() });
+    stage.overlay(decor?.cells ?? null, 'fest');
+    return decor;
   }
   const othersGhosts = () => Object.values(rec.ghost).filter((g) => g.by !== actorId).length;
   /** Eigener Faden, solange die Figur noch an seinem Fußpunkt steht. */
@@ -1693,9 +1707,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const useHint = use?.hint ? use.hint : use && !use.none && !(use.kind === 'farm.till' && heldKind !== 'seed' && heldKind !== 'tool') ? hintOf(use) : '';
     // Die Gabe erklärt ihre eigene Zeile (B24). Nur Freies Formen sagt hier noch, was „Setzen“ tut, solange „Benutzen“ kein Ziel hat
     const formHint = gift !== 'freiform' ? '' : freeformHand(freeform).mode === 'copy' ? 'Freies Formen · Ecke wählen / verwerfen' : 'Freies Formen · Bauwerk setzen';
-    const hint = fightHint || useHint || formHint;
+    // G14: Heddas Tafel liest, wer sie ansieht
+    const boardHint = target && boardAt(rec, target.hit) ? boardText(Object.keys(slots).sort((a, b) => slots[a] - slots[b]).map((id) => nameOf(rec.look[id]))) : '';
+    const hint = fightHint || useHint || formHint || boardHint;
     const note = hint && hint === useHint ? use.note ?? '' : '', hintKey = note ? `${hint}\n${note}` : hint;
-    if (hintKey !== hudKey.hint) { hudKey.hint = hintKey; hud.setHint(hint ? { text: hint, note, control: fightHint ? 'break' : !useHint ? 'place' : use.hint ? null : 'use' } : null); }
+    if (hintKey !== hudKey.hint) { hudKey.hint = hintKey; hud.setHint(hint ? { text: hint, note, control: fightHint ? 'break' : !useHint ? (formHint ? 'place' : null) : use.hint ? null : 'use' } : null); }
 
     // Hof im HUD: Kraft, Münzen, Datum und Wetter, sobald die Welt den Hof kennt (Inhaltsstand 2)
     const hof = !!rec.calendar.main;
@@ -1780,6 +1796,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     else if (story?.mark) marks.push({ pos: story.mark.map((v, i) => v + GOAL_LIFT[i]), kind: 'goal' });
     else if (story && !story.final && goals[story.id]) marks.push({ pos: goals[story.id], kind: 'goal' });
     if (story?.partnerMark && !stall) marks.push({ pos: story.partnerMark.map((v, i) => v + GOAL_LIFT[i]), kind: 'goal' });
+    if (spill) marks.push({ pos: spill, kind: 'adjacent' });
     if (formActive && formStart) marks.push({ pos: formStart, kind: 'adjacent' });
     // Freies Formen: Zeile am HUD und Vorschau der Ecken oder des Bauwerks. Die Vorschau rechnet nur neu, wenn Hand oder Ziel wechseln.
     const strip = gift === 'freiform' ? freeformView({ hand: freeform, blueprints: rec.blueprint, inventory: inventory(), aim: target, helpers: FREEFORM }) : null;
@@ -1794,7 +1811,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (hasStory && (!viewOpen() || (player.closing() && !covered())) && !(rec.scene.meta && sceneAhead())) credits.offer(story, actorId, creditsFor);
     const ready = hasStory && !isCreditsStep(story) ? storyReady(story, actorId) : null;
     const partner = ready ? playerNames({ records: rec }, actorId).other : '';
-    const stuck = ready ? stuckOf(story, poses, partner) : '';
+    const waits = ready === 'me' || ready === 'other';       // wer schon zugestimmt hat, geht der Quelle vor
+    const stuck = (ready ? stuckOf(story, poses, partner) : '') || (spill && !waits ? spillText(touchOn(el)) : '');
     const key = story ? JSON.stringify([story, partner, stuck]) : '';
     if (key !== stepKey) {
       stepKey = key;
@@ -1844,6 +1862,13 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // Wasser: ein Stück weiterrechnen, geänderte Teilstücke an die Darstellung
     const flow = water.step(WATER_BUDGET);
     for (const c of flow.chunks) stage.setWater(c, water.cells(c));
+    if (flow.chunks.length) spillDue = true;
+    if (spillDue && flow.done) {
+      const before = spill;
+      spillDue = false;
+      spill = spillOf({ world, water });
+      if (spill && !before) hud.setStatus(spillText(touchOn(el)));       // auch ohne Schrittanzeige und am Handy quer, wo sie unten abgeschnitten ist
+    }
     // Hof im Bild: Felder, Pflanzen und Aufträge (nur bei Änderung neu), Tiere an ihrem Ort zur laufenden Uhr
     if (!fixedProps || propsDay !== day) { fixedProps = propsOf({ records: rec, today: day, weather: date?.weather }); propsDay = day; }
     feedProps ??= troughProps({ records: rec, troughs: allTroughs() });
@@ -1852,6 +1877,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     props.push(...pets);                                                                    // 7F: Glimmerwesen
     wreck ??= wreckProps({ records: rec, anchor, world });                                  // G6: In Szenen mit eigenem Ballon fehlt es
     if (!scene?.props?.some((p) => p.kind === 'ballon')) props.push(...wreck);
+    const festive = decorNow(!!scene);                                                      // G15: Festschmuck, in Szenen ruht er
+    if (festive) { props.push(...festive.props); lights.push(...festive.lights); }
+    if (village) props.push(...landmarks({ records: rec, anchor, getBlock: world.getBlock, minute, weather: date?.weather ?? 'sun' }));   // G14: Glocke, Tafel, Pims Drache
     if (shadowsAtNight(rec, minute)) {
       shadowProps ??= shadowPropsOf({ records: rec, world, hof: farmPlace });
       props.push(...shadowProps);
@@ -1864,7 +1892,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       const p = picture({ state: scene, k: film.k, scene: film.scene, actorId, actors: figuresNow(), records: rec, people, guardians, glowOf });
       image.actors = p.actors.map((a) => (a.slot ? { ...a, ...stone } : a));
       image.marks = p.marks;
-      image.props = [...props.filter((x) => !p.hides(x.kind)), ...p.props];
+      image.props = [...props.filter((x) => !p.hides(x.kind, x.id)), ...p.props];
       image.lights = [...p.lights, ...lights.slice(0, 1)];
       if (film.scene.season) image.season = film.scene.season;
       if (scene.weather) image.weather = { ...scene.weather, strength: scene.weather.strength * film.k };
@@ -1990,6 +2018,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       hudKey = { energy: '', coins: '', date: '', hint: '', rest: '', scene: '' };
       water.changed(null);
       village?.changed();
+      decorKey = null;
       refreshPanel();
     },
     setSave(kind, text) { if (!disposed) hud.setSave(kind, text); },

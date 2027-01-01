@@ -1,12 +1,13 @@
 // picture.js — Glimmertal: übersetzt das Bild einer Szene (scene/timeline.js · sceneAt) in Figuren, Gegenstände, Lichter und Marken der
 // Darstellung. Partie und Szenenwerkstatt zeichnen damit dasselbe. Rein, in Node ladbar. Vertrag: technik.md 17.4 und 17.5.
 //
-// picture({ state, k = 1, scene, actorId, actors, records, people = [], guardians = [], glowOf }) → { actors, props, lights, marks, hides(kind) }
+// picture({ state, k = 1, scene, actorId, actors, records, people = [], guardians = [], glowOf }) → { actors, props, lights, marks, hides(kind, id) }
 //   k         Anteil des Szenenbilds: Beim Hinein- und Hinausgleiten stehen die Figuren zwischen Spielstand und Szene
 //   actors    { [actorId]: { pos, yaw, slot } } wirklicher Stand der Spielfiguren · people  Bewohner zur laufenden Uhr
 //   guardians Wächter des Spiels (sim/encounters.js): Wer in cast steht, erscheint nur in seiner Szenenfassung
 //   glowOf(itemId) → Lichtkreis des Gegenstands in einer Hand oder 0
-//   hides(kind) → true für Gegenstände des Spiels, die in Szenen nichts zu suchen haben (Schatten, Wesen, Glimmerwesen, Wächter)
+//   hides(kind, id) → true für Gegenstände des Spiels, die in Szenen nichts zu suchen haben (Schatten, Wesen, Glimmerwesen, Wächter), und für
+//             Glocke, Tafel und Drachen des Dorfs (id 'dorf.…', content/people/builds.js), sobald die Szene ihre eigenen zeigt
 
 import { GUARDIANS } from '../content/creatures.js';
 import { personDef } from '../content/people/index.js';
@@ -55,7 +56,7 @@ export function picture({ state, k = 1, scene, actorId, actors: real, records, p
   props.push(...state.props);
   lights.unshift(...state.lights);
   if (state.beacon) marks.push({ pos: state.beacon, kind: 'goal' });
-  return { actors, props, lights, marks, hides: (kind) => HIDDEN.has(kind) };
+  return { actors, props, lights, marks, hides: (kind, id = '') => HIDDEN.has(kind) || (String(id).startsWith('dorf.') && state.props.some((p) => p.kind === kind)) };
 }
 
 /** Steht jemand dicht vor der Kamera oder zwischen ihr und den Figuren? */

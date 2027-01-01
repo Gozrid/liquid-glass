@@ -72,18 +72,19 @@ try {
   }
   t.check('am 12. Frühling um 12 Uhr sehen beide zwölf Festgäste', true);
 
-  const crossing = [6.5, -31.5, 0.18];
+  // Zwischen Brunnen und Stand ist kein Durchgang, der Weg über den Platz führt südlich daran vorbei (G15)
+  const crossing = [6.5, -29.5, 0.18];
   const gate = [6.5, -21.5, 0.18];
   const barnPass = [7.5, -17.5, 0.12];
   const farmExit = [7.5, -4.1, 0.12];
   await Promise.all([A, B].map((p) => go(p, farmExit, barnPass, gate, crossing)));
-  await go(A, [-5.7, -31.4]);
+  await go(A, [-5.7, -29.5], [-5.7, -31.4]);
   await A.page.keyboard.press('KeyV');
   await face(A, [-0.8, 21, -32.6]);
   await capture(A, '01-marktplatz');
   t.check('beide laufen vom Hof zu den Gästen auf dem Marktplatz', true);
 
-  await go(B, [0.75, -31.5], [0.75, -29.6]);
+  await go(B, [6.5, -31.5], [5.3, -32.8]);
   await openPanel(B, 'fabius');
   await action(B, 'village.talk');
   await closePanel(B);
@@ -116,7 +117,7 @@ try {
   t.check('ein Mitfeiern schreibt allen zwölf Personen auf beiden Profilen genau einen Punkt gut', true);
   await closePanel(A);
 
-  await go(B, [0.45, -31.8, 0.16]);
+  await go(B, [6.5, -31.5], crossing, [0.45, -29.5], [0.45, -31.8, 0.16]);
   await openPanel(B, null, [-0.5, 20, -32.5]);
   assert.match(await B.page.locator(WIN + ' ' + panel).textContent(), /bereits mitgefeiert/);
   await closePanel(B);

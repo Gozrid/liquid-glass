@@ -7,6 +7,7 @@
 //                                       Schritte mit Zustimmung (Brannik nimmt das Glimmererz): beide gehen hin und drücken „Geben“
 // deed(pair, chapterId, stepId, { by?, walk?, note? })   den Schritt saat oder probe am Hof lösen (G6, G5): by geht hin, sucht sich eine Zelle Wiese
 //                                       und handelt über die Regeln der Partie (d.request); danach steht der nächste Schritt auf beiden Geräten.
+//                                       Die Quelle vom Spiegelsee kommt, wie die Anzeige es sagt, in ein Loch und bleibt dort. Läuft sie über, bricht deed ab.
 //                                       Im Dämmermoor folgt darauf die Nacht: Uhr auf den nächsten Morgen. Die Bedienung selbst prüft k29.mjs
 // evening(pair, note?)                  vor 18 Uhr die Uhr auf 18 Uhr stellen (Schritt glimmerfaden, G6)
 // walk(p, ziel, { near }) ist austauschbar, Vorgabe go aus 7q-hilfen.mjs.
@@ -129,11 +130,16 @@ export async function deed(pair, chapterId, stepId, { by = pair[0], walk = go, n
     if (!seed) throw new Error('keine passende Saat in der Tasche');
     await send('farm.till', { pos: cell });
     await send('farm.sow', { pos: cell, itemId: seed });
+  } else if (when.kind === 'gift.water') {
+    if (!await until(by, (d) => /^Grabt neben dem Beet ein Loch/.test(d.step()?.tip), null, 5000)) throw new Error(`die Anzeige schickt niemanden zum Graben: ${await dbg(by, (d) => d.step()?.tip)}`);
+    const cells = await dbg(by, (d) => { d.settleWater(); return d.water().cells; });
+    await send('block.remove', { pos: cell });
+    await send('gift.water', { pos: cell, mode: 'source' });
+    const more = await dbg(by, (d) => { d.settleWater(); return d.water().cells; }) - cells;
+    if (more !== 1) throw new Error(`die Quelle im Loch ${cell} läuft über: ${more} Zellen`);
   } else if (when.kind === 'form.place') await send('form.place', { from: above, to: above, blockId: 'block.plank' });
-  else await send(when.kind, { pos: when.kind === 'gift.stone' ? cell : above, mode: { 'gift.water': 'source', 'gift.stone': 'raise', 'gift.light': 'plant' }[when.kind] });
+  else await send(when.kind, { pos: when.kind === 'gift.stone' ? cell : above, mode: { 'gift.stone': 'raise', 'gift.light': 'plant' }[when.kind] });
   await step(pair, chapterId, next);
-  // Eine offene Quelle flutet die Wiese. Spätere Stationen brauchen dort trockenen Rasen, darum hält die Figur sie wieder an
-  if (when.kind === 'gift.water') await send('gift.water', { pos: above, mode: 'stop' });
   if (STORY_CHAPTERS[chapterId].steps.find((x) => x.id === next).when?.op !== 'newDay') return;
   const { day } = await dbg(by, (d) => d.time());
   (note ?? (() => {}))(`Uhr auf Tag ${day + 1}, 8 Uhr gestellt (die Nacht der Lichtsaat)`);
