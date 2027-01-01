@@ -1,10 +1,12 @@
 // k29.mjs — Glimmertal, Korrekturen G6, G5 und H2 in einer echten Partie zu zweit (A Computer und Gastgeberin, B Tablet und Gast).
 //
-//   env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8129 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k29.mjs [prolog] [abend] [probe] [nacht] [stoff] [flicken] [karte]
+//   env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8129 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k29.mjs [prolog] [abend] [probe] [loch] [boden] [nacht] [stoff] [flicken] [karte]
 //
 // prolog: das Wrack liegt am Landeplatz, mit Hacke und Saat vom Schritt saat ins Dorf, dann ist es fort
 // abend: am Hofweg lehnt „Benutzen“ vor 18 Uhr ab und nennt die Uhrzeit, danach geben beide den Glimmerfaden frei
 // probe: die Schrittanzeige nennt die Bedienung der neuen Gabe, A setzt mit dem Formstab einen Boden
+// loch: am Spiegelsee dem Text folgen, A mit Maus und Tasten, B hochkant mit den Flächen: neben dem Beet graben, Quelle hinein, das Beet bleibt trocken
+// boden: die Quelle auf dem Boden flutet das Beet. Auf beiden Geräten steht, wie man sie fortnimmt, bis B sie hochkant mit „Abbauen“ fortnimmt
 // nacht: Lichtsaat pflanzen, der Schritt wartet auf den Morgen
 // stoff: Hedda kündigt den Stoff an, die Kapitelkarte und die Ablehnung nennen Fabius
 // flicken: 1 + 1 Stoff in getrennten Taschen genügen
@@ -15,7 +17,7 @@ import { answerFigure, assertServer, closeAll, devApp, launch, mod, openContext,
 import { WIN, connect, dbg, loaded, sameLive, stateIs, until, way } from './1i-licht-mess.mjs';
 import { face } from './2i-hof-hilfen.mjs';
 import { agreeHere, chooseGift, closeJournal, confirmed, node, openJournal, statusText } from './6i-hilfen.mjs';
-import { anchorCell, canvas, center, clockTo, go, hold, step, useOn } from './7q-hilfen.mjs';
+import { anchorCell, canvas, center, clockTo, go, hold, standNear, step, useOn } from './7q-hilfen.mjs';
 import { say, talkTo, toMeadow, village } from './dorf-hilfen.mjs';
 import { open, playedWorld } from '../szenen/welt.mjs';
 
@@ -132,6 +134,106 @@ await part('probe', () => { const s = playedWorld('altwald', 'gabe', { day: 2, h
   let after = [];
   for (const end = Date.now() + 5000; Date.now() < end && !(after.length && after.every((x) => x?.step === 'heimkehr')); await sleep(100)) after = await both(A, B, shown);
   t.check('G5 · eine Fläche mit dem Formstab genügt, danach wartet Jorin', after.every((x) => x?.step === 'heimkehr' && !x.tip), J(after));
+});
+
+/** Ein besätes Beet nahe am Hofweg, rundum ebene Wiese, und zwei Zellen daneben. Hacken und Säen nach den Regeln, wie deed. */
+async function bedside(A) {
+  const home = await anchorCell(A, 'weidenhang', 'path.start');
+  const bed = await dbg(A, (d, [x, y, z]) => {
+    const free = (i, k) => d.block(x + i, y - 1, z + k) === 'block.grass' && d.block(x + i, y, z + k) === 'block.air' && d.block(x + i, y + 1, z + k) === 'block.air';
+    const flat = (i, k) => { for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) if (!free(i + a, k + b)) return false; return true; };
+    for (let r = 3; r <= 16; r++) for (let i = -r; i <= r; i++) for (let k = -r; k <= r; k++) if (Math.max(Math.abs(i), Math.abs(k)) === r && flat(i, k)) return [x + i, y - 1, z + k];
+    return null;
+  }, home);
+  if (!bed) throw new Error('keine ebene Wiese für ein Beet');
+  await go(A, [bed[0] + 0.5, bed[1] + 1, bed[2] + 2.5]);
+  for (const [kind, more] of [['farm.till', {}], ['farm.sow', { itemId: 'item.seed.carrot' }]]) await confirmed(A, () => dbg(A, (d, [k, x]) => d.request(k, x), [kind, { pos: bed, ...more }]));
+  const [x, y, z] = bed;
+  return { bed, sides: [[x + 1, y, z], [x - 1, y, z]] };
+}
+const key = (c) => c.join();
+/** Wasser im Ruhestand: Zellen insgesamt, Stufe über dem Beet. */
+const wetness = (p, [x, y, z]) => dbg(p, (d, [x, y, z]) => { d.settleWater(); return { cells: d.water().cells, bed: d.waterAt(x, y + 1, z), hash: d.water().hash }; }, [x, y, z]);
+/** So stellen, dass die Zelle im Blick liegt, und auf den Punkt darin zielen. */
+const sees = async (p, cell, at, want) => {
+  for (const spot of await standNear(p, [cell[0], cell[1] + 1, cell[2]], { min: 1.4, max: 3 })) {
+    if (!await go(p, spot).then(() => true, () => false)) continue;
+    await face(p, at);
+    if (await until(p, (d, [k, c]) => d.target()?.[k]?.join() === c, [want, key(cell)], 1500)) return;
+  }
+  throw new Error(`${cell} nicht im Blick: ${J(await dbg(p, (d) => d.target()))}`);
+};
+const mid = ([x, y, z], up) => [x + 0.5, y + up, z + 0.5];
+const tap = (p, act) => node(p, `.glim-touch-btn[data-act="${act}"]`).tap();
+const HOCH = { width: 390, height: 844 };
+const warning = (p) => p.page.evaluate((w) => { const r = document.querySelector(`${w} [data-glim-ready]`), b = r?.getBoundingClientRect(), box = r?.closest('.glim-play')?.getBoundingClientRect();
+  return r && b.height > 0 && r.dataset.ready === 'stuck' ? { text: r.textContent, fits: r.scrollHeight <= r.clientHeight + 1 && b.bottom <= (box?.bottom ?? innerHeight) && b.right <= innerWidth } : null; }, WIN);
+const lake = () => { const s = playedWorld('spiegelsee', 'gabe', { day: 3, hour: 9, names: NAMES }); near(s, 'weidenhang', 'path.start');
+  for (const id of Object.keys(s.actors)) Object.assign(s.records.inventory[id].items, { 'item.tool.hoe.wood': 1, 'item.seed.carrot': 3 }); return s; };
+
+await part('loch', lake, async (A, B) => {
+  const seen = await both(A, B, shown);
+  t.check('G5 · am Spiegelsee steht der Wunsch da und als Bedienung zuerst das Loch neben dem Beet', seen.every((s) => /so nah ans Beet/.test(s?.text) && /^Grabt neben dem Beet ein Loch/.test(s?.tip)), J(seen));
+  await four(A, B, 'loch-text', () => {}, () => {});
+  const { bed, sides: [one, two] } = await bedside(A), dry = await wetness(A, bed);
+  await hold(A, PLANK);
+  await sees(A, one, mid(one, 0.99), 'hit');
+  await confirmed(A, () => canvas(A).click());
+  await chooseGift(A, 'wasserform');
+  await sees(A, one, mid(one, 0.02), 'adjacent');
+  await confirmed(A, () => canvas(A).click({ button: 'right' }));
+  await step([A, B], 'spiegelsee', 'heimkehr');
+  await sleep(600);
+  await shot(A, 'loch-computer');
+  const after = await wetness(B, bed);
+  t.check('G5 · Computer: Die Quelle im Loch bleibt eine Zelle, das Beet bleibt trocken', after.cells === dry.cells + 1 && after.bed === 0, J({ dry, after }));
+  await phone(B, HOCH, async () => {
+    await sees(B, two, mid(two, 0.99), 'hit');
+    await confirmed(B, () => tap(B, 'break'));
+    await chooseGift(B, 'wasserform');
+    await sees(B, two, mid(two, 0.02), 'adjacent');
+    await confirmed(B, () => tap(B, 'place'));
+    await sleep(600);
+    await shot(B, 'loch-hoch');
+  });
+  const touch = await wetness(A, bed);
+  t.check('G5 · Handy hochkant: Graben und Setzen gehen mit den Flächen, das Beet bleibt trocken', touch.cells === dry.cells + 2 && touch.bed === 0, J(touch));
+  t.check('G5 · im Loch gibt es nichts fortzunehmen, also auch keinen Hinweis', (await both(A, B, warning)).every((w) => w === null));
+  await clockTo([A, B], A, 4, 8);
+  t.check('G5 · am Morgen nach einem Sonnentag ist die Saat ohne Kanne gewachsen', (await dbg(B, (d, k) => d.records().field[k]?.crop?.days, key(bed))) === 1, J(await dbg(B, (d) => [d.records().field, d.date()])));
+});
+
+await part('boden', lake, async (A, B) => {
+  const { bed, sides: [one] } = await bedside(A), dry = await wetness(A, bed), spring = [one[0], one[1] + 1, one[2]];
+  const crop = await dbg(A, (d, k) => d.records().field[k], key(bed));
+  await chooseGift(A, 'wasserform');
+  await placeOn(A, one);
+  await confirmed(A, () => canvas(A).click({ button: 'right' }));
+  await step([A, B], 'spiegelsee', 'heimkehr');
+  const told = await both(A, B, async (p) => { for (let i = 0; i < 30; i++) { const w = await warning(p); if (w) return w; await sleep(100); } return null; });
+  const flood = await wetness(B, bed);
+  t.check('G5 · auf dem Boden flutet die Quelle das Beet', flood.bed > 0 && flood.cells > dry.cells + 30, J({ dry, flood }));
+  t.check('G5 · beide lesen sofort, wie man sie fortnimmt', told.every((w) => /Eure Quelle läuft über/.test(w?.text)) && /Linksklick/.test(told[0]?.text) && /Fläche „Abbauen“/.test(told[1]?.text), J(told));
+  await shot(A, 'boden-computer');
+  await four(A, B, 'boden', () => {}, () => {});
+  await sleep(8000);
+  t.check('G5 · der Hinweis bleibt, solange die Quelle steht', (await both(A, B, warning)).every(Boolean));
+  await phone(B, HOCH, async () => {
+    const w = await warning(B);
+    t.check('G5 · Handy hochkant: Der Hinweis ist ganz zu lesen', !!w?.fits, J(w));
+    await chooseGift(B, 'wasserform');
+    await sleep(400);
+    const inHand = await warning(B);
+    t.check('G5 · Handy hochkant: mit der Gabe in der Hand auch', !!inHand?.fits, J(inHand));
+    await sees(B, spring, mid(spring, 0.5), 'hit');
+    await shot(B, 'boden-hoch-gabe');
+    await confirmed(B, () => tap(B, 'break'));
+  });
+  const after = await wetness(A, bed), kept = await dbg(B, (d, k) => d.records().field[k], key(bed));
+  t.check('G5 · „Abbauen“ nimmt das Wasser ganz zurück, Beet und Saat sind wie vorher', after.hash === dry.hash && J(kept) === J(crop) && (await dbg(B, (d, c) => d.block(...c), bed)) === 'block.soil_sown', J({ dry, after, crop, kept }));
+  await sleep(400);
+  t.check('G5 · danach ist der Hinweis fort', (await both(A, B, warning)).every((w) => w === null));
+  await shot(A, 'boden-danach');
 });
 
 await part('nacht', () => { const s = playedWorld('daemmermoor', 'gabe', { day: 6, hour: 20, names: NAMES }); near(s, 'weidenhang', 'path.start'); return s; }, async (A, B) => {

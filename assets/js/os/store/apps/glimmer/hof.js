@@ -52,6 +52,8 @@
 //       Reine Darstellung (5F-Schatten): beide Geräte leiten die Liste aus records.field und der Blockwelt ab. Beete in
 //       Schlüsselreihenfolge, nur in der Ortsbox hof = { origin, place: { size } }, Boden block.soil oder block.soil_sown mit
 //       Luft darüber, ohne Lichtsaat im Wirkradius (lightSeedNear) und mindestens SHADOW_GAP Blöcke vom vorigen Schatten.
+//   spillOf({ world, water }) → Zelle [x,y,z] der ersten selbst gesetzten Quelle (Wasserform), die überläuft, oder null (G5): Ihr Auslauf
+//       steht über einem Beet oder bedeckt auf dem Hof mehr als SPILL_MAX Zellen. Loch, Rinne und kleiner Teich bleiben darunter.
 //   dateOf({ day, seed }) → { day, season, dayOfSeason, year, weather }            für hud.setDate und die Darstellung
 //   ANIMAL_RADIUS = 0.7 · ANIMAL_LIFT = 0.45 · RAY_STEP = 0.1 · SHADOW_MAX = 3 · SHADOW_GAP = 3
 
@@ -61,6 +63,7 @@ import { CHEST_BLOCK, isClock } from './content/blocks.js';
 import { stationOf, toolOf, TOOLS } from './content/recipes.js';
 import { calendarOf, SLEEP_FROM } from './sim/clock.js';
 import { farmUseOf, lightSeedNear } from './sim/farm.js';
+import { sourcesOf } from './sim/water.js';
 
 export const ANIMAL_RADIUS = 0.7;
 export const ANIMAL_LIFT = 0.45;
@@ -89,6 +92,29 @@ export function animalAt({ eye, dir, limit, animals, tick, reach = Infinity }) {
     bestT = t;
   }
   return best;
+}
+
+export const SPILL_MAX = 30;
+const SOIL = new Set(['block.soil', 'block.soil_sown']);
+const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+export function spillOf({ world, water }) {
+  for (const spring of sourcesOf({ world, edits: world.edits() })) {
+    const seen = new Set([spring.join()]), cells = [spring];
+    let bed = false;
+    for (let i = 0; i < cells.length && !bed; i++) {
+      const [x, y, z] = cells[i], level = water.levelAt(x, y, z);
+      bed = SOIL.has(world.getBlock(x, y - 1, z));
+      // Der Auslauf wird zur Seite schwächer und fällt nach unten: So bleibt das Wasser anderer Quellen außen vor
+      const next = [[x, y - 1, z], ...SIDES.map(([dx, dz]) => [x + dx, y, z + dz]).filter((c) => water.levelAt(...c) < level)];
+      for (const c of next) {
+        if (seen.has(c.join()) || world.getBlock(...c) !== 'block.air' || !(water.levelAt(...c) > 0)) continue;
+        seen.add(c.join());
+        cells.push(c);
+      }
+    }
+    if (bed || (cells.length > SPILL_MAX && world.inPlace('weidenhang', ...spring))) return spring;
+  }
+  return null;
 }
 
 export function waterAt({ eye, dir, limit, world, water }) {

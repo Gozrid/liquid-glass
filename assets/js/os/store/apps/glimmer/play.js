@@ -64,7 +64,7 @@ import { PITCH_LIMIT, inWater, tempoOf, wetOf } from './sim/movement.js';
 import { createForecast } from './sim/forecast.js';
 import { barOf } from './sim/inventory.js';
 import { daySystem, calendarOf, LATE_FROM, MORNING } from './sim/clock.js';
-import { animalAt, waterAt, handUse, goalFirst, clearOf, askTwice, CONFIRM_MS, hintOf, canLevel, packedText, propsOf, troughProps, animalProps, wreckProps, shadowsAtNight, shadowPropsOf, dateOf } from './hof.js';
+import { animalAt, waterAt, spillOf, handUse, goalFirst, clearOf, askTwice, CONFIRM_MS, hintOf, canLevel, packedText, propsOf, troughProps, animalProps, wreckProps, shadowsAtNight, shadowPropsOf, dateOf } from './hof.js';
 import { skyAt } from './render/sky.js';
 import { aimFrom, EYE } from './render/camera.js';
 import { mountFigure } from './render/figure.js';
@@ -75,7 +75,7 @@ import { attachInput } from './ui/input.js';
 import { mountHud, targetMarks, mountInventory, reasonText, storyReason, readyText, stuckText, freeformNext, freeformHand, freeformMarks, freeformView, placePayload,
   copyCheck, COPY_PROBLEMS, touchOn, controlText } from './ui/hud.js';
 import { mountCredits, creditsData } from './ui/credits.js';
-import { GIFTS, HELP_KEY, createTeacher, giftText, giftUse, giftView } from './ui/controls.js';
+import { GIFTS, HELP_KEY, createTeacher, giftText, giftUse, giftView, spillText } from './ui/controls.js';
 import { createInvites, edgeTurn, nearestGhost } from './ui/invite.js';
 import { chapterCard, chapterEnds } from './ui/chapter-card.js';
 import { mountPanels } from './ui/panels.js';
@@ -292,6 +292,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let readyTold = '';             // Schritt, zu dem die Meldung „ist bereit und wartet auf dich“ schon kam
   let stepView = null;            // Schritt der Hofprobe, wie ihn das HUD zuletzt erhielt
   let stepKey = '';
+  let spill = null, spillDue = true;             // selbst gesetzte Quelle, die überläuft (G5), und ob nach dem Fließen neu zu suchen ist
   let wayAt = -Infinity;         // letzte Prüfung der Richtungszeile, höchstens zweimal je Sekunde
   let holding = false;            // die eigene Figur hält einen aktiven Faden
   let use = null;                 // was „Benutzen“ jetzt täte (hof.js useOf), je Bild neu
@@ -1781,6 +1782,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     else if (story?.mark) marks.push({ pos: story.mark.map((v, i) => v + GOAL_LIFT[i]), kind: 'goal' });
     else if (story && !story.final && goals[story.id]) marks.push({ pos: goals[story.id], kind: 'goal' });
     if (story?.partnerMark && !stall) marks.push({ pos: story.partnerMark.map((v, i) => v + GOAL_LIFT[i]), kind: 'goal' });
+    if (spill) marks.push({ pos: spill, kind: 'adjacent' });
     if (formActive && formStart) marks.push({ pos: formStart, kind: 'adjacent' });
     // Freies Formen: Zeile am HUD und Vorschau der Ecken oder des Bauwerks. Die Vorschau rechnet nur neu, wenn Hand oder Ziel wechseln.
     const strip = gift === 'freiform' ? freeformView({ hand: freeform, blueprints: rec.blueprint, inventory: inventory(), aim: target, helpers: FREEFORM }) : null;
@@ -1795,7 +1797,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (hasStory && (!viewOpen() || (player.closing() && !covered())) && !(rec.scene.meta && sceneAhead())) credits.offer(story, actorId, creditsFor);
     const ready = hasStory && !isCreditsStep(story) ? storyReady(story, actorId) : null;
     const partner = ready ? playerNames({ records: rec }, actorId).other : '';
-    const stuck = ready ? stuckOf(story, poses, partner) : '';
+    const waits = ready === 'me' || ready === 'other';       // wer schon zugestimmt hat, geht der Quelle vor
+    const stuck = (ready ? stuckOf(story, poses, partner) : '') || (spill && !waits ? spillText(touchOn(el)) : '');
     const key = story ? JSON.stringify([story, partner, stuck]) : '';
     if (key !== stepKey) {
       stepKey = key;
@@ -1845,6 +1848,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // Wasser: ein Stück weiterrechnen, geänderte Teilstücke an die Darstellung
     const flow = water.step(WATER_BUDGET);
     for (const c of flow.chunks) stage.setWater(c, water.cells(c));
+    if (flow.chunks.length) spillDue = true;
+    if (spillDue && flow.done) { spillDue = false; spill = spillOf({ world, water }); }
     // Hof im Bild: Felder, Pflanzen und Aufträge (nur bei Änderung neu), Tiere an ihrem Ort zur laufenden Uhr
     if (!fixedProps || propsDay !== day) { fixedProps = propsOf({ records: rec, today: day, weather: date?.weather }); propsDay = day; }
     feedProps ??= troughProps({ records: rec, troughs: allTroughs() });
