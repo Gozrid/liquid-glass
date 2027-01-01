@@ -27,7 +27,7 @@ function wayFrom(chapter, chapters, anchor) {
   if (!first?.mark) return '';
   const wind = windOf(anchor('weidenhang', 'door'), anchor(first.mark.placeId, first.mark.anchorId));
   const where = `${PLACES[first.mark.placeId] ?? 'Das Ziel'} liegt ${wind ? `vom Hof aus im ${wind}` : 'gleich am Hof'}.`;
-  if (first.when?.op === 'did') return `Weiter geht es bei ${personDef(first.when.personId).name} in Lindhain. ${where}`;
+  if (first.when?.op === 'did' && first.when.personId) return `Weiter geht es bei ${personDef(first.when.personId).name} in Lindhain. ${where}`;
   return `Weiter geht es ${first.agree === 'start' ? 'am Story-Stein' : 'auf dem Marktplatz'}. ${where}`;
 }
 

@@ -9,6 +9,9 @@
 //                                       und handelt über die Regeln der Partie (d.request); danach steht der nächste Schritt auf beiden Geräten.
 //                                       Die Quelle vom Spiegelsee kommt, wie die Anzeige es sagt, in ein Loch und bleibt dort. Läuft sie über, bricht deed ab.
 //                                       Im Dämmermoor folgt darauf die Nacht: Uhr auf den nächsten Morgen. Die Bedienung selbst prüft k29.mjs
+// festAim(p, { walk?, keep? })         zum Fest am Fadenkreuz: freien Blick auf Platzmitte oder Brunnen suchen → d.use(). keep: erst von hier aus
+// contribute(p, { walk?, itemId? })     zum Fest beitragen (G21): „Benutzen“, bei Auswahl die Tafel. Ohne Passendes die Leihgabe → { itemId, verb }
+// lightLamp(p, { walk?, before? })      Lichterabend: den Faden mit T auf die große Laterne über dem Brunnen halten, bis der gemeinsame Moment kommt
 // evening(pair, note?)                  vor 18 Uhr die Uhr auf 18 Uhr stellen (Schritt glimmerfaden, G6)
 // walk(p, ziel, { near }) ist austauschbar, Vorgabe go aus 7q-hilfen.mjs.
 import { mod } from '../lib.mjs';
@@ -58,6 +61,53 @@ export async function say(p, personId, { walk = go } = {}) {
   if (await node(p, village).isVisible()) await node(p, `${village} [data-act="close"]`).click({ timeout: 3000 }).catch(() => {});
   await node(p, village).waitFor({ state: 'hidden' });
   return text;
+}
+
+const FEST_SPOTS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1], [2, 2], [-2, 0], [0, 2], [0, -2]];
+export async function festAim(p, { walk = go, keep = false } = {}) {
+  const m = await anchorCell(p, 'lindhain', 'market'), aims = [[m[0] + 0.5, m[1] - 0.05, m[2] + 0.5], [m[0] + 2.02, m[1] + 0.6, m[2] + 0.5]];
+  for (const spot of keep ? [null, ...FEST_SPOTS] : FEST_SPOTS) {
+    if (spot && !await walk(p, [m[0] + spot[0] + 0.5, m[1], m[2] + spot[1] + 0.5]).then(() => true, () => false)) continue;
+    for (const at of aims) {
+      await face(p, at);
+      const use = await until(p, (d) => { const u = d.use(); return u && (u.kind === 'village.festival' || (u.panel === 'village' && !u.personId)) ? u : null; }, null, 1500);
+      if (use) return use;
+    }
+  }
+  throw new Error('Fest: weder Platzmitte noch Brunnen frei im Blick');
+}
+
+export async function contribute(p, { walk = go, itemId = null, keep = false, before = async () => {} } = {}) {
+  const use = await festAim(p, { walk, keep });
+  await before(use);
+  const by = (note) => until(p, (d) => Object.values(d.records().villageFestival).find((v) => v.day === d.day())?.by?.[d.actorId] ?? null, null, note);
+  if (use.panel) {
+    await p.page.keyboard.press('KeyQ');
+    await node(p, village).waitFor();
+    const list = node(p, `${village} [data-key^="village.festival:"]`);
+    await confirmed(p, () => (itemId ? node(p, `${village} [data-key="village.festival:${itemId}"]`) : list.first()).click());
+    const close = node(p, `${village} [data-act="close"]`);
+    if (await close.isVisible()) await close.click({ timeout: 3000 }).catch(() => {});
+    await node(p, village).waitFor({ state: 'hidden' });
+  } else await confirmed(p, () => p.page.keyboard.press('KeyQ'));
+  const got = await by(8000);
+  if (!got) throw new Error('Fest: Beitrag nicht vermerkt');
+  return { itemId: got, verb: use.verb };
+}
+
+export async function lightLamp(p, { walk = go, before = async () => {} } = {}) {
+  const m = await anchorCell(p, 'lindhain', 'market');
+  for (const [dx, dz] of [[-2, 2], [-2, -2], [-3, 0], [-1, 4], [-4, 2], [0, 5]]) {
+    if (!await walk(p, [m[0] + dx + 0.5, m[1], m[2] + dz + 0.5]).then(() => true, () => false)) continue;
+    await face(p, [m[0] + 3.5, m[1] + 4.4, m[2] + 0.5]);
+    // Der Blickstrahl folgt erst mit dem nächsten Bild, vorher ginge der Faden in die alte Richtung
+    await p.page.evaluate(() => new Promise((done) => { let n = 4; const next = () => (n-- ? requestAnimationFrame(next) : done()); next(); }));
+    await before();
+    await p.page.keyboard.press('KeyT');
+    if (await until(p, (d) => Object.values(d.records().villageFestival).some((v) => v.day === d.day() && Number.isSafeInteger(v.shared)), null, 4000)) return;
+    if (await dbg(p, (d) => !!d.thread())) await p.page.keyboard.press('KeyT');
+  }
+  throw new Error('Lichterabend: Der Faden trifft die große Laterne nicht');
 }
 
 export async function visit(pair, chapterId, stepId, { by = pair[0], walk = go, note } = {}) {

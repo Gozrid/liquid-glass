@@ -4,12 +4,14 @@
 // Laden: Tippen auf eine Ware (data-key 'shop.<buy|sell>:<Ware>') wählt sie, der Kasten darunter hat Mengenwahl und Knopf (data-act
 // 'trade'). Erst der Knopf meldet shop.buy oder shop.sell { personId, itemId, count }, einmal je Tipp. Kaufen geht bis 20 Stück auf
 // einmal, Kleidung nur einzeln, Verkaufen bis zum Bestand. Die Ware bleibt danach gewählt. Wurzel data-sel und data-count.
-// data = { conversation?, blueprint?, festival?, festivalParticipated?, shop?, items, coins, notice? }
-//   conversation.side   SideView aus villageConversation (sim/village.js): Karte der Nebengeschichte nach dem Finale.
+// data = { conversation?, blueprint?, festival?, shop?, items, coins, notice? }
+//   conversation.side   SideView aus villageConversation (sim/village.js): Karte der Nebengeschichte, sobald sie an der Reihe ist.
+//                       Schritt choose: je Antwort ein Knopf (data-choice), die eigene Wahl ist gedrückt. data.names = { self, other }.
 //                       Aktion village.side { personId, stepId }.
 //   conversation.talkOpen   false: Der Knopf „Reden“ ruht und heißt „Heute schon geredet“ (G8).
-//   festival.after      Fassung des Folgejahrs aus villageFestival(tick, records): Name, Gabe und Vermerk. Das Fest gilt als
-//                       besucht, wenn festivalParticipated gesetzt und die Gabe des Folgejahrs vergeben ist.
+//   conversation.giftOpen   false: Diese Woche gab es schon ein Geschenk, die Knöpfe ruhen und ein Satz sagt es (G23).
+//   festival.after      Fassung des Folgejahrs aus villageFestival(tick, records): Name, Gabe und Vermerk.
+//   festival.share      festShare aus sim/village.js: eigener Beitrag, was noch fehlt, Auswahl oder Leihgabe (G21) · festival.here  am Platz, sonst ohne Knöpfe
 //   conversation        Texte kommen mit Anrede gefüllt aus villageConversation (7N). Ein Text, der doch noch Anredestellen
 //                       trägt (etwa ein Festtext), wird hier ohne Namen gefüllt, damit nie Platzhalter zu sehen sind.
 //   Kleidung (7N)       Angebote item.wear.<id> (Kleiderschrank in content/looks.js) tragen den Hinweis, dass man sie im
@@ -119,14 +121,15 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
   }, label), { click: () => onAct(kind, payload) });
 
   function conversationCard(conversation) {
-    const { id: personId, role, text, gift, alsoLikes, reputation, talkOpen } = conversation;
+    const { id: personId, role, text, gift, alsoLikes, reputation, talkOpen, giftOpen, name } = conversation, given = giftOpen === false;
     return h('section.glim-village-card', { dataset: { id: 'talk' } },
       h('p.glim-village-details', {}, [role, `Gemeinsamer Ruf ${reputation}`].filter(Boolean).join(' · ')),
       h('p', { dataset: { talk: personId } }, addressText(text)),
       h('div.glim-village-actions', {},
         talkOpen === false ? button('Heute schon geredet', 'village.talk', { personId }, true) : button('Reden', 'village.talk', { personId }, false, true),
         [gift, alsoLikes].filter((like) => like?.itemId).map(({ itemId }) => button(`${itemName(itemId)} schenken`, 'village.gift',
-          { personId, itemId }, itemCount(itemId) < 1))));
+          { personId, itemId }, given || itemCount(itemId) < 1))),
+      given ? h('p.glim-village-details', { dataset: { gift: 'given' } }, `Diese Woche habt ihr ${name} schon beschenkt.`) : null);
   }
 
   function questCard(personId, quest, blueprint) {
@@ -148,7 +151,19 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
 
   const STEP_LABEL = { talk: 'Zuhören', bring: 'Übergeben', together: 'Gemeinsam dabei sein' };
 
-  // Nebengeschichte nach dem Finale: gesperrt (Ruf), aktueller Schritt oder Abschluss.
+  const labelOf = (step, choice) => step.choices.find((c) => c.id === choice)?.label;
+  /** Wahl zu zweit (G22): Beide wählen für sich, erst dieselbe Antwort zählt. */
+  function choiceRow(personId, step) {
+    const { mine, theirs, choices } = step, other = data.names?.other || 'Die andere';
+    const line = mine && theirs ? `Du: „${labelOf(step, mine)}“ · ${other}: „${labelOf(step, theirs)}“. Einigt euch.`
+      : mine ? `Du hast gewählt. ${other} muss dasselbe wählen.` : theirs ? `${other} hat gewählt: „${labelOf(step, theirs)}“.` : 'Wählt beide dasselbe, dann gilt es.';
+    return [h('p.glim-village-details', { dataset: { id: 'votes' } }, line),
+      h('div.glim-village-actions', {}, choices.map(({ id, label }) => runs(h('button', {
+        type: 'button', class: mine === id ? 'is-sel' : 'main', 'aria-pressed': String(mine === id), dataset: { key: `village.side:${id}`, choice: id },
+      }, label), { click: () => onAct('village.side', { personId, stepId: step.id, choice: id }) })))];
+  }
+
+  // Nebengeschichte: gesperrt (Ruf), aktueller Schritt oder Abschluss.
   function sideCard(personId, name, side) {
     const { stage, step, reward, count, index } = side;
     const steps = h('ol.glim-village-steps', { 'aria-hidden': 'true' },
@@ -173,7 +188,7 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
       request ? h('p.glim-village-details', {}, needText(request)) : null,
       step.kind === 'together' ? h('p.glim-village-details', {}, `Kommt dafür beide nah zu ${name}.`) : null,
       index === count ? h('p.glim-village-details', {}, `Belohnung ${amountText(reward)}`) : null,
-      h('div.glim-village-actions', {},
+      step.kind === 'choose' ? choiceRow(personId, step) : h('div.glim-village-actions', {},
         button(step.label || STEP_LABEL[step.kind] || 'Weiter', 'village.side', { personId, stepId: step.id }, !!missing, true)));
   }
 
@@ -251,15 +266,21 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
         : h('p.glim-village-details', {}, 'Hier gibt es gerade keine Angebote.')]);
   }
 
+  /** G21: Was fehlt, was man beitragen kann (nur am Platz) und was es gab. */
   function festivalCard(festival) {
-    const after = festival.after;
-    const visited = data.festivalParticipated && (!after || after.visited);
+    const { after, share, here } = festival;
+    const open = share && !share.mine && !share.old && !share.shared;
+    const picks = !open || !here ? [] : share.options.length
+      ? share.options.map((itemId) => button(`${share.act}: ${itemName(itemId)}`, 'village.festival', { itemId }))
+      : [button(share.lend.act, 'village.festival', {})];
     return h('section.glim-village-card', { dataset: { id: 'festival', festival: festival.id, after: String(!!after) } },
       data.conversation ? h('h3', {}, festival.name) : null, h('p', {}, addressText(festival.description)),
       after ? h('p.glim-village-details', {}, after.visited ? `Gemeinsame Gabe erhalten: je ${amountText(after.gift)}`
         : `Gemeinsame Gabe: je ${amountText(after.gift)} für euch beide`) : null,
-      visited ? h('p.glim-village-details', {}, 'Ihr habt bereits mitgefeiert.')
-        : h('div.glim-village-actions', {}, button('Mitfeiern', 'village.festival', {})));
+      share?.missing ? h('p', { dataset: { fest: 'missing' } }, share.missing) : null,
+      share?.shared || share?.old ? h('p.glim-village-details', { dataset: { fest: 'done' } }, share.shared ? 'Ihr habt zusammen gefeiert.' : 'Ihr habt bereits mitgefeiert.') : null,
+      open && !here ? h('p.glim-village-details', {}, 'Bringt es zum Brunnen auf dem Marktplatz.') : null,
+      picks.length ? h('div.glim-village-actions', {}, picks) : null);
   }
 
   function render() {
@@ -267,7 +288,7 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
     const offer = picked();
     if (!offer) sel = null;
     count = Math.max(1, Math.min(Math.max(1, offer?.max ?? 1), count));
-    const next = JSON.stringify([view, sel, count, conversation, shop, festival, data.blueprint, data.festivalParticipated, data.items, data.coins, data.day, data.stalls]);
+    const next = JSON.stringify([view, sel, count, conversation, shop, festival, data.blueprint, data.names, data.items, data.coins, data.day, data.stalls]);
     if (notice.textContent !== (data.notice || '')) notice.textContent = data.notice || '';
     if (next === signature) return;
     signature = next;

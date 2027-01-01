@@ -143,6 +143,7 @@ Spielt die sechs Hinweise mit Tastatur und mit Touch durch, lädt neu, öffnet d
 node --test plan/glimmertal/tests/unit/k28.test.mjs                                                            # ohne Browser, rund 20 Sekunden
 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k28.mjs [ole] [brannik] [fest] [jahr]   # Computer und Tablet
 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k29.mjs [prolog] [abend] [probe] [loch] [boden] [nacht] [stoff] [flicken] [karte]   # Computer und Tablet
+python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k32.mjs [feste] [danach] [linden] [woche]   # Computer und Tablet
 ```
 
 Wer in einem Browsertor durch ein Kapitel geht, löst Auftakt und Heimkehr mit `visit(pair, kapitel, schritt)` aus `browser/dorf-hilfen.mjs`. Für reine Prüfungen spielt `partie()` aus `fixtures/geschichte.mjs` die ganze Geschichte mit den echten Regeln, `atStep(kapitel, schritt)` liefert den Stand mittendrin.

@@ -50,7 +50,8 @@ export async function snapshot({ dayLength } = {}) {
   for (let day = 1; day <= 200; day++) d.add(clock.calendarOf(day));
   out.calendarOf = d.done();
 
-  // Tageswege in Lindhain: Alltag, Fabius-Tag, Fest, Sommer und nach dem Finale
+  // Tageswege in Lindhain: Alltag, Fabius-Tag, Fest, Sommer und nach dem Finale. Ohne den Winter: Der Lichterabend liegt seit G21 am
+  // Abend. village und festival beider Aufnahmen sind dafür am Stand 252c286d (vor G21, dort noch gleich der alten Aufnahme) neu gemessen.
   const blocks = blockTable();
   const places = [...worldPlaces().filter(({ place }) => place.id !== 'lindhain'), { origin: LINDHAIN_ORIGIN, place: lindhain }];
   // Die Aufnahme stammt aus der Zeit vor dem Brunnen (G15), er verschiebt nur Festplätze. Verglichen wird deshalb ohne ihn.
@@ -60,7 +61,7 @@ export async function snapshot({ dayLength } = {}) {
   const village = createVillage({ world, places, ...(dayLength === undefined ? {} : { dayLength }) });
   const after = { story: { finale: { step: 'frei', done: ['abspann'] } } };
   d = digest();
-  for (const day of [1, 3, 12, 15, 26, 40, 54]) {
+  for (const day of [1, 3, 12, 15, 26, 40]) {
     const first = tickAt(day, 6, 0);
     for (let tick = first; tick < first + dayTicks; tick += 7) {
       d.add([tick, village.peopleAt(tick, {})]);
@@ -70,7 +71,7 @@ export async function snapshot({ dayLength } = {}) {
   out.village = d.done();
 
   d = digest();
-  for (let tick = 0; tick < 56 * dayTicks; tick += 120) {
+  for (let tick = 0; tick < 42 * dayTicks; tick += 120) {
     d.add([tick, villageFestival(tick), villageFestival(tick, after)]);
   }
   out.festival = d.done();

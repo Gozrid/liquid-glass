@@ -151,7 +151,7 @@ test('G15 · Alle zwölf erreichen Arbeit, Markt und Festplatz trotz Brunnen, vo
     const w = villageOf(state), old = without(state), records = state.records;
     const blocked = new Set(wellCells(w).filter(([pos]) => pos[1] === wellCells(w)[0][0][1]).map(([pos]) => `${pos[0]},${pos[2]}`));
     const seen = new Map(PEOPLE.map(({ id }) => [id, new Set()])), before = new Map(PEOPLE.map(({ id }) => [id, new Set()]));
-    for (const day of [2, 3, ...SEASONS.map(festDay)]) for (let hour = 6; hour < 20; hour += 0.25) {
+    for (const day of [2, 3, ...SEASONS.map(festDay)]) for (let hour = 6; hour < 23; hour += 0.25) {
       const tick = tickAt(day, Math.floor(hour), (hour % 1) * 60);
       for (const p of w.village.peopleAt(tick, records)) {
         assert.ok(!blocked.has(`${Math.floor(p.pos[0])},${Math.floor(p.pos[2])}`), `${p.id} steht im Brunnen`);
@@ -161,7 +161,7 @@ test('G15 · Alle zwölf erreichen Arbeit, Markt und Festplatz trotz Brunnen, vo
     }
     for (const { id } of PEOPLE) assert.deepEqual([...seen.get(id)].sort(), [...before.get(id)].sort(), id);
     for (const season of SEASONS) {
-      const guests = [...crowd(w, tickAt(festDay(season), 12), records).values()];
+      const guests = [...crowd(w, tickAt(festDay(season), season === 'winter' ? 19 : 12), records).values()];
       assert.ok(guests.length >= 11 && guests.every((p) => p.activity === 'festival'), `${season}: ${guests.map((p) => p.activity)}`);
       assert.equal(new Set(guests.map((p) => key(p.pos.map(Math.floor)))).size, guests.length);
     }
@@ -320,7 +320,7 @@ test('G14 · Alle zwölf gehen mit den Bauten dieselben Wege zu Arbeit, Markt un
     w.village.changed();
     const built = new Set(Object.values(w.sim.readState().records.villageBuild).flatMap(({ cells }) => cells.map(([x, , z]) => `${x},${z}`)));
     const records = w.sim.readState().records;
-    for (const day of [2, 3, 12]) for (let hour = 6; hour < 20; hour += 0.25) {
+    for (const day of [2, 3, 12]) for (let hour = 6; hour < 23; hour += 0.25) {
       const tick = tickAt(day, Math.floor(hour), (hour % 1) * 60), old = crowd(plain, tick, records);
       for (const [id, p] of crowd(w, tick, records)) {
         assert.ok(!built.has(`${Math.floor(p.pos[0])},${Math.floor(p.pos[2])}`), `${id} steht im Bau`);

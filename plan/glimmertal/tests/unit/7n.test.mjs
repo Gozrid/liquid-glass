@@ -331,8 +331,8 @@ test('Anrede im Gespräch: villageConversation füllt mit Namen, Datensätze beh
 // ---------------------------------------------------------------------------
 test('Kleiderschrank: Tabellen nur angehängt, jedes Stück mit Herkunft, Gegenstand, Rezept oder Laden', () => {
   assert.deepEqual(LOOKS.top.slice(0, 5).map((f) => f.id), ['hemd', 'latzhose', 'pulli', 'kleid', 'jacke']);
-  assert.equal(LOOKS.topColor.length, 16);
-  assert.equal(LOOKS.bottomColor.length, 16);
+  assert.equal(LOOKS.topColor.length, 17);
+  assert.equal(LOOKS.bottomColor.length, 17);
   for (const slot of [1, 2]) assert.deepEqual(lockedKeys(DEFAULT_LOOKS[slot], {}), []);
   for (const p of PEOPLE) assert.deepEqual(lockedKeys(p.look, {}), [], p.id);
   const keys = new Set();
@@ -345,7 +345,7 @@ test('Kleiderschrank: Tabellen nur angehängt, jedes Stück mit Herkunft, Gegens
     });
   }
   assert.deepEqual(new Set(WARDROBE.flatMap((p) => p.unlocks)), keys, 'jedes neue Teil gehört zu genau einem Stück');
-  const kinds = { shop: 0, loom: 0, chapter: 0 };
+  const kinds = { shop: 0, loom: 0, chapter: 0, side: 0 };
   for (const p of WARDROBE) {
     kinds[p.source.kind]++;
     assert.ok(p.hint && p.hint.length <= 48, p.id);
@@ -356,6 +356,8 @@ test('Kleiderschrank: Tabellen nur angehängt, jedes Stück mit Herkunft, Gegens
       const r = recipeOf(p.source.recipeId);
       assert.equal(r.station, 'loom');
       assert.deepEqual(r.out, { [p.item]: 1 });
+    } else if (p.source.kind === 'side') {
+      assert.equal(people.sideStoryOf(p.source.personId).reward.itemId, p.item, 'Lohn der Nebengeschichte (G22)');
     } else {
       assert.ok(SHOPS[p.source.personId].buy.some((o) => o.itemId === p.item && o.price > 0), p.id);
     }

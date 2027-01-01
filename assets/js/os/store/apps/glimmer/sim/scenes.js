@@ -73,8 +73,9 @@ export function createSceneRules({ scenes, anchor, places }) {
     const actors = Object.values(state.actors ?? {});
     if (a.region) { const box = boxOf(a.region); return !!box && actors.some((x) => inside(x.pos, box)); }
     if (a.festival) {
-      const fest = villageFestival(state.clock?.tick ?? 0, r), market = village?.marketAt?.();
-      return !!fest?.after && fest.season === a.festival && !!market && actors.some((x) => dist(x.pos, market) <= FEST_NEAR);
+      // mit dem gemeinsamen Moment (G21), nicht schon beim Betreten des Platzes
+      const fest = villageFestival(state.clock?.tick ?? 0, r), saved = r.villageFestival?.[fest?.id], market = village?.marketAt?.();
+      return !!fest?.after?.visited && fest.season === a.festival && Number.isSafeInteger(saved?.shared) && saved.day === dayOf(state) && !!market && actors.some((x) => dist(x.pos, market) <= FEST_NEAR);
     }
     return false;
   }

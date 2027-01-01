@@ -1,4 +1,4 @@
-// fest-sommer.js — Glimmertal: Lange Sommertafel (S27), erster Besuch am Festtag im Sommer nach dem Finale. Format: technik.md 17.2.
+// fest-sommer.js — Glimmertal: Lange Sommertafel (S27), erster gemeinsamer Moment auf dem Fest im Sommer nach dem Finale (G21). Format: technik.md 17.2.
 //
 // Mittag. Die Tafel reicht vom Brunnen bis ans andere Ende vom Platz, die Kamera fährt an ihr entlang. Alle wollen hören, wie es über den Wolken war.
 // Tafel, Bänke und Wimpel gibt es nur im Bild. Wer sitzt, steht mit free auf der Bank (0,36 über dem Boden).

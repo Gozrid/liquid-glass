@@ -98,36 +98,35 @@ try {
   t.check('Gastgeberin spricht Hedda an und übernimmt ihren Auftrag', true);
 
   // Die Platzmitte ist frei und lässt sich mittig über den Boden anvisieren.
-  await openPanel(A, null, [-0.5, 20, -32.5]);
-  const festival = A.page.locator(WIN + ' ' + panel + ' [role="dialog"]');
-  assert.equal(await festival.getAttribute('aria-label'), 'Blütenfest');
   const before = (await records(A)).villageReputation;
   const attendees = await dbg(A, (d) => d.people().map(({ id }) => id));
   await face(A, [-1, 21.15, -33.5]);
   await capture(A, '02-festtafel');
-  await action(A, 'village.festival');
+  // G21: „Benutzen“ steckt die eigene oder Rosweths Blume an den Brunnen
+  await face(A, [-0.5, 20, -32.5]);
+  const use = await until(A, (d) => (d.use()?.kind === 'village.festival' ? d.use() : null), null, 3000);
+  assert.match(use?.verb ?? '', /Blume an den Brunnen stecken$/);
+  await A.page.keyboard.press('KeyQ');
+  const me = await dbg(A, (d) => d.actorId), given = await until(A, (d) => d.records().villageFestival.blossom?.by?.[d.actorId]);
   assert.ok(await shared(A, B));
   const result = await Promise.all([records(A), records(B)]);
   for (const state of result) {
-    assert.deepEqual(state.villageFestival.blossom, { year: 1, day });
+    assert.deepEqual(state.villageFestival.blossom, { year: 1, day, by: { [me]: given } });
     assert.deepEqual(state.villageReputation,
       Object.fromEntries(attendees.map((id) => [id, { value: (before[id]?.value ?? 0) + 1 }])));
   }
   stats.festRuf = result[0].villageReputation;
-  t.check('ein Mitfeiern schreibt allen zwölf Personen auf beiden Profilen genau einen Punkt gut', true);
-  await closePanel(A);
+  t.check('der erste Beitrag schreibt allen zwölf Personen auf beiden Profilen genau einen Punkt gut', true);
 
   await go(B, [6.5, -31.5], crossing, [0.45, -29.5], [0.45, -31.8, 0.16]);
-  await openPanel(B, null, [-0.5, 20, -32.5]);
-  assert.match(await B.page.locator(WIN + ' ' + panel).textContent(), /bereits mitgefeiert/);
-  await closePanel(B);
+  await face(B, [-0.5, 20, -32.5]);
+  assert.ok(await until(B, (d) => d.use()?.kind === 'village.festival', null, 3000));
   t.check('beide können die freie Platzmitte direkt anvisieren', true);
   await openPanel(B, hedda);
   const guestPanel = B.page.locator(WIN + ' ' + panel);
-  assert.match(await guestPanel.textContent(), /bereits mitgefeiert/);
-  assert.equal(await guestPanel.getByRole('button', { name: 'Mitfeiern', exact: true }).count(), 0);
+  assert.match(await guestPanel.textContent(), /hat schon etwas gebracht\. Es fehlt noch deine Blume am Brunnen/);
   await capture(B, '03-hedda-auftrag');
-  t.check('Gast sieht gemeinsame Festteilnahme und kann sie nicht noch einmal buchen', true);
+  t.check('Heddas Tafel sagt dem Gast, was zum Fest noch fehlt', true);
 
   const boards = await items(B, 'block.plank');
   const seeds = await items(B, 'item.seed.potato');

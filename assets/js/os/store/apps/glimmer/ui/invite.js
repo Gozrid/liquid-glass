@@ -44,7 +44,7 @@ export const INVITES = Object.freeze({
   rest: { text: '{Name} möchte bis morgen ausruhen.',
     holds: ({ records, hour }, { actorId, otherId }) => !!records.rest[otherId] && !records.rest[actorId] && hour < EVENING },
   festival: { text: '{Name} feiert schon mit. Komm auf den Marktplatz.',
-    holds: ({ festival, atMarket }, { key }) => festival === key && !atMarket },
+    holds: ({ records, festival, atMarket }, { key, actorId }) => festival === key && !atMarket && !records.villageFestival?.[key]?.by?.[actorId] },
   travel: { text: '{Name} möchte losfahren. {Bedienung} fährt mit.', act: 'use',
     far: ({ atBasket }) => (atBasket ? null : '{Name} möchte losfahren. Geh zum Korb, dann {Bedienung}.'),
     holds: ({ records, tick, me, other }, { otherId }) => travelAskOf(records, tick)?.by === otherId && far(me, other) <= TRAVEL_NEAR },

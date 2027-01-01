@@ -43,16 +43,17 @@ test('Zwölf unterschiedliche Gespräche, Aussehen, Geschenke und Aufträge mit 
 function checkDay(world, village, day) {
   const first = tickAt(day, 6);
   const anchors = new Map(world.anchors().filter((a) => a.placeId === 'lindhain').map((a) => [a.id, a.pos]));
-  const festival = villageFestival(tickAt(day, 12));
+  const event = villageFestival(tickAt(day, 12)) ?? villageFestival(tickAt(day, 19));
+  const festival = event && FESTIVALS.find((f) => f.id === event.id), late = festival?.from > 12, back = late ? 1 : 22;       // G21: Vom Lichterabend sind alle erst nach 22 Uhr zurück
   for (const person of village.peopleAt(first)) {
     const { id } = person;
     const distance = (a, b) => Math.hypot(...a.map((x, i) => x - b[i]));
     let previous = person.pos;
     const goal = (tick) => floor(village.personAt(id, tick).pos);
     assert.deepEqual(floor(previous), anchors.get(`door.${id}`), id);
-    if (!festival) assert.deepEqual(goal(tickAt(day, 10)), anchors.get(`work.${id}`), id);
-    assert.deepEqual(goal(tickAt(day, 22)), anchors.get(`door.${id}`), id);
-    if (festival) assert.equal(village.personAt(id, tickAt(day, 12)).activity, 'festival', id);
+    if (!festival || late) assert.deepEqual(goal(tickAt(day, 10)), anchors.get(`work.${id}`), id);
+    assert.deepEqual(goal(tickAt(day, back)), anchors.get(`door.${id}`), id);
+    if (festival) for (const hour of [festival.from, festival.to - 1]) assert.equal(village.personAt(id, tickAt(day, hour, hour === festival.from ? 0 : 59)).activity, 'festival', `${id} um ${hour} Uhr`);
     for (let tick = first; tick < first + DAY_TICKS; tick += 5) {
       const now = village.personAt(id, tick).pos;
       assert.ok(distance(now, previous) <= 0.500000001, `${id} springt bei ${tick}`);
@@ -121,10 +122,11 @@ test('Vier jährliche Feste halten die Platzmitte frei und verteilen zwölf erre
   const { world, village } = setup();
   for (let i = 0; i < FESTIVALS.length; i++) {
     const day = i * 14 + 12;
-    assert.equal(villageFestival(tickAt(day, 12)).id, FESTIVALS[i].id);
-    assert.equal(villageFestival(tickAt(day + 56, 12)).id, FESTIVALS[i].id);
-    assert.equal(villageFestival(tickAt(day, 17)), null);
-    const guests = village.peopleAt(tickAt(day, 12)).filter((p) => p.activity === 'festival');
+    const { from, to } = FESTIVALS[i];                  // G21: der Lichterabend von 17 bis 22 Uhr
+    assert.equal(villageFestival(tickAt(day, from + 1)).id, FESTIVALS[i].id);
+    assert.equal(villageFestival(tickAt(day + 56, from + 1)).id, FESTIVALS[i].id);
+    assert.equal(villageFestival(tickAt(day, to)), null);
+    const guests = village.peopleAt(tickAt(day, from + 1)).filter((p) => p.activity === 'festival');
     assert.equal(guests.length, 12);
     const gap = ([x, , z], [u, , v]) => Math.max(Math.abs(x - u), Math.abs(z - v));
     const market = village.marketAt();
@@ -134,6 +136,7 @@ test('Vier jährliche Feste halten die Platzmitte frei und verteilen zwölf erre
     }
   }
   checkDay(world, village, 12);
+  checkDay(world, village, 54);
 });
 
 test('Zwei Figuren teilen Ruf, Geschenk und Auftrag; Gast, Wiederholung und gespeicherter Stand stimmen überein', async () => {
@@ -176,6 +179,7 @@ test('Zwei Figuren teilen Ruf, Geschenk und Auftrag; Gast, Wiederholung und gesp
   act(b, 'quest.complete');
   act(a, 'quest.complete', undefined, 'not_ready');
   act(a, 'festival', {});
+  act(b, 'festival', {});
   act(b, 'festival', {}, 'not_needed');
   const end = host.readState();
   assert.equal(villageReputation(end, 'hedda'), 8);

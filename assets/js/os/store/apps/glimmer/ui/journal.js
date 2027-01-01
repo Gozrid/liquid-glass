@@ -15,7 +15,8 @@
 //   helpers = { blueprintCells, blueprintNeed } aus sim/building.js; ohne blueprintCells keine Draufsicht.
 // Rein: journalActors · journalPins (Orte, Himmelsinseln kind 'sky', Ballon kind 'balloon') · journalHistory · CREDITS_STEP
 //   · isCreditsStep(view) · creditsSeen(records) · journalLore(lore, records) · mapView(points, seen, grid)
-//   · journalStories(records, { day?, nameOf? }) → { told, count, rows: [{ personId, name, stage, text }] }, offene zuerst
+//   · journalStories(records, { day?, nameOf? }) → { told, count, rows: [{ personId, name, stage, text }] }, offene zuerst. stage 'waiting':
+//     noch nicht an der Reihe (sideWait, G22). Vor der ersten offenen Geschichte keine Zeilen
 //
 // 7M (technik.md 16.9): mountJournal(root, { …, map? }) und data.lore?
 //   map    Kartenmaler aus createValleyMap. Mit ihm zeigt die Karte das Geländebild der besuchten Flächen (sim/map.js), ohne ihn
@@ -25,7 +26,7 @@
 //          Rückfrage onAct('map.unmark', { id }). Liste mit Nummer, Name, Richtung und Abstand von der eigenen Figur.
 //          Stecknadeln kind 'mark' (data-id, data-n) und 'spot' (gewählte Stelle). data-key: map-mark-name, map-mark, map-here,
 //          map-rename-<id>, map-rename-name, map-rename-save, map-rename-cancel, map-remove-<id>, map-remove-yes, map-remove-no.
-//   Seite „Dorf“ (tab-village): je Person Ruf als Herzen und beide Freischaltungen (friendView aus sim/village.js), oben die
+//   Seite „Dorf“ (tab-village): je Person Ruf als Herzen und ihre drei Freischaltungen (friendView aus sim/village.js), oben die
 //          nächsten drei („Noch 2 Herzen bis …“). Ab der ersten Nebengeschichte darüber „Geschichten: 7 von 12 erzählt“ und je
 //          Person eine Zeile (journalStories). data.day = Spieltag, damit Fabius' nächster Besuch dabeisteht.
 //   Seite „Inschriften“ (tab-lore): nur mit data.lore = [{ id, order, title, text }…] (content/lore.js, 7W). Gelesene Einträge
@@ -40,13 +41,13 @@ import { h } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
 import { controlSvg } from './pixels.js';
 import { MAP_HALO, TILE, createMapSurface, mapGrid, mapMarks, mapPixels, seenOf, tilesToFill, MARK_NAME, cleanMarkName } from '../sim/map.js';
-import { fabiusReturn, friendHelps, friendNext, friendUnlocked, friendView, markLimit, villageDates, villageReputation, villageSideStory } from '../sim/village.js';
-import { dayLengthOf, timeOf } from '../sim/clock.js';
+import { fabiusReturn, friendHelps, friendNext, friendUnlocked, friendView, markLimit, sideWait, villageDates, villageReputation, villageSideStory } from '../sim/village.js';
+import { dayLengthOf, tickAt, timeOf } from '../sim/clock.js';
 import { arrowFocus, controlText, panelKeys, touchOn, freeformHand, copyCheck, copyPayload, cleanName, blueprintName, blueprintRows, blueprintShape,
   sizeText, turnText, thingDef, SEASON_NAME, COPY_PROBLEMS, FREEFORM_LIMITS } from './hud.js';
 import { itemDef } from '../content/items.js';
 import { LORE_BY_CHAPTER, chapterLore } from '../content/lore.js';
-import { PEOPLE } from '../content/people/index.js';
+import { PEOPLE, sideStoryOf } from '../content/people/index.js';
 import { keep, patch, runs } from './patch.js';
 import { compass } from './compass.js';
 
@@ -242,13 +243,14 @@ export function journalHistory(chapters, records) {
 export const recordDay = (tick, records) => timeOf(tick, dayLengthOf(records)).day;
 
 const heartsText = (n) => `${n} ${n === 1 ? 'Herz' : 'Herzen'}`;
-const STORY_ORDER = ['active', 'locked', 'completed'];
+const STORY_ORDER = ['active', 'locked', 'waiting', 'completed'];
 /** Stand aller Nebengeschichten: je Person eine Zeile, offene zuerst. Vor der ersten gibt es keine Zeilen. */
 export function journalStories(records, { day = null, nameOf = (id) => id } = {}) {
-  const state = { records: records ?? {} };
-  const rows = PEOPLE.flatMap(({ id, name }) => {
-    const side = villageSideStory(state, id);
-    if (!side) return [];
+  const state = { records: records ?? {}, clock: { tick: day ? tickAt(day, 6, 0, dayLengthOf(records)) : 0 } };
+  const views = PEOPLE.map(({ id, name }) => ({ id, name, side: villageSideStory(state, id) }));
+  if (views.every(({ side }) => !side)) return { told: 0, count: 0, rows: [] };
+  const rows = views.map(({ id, name, side }) => {
+    if (!side) return { personId: id, name, stage: 'waiting', text: `${sideStoryOf(id).title} · ${sideWait(state.records, id, day ?? 1)}` };
     const { title, stage, step, index, count } = side;
     const parts = [title];
     if (stage === 'locked') parts.push(`noch ${heartsText(side.requiredReputation - villageReputation(state, id))}`);
@@ -257,10 +259,11 @@ export function journalStories(records, { day = null, nameOf = (id) => id } = {}
       parts.push(`Schritt ${index} von ${count}`);
       if (step.request) parts.push(`braucht ${step.request.count} × ${nameOf(step.request.itemId)}`);
       if (step.kind === 'together') parts.push('kommt beide');
+      if (step.kind === 'choose') parts.push('einigt euch');
     }
     const back = id === 'fabius' ? fabiusReturn(day) : null;
     if (back) parts.push(`wieder da am ${back.dayOfSeason}. ${SEASON_NAME[back.season]}`);
-    return [{ personId: id, name, stage, text: parts.join(' · ') }];
+    return { personId: id, name, stage, text: parts.join(' · ') };
   });
   return { told: rows.filter(({ stage }) => stage === 'completed').length, count: rows.length,
     rows: rows.sort((a, b) => STORY_ORDER.indexOf(a.stage) - STORY_ORDER.indexOf(b.stage)) };
@@ -784,7 +787,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     return [
       h('section.glim-inset.glim-journal-card', { dataset: { view: 'village-next' } }, h('h3', 'Lindhain'),
         dates && [h('p', { dataset: { id: 'fest' } }, dates.fest), h('p.glim-journal-small', { dataset: { id: 'fabius' } }, dates.fabius)],
-        h('p.glim-journal-small', 'Gespräche, Geschenke und Aufträge bringen Herzen. Sie zählen für euch beide, und was ihr freischaltet, bleibt.'),
+        h('p.glim-journal-small', 'Ein Gespräch und ein Geschenk in der Woche bringen Herzen, Aufträge und Geschichten viele auf einmal. Sie zählen für euch beide, und was ihr freischaltet, bleibt.'),
         stories.count ? [h('h4', `Geschichten: ${stories.told} von ${stories.count} erzählt`),
           h('ul.glim-journal-unlocks', { dataset: { id: 'stories' } }, stories.rows.map((s) =>
             h('li', { dataset: { id: `story-${s.personId}`, stage: s.stage, unlocked: String(s.stage === 'completed') } }, h('b', s.name), ` · ${s.text}`)))] : null,
@@ -797,7 +800,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
           h('div.glim-journal-progress', {}, hearts(p.reputation), h('small.glim-journal-small', `Ruf ${p.reputation}`)),
           h('ul.glim-journal-unlocks', {}, p.unlocks.map((u) => h('li', { dataset: { id: u.id, unlocked: String(u.unlocked) } },
             u.unlocked ? u.title : `${u.title} · noch ${heartsText(u.missing)}`, h('small', u.text)))),
-          p.next ? null : h('p.glim-journal-small', 'Beide Stufen freigeschaltet.'))))),
+          p.next ? null : h('p.glim-journal-small', 'Alle Stufen freigeschaltet.'))))),
     ];
   }
 
@@ -850,7 +853,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     const next = JSON.stringify([page, data.names?.other, pins, history, figures, prints, page === 'chapter' && [view, target, peaceful, data.away, data.formActive, data.gift, records?.ability,
       creditsSeen(records)], page === 'history' && creditsSeen(records),
       page === 'map' && [data.yaw, records?.mapMark, records?.mapSeen, spot, renaming?.id ?? null, removing, map?.ready() ?? true, markLimit(records ?? {})],
-      page === 'village' && [records?.villageReputation, records?.sideStory, creditsSeen(records), data.day],
+      page === 'village' && [records?.villageReputation, records?.sideStory, records?.story, records?.villagePace, creditsSeen(records), data.day],
       page === 'scenes' && data.scenes,
       page === 'lore' && [data.lore?.map((e) => e.id), records?.lore, records?.story, friendUnlocked(records ?? {}, 'mira.1')]]);
     if (signature === next) return;

@@ -25,7 +25,7 @@ import { puzzleTogether } from './raetsel-hilfen.mjs';
 import { anchorCell, canvas, center, clockTo, exportShelf, go, records, replaceWorld, standNear, step } from './7q-hilfen.mjs';
 import * as H from './szene-hilfen.mjs';
 import { calmDown, fight, vote } from './waechter-hilfen.mjs';
-import { deed, evening, visit } from './dorf-hilfen.mjs';
+import { contribute, deed, evening, lightLamp, visit } from './dorf-hilfen.mjs';
 
 const arg = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : null);
 await assertServer();
@@ -40,8 +40,14 @@ const byId = new Map(allScenes().map((s) => [s.id, s])), t = tally(), J = JSON.s
 const metrics = { address: BASE, checkout: WHERE, scenes: {}, stations: {}, walked: [], helpers: [] };
 const browser = await launch();
 const [A, B] = await Promise.all([H.profile(browser, 'A', 'computer'), H.profile(browser, 'B', 'hoch')]), pair = [A, B];
-// Reihenfolge der Nebengeschichten: Fabius zuerst, er ist nur an einzelnen Tagen im Dorf
-const NEBEN = [...PEOPLE].sort((a, b) => (b.id === 'fabius') - (a.id === 'fabius'));
+// Reihenfolge der Nebengeschichten, wie sie sich öffnen (G22): erst die an einem Kapitel, dann nach Tagen seit dem Abspann
+const opensAfter = (id) => sideStoryOf(id).opens.after ?? 0;
+const NEBEN = [...PEOPLE].sort((a, b) => opensAfter(a.id) - opensAfter(b.id));
+// Wohin Jorins Linden kommen, entscheidet die Szene: friedlich im Dorf (S39), im Kampf am Hofweg (S55)
+const linden = () => (weg === 'kampf' ? 'hof' : 'dorf');
+const sideScene = (id) => (id === 'jorin' && linden() === 'hof' ? 'neben.jorin.hof' : `neben.${id}`);
+/** Die Szene der anderen Antwort bleibt in dieser Welt ungesehen. */
+const playable = () => allScenes().filter((s) => s.id !== (linden() === 'hof' ? 'neben.jorin' : 'neben.jorin.hof'));
 const other = (p) => (p === A ? B : A);
 let weg = '', host = A, worldId = null, order = [];
 const check = (name, ok, more = '') => t.check(`${weg} · ${name}`, ok, more);
@@ -490,13 +496,14 @@ const S = {
     await quiet('Rückfahrt');
   },
   async neben() {
-    const now = await H.dbg(host, (d) => d.time().day);
-    const day = [8, 12, 17, 22, 31].find((d) => d >= now && [3, 8].includes(((d - 1) % 14) + 1)) ?? now;
-    if (day !== now) helper(`Uhr auf Tag ${day}, 9 Uhr gestellt (an diesem Tag ist auch Fabius im Dorf)`);
-    if (day !== now) await clockTo(pair, host, day, 9);
+    const main = (await records(host)).villagePace.main.day, dayIn = (d) => ((d - 1) % 14) + 1;
     await meet('lindhain', 'market', [2, 2.5]);
     for (const { id, name } of NEBEN) {
-      const steps = sideStoryOf(id).steps;
+      const steps = sideStoryOf(id).steps, now = (await H.dbg(host, (d) => d.time())).day;
+      // Erst wenn die Geschichte offen ist: am Festtag stehen alle am Platz, Fabius kommt nur am 3. und 8.
+      let day = Math.max(now, main + opensAfter(id));
+      while (id === 'fabius' ? ![3, 8].includes(dayIn(day)) : dayIn(day) === 12) day += 1;
+      if (day !== now) { helper(`Uhr auf Tag ${day}, 9 Uhr gestellt (${name}: offen ${opensAfter(id)} Tage nach dem Abspann an Tag ${main})`); await clockTo(pair, host, day, 9); }
       await morning(8, 17);
       // Mittags laufen alle zum Marktplatz und zurück. „Kommt beide“ gelänge dann nur, wenn beide mitlaufen
       const noon = await H.dbg(host, (d) => d.time());
@@ -505,6 +512,14 @@ const S = {
         const p = i === steps.length - 1 && i % 2 ? B : A, giver = s.kind === 'bring' ? A : p;     // die Bringware trägt A
         if (s.kind === 'together') await talkTo(other(giver), id, { open: false });
         await talkTo(giver, id);
+        if (s.kind === 'choose') {
+          // Jede wählt für sich, die zweite gleiche Antwort schließt ab und eröffnet die Szene
+          if (!await node(other(giver), village).isVisible()) await talkTo(other(giver), id);
+          await shot(giver, `neben-${id}`);
+          await confirmed(giver, () => node(giver, `${village} [data-choice="${linden()}"]`).click());
+          await node(other(giver), `${village} [data-choice="${linden()}"]`).click();
+          break;
+        }
         const button = node(giver, `${village} [data-key="village.side:"]`), lastStep = i === steps.length - 1;
         if (lastStep) {
           await shot(giver, `neben-${id}`);
@@ -515,7 +530,7 @@ const S = {
         await closeVillage(giver);
         if ((await H.film(A)).main) must(`${name}: keine Szene vor dem letzten Schritt`, false, J((await H.film(A)).main));
       }
-      await scene(`neben.${id}`);
+      await scene(sideScene(id));
       check(`${name}: Nebengeschichte abgeschlossen, das Dorffenster ist zu`, (await H.both(pair, records)).every((r) => r.sideStory[id].step === SIDE_END) && !await node(A, village).isVisible() && !await node(B, village).isVisible());
     }
   },
@@ -525,25 +540,19 @@ const S = {
       let day = 12 + 14 * i;
       while (day < now.day || (day === now.day && now.hour >= 15)) day += 56;
       await meet('weidenhang', 'path.start');
-      helper(`Uhr auf Tag ${day}, 12 Uhr gestellt (Festtag)`);
-      await clockTo(pair, host, day, 12);
+      const hour = id === 'winter' ? 18 : 12;
+      helper(`Uhr auf Tag ${day}, ${hour} Uhr gestellt (Festtag)`);
+      await clockTo(pair, host, day, hour);
       await quiet(`Festtag ${id}, noch am Hof`);
-      const at = center(await anchorCell(A, 'lindhain', 'market'));
-      await Promise.all(pair.map((p, k) => walk(p, at, { near: 2 + k, arrival: `fest.${id}` }).catch((err) => { if (!/hält die Figur fest/.test(err.message)) throw err; }).then(() => {}).catch(() => {}))
-        .concat(scene(`fest.${id}`, { timeout: 90000 })));
-      if (i === 0) {
-        await meet('lindhain', 'market', [2, 2.5]);
-        await openFestival(A);
-        await confirmed(A, () => node(A, `${village} [data-key="village.festival:"]`).click());
-        await closeVillage(A);
-        check('Blütenfest: Mitfeiern bleibt nach der Szene möglich', await H.until(B, (d) => d.records().story?.folgejahr?.done?.includes('fest.spring'), null, 8000) === true);
-        await quiet('nach dem Mitfeiern');
-      }
+      await Promise.all([celebrate(id), scene(`fest.${id}`, { timeout: 150000 })]);
+      const marker = `fest.${{ fruehling: 'spring', sommer: 'summer', herbst: 'autumn', winter: 'winter' }[id]}`;
+      check(`${id}: Gabe und Vermerk kamen mit dem gemeinsamen Moment`, (await H.both(pair, records)).every((r) => r.story.folgejahr.done.includes(marker)));
+      if (i === 0) await quiet('nach dem Mitfeiern');
     }
   },
   /** Jede Szene noch einmal aus dem Tagebuch, jedes Gerät für sich die Hälfte. */
   async wiedersehen() {
-    const all = allScenes().map((s) => s.id), names = new Map(allScenes().map((s) => [s.id, s.name]));
+    const all = playable().map((s) => s.id), names = new Map(allScenes().map((s) => [s.id, s.name]));
     const listed = await H.both(pair, async (p) => { await openJournal(p, 'scenes'); const keys = await p.page.evaluate((w) => [...document.querySelectorAll(`${w} [data-view="scenes"] [data-key^="scene-"]`)].map((e) => [e.dataset.key.slice(6), e.textContent]), WIN); await command(p, 'close').click(); return keys; });
     check('das Tagebuch führt alle Szenen mit Namen', listed.every((l) => l.length === all.length && l.every(([id, text]) => text.includes(names.get(id)))), `${listed.map((l) => l.length)} von ${all.length}`);
     // Der Morgen kommt mitten im Wiedersehen: Die Karte nimmt jede Taste an sich und darf deshalb erst nach der Szene erscheinen.
@@ -598,25 +607,23 @@ async function riddle(chapter, stepId, answer) {
   await vote(pair, answer);
   await calmDown(pair, chapter);
 }
-async function openFestival(p) {
-  const m = await anchorCell(p, 'lindhain', 'market'), top = [m[0] + 0.5, m[1] - 0.05, m[2] + 0.5];
-  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1], [2, 0], [-2, 0], [0, 2], [0, -2]]) {
-    if (!await walk(p, [m[0] + dx + 0.5, m[1], m[2] + dz + 0.5]).then(() => true, () => false)) continue;
-    await face(p, top);
-    if (await H.until(p, (d) => d.use()?.panel === 'village' && !d.use().personId, null, 2500)) { await p.page.keyboard.press('KeyQ'); await node(p, village).waitFor(); return; }
-  }
-  throw new Error('Marktblock nicht frei im Blick');
+/** Zum Festplatz gehen und beitragen (G21). Mit dem zweiten Beitrag beginnt die Szene, am Lichterabend mit dem Faden auf die große Laterne. */
+async function celebrate(id) {
+  const at = center(await anchorCell(A, 'lindhain', 'market'));
+  await H.both(pair, (p) => walk(p, at, { near: p === A ? 2 : 3 }));
+  for (const p of pair) await contribute(p, { walk });
+  if (id === 'winter') await lightLamp(B);
 }
 
 const KAPITEL = ['prolog', 'altwald', 'spiegelsee', 'kammgebirge', 'moor', 'finale', 'neben', 'feste', 'wiedersehen'];
 /** Reihenfolge, in der die Szenen auf diesem Weg kommen müssen. */
-const FOLGE = ['prolog.absturz', 'prolog.empfang', 'prolog.lindhain', 'prolog.glimmstein', 'umarmung',
+const folge = () => ['prolog.absturz', 'prolog.empfang', 'prolog.lindhain', 'prolog.glimmstein', 'umarmung',
   'altwald.ankunft', 'altwald.stille', 'altwald.bruecke', 'altwald.erwachen', 'altwald.vogelrufe', 'altwald.gabe', 'altwald.heimkehr',
   'spiegelsee.ankunft', 'spiegelsee.nachricht', 'spiegelsee.schleuse', 'spiegelsee.waechter', 'spiegelsee.glocke', 'spiegelsee.gabe', 'spiegelsee.heimkehr',
   'kammgebirge.ankunft', 'kammgebirge.tiefmine', 'kammgebirge.gatter', 'kammgebirge.herz', 'kammgebirge.gabe', 'kammgebirge.heimkehr',
   'daemmermoor.ankunft', 'daemmermoor.rufe', 'daemmermoor.irrlicht', 'daemmermoor.heimweg', 'daemmermoor.gabe', 'daemmermoor.heimkehr',
   'finale.ballonfahrt', 'himmelsinseln.ankunft', 'finale.windharfen', 'finale.sturmwaechter', 'finale.versoehnung', 'finale.stein', 'finale.gabe', 'finale.tal',
-  ...NEBEN.map((p) => `neben.${p.id}`), 'fest.fruehling', 'fest.sommer', 'fest.herbst', 'fest.winter'];
+  ...NEBEN.map((p) => sideScene(p.id)), 'fest.fruehling', 'fest.sommer', 'fest.herbst', 'fest.winter'];
 
 async function load(name, world) {
   await node(A, '[data-field="world-file"]').setInputFiles({ name, mimeType: 'application/json', buffer: Buffer.from(H.encodeWorld(world)) });
@@ -649,9 +656,9 @@ async function playthrough(name) {
     await H.both(pair, (p) => shot(p, `nach-${station}-${p.tag}`));
   }
   if (from === 'prolog' && KAPITEL.indexOf(to) >= KAPITEL.indexOf('feste')) {
-    const seen = (await H.film(A).catch(() => null))?.seen ?? {};
+    const seen = (await H.film(A).catch(() => null))?.seen ?? {}, FOLGE = folge();
     check(`alle ${FOLGE.length} Szenen spielten von selbst, in der richtigen Reihenfolge`, J(order) === J(FOLGE), J(order.length === FOLGE.length ? '' : order));
-    check('keine Szene wurde übersprungen', Object.keys(seen).length === allScenes().length && Object.values(seen).every((s) => s.how === 'gespielt'), J(Object.entries(seen).filter(([, s]) => s.how !== 'gespielt')));
+    check('keine Szene wurde übersprungen', Object.keys(seen).length === playable().length && Object.values(seen).every((s) => s.how === 'gespielt'), J(Object.entries(seen).filter(([, s]) => s.how !== 'gespielt')));
   }
   await H.both(pair, (p) => H.leave(p).catch(async () => { await p.page.reload(); await desktop(p.page); await storeInstall(p.page); }));
   worldId = null;
@@ -685,8 +692,7 @@ async function oldWorlds() {
     await meet('weidenhang', 'path.start');
     helper('Uhr auf Tag 26, 12 Uhr gestellt (Sommertafel)');
     await clockTo(pair, host, 26, 12);
-    const at = center(await anchorCell(A, 'lindhain', 'market'));
-    await Promise.all([...pair.map((p, k) => walk(p, at, { near: 2 + k, arrival: 'fest.sommer' }).catch(() => {})), scene('fest.sommer', { timeout: 90000 })]);
+    await Promise.all([celebrate('sommer'), scene('fest.sommer', { timeout: 150000 })]);
     await H.both(pair, H.leave);
   });
   await guarded('Welt mitten in der Geschichte', async () => {

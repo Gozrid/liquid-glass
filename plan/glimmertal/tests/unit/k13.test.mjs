@@ -45,14 +45,14 @@ test('B27: Der Probestollen steht nur in Welten der Hofprobe auf der Karte', () 
 });
 
 // ---------- B26 ----------
-test('B26: Alle 24 Freundschaftsstufen nennen Person und Satz, zwei auf einmal ergeben zwei Meldungen', () => {
-  assert.equal(FRIEND_UNLOCKS.length, 24);
+test('B26: Alle 36 Freundschaftsstufen nennen Person und Satz, zwei auf einmal ergeben zwei Meldungen', () => {
+  assert.equal(FRIEND_UNLOCKS.length, 36);
   for (const u of FRIEND_UNLOCKS) {
     const name = PEOPLE.find((p) => p.id === u.personId).name;
     assert.ok(name && u.text.length > 10, u.id);
     assert.equal(friendText(u), `${name}: ${u.text}`);
   }
-  assert.equal(new Set(FRIEND_UNLOCKS.map(friendText)).size, 24);
+  assert.equal(new Set(FRIEND_UNLOCKS.map(friendText)).size, 36);
   const [one, two] = ['hedda', 'lotte'].map((id) => FRIEND_UNLOCKS.find((u) => u.personId === id));
   const rep = (n) => ({ villageReputation: { [one.personId]: { value: n }, [two.personId]: { value: n } } });
   const news = friendNews(rep(0), rep(Math.max(one.reputation, two.reputation)));

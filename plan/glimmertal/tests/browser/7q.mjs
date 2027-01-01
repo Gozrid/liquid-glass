@@ -34,7 +34,7 @@ const H = await import('./7q-hilfen.mjs');
 const S6 = await import('./6i-hilfen.mjs');
 const { puzzleTogether } = await import('./raetsel-hilfen.mjs');
 const { calmDown } = await import('./waechter-hilfen.mjs');
-const { daytime, deed, evening, visit } = await import('./dorf-hilfen.mjs');
+const { contribute, daytime, deed, evening, visit } = await import('./dorf-hilfen.mjs');
 const { agreeHere, aimCell, approach, chooseGift, confirmed, creditsSeen, journalAction, lookAt, statusText, useAt, wait } = S6;
 const { anchorCell, both, center, clockTo, command, go, hold, journal, node, openJournal, closeJournal, records, step } = H;
 
@@ -894,20 +894,6 @@ async function stationFormen() {
 
 // =====================================================================================================================
 // 15 · Folgejahr: Blütenfest mit Anrede, Heddas Nebengeschichte, Festmusik, Glimmerumhang
-async function festivalSpot(p, market) {
-  const top = [market[0] + 0.5, market[1] - 1 + 0.95, market[2] + 0.5];
-  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1], [2, 0], [-2, 0], [0, 2], [0, -2]]) {
-    const ok = await go(p, [market[0] + dx + 0.5, market[1], market[2] + dz + 0.5], { log: metrics.walked }).then(() => true, () => false);
-    if (!ok) continue;
-    await lookAt(p, top);
-    if (await wait(p, (d) => d.use()?.panel === 'village' && !d.use().personId, null, 3000)) {
-      await p.page.keyboard.press('KeyQ');
-      await node(p, village).waitFor();
-      return;
-    }
-  }
-  throw new Error('Marktblock nicht frei im Blick');
-}
 async function stationFest() {
   const pair = pairOf();
   const [a, b] = pair;
@@ -945,13 +931,11 @@ async function stationFest() {
   check(`Anrede · Pims Gruß im Dorfgespräch nennt die Sprecherin (${own}) beim Namen`, !greeting.includes('{') && greeting.includes(own) && !greeting.includes(partner), greeting);
   check(`Anrede am Fest · Pim nennt beide beim Namen, die Sprecherin (${own}) zuerst`, talk.includes(`${own} und ${partner}`), talk);
   const giftBefore = await both([ctx.A, ctx.B], (p) => H.inventoryOf(b, ctx.actor[nameOf(p)]));
-  await festivalSpot(a, market);
-  await shot(a, '15-fest');
-  await confirmed(a, () => node(a, `${village} [data-key="village.festival:"]`).click());
-  await closeVillage(a);
+  // G21: jede trägt etwas bei, die Gabe kommt mit dem gemeinsamen Moment. Die eigene Blume geht dabei fort
+  for (const p of pair) await contribute(p, { before: () => (p === a ? shot(a, '15-fest') : null) });
   for (const p of pair) assert.ok(await wait(p, (d) => d.records().story?.folgejahr?.done?.includes('fest.spring')), 'fest.spring vermerkt');
   const giftAfter = await both([ctx.A, ctx.B], (p) => H.inventoryOf(b, ctx.actor[nameOf(p)]));
-  const gain = (x, y) => Object.fromEntries(Object.keys(x).filter((k) => x[k] !== (y[k] ?? 0)).map((k) => [k, x[k] - (y[k] ?? 0)]));
+  const gain = (x, y) => Object.fromEntries(Object.keys(x).filter((k) => x[k] !== (y[k] ?? 0) && !/wild_|crop/.test(k)).map((k) => [k, x[k] - (y[k] ?? 0)]));
   const gifts = giftAfter.map((x, i) => gain(x, giftBefore[i]));
   await talkTo(b, 'hedda');
   await confirmed(b, () => node(b, `${village} [data-key="village.side:"]`).click());

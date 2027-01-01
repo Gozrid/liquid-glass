@@ -2,7 +2,7 @@
 //
 // Zwei kniehohe Linden mit Zaun, wo der Hofweg Lindhain verlässt. Jorin sagt „in zwanzig Jahren“, und das Bild zeigt sie: Tage fliegen vorbei,
 // die Bäume wachsen zum Dach über dem Weg. Dann ist alles wieder klein. Die Linden stehen, wo das Dorf sie am nächsten Morgen baut
-// (content/people/builds.js, linden.dorf, G14). Beide bleiben im Spiel, wo sie sind (cast ohne at).
+// (content/people/builds.js, linden.dorf, G14). Habt ihr den Hofweg gewählt, spielt neben-jorin-hof.js. Beide bleiben im Spiel, wo sie sind (cast ohne at).
 
 const at = (x, y, z) => ['spawn.1', [x, y, z]];
 const baeume = [[-1, -1], [-1, -4]];                                         // der Weg liegt östlich davon, x 0 bis 2
@@ -17,7 +17,7 @@ const krone = baeume.flatMap(([x, z]) => {
 const an = 'spawn.1', zugleich = (to) => ({ to, order: 'zugleich' });
 
 export default {
-  id: 'neben.jorin', name: 'Linden am Hofweg', place: 'lindhain', after: { side: 'jorin' }, start: 'blende', end: 'blende', season: 'summer', alone: true,
+  id: 'neben.jorin', name: 'Linden am Hofweg', place: 'lindhain', after: { side: 'jorin' }, when: { unchosen: 'jorin/hof' }, start: 'blende', end: 'blende', season: 'summer', alone: true,
   cast: { ich: {}, du: {}, jorin: { at: at(1, 0, -2.6) } },
   sky: { hour: 9 }, weather: 'sun', music: 'hof',
   blocks: { zaun: { at: an, cells: zaun, show: 'block.fence' }, fuss: { at: an, cells: fuss, show: 'block.log' }, blatt: { at: an, cells: blatt, show: 'block.leaves' }, stamm: { at: an, cells: stamm, show: 'block.air' }, krone: { at: an, cells: krone, show: 'block.air' } },

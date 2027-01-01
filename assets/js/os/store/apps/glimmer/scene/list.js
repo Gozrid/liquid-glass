@@ -10,7 +10,7 @@
 import * as files from '../content/scenes/index.js';
 import { sceneList } from './format.js';
 import { GESTURES, SCENE_POSES, GUARDIAN_POSES } from '../content/gestures.js';
-import { PEOPLE } from '../content/people/index.js';
+import { PEOPLE, SIDE_STORIES } from '../content/people/index.js';
 import { GUARDIANS } from '../content/creatures.js';
 import { ITEMS } from '../content/items.js';
 import { STORY_CHAPTERS } from '../content/catalog.js';
@@ -38,6 +38,7 @@ export function sceneRefs({ anchors, places, blocks, scenes = SCENES }) {
     particles: new Set(PARTICLES),
     chapters: Object.fromEntries(Object.values(STORY_CHAPTERS).map((c) => [c.id, new Set(c.steps.map((s) => s.id))])),
     scenes: new Set(scenes.map((s) => s.id)),
+    choices: new Set(SIDE_STORIES.flatMap((s) => s.steps.flatMap((step) => (step.choices ?? []).map((c) => `${s.personId}/${c.id}`)))),
   };
 }
 export const allowedNames = (refs) => Object.entries(refs).map(([key, v]) => `${key}: ${v instanceof Set ? [...v].join(', ') : Object.entries(v).map(([c, s]) => `${c} (${[...s].join(', ')})`).join(' · ')}`).join('\n');

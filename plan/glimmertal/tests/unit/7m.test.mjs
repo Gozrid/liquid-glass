@@ -32,12 +32,13 @@ const allPlaces = () => [...storyWorld().places, ...REGIONS.map(({ origin, place
 // ---------------------------------------------------------------------------
 // Freundschaft
 // ---------------------------------------------------------------------------
-test('Freischaltungen: zwei Stufen je Person, gültige Kennungen, bestehende Sperren stimmen mit Läden und Truhe überein', () => {
-  assert.equal(FRIEND_UNLOCKS.length, 24);
-  assert.deepEqual(FRIEND_UNLOCKS.map((u) => u.id), PEOPLE.flatMap(({ id }) => [`${id}.1`, `${id}.2`]));
+test('Freischaltungen: drei Stufen je Person, gültige Kennungen, bestehende Sperren stimmen mit Läden und Truhe überein', () => {
+  assert.equal(FRIEND_UNLOCKS.length, 36);
+  assert.deepEqual(FRIEND_UNLOCKS.map((u) => u.id), PEOPLE.flatMap(({ id }) => [`${id}.1`, `${id}.2`, `${id}.3`]));
   for (const { id } of PEOPLE) {
-    const [a, b] = FRIEND_UNLOCKS.filter((u) => u.personId === id);
+    const [a, b, c] = FRIEND_UNLOCKS.filter((u) => u.personId === id);
     assert.ok(a.reputation < b.reputation && a.reputation >= 3 && b.reputation <= 10, id);
+    assert.equal(c.reputation, 20, `${id}: dritte Stufe (G23)`);
   }
   for (const u of FRIEND_UNLOCKS) {
     assert.equal(friendUnlockDef(u.id), u);
@@ -79,7 +80,7 @@ test('Jede Freischaltung wird genau bei ihrer Stufe wirksam und bleibt es', () =
   // Ruf sinkt nie: eine Abfolge von Ständen kennt jede Freischaltung nur einmal als Neuigkeit
   let before = {};
   const seen = [];
-  for (let r = 1; r <= 10; r++) {
+  for (let r = 1; r <= 20; r++) {
     const after = rep(Object.fromEntries(PEOPLE.map(({ id }) => [id, r])));
     seen.push(...V.friendNews(before, after).map((u) => u.id));
     before = after;
@@ -119,7 +120,7 @@ test('Hilfen am Morgen: Geschenk in der Versandkiste, Gießen, Tröge, einmal je
   assert.deepEqual(sys.run(farm({ lotte: 7 }, { day: giftDay })).records.map((r) => r.collection), ['friendHelp']);
   const gift = sys.run(farm({ lotte: 8 }, { day: giftDay })).records;
   assert.deepEqual(gift[0], { collection: 'delivery', id: 'main', value: { items: { 'item.food.corn_bread': 1 } } });
-  assert.deepEqual(sys.run(farm({ lotte: 30 }, { day: giftDay })).records[0], gift[0]);
+  assert.deepEqual(sys.run(farm({ lotte: 19 }, { day: giftDay })).records[0], gift[0]);
   assert.deepEqual(sys.run(farm({ lotte: 30 }, { day: giftDay + 1 })).records.map((r) => r.collection), ['friendHelp']);
   // Fabius: am Morgen nach seinem ersten Besuchstag der Jahreszeit
   const fabius = sys.run(farm({ fabius: 8 }, { day: FABIUS_DAYS[0] + 1 })).records;

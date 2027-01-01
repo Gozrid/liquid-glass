@@ -218,6 +218,7 @@ function gesturePose(kind, t, ctx) {
     case 'prost': { const up = smooth(t / 0.6) * (1 - smooth((t - 2.2) / 0.6)); return { ...gesturePose('sit', t, ctx), armR0: 0.7 + 1.35 * up, armR1: 0.05 + 0.12 * up * Math.sin(t * 5), head: 0.16 * up }; }
     // Hand in Hand hintereinander: der eine Arm reicht nach vorn, der andere zurück
     case 'reigen': return { armR0: 1.15, armR1: 0.12, armL0: -0.95, armL1: 0.12, drop: -0.07 * Math.abs(Math.sin(t * 7)), roll: 0.05 * Math.sin(t * 7) };
+    case 'clap': { const s = 0.5 + 0.5 * Math.sin(t * 15); return { armR0: 1.35, armR1: 0.1 - 0.5 * s, armL0: 1.35, armL1: 0.1 - 0.5 * s, head: 0.08, drop: -0.02 * s }; }
     default: return {};
   }
 }

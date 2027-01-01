@@ -6,7 +6,7 @@ import { sceneWorld, open } from '../szenen/welt.mjs';
 
 const { SCENE_PROPS, PARTICLES, sceneParts } = await import(mod('glimmer/render/props/scene.js'));
 const { allScenes, sceneRefs } = await import(mod('glimmer/scene/list.js'));
-const { validateScene } = await import(mod('glimmer/scene/format.js'));
+const { validateScene, whenHolds } = await import(mod('glimmer/scene/format.js'));
 const { compileScene, sceneAt } = await import(mod('glimmer/scene/timeline.js'));
 const { sceneEnv } = await import(mod('glimmer/scene/setting.js'));
 const { SIDE_STORIES } = await import(mod('glimmer/content/people/folgejahr.js'));
@@ -51,9 +51,16 @@ test('Schnur und gleitendes Leuchten: Format, Zeitleiste und Bild', () => {
 });
 
 test('jede Nebengeschichte endet mit genau einer eigenen Szene', () => {
-  const mine = allScenes([]).filter((s) => s.after?.side), people = SIDE_STORIES.map((s) => s.personId);
+  const all = allScenes([]).filter((s) => s.after?.side), people = SIDE_STORIES.map((s) => s.personId);
+  const other = all.filter((s) => s.when?.chosen), mine = all.filter((s) => !s.when?.chosen);
   assert.deepEqual(mine.map((s) => s.after.side).sort(), [...people].sort());
   assert.equal(mine.length, 12);
+  // Jorins Linden stehen, wo beide sie haben wollten (G22): Je Welt gilt genau eine der beiden Szenen
+  assert.deepEqual(other.map((s) => s.id), ['neben.jorin.hof']);
+  for (const choice of [undefined, 'dorf', 'hof']) {
+    const records = { sideStory: { jorin: { step: 'erledigt', done: [], ...(choice ? { choice } : {}) } } };
+    assert.deepEqual(all.filter((s) => s.after.side === 'jorin' && whenHolds(s.when, records)).map((s) => s.id), [choice === 'hof' ? 'neben.jorin.hof' : 'neben.jorin'], String(choice));
+  }
   for (const s of mine) {
     assert.equal(s.id, `neben.${s.after.side}`);
     assert.ok(s.cast[s.after.side], `${s.id}: die Person spielt mit`);

@@ -130,7 +130,7 @@ test('Inhalt: zwölf Nebengeschichten, vier Feste nach dem Finale und neue Tages
     assert.ok(story.reward.count >= 1);
     assert.ok(story.steps.some((s) => s.kind === 'bring' || s.kind === 'together'), `${story.id} braucht eine Bitte oder einen Gang`);
     for (const step of story.steps) {
-      assert.ok(['talk', 'bring', 'together'].includes(step.kind));
+      assert.ok(['talk', 'bring', 'together', 'choose'].includes(step.kind));
       if (step.kind === 'bring') assert.ok(knownItem(blocks, step.request.itemId) && step.request.count >= 1, step.request.itemId);
       for (const text of [step.text, step.reply]) assert.ok(text.length > 20 && text.length <= 130, text);
       if (step.label) assert.ok(step.label.length <= 24);
@@ -158,21 +158,24 @@ test('Inhalt: zwölf Nebengeschichten, vier Feste nach dem Finale und neue Tages
   for (const step of folgejahr.steps) assert.ok(step.text.both.length <= TEXT_MAX);
 });
 
-test('Vor dem Finale ist nichts sichtbar oder auslösbar', () => {
+// Seit G22 beginnen sechs Geschichten schon nach ihrem Kapitel. Feste, Tageswege und die anderen sechs warten auf den Abspann.
+test('Vor dem Finale: nur die sechs Geschichten der Kapitel, sonst ist nichts sichtbar oder auslösbar', () => {
+  const early = SIDE_STORIES.filter((s) => s.opens.chapter).map((s) => s.personId);
+  assert.deepEqual([...early].sort(), ['brannik', 'jorin', 'mira', 'ole', 'pim', 'rosweth']);
   for (const variant of [{ after: false }, { after: false, edit: (r) => { delete r.story.finale; delete r.story.folgejahr; } }]) {
     const state = startState({ ...variant, items: { 'block.plank': 12 } });
     assert.equal(finaleDone(state.records), false);
     const run = party(state);
     for (const { id } of PEOPLE) {
-      assert.equal(villageSideStory(state, id), null);
-      assert.equal(villageConversation(state, id, run.ids[0]).side, null);
+      assert.equal(villageSideStory(state, id)?.stage ?? null, early.includes(id) ? 'active' : null, id);
+      assert.equal(villageConversation(state, id, run.ids[0]).side?.stage ?? null, early.includes(id) ? 'active' : null, id);
     }
     const hedda = run.village().personAt('hedda', state.clock.tick, state.records);
     run.place([standAt(hedda.pos), standAt(hedda.pos)]);
     run.send(0, 'village.side', { personId: 'hedda', stepId: 'chronik' }, 'locked');
     const view = storyView(CHAPTERS, state, run.ids[0]);
     assert.notEqual(view?.chapterId, 'folgejahr');
-    // Fest am 12. Tag: Ruf wie bisher, keine Gabe, kein Vermerk.
+    // Fest am 12. Tag: Ruf wie bisher, mit beiden das Andenken, keine Gabe und kein Vermerk des Folgejahrs.
     const tick = tickAt(12, 12);
     const marketPos = run.village().marketAt();
     run.place([standAt(marketPos, 0.5), standAt(marketPos, -0.5)], tick);
@@ -180,8 +183,10 @@ test('Vor dem Finale ist nichts sichtbar oder auslösbar', () => {
     assert.deepEqual(villageFestival(tick, run.state().records), villageFestival(tick));
     const before = run.state();
     run.send(0, 'village.festival', {});
+    assert.deepEqual(run.state().records.inventory, before.records.inventory);
+    run.send(1, 'village.festival', {});
     const after = run.state();
-    assert.deepEqual(after.records.inventory, before.records.inventory);
+    for (const id of run.ids) assert.equal(count(after, id, 'block.painting'), count(before, id, 'block.painting') + 1);
     assert.deepEqual(after.records.story, before.records.story);
     // Tageswege: ohne Finale genau wie bisher.
     for (let t = tickAt(3, 6); t < tickAt(3, 6) + DAY_TICKS; t += 997) {
@@ -202,6 +207,12 @@ test('Alle zwölf Nebengeschichten lassen sich durchspielen, jede Belohnung komm
   const run = party(state);
   const [a, b] = run.ids;
   const tick = state.clock.tick;   // Tag 3, 10 Uhr: Fabius ist da, alle an ihren Tageszielen
+  // „Das Tal leuchtet“ endet mit dem ersten Gespräch (G22)
+  const greeter = run.village().personAt('hedda', tick, state.records);
+  run.place([standAt(greeter.pos), standAt(greeter.pos)]);
+  assert.equal(run.state().records.story.folgejahr.step, 'jahr');
+  run.send(0, 'village.talk', { personId: 'hedda' });
+  assert.equal(run.state().records.story.folgejahr.step, 'geschichten');
   let completed = 0;
   let interrupt = 0;
   for (const story of SIDE_STORIES) {
@@ -219,10 +230,20 @@ test('Alle zwölf Nebengeschichten lassen sich durchspielen, jede Belohnung komm
       run.place([standAt(person.pos, 0.4), standAt(person.pos, -0.4)]);
       // Figur 2 bringt die Sachen. Reicht es zusammen nicht, bleibt die Bitte offen: k29.test.mjs.
       if (step.kind === 'bring') slot = 1;
-      const actorId = run.ids[slot];
+      const actorId = run.ids[step.choices ? 1 - slot : slot];
       const before = run.state();
       const last = index === story.steps.length - 1;
-      run.send(slot, 'village.side', { personId, stepId: step.id });
+      // Wahl (Jorins Linden, G22): Erst dieselbe Antwort beider zählt.
+      const choice = step.choices ? { choice: step.choices[0].id } : {};
+      if (step.choices) {
+        run.send(slot, 'village.side', { personId, stepId: step.id }, 'invalid');
+        run.send(1 - slot, 'village.side', { personId, stepId: step.id, choice: step.choices[1].id });
+        run.send(slot, 'village.side', { personId, stepId: step.id, ...choice });
+        assert.equal(villageSideStory(run.state(), personId).step.id, step.id, 'verschiedene Antworten lassen die Frage offen');
+        run.send(slot, 'village.side', { personId, stepId: step.id, ...choice }, 'not_needed');
+        slot = 1 - slot;
+      }
+      run.send(slot, 'village.side', { personId, stepId: step.id, ...choice });
       const now = run.state();
       if (step.kind === 'bring') {
         const { itemId, count: n } = step.request;
@@ -250,7 +271,7 @@ test('Alle zwölf Nebengeschichten lassen sich durchspielen, jede Belohnung komm
     run.send(1, 'village.side', { personId, stepId: story.steps[0].id }, 'not_needed');
     assert.equal(total(run.state()), rewardTotal);
     assert.equal(villageSideStory(run.state(), personId).stage, 'completed');
-    assert.equal(villageSideStory(run.state(), personId).text, story.done);
+    assert.equal(villageSideStory(run.state(), personId).text, story.doneBy?.[saved.choice] ?? story.done);
     completed += 1;
     assert.equal(run.state().records.story.folgejahr.step, completed === 12 ? 'frei' : 'geschichten');
   }
@@ -263,7 +284,7 @@ test('Alle zwölf Nebengeschichten lassen sich durchspielen, jede Belohnung komm
   }
   for (const [id, n] of Object.entries(expected)) assert.equal(count(end, a, id) + count(end, b, id), n, id);
   assert.deepEqual(end.records.story.folgejahr.done, ['jahr', 'geschichten']);
-  for (const { id } of PEOPLE) assert.equal(villageReputation(end, id), 5 + 3);
+  for (const { id } of PEOPLE) assert.equal(villageReputation(end, id), 5 + 3 + (id === 'hedda' ? 1 : 0), id);   // Hedda: dazu das Gespräch am Anfang
 });
 
 test('Ruf schaltet die Nebengeschichte frei, eine begonnene bleibt offen', () => {
@@ -292,13 +313,16 @@ test('Feste des Folgejahrs: gemeinsame Gabe und Vermerk genau einmal, Festgespr�
   const stand = run.village().marketAt();
   for (const [season, fest] of Object.entries(FESTIVALS_AFTER)) {
     const index = FESTIVALS.findIndex((f) => f.season === season);
-    const tick = tickAt(index * 14 + 12, 12);
+    const tick = tickAt(index * 14 + 12, FESTIVALS[index].from + 1);
     run.place([standAt(stand, 0.5), standAt(stand, -0.5)], tick);
     const event = villageFestival(tick, run.state().records);
     assert.equal(event.name, fest.name);
     assert.deepEqual(event.after, { marker: fest.marker, gift: fest.gift, visited: false });
     const before = run.state();
     run.send(1, 'village.festival', {});
+    assert.equal(villageFestival(tick, run.state().records).after.visited, false, 'G21: Die Gabe hängt am gemeinsamen Moment');
+    run.send(1, 'village.festival', {}, 'not_needed');
+    run.send(0, 'village.festival', {});
     run.send(0, 'village.festival', {}, 'not_needed');
     const after = run.state();
     for (const id of [a, b]) assert.equal(count(after, id, fest.gift.itemId), count(before, id, fest.gift.itemId) + fest.gift.count);
@@ -321,13 +345,13 @@ test('Feste des Folgejahrs: gemeinsame Gabe und Vermerk genau einmal, Festgespr�
   assert.equal(calendarOf(timeOf(tick).day).year, 2);
   run.place([standAt(stand, 0.5), standAt(stand, -0.5)], tick);
   const before = run.state();
-  run.send(0, 'village.festival', {});
+  for (const slot of [0, 1]) run.send(slot, 'village.festival', {});
   const after = run.state();
   assert.deepEqual(after.records.inventory, before.records.inventory);
   assert.deepEqual(after.records.story, before.records.story);
   assert.equal(after.records.villageFestival.blossom.year, 2);
   assert.equal(villageReputation(after, 'hedda'), villageReputation(before, 'hedda') + 1);
-  assert.deepEqual(after.records.story.folgejahr.done, ['fest.spring', 'fest.summer', 'fest.autumn', 'fest.winter']);
+  assert.deepEqual(after.records.story.folgejahr.done, ['fest.spring', 'jahr', 'fest.summer', 'fest.autumn', 'fest.winter'], 'jahr: das erste Festgespräch');
 });
 
 test('Fest vor dem Finale gefeiert, dann Abspann am selben Festtag: nur noch die Gabe des Folgejahrs', () => {
@@ -338,7 +362,7 @@ test('Fest vor dem Finale gefeiert, dann Abspann am selben Festtag: nur noch die
   const stand = run.village().marketAt();
   run.place([standAt(stand, 0.5), standAt(stand, -0.5)]);
   const before = run.state();
-  run.send(0, 'village.festival', {});
+  for (const slot of [0, 1]) run.send(slot, 'village.festival', {});
   const after = run.state();
   assert.deepEqual(after.records.villageReputation, before.records.villageReputation);
   assert.deepEqual(after.records.story.folgejahr.done, ['fest.spring']);
@@ -353,7 +377,7 @@ test('Ältere Welt ohne sideStory und folgejahr: Ansichten und Regeln arbeiten, 
   const run = party(state);
   const stand = run.village().marketAt();
   run.place([standAt(stand, 0.5), standAt(stand, -0.5)]);
-  run.send(0, 'village.festival', {});
+  for (const slot of [0, 1]) run.send(slot, 'village.festival', {});
   assert.deepEqual(run.state().records.story.folgejahr, { step: 'jahr', done: ['fest.spring'] });
   const view = storyView(CHAPTERS, run.state(), run.ids[0], { anchor: () => [0, 20, 0] });
   assert.equal(view.chapterId, 'folgejahr');
@@ -369,9 +393,10 @@ test('Speichern, Laden und Gastgeberwechsel: Feste und abgeschlossene Geschichte
   const run = party(state);
   const stand = run.village().marketAt();
   run.place([standAt(stand, 0.5), standAt(stand, -0.5)]);
-  run.send(0, 'village.festival', {});
+  for (const slot of [0, 1]) run.send(slot, 'village.festival', {});
   const fabius = run.village().personAt('fabius', tickAt(12, 12), run.state().records);
   run.place([standAt(fabius.pos), standAt(fabius.pos)]);
+  run.send(0, 'village.talk', { personId: 'fabius' });
   run.send(1, 'village.side', { personId: 'fabius', stepId: 'pass' });
   run.send(0, 'village.side', { personId: 'fabius', stepId: 'laterne' });
   const marked = run.state();
@@ -384,13 +409,14 @@ test('Speichern, Laden und Gastgeberwechsel: Feste und abgeschlossene Geschichte
   run.send(1, 'village.festival', {}, 'not_needed');
   await run.swap();
   assert.deepEqual(run.state().records, marked.records);
-  assert.equal(count(run.state(), run.ids[0], 'item.seed.tomato'), 4);
-  assert.equal(count(run.state(), run.ids[1], 'item.seed.tomato'), 0);
+  assert.equal(count(run.state(), run.ids[0], 'item.wear.abendrot'), 1);
+  assert.equal(count(run.state(), run.ids[1], 'item.wear.abendrot'), 0);
 });
 
 function checkAfterDay(world, village, records, day) {
   const anchors = new Map(world.anchors().filter((a) => a.placeId === 'lindhain').map((a) => [a.id, a.pos]));
-  const festival = villageFestival(tickAt(day, 12));
+  const event = villageFestival(tickAt(day, 12)) ?? villageFestival(tickAt(day, 19));
+  const festival = event && FESTIVALS.find((f) => f.id === event.id), late = festival?.from > 12, back = late ? 1 : 22;       // G21: Vom Lichterabend sind alle erst nach 22 Uhr zurück
   const first = tickAt(day, 6);
   const people = village.peopleAt(first, records);
   assert.equal(people.length, [3, 8, 12].includes(calendarOf(day).dayOfSeason) ? 12 : 11);
@@ -399,8 +425,8 @@ function checkAfterDay(world, village, records, day) {
     const { id } = person;
     let previous = person.pos;
     assert.deepEqual(floor(previous), anchors.get(`door.${id}`), id);
-    assert.deepEqual(goal(id, tickAt(day, 22)), anchors.get(`door.${id}`), id);
-    if (!festival) {
+    assert.deepEqual(goal(id, tickAt(day, back)), anchors.get(`door.${id}`), id);
+    if (!festival || late) {
       const routine = ROUTINES_AFTER[id];
       const spot = goal(id, tickAt(day, 10));
       if (routine) {
@@ -410,8 +436,9 @@ function checkAfterDay(world, village, records, day) {
       } else {
         assert.deepEqual(spot, anchors.get(`work.${id}`), id);
       }
-    } else {
-      assert.equal(village.personAt(id, tickAt(day, 12), records).activity, 'festival', id);
+    }
+    if (festival) for (const minute of [0, (festival.to - festival.from) * 60 - 1]) {
+      assert.equal(village.personAt(id, tickAt(day, festival.from) + minute * 14, records).activity, 'festival', `${id} in Minute ${minute} des Fests`);
     }
     for (let tick = first; tick < first + DAY_TICKS; tick += 5) {
       const now = village.personAt(id, tick, records).pos;
@@ -431,7 +458,7 @@ function checkAfterDay(world, village, records, day) {
 test('Tageswege nach dem Finale: neue Tagesziele im ausgelieferten Lindhain begehbar, an Fest- und Werktagen', () => {
   const state = startState();
   const { world, village } = scene(state);
-  for (const day of [1, 3, 12, 26]) checkAfterDay(world, village, state.records, day);
+  for (const day of [1, 3, 12, 26, 54]) checkAfterDay(world, village, state.records, day);
   // Der Zugriff aus createVillage ersetzt das Argument (Partie: records: () => rec).
   const live = createVillage({ world, places: state.places, records: () => state.records });
   assert.deepEqual(live.peopleAt(tickAt(3, 10)), village.peopleAt(tickAt(3, 10), state.records));
