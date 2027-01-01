@@ -16,13 +16,14 @@ const { weatherOf } = await import(mod('glimmer/content/farm.js'));
 const { FABIUS_DAYS } = await import(mod('glimmer/content/people/index.js'));
 const SAVE = new URL('../fixtures/saves/lindhain-drei-gaben-0.9.glimmertal.world', import.meta.url), WORLD = 'w-3m3g641k1d466g';
 const LAST_DAY = 14, CLOTH = 'item.cloth', CLOTH_PRICE = 210;
-const CARROT = 'item.seed.carrot', POTATO = 'item.seed.potato', RADISH = 'item.seed.radish', MARIGOLD = 'item.seed.marigold';
+const CARROT = 'item.seed.carrot', POTATO = 'item.seed.potato', LETTUCE = 'item.seed.lettuce', MARIGOLD = 'item.seed.marigold';
 const crop = (seed) => seed.replace('.seed.', '.crop.');
+/** Rosweth nimmt alles davon auch als Ernte zurück. Radieschen etwa kauft nur Gerda. */
 /** Ein Beet je Spielerin auf der Wiese am Bach: Stand, Zellen (Boden) und Saat. Jede erreicht alles von ihrem Stand aus. */
 const block = (x0, x1) => { const out = []; for (let z = 6; z <= 8; z++) for (let x = x0; x <= x1; x++) out.push([x, 19, z]); return out; };
 const BEDS = {
-  A: { stand: [-16, 20, 9], cells: block(-17, -15), seeds: [...Array(6).fill(CARROT), ...Array(3).fill(POTATO)], brook: [-15, 20, 11], water: [-15, 19, 12] },
-  B: { stand: [-12, 20, 9], cells: block(-13, -11), seeds: [...Array(6).fill(CARROT), MARIGOLD, MARIGOLD, RADISH], brook: [-12, 20, 11], water: [-12, 19, 12] },
+  A: { stand: [-16, 20, 9], cells: block(-17, -15), seeds: [...Array(6).fill(CARROT), ...Array(3).fill(POTATO)], brook: [-13, 20, 11], water: [-13, 19, 12] },
+  B: { stand: [-12, 20, 9], cells: block(-13, -11), seeds: [...Array(6).fill(CARROT), MARIGOLD, MARIGOLD, LETTUCE], brook: [-10, 20, 11], water: [-10, 19, 12] },
 };
 await assertServer();
 const run = runDir('echt-stoff');
@@ -146,7 +147,7 @@ try {
     (async () => {
       await visit(B, 'rosweth');
       await trade(B, 'buy', MARIGOLD, 2);
-      await trade(B, 'buy', RADISH, 1);
+      await trade(B, 'buy', LETTUCE, 1);
       await free(B);
     })(),
   ]);
