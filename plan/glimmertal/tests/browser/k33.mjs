@@ -1,12 +1,17 @@
 // k33.mjs — Glimmertal, Korrektur G9 in einer echten Partie zu zweit (A Computer und Gastgeberin, B Tablet und Gast).
 //
-//   GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8133 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k33.mjs [fahrt] [erste] [ruhe] [szene] [dorf]
+//   GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8133 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k33.mjs [fahrt] [handy] [erste] [ruhe] [szene] [dorf] [lichterabend] [s29] [allein]
 //
 // fahrt: spätere Fahrt an einem Regentag, bei B ist das Tagebuch offen. Blende, Ortsname und freie Sicht auf beiden Geräten, oben Sonne, unten Regen
+// handy: dieselbe Fahrt, B am Handy hochkant und quer: Ortsname und Schrittkarte stehen nie übereinander
 // erste: erste Fahrt, die Blende geht ohne Loch in S20 über
-// ruhe:  Szenen aus, Regentag. Goldene Krone und klarer Himmel vor dem Abspann. A drückt am Herz „Zusehen“, bei B kommt er nach zwölf Sekunden Ruhe
+// ruhe:  Szenen aus, Regentag. Goldene Krone und klarer Himmel vor dem Abspann. A drückt am Herz „Zusehen“, bei B kommt er nach zwölf Sekunden Ruhe.
+//        Dazwischen sagt die Schrittkarte beiden, auf wen gewartet wird
 // szene: Szenen an, Regentag. Krone im Spiel und in S25 bei klarem Himmel, danach sofort der Abspann
 // dorf:  Lindhain am Tag danach (Mittag und Abend) und am vierten Tag ohne Schmuck
+// lichterabend: Abspann am Vortag. Bis der Faden trifft, brennt keine Laterne hell, auch nicht die vom Abspann, dann gehen alle an. Dazwischen laden beide neu
+// s29: dasselbe im ersten Jahr, auf den Faden folgt die Szene S29, danach brennen alle
+// allein: Abspann am Tag des Lichterabends, nur A ist im Dorf. Klarer Nachthimmel trotz Schnee, bis nach 22 Uhr bleibt alles gedämpft, am Tag danach brennt es
 import fs from 'node:fs';
 import path from 'node:path';
 import { assertServer, closeAll, launch, mod, runDir, sleep, tally } from '../lib.mjs';
@@ -14,6 +19,7 @@ import { WIN, sameLive } from './1i-licht-mess.mjs';
 import * as H from './szene-hilfen.mjs';
 import { aimCell, closeJournal, command, confirmed, lookAt, node, openJournal, useAt } from './6i-hilfen.mjs';
 import { anchorCell, clockTo } from './7q-hilfen.mjs';
+import { contribute, lightLamp } from './dorf-hilfen.mjs';
 import { open, playedWorld } from '../szenen/welt.mjs';
 
 const { tickAt } = await import(mod('glimmer/sim/clock.js'));
@@ -107,6 +113,33 @@ await part('fahrt', {}, () => world9('finale', 'aufstieg'), async () => {
   }
 });
 
+await part('handy', {}, () => world9('finale', 'aufstieg'), async () => {
+  await sleep(1500);
+  const look = (p) => p.page.evaluate((w) => {
+    const q = (s) => document.querySelector(`${w} ${s}`), name = q('.glim-ride b'), card = q('.glim-hud-step'), a = name.getBoundingClientRect(), b = card.getBoundingClientRect();
+    return { name: q('.glim-ride').hidden ? 0 : Number(getComputedStyle(name).opacity), karte: Number(getComputedStyle(card).opacity), ueber: a.width > 0 && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom };
+  }, WIN);
+  const high = await H.dbg(A, (d) => d.me().pos[1]) > 40, legs = high ? ['korb-inseln', 'korb-tal'] : ['korb-tal', 'korb-inseln'];
+  for (const [i, format] of ['hoch', 'quer'].entries()) {
+    await H.setFormat(B, format);
+    await sleep(800);
+    const c = await anchorCell(A, 'himmelsinseln', legs[i]), floor = [c[0], c[1] - 1, c[2]];
+    await useAt(B, floor, 'story.travel');
+    await aimCell(A, floor);
+    await A.page.keyboard.press('KeyQ');
+    await H.until(B, (d) => d.ride().phase === 'name', null, 15000);
+    const during = await look(B);
+    await shot(B, `handy-${format}-ortsname`);
+    await H.until(B, (d) => d.ride().phase === '', null, 15000);
+    await sleep(900);
+    const after = await look(B);
+    await shot(B, `handy-${format}-danach`);
+    t.check(`Handy ${format}: Der Ortsname steht nicht über dem Text der Schrittkarte`, during.name > 0.9 && (!during.ueber || during.karte < 0.05), J(during));
+    t.check(`Handy ${format}: Danach ist die Karte wieder da`, after.name === 0 && after.karte === 1, J(after));
+  }
+  await H.setFormat(B, 'tablet');
+});
+
 await part('erste', {}, () => world9('finale', 'ballon'), async () => {
   await sleep(1500);
   const c = await anchorCell(A, 'himmelsinseln', 'korb-tal'), floor = [c[0], c[1] - 1, c[2]];
@@ -154,6 +187,12 @@ await part('ruhe', { scenes: false }, () => world9('finale', 'vereint'), async (
   await node(A, CREDITS).waitFor({ timeout: 3000 });
   metrics.zusehen = (Date.now() - since) / 1000;
   t.check('Ruhe · „Zusehen“ öffnet den Abspann sofort, niemand hat dadurch zugestimmt', !(await creditsOpen(B)) && !Object.keys(await H.dbg(A, (d) => d.records().story.finale.votes?.step ?? {})).length, `${metrics.zusehen} s`);
+  await confirmed(A, () => node(A, `${CREDITS} [data-act="skip"]`).click());
+  const line = (p) => p.page.evaluate((w) => { const r = document.querySelector(`${w} [data-glim-ready]`); return r && !r.hidden ? r.textContent : ''; }, WIN);
+  await sleep(400);
+  const said = await H.both(pair, line);
+  await shot(A, 'ruhe-wartet-A');
+  t.check('Ruhe · A ist fertig: Beide lesen, auf wen gewartet wird', J(said) === J(['Du bist bereit. Jetzt fehlt noch Tom.', 'Lena ist bereit und wartet auf dich.']), J(said));
   const moved = Date.now();
   await B.page.keyboard.down('KeyS'); await sleep(200); await B.page.keyboard.up('KeyS');
   const still = Date.now();
@@ -162,7 +201,7 @@ await part('ruhe', { scenes: false }, () => world9('finale', 'vereint'), async (
   await node(B, CREDITS).waitFor({ timeout: 20000 });
   metrics.ruhe = (Date.now() - still) / 1000;
   t.check('Ruhe · Nach zwölf Sekunden Ruhe öffnet er sich bei B von selbst', metrics.ruhe >= 11.5 && metrics.ruhe < 20, `${metrics.ruhe} s`);
-  for (const p of pair) await confirmed(p, () => node(p, `${CREDITS} [data-act="skip"]`).click());
+  await confirmed(B, () => node(B, `${CREDITS} [data-act="skip"]`).click());
   t.check('Ruhe · Beide gesehen: Das Folgejahr beginnt', !!await H.until(A, (d) => d.records().story.folgejahr, null, 8000));
   await sleep(1200);
   t.check('Ruhe · Der Abspann öffnet sich kein zweites Mal', !(await creditsOpen(A)) && !(await creditsOpen(B)));
@@ -221,6 +260,102 @@ await part('dorf', { scenes: false }, () => {
   t.check('Dorf · Am zweiten Tag danach hängt alles noch', (await H.both(pair, hung)).every((x) => x.n === day1[0].n));
   await clockTo(pair, A, RAIN + 3, 12);
   t.check('Dorf · Am dritten Tag danach ist es abgehängt', (await H.both(pair, hung)).every((x) => x.n === 0));
+});
+
+/** Lichterabend (Tag 54) in den Feiertagen. main: Tag des Abspanns, far: B bleibt auf dem Hof, known: S29 ist schon bekannt und spielt nicht. */
+const LIGHTS = 54;
+const lanternEve = (main, { far = false, known = false } = {}) => () => {
+  const s = world9('finale', 'abspann', { day: LIGHTS, hour: 17 }), w = open(s), m = w.anchor('lindhain', 'market');
+  s.records.villagePace = { ...s.records.villagePace, main: { day: main } };
+  if (known) s.records.sceneSeen = { ...s.records.sceneSeen, 'fest.winter': { day: main, how: 'alt' } };
+  w.ids.forEach((id, i) => { s.actors[id].pos = far && i ? w.anchor('weidenhang', 'spawn.1').map((v, k) => v + (k === 1 ? 0 : 0.5)) : [m[0] - 1.5 + i * 2, m[1], m[2] + 3.5]; s.records.inventory[id] = { items: { 'block.lantern': 1 } }; });
+  return s;
+};
+/** Laternen im Bild: die des Fests und die vom Abspann, wie viele davon hell brennen, dazu das stärkste Punktlicht der Feiertage und der Himmel. */
+const lamps = (p) => H.dbg(p, (d) => {
+  const x = d.scene().props.filter((q) => q.kind === 'laterne' || (q.kind === 'girlande' && q.mode === 'laternen')), cheer = (q) => String(q.id).startsWith('feier.'), { sky, lights, weather } = d.scene();
+  return { zeit: d.time().label, fest: x.filter((q) => !cheer(q)).length, festHell: x.filter((q) => !cheer(q) && q.glow > 1).length, feier: x.filter(cheer).length, feierHell: x.filter((q) => cheer(q) && q.glow > 1).length,
+    licht: Math.max(0, ...lights.filter((l) => l.radius === 9).map((l) => l.strength)), nacht: sky.stars > 0.95 && sky.light < 0.45 && !sky.sun, wetter: weather?.kind, echt: d.date().weather };
+});
+const dim = (x) => x.feier === 11 && x.feierHell === 0 && x.festHell === 0 && x.licht < 0.2, bright = (x) => x.feier === 11 && x.feierHell === 11 && x.licht > 0.6;
+const again = async (name) => {
+  for (const p of pair) await H.leave(p);                    // erst wenn gespeichert ist, sonst fehlt das Letzte
+  await H.both(pair, (p) => p.page.reload());
+  for (const p of pair) await H.stateIs(p, 'menu', 8000);
+  await H.enter(A, B, `k33-${name}`);
+  await sleep(1500);
+};
+await part('lichterabend', { scenes: false }, lanternEve(LIGHTS - 1, { known: true }), async () => {
+  await sleep(2000);
+  const first = await H.both(pair, lamps);
+  metrics.lichterabend = { vorher: first };
+  t.check('Lichterabend am Tag nach dem Abspann: dunkel, und keine Laterne brennt hell', first.every((x) => x.nacht && dim(x)), J(first));
+  await H.dbg(A, (d) => d.look(0, 0.05)); await H.dbg(B, (d) => d.look(Math.PI / 2, 0.05)); await sleep(700);
+  await shot(A, 'lichterabend-vorher-A');
+  for (const format of ['hoch', 'quer']) { await H.setFormat(B, format); await sleep(700); await shot(B, `lichterabend-vorher-${format}`); }
+  await H.setFormat(B, 'tablet');
+  await contribute(A, { itemId: 'block.lantern' });
+  await contribute(B, { itemId: 'block.lantern' });
+  t.check('Lichterabend: Auch mit beiden Beiträgen bleibt es gedämpft', (await H.both(pair, lamps)).every(dim));
+  await again('lichterabend');
+  const back = await H.both(pair, lamps);
+  const given = await H.both(pair, (p) => H.dbg(p, (d) => Object.keys(Object.values(d.records().villageFestival).find((v) => v.day === d.day())?.by ?? {}).length));
+  t.check('Lichterabend: Neu geladen vor dem Faden, beide Beiträge sind da und alles bleibt gedämpft', back.every(dim) && given.every((n) => n === 2), J([given, back]));
+  // jedes Bild bis nach dem Moment: vor dem Treffer nichts Helles, danach nacheinander
+  await H.both(pair, (p) => H.dbg(p, (d) => {
+    const s = window.__lights = { frueh: 0, bilder: 0, stufen: [] };
+    (function look() {
+      const shared = Object.values(d.records().villageFestival).some((v) => v.day === d.day() && Number.isSafeInteger(v.shared)), n = d.scene()?.props.filter((q) => String(q.id).startsWith('feier.') && q.mode !== 'wimpel' && q.glow > 1).length ?? 0;
+      s.bilder += 1; if (!shared && n) s.frueh += 1; if (s.stufen.at(-1) !== n) s.stufen.push(n);
+      s.raf = requestAnimationFrame(look);
+    })();
+  }));
+  await lightLamp(B);
+  await sleep(9000);
+  const trail = await H.both(pair, (p) => H.dbg(p, () => { const { raf, ...s } = window.__lights; cancelAnimationFrame(raf); return s; })), lit = await H.both(pair, lamps);
+  Object.assign(metrics.lichterabend, { spur: trail, nachher: lit });
+  t.check('Lichterabend: Mit dem gemeinsamen Moment gehen sie nacheinander an, auf beiden Geräten', trail.every((s) => s.bilder > 60 && s.frueh === 0 && s.stufen[0] === 0 && s.stufen.at(-1) === 11 && s.stufen.length > 4), J(trail));
+  t.check('Lichterabend: Danach brennen alle vor dunklem Himmel', lit.every((x) => x.nacht && bright(x) && x.festHell > 6), J(lit));
+  await H.dbg(A, (d) => d.look(0, 0.05)); await H.dbg(B, (d) => d.look(Math.PI / 2, 0.05)); await sleep(700);
+  await shot(A, 'lichterabend-nachher-A');
+  for (const format of ['hoch', 'quer']) { await H.setFormat(B, format); await sleep(700); await shot(B, `lichterabend-nachher-${format}`); }
+  await H.setFormat(B, 'tablet');
+  await again('lichterabend');
+  const still = await H.both(pair, lamps);
+  t.check('Lichterabend: Neu geladen nach dem Moment, alle brennen sofort', still.every(bright), J(still));
+  await clockTo(pair, A, LIGHTS, 22, 10);
+  t.check('Lichterabend: Nach dem Ende um 22 Uhr brennen sie weiter', (await H.both(pair, lamps)).every(bright));
+});
+
+await part('s29', {}, lanternEve(LIGHTS - 2), async () => {
+  await sleep(1500);
+  await contribute(A, { itemId: 'block.lantern' });
+  await contribute(B, { itemId: 'block.lantern' });
+  t.check('S29 · Abspann zwei Tage davor: vor dem Faden brennt keine Laterne hell', (await H.both(pair, lamps)).every(dim));
+  const [, live] = await Promise.all([lightLamp(B), H.both(pair, (p) => H.plays(p, 'fest.winter'))]);
+  await H.both(pair, H.skip);
+  const over = await H.both(pair, (p) => H.over(p, 60000));
+  await sleep(8000);                                         // in der Szene steht die Spielzeit, danach gehen sie nacheinander an
+  const lit = await H.both(pair, lamps);
+  await H.dbg(A, (d) => d.look(0, 0.05)); await sleep(700); await shot(A, 's29-danach-A');
+  t.check('S29 · Nach der Szene gehen alle Laternen an', live.every(Boolean) && over.every(Boolean) && lit.every(bright), J(lit));
+});
+
+await part('allein', { scenes: false }, lanternEve(LIGHTS, { far: true }), async () => {
+  await sleep(2000);
+  const first = await H.both(pair, lamps);
+  metrics.allein = { vorher: first };
+  t.check('Allein · Abspann und Lichterabend am selben Tag: klarer Nachthimmel trotz Schnee, auf dem Platz wie auf dem Hof', first.every((x) => x.nacht && x.wetter === 'sun' && x.echt !== 'sun'), J(first));
+  t.check('Allein · Keine Laterne brennt hell', first.every(dim));
+  await contribute(A, { itemId: 'block.lantern' });
+  t.check('Allein · Ein einzelner Beitrag zündet nichts an', (await H.both(pair, lamps)).every(dim));
+  await clockTo(pair, A, LIGHTS, 22, 10);
+  const late = await H.both(pair, lamps);
+  t.check('Allein · Ohne Faden bleibt es auch nach 22 Uhr gedämpft', late.every(dim), J(late));
+  await clockTo(pair, A, LIGHTS + 1, 21, 15);
+  const next = await H.both(pair, lamps);
+  metrics.allein.danach = next;
+  t.check('Allein · Am Abend danach brennen die Laternen vom Abspann wie sonst', next.every((x) => bright(x) && x.fest === 0), J(next));
 });
 
 const bad = t.done(pair.flatMap((p) => p.logs));

@@ -7,6 +7,8 @@ import { open, playedWorld } from '../szenen/welt.mjs';
 
 const { creditsWait, fairSky, feastDay, rideOf, CREDITS_REST } = await import(mod('glimmer/finale.js'));
 const { festDecor, FEST_DECOR } = await import(mod('glimmer/content/people/festschmuck.js'));
+const { festGifts, festShow } = await import(mod('glimmer/content/people/festbeitrag.js'));
+const { festivalToday } = await import(mod('glimmer/sim/village.js'));
 const { STORY_CHAPTERS } = await import(mod('glimmer/content/catalog.js'));
 const { tickAt } = await import(mod('glimmer/sim/clock.js'));
 
@@ -69,6 +71,43 @@ test('Fest · Fehlt ein Dach, fehlt nur, was daran hinge', () => {
   const w = open(playedWorld('finale', 'gabe')), m = w.anchor('lindhain', 'market'), gone = [m[0] - 6, m[1] + 3, m[2] - 3].join();
   assert.equal(plan(w, { getBlock: (...p) => (p.join() === gone ? 'block.air' : w.world.getBlock(...p)) }).props.length, FEST_DECOR.finale.props.length - 1);
   assert.equal(plan(w, { market: null }).props.length, 0);
+});
+
+/** Was am Spieltag day im Dorf hängt und wie hell, zusammengesetzt wie in der Partie. main: Tag des Abspanns, age: Sekunden seit dem gemeinsamen Moment. */
+function glow(w, { day, main, saved = null, age = null, hour = 21 }) {
+  const records = { story: { finale: { done: ['abspann'] } }, villagePace: { main: { day: main } } }, event = festivalToday(tickAt(day, hour), records), market = w.anchor('lindhain', 'market');
+  const festive = event && plan(w, { season: event.season, name: 'fest', after: true }), cheerful = feastDay(records, day) ? plan(w) : null;
+  const show = festShow({ festive, cheerful, event, saved, day, age }), own = event ? festGifts({ season: event.season, saved, market, well: true, age }) : { props: [], lights: [] };
+  const lamps = [...show.props, ...own.props].filter((p) => p.glow && p.mode !== 'wimpel');
+  return { lamps, cheer: lamps.filter((p) => p.id.startsWith('feier.')), hell: lamps.filter((p) => p.glow > 1).length, lights: show.lights };
+}
+const EVE = 54, by = { a: 'block.lantern', b: 'block.lantern' };
+test('Lichterabend · Endet der Abspann am Tag davor, brennt vor dem Faden keine Laterne hell', () => {
+  const w = open(playedWorld('finale', 'gabe'));
+  for (const main of [EVE - 2, EVE - 1, EVE]) for (const saved of [null, { day: EVE, by: { a: by.a } }, { day: EVE, by }]) for (const hour of [12, 17, 21, 23]) {
+    const g = glow(w, { day: EVE, main, saved, hour });
+    assert.equal(g.cheer.length, 11);
+    assert.equal(g.hell, 0, `Abspann ${main}, ${hour} Uhr`);
+    assert.ok(g.lights.every((l) => l.strength < 0.2));
+  }
+});
+test('Lichterabend · Mit dem gemeinsamen Moment gehen sie nacheinander an, nach sieben Sekunden brennen alle', () => {
+  const w = open(playedWorld('finale', 'gabe')), at = (age) => glow(w, { day: EVE, main: EVE - 1, saved: { day: EVE, by, shared: 1 }, age });
+  const steps = [0, 1.5, 3, 4.5, 7].map((age) => at(age).cheer.filter((p) => p.glow > 1).length);
+  assert.equal(steps[0], 0);
+  for (let i = 1; i < steps.length; i += 1) assert.ok(steps[i] > steps[i - 1], steps.join());
+  const end = at(7);
+  assert.equal(steps.at(-1), 11);
+  assert.equal(end.hell, end.lamps.length);
+  assert.deepEqual(end.lights.filter((l) => l.radius === 9).map((l) => l.strength), [0.7, 0.7, 0.7]);
+  const early = at(1.4);
+  assert.ok(early.lights.filter((l) => l.radius === 9).every((l, i) => (l.strength > 0.5) === (i === 0)), 'jedes Punktlicht mit seiner Lichterkette');
+});
+test('Lichterabend · Am Tag davor und danach, an anderen Festen und mit altem Vermerk brennen sie wie immer', () => {
+  const w = open(playedWorld('finale', 'gabe'));
+  for (const [day, main] of [[EVE - 1, EVE - 1], [EVE + 1, EVE - 1], [EVE + 1, EVE], [40, 39], [26, 26]]) assert.equal(glow(w, { day, main }).cheer.filter((p) => p.glow > 1).length, 11, `Tag ${day}`);
+  assert.equal(glow(w, { day: EVE, main: EVE - 1, saved: { day: EVE, year: 1 } }).cheer.filter((p) => p.glow > 1).length, 11, 'schon gefeiert, alter Vermerk ohne by');
+  assert.equal(glow(w, { day: EVE, main: EVE - 3 }).cheer.length, 0, 'vierter Tag: abgehängt');
 });
 
 /** Eine echte Fahrt über die Regeln, Schritt aufstieg oder story.travel. */

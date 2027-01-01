@@ -11,6 +11,7 @@
 //   Statt needs: hooks: [[x, y, z]…]      die Blöcke, an denen der Gegenstand hängt (Traufen), dazu wahlfrei light: { radius, strength }
 //   FEST_DECOR.finale ist kein Fest: Lindhain feiert den Tag des Abspanns und zwei Tage danach (Korrektur G9, finale.js · feastDay)
 // festDecor({ season, after, market, getBlock, isSolid, ways, name = 'fest' }) → { cells: [[pos, blockId]…], props: […], lights: […] }
+//   lights mit of gehören zum Gegenstand props[of] und gehen mit ihm an (festbeitrag.js · festShow)
 //   isSolid(blockId) → boolean · ways = Set 'x,z' der Wege und Plätze der Gäste (village.festivalWays())
 //   Lässt weg, was nicht passt: Zellen, in denen schon etwas steht oder denen der Boden fehlt, und Sperriges auf den Wegen der Gäste.
 
@@ -71,7 +72,7 @@ export function festDecor({ season, after = false, market, getBlock, isSolid, wa
     if (hooks ? !hooks.every(([a, b, c]) => isSolid(getBlock(mx + a, my + b, mz + c))) : needs ? !needs.every(([a, b]) => stands(a, y, b) && !inWay(a, y, b)) : !wellThere) continue;
     const pos = [mx + x + 0.5, my + y, mz + z + 0.5];
     out.props.push({ yaw: 0, ...prop, pos, age: 60, id: `${name}.${out.props.length}` });
-    if (light) out.lights.push({ pos: [pos[0], pos[1] - 1, pos[2]], ...light });
+    if (light) out.lights.push({ pos: [pos[0], pos[1] - 1, pos[2]], of: out.props.length - 1, ...light });
   }
   const lit = extra?.light ?? plan.light;
   if (lit && wellThere) out.lights.push({ pos: [mx + lit.at[0] + 0.5, my + lit.at[1], mz + lit.at[2] + 0.5], radius: lit.radius, strength: lit.strength });

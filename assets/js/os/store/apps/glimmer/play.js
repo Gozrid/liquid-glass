@@ -59,7 +59,7 @@ import { SHARED_BONUS, craftRules, sharedMeal } from './sim/crafting.js';
 import { MAX_COUNT as STORAGE_MAX, tradeRules, tradeSystem, chestRules, shopRules, shopView, orderCatalog } from './sim/trade.js';
 import { festDecor } from './content/people/festschmuck.js';
 import { creditsWait, fairSky, feastDay, rideOf } from './finale.js';
-import { FEST_SHARE, festGifts, festLight, momentText, MOMENT_TIME, sortsOf } from './content/people/festbeitrag.js';
+import { FEST_SHARE, festGifts, festLight, festShow, momentText, MOMENT_TIME, sortsOf } from './content/people/festbeitrag.js';
 import { WELL_FROM_MARKET } from './content/places/lindhain.js';
 import { boardAt, boardText, landmarks } from './content/people/builds.js';
 import { createVillage, fabiusReturn, darkEarly, festivalAhead, festShare, festSystem, festivalToday, sharedCount, villageRules, villageConversation, villageFestival } from './sim/village.js';
@@ -1913,7 +1913,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       crownRest = open && running && !axes.right && !axes.forward && !axes.jump ? crownRest + dt : 0;
       if (open && crownRest >= creditsWait(rec)) credits.offer(story, actorId, creditsFor);
     }
-    const ready = hasStory && !isCreditsStep(story) ? storyReady(story, actorId) : null;
+    const voted = hasStory ? storyReady(story, actorId) : null;
+    const ready = voted === 'none' && isCreditsStep(story) ? null : voted;      // G9: Beim Abspann zählt die Zeile erst, wenn eine fertig ist
     const partner = ready ? playerNames({ records: rec }, actorId).other : '';
     const waits = ready === 'me' || ready === 'other';       // wer schon zugestimmt hat, geht der Quelle vor
     const stuck = (ready ? stuckOf(story, poses, partner) : '') || (spill && !waits ? spillText(touchOn(el)) : '');
@@ -1984,19 +1985,18 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     wreck ??= wreckProps({ records: rec, anchor, world });                                  // G6: In Szenen mit eigenem Ballon fehlt es
     if (!scene?.props?.some((p) => p.kind === 'ballon')) props.push(...wreck);
     const festive = decorNow(!!scene);                                                      // G15: Festschmuck, in Szenen ruht er
+    const cheerful = feastNow(!!scene);                                                     // G9: Das Dorf feiert
+    const festSaved = festive ? festNote(festEvent) : null, festOld = festAge(festSaved);
+    // G21: Am Lichterabend glimmen alle Laternen nur, bis die große brennt. Dann gehen sie nacheinander an, auch die vom Abspann (G9)
+    const show = festShow({ festive, cheerful, event: festEvent, saved: rec.villageFestival[festEvent?.id], day, age: festOld });
+    props.push(...show.props);
+    lights.push(...show.lights);
     if (festive) {
-      const note = festNote(festEvent), order = Object.keys(slots).sort((a, b) => slots[a] - slots[b]), market = village.marketAt();
-      const old = rec.villageFestival[festEvent.id], dark = festEvent.season === 'winter' && !(old?.day === day && !old.by), age = festAge(note);
-      // G21: Am Lichterabend glimmen die Laternen nur, bis die große brennt. Dann gehen sie nacheinander an
-      const lit = (i) => (!dark ? 1 : age === null ? 0.2 : Math.max(0.2, Math.min(1, (age - 0.8 - i * 0.35) / 0.5)));
-      props.push(...festive.props.map((p, i) => (p.glow && dark ? { ...p, glow: p.glow * lit(i) } : p)));
-      lights.push(...festive.lights.map((l) => (dark ? { ...l, strength: l.strength * lit(0) } : l)));
-      const own = festGifts({ season: festEvent.season, saved: note, order, market, well: wellAt(market), age });
+      const order = Object.keys(slots).sort((a, b) => slots[a] - slots[b]), market = village.marketAt();
+      const own = festGifts({ season: festEvent.season, saved: festSaved, order, market, well: wellAt(market), age: festOld });
       props.push(...own.props);
       lights.push(...own.lights);
     }
-    const cheerful = feastNow(!!scene);                                                     // G9: Das Dorf feiert
-    if (cheerful) { props.push(...cheerful.props); lights.push(...cheerful.lights); }
     if (village) props.push(...landmarks({ records: rec, anchor, getBlock: world.getBlock, minute: shownMinute, weather: shownWeather ?? 'sun' }));   // G14: Glocke, Tafel, Pims Drache
     if (shadowsAtNight(rec, minute)) {
       shadowProps ??= shadowPropsOf({ records: rec, world, hof: farmPlace });

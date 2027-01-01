@@ -7,6 +7,7 @@
 //   busy()                        das Bild ist noch verdeckt: keine Eingabe, keine Tafel
 //   state() → { phase, black, name }   für Prüfungen · dispose() }
 // Kennung [data-glim-ride] mit data-phase: zu · da · auf · name (nur noch der Ortsname) · '' (ruht)
+// Auf schmalen Flächen (unter 600, Handy hochkant) blendet die Schrittkarte aus, solange der Ortsname zu sehen ist: Sie läge genau darunter.
 // Die Fläche liegt über HUD und Touch-Flächen und unter Szene, Spielmenü und Abspann.
 
 import { h } from '../../../../../core/util.js';
@@ -23,6 +24,7 @@ style('glimmer-ride', `
 .glim-ride i { position: absolute; inset: 0; background: #05070a; }
 .glim-ride b { position: relative; margin-top: 34cqh; padding: 0 16px; text-align: center; font: bold clamp(28px, 7.5cqmin, 54px)/1.15 Georgia, serif; color: #ffe9bd;
   text-shadow: 0 2px 0 #1b1408, 0 0 22px rgba(0, 0, 0, .75), 0 1px 4px #000; overflow-wrap: anywhere; }
+@container (max-width: 599px) { .glim-play:has(> .glim-ride:not([hidden])) .glim-hud-step { opacity: 0; } .glim-ride b { margin-top: 28cqh; } }
 `);
 
 export function createRide(root, { stage }) {
