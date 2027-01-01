@@ -1607,7 +1607,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Verträglichkeit:** Die alten Schrittkennungen bleiben. Eine Welt auf `start` oder später überspringt `auftakt`. Wer im Kapitel vor `frei` steht, bekommt `heimkehr`. Abgeschlossene Kapitel bleiben abgeschlossen. Protokoll steigt gemeinsam mit G2.
   - **Hinweis aus k21:** `fallbackAnchors` läuft ab Inhaltsstand 3 nicht mehr, wenn gespeicherte Anker da sind. Die Anker `lindhain/work.*` liegen in der Musterwelt `tal-weit-1.1` alle zwölf im gespeicherten Dorf, dort ist nichts zu ergänzen. G5 und G6 ändern ebenfalls Kapitelfolge und `nextRecord`, G15 berührt dieselbe Ankerstelle.
 
-- [ ] <a id="g5"></a>**G5 · Ein Kapitel führt durch Gegend, Hof und Dorf und braucht die neue Gabe**
+- [x] <a id="g5"></a>**G5 · Ein Kapitel führt durch Gegend, Hof und Dorf und braucht die neue Gabe** · 01.01.2027 · d2b97444
   - **Behebt:** [GES-02](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-02--die-geschichte-ist-in-etwa-einer-stunde-vorbei-und-erzählt-fast-nichts), [SP1-14](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-14--vier-kapitel-in-anderthalb-spieltagen-die-geschichte-ist-nach-zwanzig-minuten-fast-vorbei) (hoch)
   - **Lösung:** Zu Auftakt und Heimkehr aus G4 kommt je Kapitel ein Schritt `probe`, der die neue Gabe am Hof einsetzt, und einmal eine Nacht. Er steht zwischen `gabe` und `heimkehr` und nutzt die Bedingung `did` aus G4.
 
@@ -1667,7 +1667,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
     2. Alle zwölf nach dem Abspann, aber verteilt. Weniger Textarbeit, das erste Jahr bleibt still.
     3. So lassen. Wer das Finale früh schafft, bekommt alles auf einmal.
 
-- [ ] <a id="g6"></a>**G6 · Der Prolog zeigt, was er erzählt: Absturz, erstes Beet, erste Nacht**
+- [x] <a id="g6"></a>**G6 · Der Prolog zeigt, was er erzählt: Absturz, erstes Beet, erste Nacht** · 01.01.2027 · 210466cb
   - **Behebt:** [SP1-05](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-05--der-prolog-wird-weggeklickt-nicht-erlebt), [GES-14](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-14--der-prolog-erzählt-ereignisse-die-nicht-stattfinden), [GESCH-20](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-20--in-der-ersten-nacht-findet-morgens-um-sechs-statt), [SP2-16](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-16--der-prolog-erzählt-was-man-nicht-sieht) (hoch)
   - **Lösung:** S04 (Absturz), S05 (Hedda), S06 (Stein) und S07 (Lindhain) tragen die Bilder. Es bleiben drei Lücken: S06 spielt nachts, der Schritt ist aber morgens um sechs fertig. Das Beet zählt nicht. Nach S04 steht kein Ballon da.
     - **Neue Reihenfolge:** `bruchlandung` → `saat` (neu) → `ankunft` → `glimmerfaden` → `frei`. Der Faden wird erst ab dem Altwald gebraucht.
@@ -1686,7 +1686,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
     1. **Am ersten Abend (empfohlen).** So steht es im Cutscene-Plan, und der Moment bekommt Dunkelheit und Ruhe. Die Welt gibt bis dahin Hof und Dorf zu tun.
     2. Beim Absturz. S06 folgt direkt auf S04, die Reihenfolge der Schritte bleibt. Einfacher, aber drei Szenen hintereinander und kein nächtliches Bild.
 
-- [ ] <a id="h2"></a>**H2 · Das Paar weiß ab dem Kammgebirge, dass der Ballon Stoff braucht, und hat das erste Stück schon**
+- [x] <a id="h2"></a>**H2 · Das Paar weiß ab dem Kammgebirge, dass der Ballon Stoff braucht, und hat das erste Stück schon** · 01.01.2027 · a137dd2e
   - **Behebt:** [GES-04](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-04--vor-dem-finale-steht-unangekündigt-eine-hürde-aus-zwei-stoff), [SP1-19](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-19--das-finale-verlangt-zwei-stoff-und-sagt-nicht-woher), [GESCH-11](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-11--beim-ballon-reichen-zwei-stoff-nicht-wenn-jede-einen-trägt) (hoch)
   - **Lösung:**
     - **Erstes Stück geschenkt.** Neue Kapitelfolge `{ op: 'give', itemId, count }` in `sim/story.js`, gebaut wie `spend`: Die nach Kennung erste Figur bekommt die Ware über `charge(id, toBar(give(…)))`. Der Schritt `gabe` im Kammgebirge erhält sie zusätzlich zu `grant`: `{ op: 'give', itemId: 'item.cloth', count: 1 }`. Sein Text wird: „Nehmt beide den Steinruf an, er hebt und senkt Gelände. Dazu liegt ein Stück Stoff bereit: für euren Ballon.“ (108 Zeichen, erlaubt sind 120)
