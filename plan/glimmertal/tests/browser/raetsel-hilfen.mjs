@@ -5,7 +5,7 @@
 //   look(name)            Zwischenhalt für Bilder und Prüfungen: 'bereit' (beide stehen), 'halb' (Zwischenstand), 'hält' (nur hold), 'irrlicht-n'
 //   stop                  nur guide: nach so vielen Stellen aufhören (Zwischenstand)
 //   last(p, tun)          ersetzt den letzten Zug, wenn danach sofort eine Szene beginnt und kein Ergebnis mehr abzuwarten ist
-// wispAt(pair) → { seer, blind, cell }    wer das Irrlicht gerade sieht und wo es schwebt
+// wispAt(pair, want?) → { seer, blind, cell }    wer das Irrlicht gerade sieht und wo es schwebt; want wartet auf diese Zelle
 import { mod } from '../lib.mjs';
 import { agreeHere, confirmed, lookAt } from './6i-hilfen.mjs';
 import { dbg, until } from './1i-licht-mess.mjs';
@@ -14,12 +14,12 @@ const { STORY_CHAPTERS } = await import(mod('glimmer/content/catalog.js'));
 const mid = (c, y = 0.5) => [c[0] + 0.5, c[1] + y, c[2] + 0.5];
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-export async function wispAt(pair, timeout = 8000) {
+export async function wispAt(pair, want = null, timeout = 8000) {
   const end = Date.now() + timeout;
   for (;;) {
     const cells = await Promise.all(pair.map((p) => dbg(p, (d) => (d.step()?.agree === 'guide' ? d.step().mark : null)))), i = cells.findIndex(Boolean);
-    if (i >= 0 && !cells[1 - i]) return { seer: pair[i], blind: pair[1 - i], cell: cells[i] };
-    if (Date.now() > end) throw new Error(`Irrlicht: ${JSON.stringify(cells)}`);
+    if (i >= 0 && !cells[1 - i] && (!want || same(cells[i], want))) return { seer: pair[i], blind: pair[1 - i], cell: cells[i] };
+    if (Date.now() > end) throw new Error(`Irrlicht: ${JSON.stringify(cells)}, erwartet ${want}`);
     await new Promise((done) => { setTimeout(done, 60); });
   }
 }
@@ -76,8 +76,7 @@ export async function puzzleTogether(pair, { go, look = async () => {}, last = n
     await look('bereit');
     for (let n = (await rec()).puzzle?.n ?? 0; n < step.puzzle.stations.length; n++) {
       if (stop !== null && n >= stop) return { kind, moves };
-      const { seer, blind, cell } = await wispAt(pair), want = step.puzzle.stations[n].map((v, i) => v + mark[i]);
-      if (!same(cell, want)) throw new Error(`Irrlicht bei ${cell}, erwartet ${want}`);
+      const { seer, blind, cell } = await wispAt(pair, step.puzzle.stations[n].map((v, i) => v + mark[i]));   // die Anzeige folgt dem Datensatz ein Bild später
       await thread(seer, mid(cell)); moves += 1;
       await look(`irrlicht-${n}`);
       const final = n === step.puzzle.stations.length - 1;
