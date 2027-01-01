@@ -4,10 +4,10 @@
 //     python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/cs-abnahme.mjs [--weg kampf|friedlich|alt] [--ab <station>] [--bis <station>] [--stand <Weltdatei>]
 //
 // Die Tore der Kapitel beginnen in gebauten Welten. Hier läuft eine einzige Welt durch, und jede Szene kommt über ihren echten Auslöser:
-//   kampf      Alle Wächter werden wirklich besiegt: A klickt auf die Figur, B tippt „Abbauen“, immer im Wechsel, dann erst folgt die Szene danach.
-//              B lädt mitten in S14 neu. Die Gastgeberin schließt die App nach dem ersten Schlag gegen den Steinwächter.
+//   kampf      Alle Wächter werden wirklich besiegt: beide weichen aus, A klickt auf die Figur, B tippt „Abbauen“, dann erst folgt die Szene danach.
+//              B lädt mitten in S14 neu. Die Gastgeberin schließt die App nach der ersten Runde gegen den Steinwächter.
 //              Prolog und Altwald gehen dabei ganz ohne Tagebuch: Zugestimmt wird am Leuchtpunkt mit „Benutzen“ (Korrekturen G1).
-//   friedlich  Alle Fragen werden in den Szenen beantwortet. Die Gastgeberin lädt mitten in S19 neu, B schließt die App zwischen den beiden
+//   friedlich  Alle Fragen werden in den Szenen oder im Tagebuch beantwortet, danach tun beide, was sie geantwortet haben. Die Gastgeberin lädt mitten in S19 neu, B schließt die App zwischen den beiden
 //              Zustimmungen zur Gabe des Altwalds. Am Ende sieht jede Szene noch einmal aus dem Tagebuch.
 //   alt        Zwei Welten früherer Fassungen: Nichts spielt nachträglich, der nächste neue Schritt löst seine Szene aus.
 // Auf beiden Wegen führt nach dem Altwald B und nach dem Moor wieder A.
@@ -23,6 +23,7 @@ import { face, openSaved, panel } from './2i-hof-hilfen.mjs';
 import { agreeHere, aimCell, closeJournal, command, confirmed, journalAction, node, openJournal, route, statusText, useAt } from './6i-hilfen.mjs';
 import { anchorCell, canvas, center, clockTo, exportShelf, go, records, replaceWorld, standNear, step } from './7q-hilfen.mjs';
 import * as H from './szene-hilfen.mjs';
+import { calmDown, fight, vote } from './waechter-hilfen.mjs';
 import { deed, evening, visit } from './dorf-hilfen.mjs';
 
 const arg = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : null);
@@ -149,19 +150,6 @@ async function stations(placeId, one, two) {
 }
 
 // ---------- Kampf ----------
-/** Stellt die Figur so hin, dass der Wächter im Blick ist, und schlägt wie eine Spielerin: Klick mit der Maus oder der Knopf „Abbauen“. */
-async function stance(p) {
-  const g = await H.dbg(p, (d) => d.fight().guardians[0] ?? null);
-  if (!g) throw new Error('kein Wächter in der Welt');
-  const point = [g.pos[0], g.pos[1] + guardianHeight(g.id) * 0.5, g.pos[2]];
-  const aim = async () => { await face(p, point); return H.until(p, (d, id) => d.sight().guardian === id, g.id, 1200); };
-  const near = await H.dbg(p, (d, g) => Math.hypot(d.me().pos[0] - g[0], d.me().pos[2] - g[2]) <= 3.8, g.pos);
-  if (!near || !await aim()) {
-    for (const spot of (await standNear(p, g.pos.map(Math.floor), { min: 2, max: 3.6 })).slice(0, 14)) if (await walk(p, spot).then(aim, () => false)) break;
-  }
-  if (!await aim()) throw new Error(`${p.tag}: Wächter nicht im Blick`);
-  return { g, aim };
-}
 /** Schatten, die einer Figur zu nah kommen (im Moor am hellen Tag), fliegen sonst vor den Wächter: erst wehren, wie eine Spielerin es täte. */
 async function swat(p) {
   for (let i = 0; i < 24; i++) {
@@ -178,21 +166,7 @@ async function swat(p) {
   return 24;
 }
 const hitKey = (p) => (p === A ? canvas(p).click() : node(p, '.glim-touch-btn[data-act="break"]').tap());
-async function strike(p, chapter) {
-  let hit = null;
-  for (let i = 0; i < 5; i++) {
-    await swat(p);
-    const { g, aim } = await stance(p).catch((err) => { if (i === 4) throw err; return {}; });
-    if (!g) continue;
-    const was = (await records(p)).story[chapter];
-    await shot(p, `kampf-${g.id}-${g.hits}-${p.tag}`);
-    hit = await blow(p, aim);
-    // Der Schlag kann einen Schatten getroffen haben, der gerade dazwischenflog. Es zählt, was beim Wächter ankommt.
-    if (await H.until(p, (d, [c, s, n]) => { const r = d.records().story[c]; return r.step !== s || (r.encounter?.hits ?? 0) > n; }, [chapter, was.step, was.encounter?.hits ?? 0], 2500)) return { id: g.id, hits: g.hits + 1, aim };
-  }
-  throw new Error(`${p.tag}: Schlag kommt nicht an: ${J(hit)}`);
-}
-/** Ein Schlag (auf den Wächter oder ins Erz). Der erste Mausklick nach einer Szene fängt nur die Maus wieder ein, dann zählt der nächste. → Ergebnis der Aktion oder null */
+/** Ein Schlag ins Erz. Der erste Mausklick nach einer Szene fängt nur die Maus wieder ein, dann zählt der nächste. → Ergebnis der Aktion oder null */
 async function blow(p, aim) {
   const was = await H.dbg(p, (d) => d.lastResult()?.actionId ?? -1);
   for (let i = 0; i < 4; i++) {
@@ -203,25 +177,19 @@ async function blow(p, aim) {
   }
   return null;
 }
-/** Der ganze Kampf im Wechsel. pause: nach dem ersten Schlag. */
-async function fight(chapter, need, { pause = null } = {}) {
+/** Der ganze Kampf: ausweichen, wenn er ausholt, und treffen, wen er nicht ansieht. A klickt, B tippt „Abbauen“. pause: nach der ersten Runde. */
+async function battle(chapter, rounds, { pause = null } = {}) {
   const before = (await records(A)).story[chapter];
   await quiet(`${chapter}: vor dem Kampf`);
-  for (const p of pair) await stance(p);                 // beide müssen nah am Wächter stehen
-  for (let i = 0; i < need; i++) {
-    const p = pair[i % 2];
-    const { id, hits, aim } = await strike(p, chapter);
-    if (i === 0) {
-      check(`${chapter}: der erste Schlag auf die Figur zählt`, (await H.until(B, (d, c) => d.records().story[c]?.encounter?.hits === 1, chapter, 8000)) === true, `${id} nach ${hits}`);
-      await swat(p);
-      const again = await blow(p, aim);
-      check(`${chapter}: derselbe Mensch kann nicht zweimal nacheinander schlagen`, !again?.accepted && (await records(B)).story[chapter].encounter.hits === 1, J(again?.reason ?? null));
-      check(`${chapter}: die Meldung sagt, wer dran ist`, / ist dran\. Ihr schlagt abwechselnd\.$/.test(await statusText(p)), await statusText(p));
-      await pause?.();
-    }
-  }
+  for (const p of pair) await swat(p);
+  const watch = async (p, g) => { if (g.phase === 'warn' || g.phase === 'offen') await shot(p, `kampf-${g.id}-${g.hits}-${g.phase}-${p.tag}`); };
+  await fight(pair, chapter, { rounds: 1, hit: hitKey, watch });
+  check(`${chapter}: die erste Runde zählt auf beiden Geräten`, (await H.until(B, (d, c) => d.records().story[c]?.encounter?.hits === 1, chapter, 8000)) === true);
+  await pause?.();
+  const { ms } = await fight(pair, chapter, { hit: hitKey, watch });
   const after = await H.until(A, (d, [c, s]) => (d.records().story[c].step !== s ? d.records().story[c].step : null), [chapter, before.step], 10000);
-  must(`${chapter}: ${need} Schläge im Wechsel besiegen den Wächter`, !!after, `${before.step} → ${after}`);
+  metrics.scenes[`kampf ${chapter}`] = { seconds: Math.round(ms / 1000) };
+  must(`${chapter}: ${rounds} Runden besiegen den Wächter`, !!after, `${before.step} → ${after}`);
 }
 
 // ---------- Unterbrechung, Wechsel, Stände ----------
@@ -371,7 +339,7 @@ const S = {
     await confirmed(A, () => A.page.keyboard.press('KeyT'));
     if (offen) { await atMark(B); await atMark(A); } else { await journalAction(B, 'agree'); await last(A, 'agree'); }
     await scene('altwald.erwachen');
-    if (!peace()) { await step(pair, 'altwald', 'waechter'); await fight('altwald', 2); } else if ((await records(A)).story.altwald.step === 'waechter') await riddle('altwald', 'waechter', 'verbinden');
+    if (!peace()) { await step(pair, 'altwald', 'waechter'); await battle('altwald', 3); } else if ((await records(A)).story.altwald.step === 'waechter') await riddle('altwald', 'waechter', 'verbinden');
     await scene('altwald.vogelrufe');
     await step(pair, 'altwald', 'gabe');
     await meet('altwald', 'waechter');
@@ -399,7 +367,8 @@ const S = {
     await stations('spiegelsee', 'schleuse-west', 'schleuse-ost');
     await scene('spiegelsee.schleuse', { more: true });
     await scene('spiegelsee.waechter', { mid: peace() ? null : { at: 2, run: () => reload(B) } });
-    if (!peace()) { await step(pair, 'spiegelsee', 'waechter'); await fight('spiegelsee', 2); }
+    if (!peace()) { await step(pair, 'spiegelsee', 'waechter'); await meet('spiegelsee', 'waechter', [1.6, 2.4]); await battle('spiegelsee', 3); } else { await meet('spiegelsee', 'waechter', [1.6, 2.4]); await calmDown(pair, 'spiegelsee'); }
+    await scene('spiegelsee.glocke');
     await step(pair, 'spiegelsee', 'gabe');
     await meet('spiegelsee', 'waechter', [1, 1.8]);
     await agree();
@@ -428,10 +397,10 @@ const S = {
     await scene('kammgebirge.gatter');
     await meet('kammgebirge', 'waechter', [1.6, 2.4]);
     if (peace()) await riddle('kammgebirge', 'waechter', 'entlasten');
-    else await fight('kammgebirge', 2, { pause: async () => {
+    else await battle('kammgebirge', 3, { pause: async () => {
       await close(host);
       const s = (await H.both(pair, records)).map((r) => r.story.kammgebirge);
-      check('der erste Schlag steht nach der Unterbrechung noch', s.every((x) => x.step === 'waechter' && x.encounter?.hits === 1), J(s));
+      check('die erste Runde steht nach der Unterbrechung noch', s.every((x) => x.step === 'waechter' && x.encounter?.hits === 1), J(s));
       await quiet('nach der Unterbrechung im Kampf');
     } });
     await scene('kammgebirge.herz');
@@ -454,7 +423,7 @@ const S = {
     await step(pair, 'daemmermoor', 'waechterin');
     await quiet('nach den Moorlichtern');
     await meet('daemmermoor', 'waechterin', [1.6, 2.4]);
-    if (peace()) await riddle('daemmermoor', 'waechterin', 'heimleuchten'); else await fight('daemmermoor', 2);
+    if (peace()) await riddle('daemmermoor', 'waechterin', 'heimleuchten'); else await battle('daemmermoor', 4);
     await scene('daemmermoor.heimweg', { mid: peace() ? { at: 4, run: () => reload(host) } : null });
     await step(pair, 'daemmermoor', 'gabe');
     await meet('daemmermoor', 'waechterin');
@@ -496,8 +465,8 @@ const S = {
     await scene('himmelsinseln.ankunft', { home: ISLAND });
     await stations('himmelsinseln', 'harfe-nord', 'harfe-sued');
     await scene('finale.windharfen', { more: true });
-    await scene('finale.sturmwaechter', { more: peace(), home: ISLAND });
-    if (!peace()) { await step(pair, 'finale', 'krone'); await fight('finale', 4); }
+    await scene('finale.sturmwaechter', { home: ISLAND });
+    if (!peace()) { await step(pair, 'finale', 'krone'); await meet('himmelsinseln', 'waechter', [1.6, 2.4]); await battle('finale', 5); } else await calmDown(pair, 'finale');
     await scene('finale.versoehnung', { home: ISLAND });
     await step(pair, 'finale', 'vereint');
     const plaza = await at('kronenplatz'), heart = await at('herz');
@@ -624,12 +593,12 @@ async function book(p) {
   }
   await openJournal(p, 'scenes');
 }
-/** Friedliche Frage, die nicht in der Szene gestellt wird: im Tagebuch, beide gleich. */
+/** Friedliche Frage, die nicht in der Szene gestellt wird: im Tagebuch, beide gleich, danach die Handlung. */
 async function riddle(chapter, stepId, answer) {
   if ((await records(A)).story[chapter].step !== stepId) return;
   await meet(chapter, stepId, [1.6, 2.4]);               // beide müssen nah am Wächter stehen
-  await journalAction(A, `riddle-${answer}`);
-  await last(B, `riddle-${answer}`);
+  await vote(pair, answer);
+  await calmDown(pair, chapter);
 }
 async function openFestival(p) {
   const m = await anchorCell(p, 'lindhain', 'market'), top = [m[0] + 0.5, m[1] - 0.05, m[2] + 0.5];
@@ -645,7 +614,7 @@ const KAPITEL = ['prolog', 'altwald', 'spiegelsee', 'kammgebirge', 'moor', 'fina
 /** Reihenfolge, in der die Szenen auf diesem Weg kommen müssen. */
 const FOLGE = ['prolog.absturz', 'prolog.empfang', 'prolog.lindhain', 'prolog.glimmstein', 'umarmung',
   'altwald.ankunft', 'altwald.stille', 'altwald.bruecke', 'altwald.erwachen', 'altwald.vogelrufe', 'altwald.gabe', 'altwald.heimkehr',
-  'spiegelsee.ankunft', 'spiegelsee.nachricht', 'spiegelsee.schleuse', 'spiegelsee.waechter', 'spiegelsee.gabe', 'spiegelsee.heimkehr',
+  'spiegelsee.ankunft', 'spiegelsee.nachricht', 'spiegelsee.schleuse', 'spiegelsee.waechter', 'spiegelsee.glocke', 'spiegelsee.gabe', 'spiegelsee.heimkehr',
   'kammgebirge.ankunft', 'kammgebirge.tiefmine', 'kammgebirge.gatter', 'kammgebirge.herz', 'kammgebirge.gabe', 'kammgebirge.heimkehr',
   'daemmermoor.ankunft', 'daemmermoor.rufe', 'daemmermoor.heimweg', 'daemmermoor.gabe', 'daemmermoor.heimkehr',
   'finale.ballonfahrt', 'himmelsinseln.ankunft', 'finale.windharfen', 'finale.sturmwaechter', 'finale.versoehnung', 'finale.stein', 'finale.gabe', 'finale.tal',

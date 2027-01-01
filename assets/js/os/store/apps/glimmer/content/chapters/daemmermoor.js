@@ -47,12 +47,15 @@ export default freeze({
     {
       id: 'waechterin',
       title: 'Die verlorene Wächterin',
-      text: { both: 'Die Former-Wächterin irrt im Schatten. Löst ihn abwechselnd oder weist ihr mit beiden Lichtern den Heimweg.' },
+      text: { both: 'Die Former-Wächterin irrt im Schatten und findet nicht heraus. Entscheidet gemeinsam, was ihr hilft.' },
       mark: mark('waechterin'),
       agree: 'encounter',
       memory: 'Die Wächterin fand heim. Die Schatten waren nur mit ihr verirrt.',
       when: null,
-      encounter: { id: 'moorwaechterin', hits: 2, choices: ['heimleuchten', 'verbergen'], answer: 'heimleuchten' },
+      encounter: {
+        id: 'moorwaechterin', hits: 4, choices: ['verbergen', 'rufen', 'heimleuchten'], answer: 'heimleuchten',
+        fight: 'Der Schatten hält sie fest. Bleibt nicht stehen, wo Irrlichter tanzen. Löst den Schatten, wenn ihr Licht aufscheint.',
+      },
       next: 'gabe',
     },
     {

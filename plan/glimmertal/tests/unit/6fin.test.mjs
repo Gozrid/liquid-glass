@@ -5,12 +5,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { mod } from '../lib.mjs';
+import { actCalm, openUp, winFight } from '../waechter.mjs';
 import {
   anchor, blocks, bySlot, chapter, chapters, heartTarget, HIMMELSINSELN_ORIGIN, place, read, rules, sample, save, scene,
   sceneState, standAt, stations, useAt,
 } from '../browser/pages/6fin-fixture.mjs';
 
 const { createSimulation, baseRules } = await import(mod('glimmer/sim/actions.js'));
+const { createGuardianSystem } = await import(mod('glimmer/sim/encounters.js'));
 const { validatePlace } = await import(mod('glimmer/place-format.js'));
 const { ABILITIES, travelCells, travelJumps, validateChapter, withStory, TRAVEL_NEAR } = await import(mod('glimmer/sim/story.js'));
 const { WORLD, PLACES, REGIONS } = await import(mod('glimmer/content/catalog.js'));
@@ -50,6 +52,9 @@ function party(peaceful, options = {}, edit = () => {}) {
       });
       open(next);
     },
+    edit(change) { const next = structuredClone(host.sim.readState()); change(next); open(next); },
+    strike: (actorId) => accept(run.send(actors.indexOf(actorId), { weapon: null }, 'story.strike')),
+    env: { system: createGuardianSystem({ chapters, anchor }), world: () => host.world, blocks, physics, ids: [...actors].sort(), chapterId: id, mark: stations.waechter, kind: 'zusammen', last: (rec) => rec.encounter?.hits === 4 },
     reload() { open(read(save(host.sim.readState()))); },
     act(slot, kind, payload) {
       const actorId = actors[slot];
@@ -94,9 +99,8 @@ function playTo(peaceful, until = 'frei', options = {}) {
   if (peaceful) {
     accept(run.send(0, { purpose: 'riddle', choice: 'zusammenstehen' }));
     accept(run.send(1, { purpose: 'riddle', choice: 'zusammenstehen' }));
-  } else {
-    for (let n = 0; n < 4; n++) accept(run.send(n % 2, {}, 'story.strike'));
-  }
+    actCalm(run, run.env);
+  } else winFight(run, run.env);
   if (stop()) return run;
   run.at('kronenplatz');
   accept(run.act(0, 'thread.hold', { target: heartTarget() }));
@@ -377,12 +381,12 @@ test('Inseln und Krone: Harfen öffnen Sturmwand A, Wächter öffnet Sturmwand B
   assert.ok(STORM_WALL_A.every((cell) => run.world().getBlock(...add(stations['harfe-nord'], cell)) === 'block.air'));
 
   run.at('waechter');
-  accept(run.send(0, {}, 'story.strike'));
-  assert.equal(run.send(0, {}, 'story.strike').result.reason, 'not_ready');
-  accept(run.send(1, {}, 'story.strike'));
+  const target = openUp(run, run.env);
+  assert.equal(run.send(run.actors.indexOf(target), { weapon: null }, 'story.strike').result.reason, 'not_ready');
+  winFight(run, run.env, { rounds: 4 });
   run.reload();
-  accept(run.send(0, {}, 'story.strike'));
-  const won = accept(run.send(1, {}, 'story.strike'));
+  let won;
+  winFight({ ...run, strike: (who) => { won = run.strike(who); } }, run.env);
   assert.equal(story(run.state()).step, 'vereint');
   assert.equal(won.blocks.length, STORM_WALL_B.length);
 
@@ -408,10 +412,12 @@ function finish(peaceful) {
     assert.equal(story(run.state()).step, 'krone', 'abweichende Wahlen');
     run.reload();
     accept(run.send(0, { purpose: 'riddle', choice: 'zusammenstehen' }));
+    assert.equal(story(run.state()).step, 'krone', 'erst die Handlung löst ihn');
+    actCalm(run, run.env);
   } else {
-    for (let n = 0; n < 3; n++) accept(run.send(n % 2, {}, 'story.strike'));
+    winFight(run, run.env, { rounds: 3 });
     run.reload();
-    accept(run.send(1, {}, 'story.strike'));
+    winFight(run, run.env);
   }
   assert.equal(story(run.state()).step, 'vereint');
   run.at('kronenplatz');

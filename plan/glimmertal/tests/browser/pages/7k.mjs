@@ -65,7 +65,7 @@ function poseOf(from, to) {
 }
 
 function guardians(s) {
-  return guardianProps(STORY_CHAPTERS, s.records, sc.anchor);
+  return guardianProps(STORY_CHAPTERS, s.records, sc.anchor, s.clock.tick);
 }
 
 /** Blick für Bilder: auf das nächste Wesen, den Wächter oder frei; sonst aus den Augen der eigenen Figur. */

@@ -15,8 +15,8 @@ const HELPERS = ['look', 'lookAt', 'aimCell', 'approach', 'go', 'stride', 'walkT
 /** Kommentare weg, Texte bleiben: In ihnen stehen die Funktionen, die in der Seite laufen, nur selten, aber sie zählen mit. */
 const code = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[\s;{(,])\/\/.*$/gm, '$1');
 
-/** Aus anderen Hilfsdateien der Tore dürfen echt*.mjs nur das holen: Auskünfte, die Wegsuche und die Gegenprobe zu B2. */
-const IMPORTS = ['WIN', 'loaded', 'stateIs', 'way', 'sameLive', 'route', 'withoutPatch'];
+/** Aus anderen Hilfsdateien dürfen echt*.mjs nur das holen: Auskünfte, die Wegsuche, die Gegenprobe zu B2 und reine Rechnungen (Prüfwelt, Entscheidungen im Kampf). */
+const IMPORTS = ['WIN', 'loaded', 'stateIs', 'way', 'sameLive', 'route', 'withoutPatch', 'playedWorld', 'open', 'moveOf', 'places'];
 /** Die einzigen Stellen, die an read() vorbei an die Partie dürfen, Zeichen für Zeichen. Eine weitere braucht hier einen Eintrag. */
 const EXACT = {
   'echt.mjs': ["const debug = document.querySelector('.win[data-app=\"glimmer\"] .glim')?._glimmer?.session?.play?.debug;", 'const v = debug[key];',
@@ -55,7 +55,7 @@ export function forbidden(src, file = '') {
 }
 
 test('alle Dateien echt*.mjs sind da und nutzen keine verbotene Abkürzung', () => {
-  for (const f of ['echt.mjs', 'echt-maus.mjs', 'echt-touch.mjs', 'echt-router.mjs']) assert.ok(files.includes(f), `${f} fehlt`);
+  for (const f of ['echt.mjs', 'echt-maus.mjs', 'echt-touch.mjs', 'echt-router.mjs', 'echt-kampf.mjs']) assert.ok(files.includes(f), `${f} fehlt`);
   for (const f of files) assert.deepEqual(forbidden(fs.readFileSync(path.join(dir, f), 'utf8'), f), [], f);
   // Nur finish() macht rote Schritte zu Fehlern
   for (const f of files.filter((f) => f !== 'echt.mjs')) assert.match(code(fs.readFileSync(path.join(dir, f), 'utf8')), /process\.exit\(await finish\(/, f);

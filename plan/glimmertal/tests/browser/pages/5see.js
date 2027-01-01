@@ -1,4 +1,5 @@
-import { cellOf, createLakeScene, prepareSample, SAMPLE } from '../../fixtures/5see.mjs';
+import { blocks, cellOf, chapter, createLakeScene, prepareSample, SAMPLE } from '../../fixtures/5see.mjs';
+import { guardian } from './waechter-seite.mjs';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('map');
@@ -13,6 +14,9 @@ const colors = {
 const response = await fetch(SAMPLE);
 if (!response.ok) throw new Error('0.8-Musterwelt fehlt');
 let scene = createLakeScene(prepareSample(await response.text()));
+
+guardian({ chapters: [{ ...chapter, requires: null }], anchor: (placeId, id) => scene.point(id), blocks, world: () => scene.world, state: () => scene.state(),
+  edit(state) { scene = createLakeScene(state); render(); }, strike: (slot) => act(slot, 'strike', { weapon: null }) });
 
 function draw() {
   for (let z = 16; z < 45; z++) {
@@ -41,6 +45,7 @@ function act(slot, kind, payload) {
   const { result } = scene.act(slot, kind, payload);
   $('result').textContent = result.accepted ? `Figur ${slot} hat bestätigt.` : `Figur ${slot}: ${result.reason}`;
   render();
+  return result.accepted;
 }
 
 function button(panel, id, label, action) {
@@ -68,12 +73,12 @@ function render() {
     $('actions').append(panel);
     if (view.agree === 'encounter') {
       if (view.peaceful) {
-        for (const [choice, label] of [['wasser-ableiten', 'Wasser ableiten'], ['wasser-stauen', 'Wasser stauen']]) {
+        for (const [choice, label] of view.encounter.choices.map((c) => [c, view.encounter.labels[c]])) {
           button(panel, choice, label, () => act(slot, 'agree', { purpose: 'riddle', choice }));
         }
       } else {
-        legend.textContent += ` · ${view.encounter.hits}/${view.encounter.requiredHits} Treffer`;
-        button(panel, 'strike', 'Wächter treffen', () => act(slot, 'strike'));
+        legend.textContent += ` · Runde ${view.encounter.round}/${view.encounter.requiredHits}`;
+        button(panel, 'strike', 'Wächter treffen', () => act(slot, 'strike', { weapon: null }));
       }
     } else if (view.agree === 'stations') {
       for (const [station, label] of [['mark', 'Westhebel bedienen'], ['partnerMark', 'Osthebel bedienen']]) {
