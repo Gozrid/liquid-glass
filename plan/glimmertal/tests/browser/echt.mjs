@@ -544,6 +544,14 @@ export async function goal(both, chapter, step) {
   const at = await seen(both[0], (d, [id, step]) => (d.records().story[id]?.step === step ? d.step()?.mark : null), [chapter, step]);
   if (!at) throw new Error(`Kein Ziel für ${step}: ${J(await read(both[0], (d, id) => [d.records().story[id], d.step()], chapter))}`);
   await Promise.all(both.map((p) => walk(p, at.map(Math.floor), { near: 2.2 })));
+  // Steht jemand in einer Lücke, sagt es die Schrittkarte („Tritt einen Schritt …“): dann wie gebeten zur Seite, neben den Leuchtpunkt
+  const inGap = (p) => p.page.locator(`${WIN} [data-ready="stuck"]`).first().textContent({ timeout: 800 }).then((t) => t.startsWith('Tritt'), () => false);
+  for (const [i, p] of both.entries()) await tries(`${p.name}: aus der Lücke treten`, async () => {
+    if (!await inGap(p)) return;
+    await walk(p, [Math.floor(at[0]) - 1 + i, Math.floor(at[1]), Math.floor(at[2]) - 1]);
+    await sleep(600);
+    if (await inGap(p)) throw new Error('steht weiter in der Lücke');
+  });
   const moved = (p) => read(p, (d, [id, step]) => d.records().story[id].step !== step, [chapter, step]);
   await Promise.all(both.map((p) => tries(`${p.name}: am Ziel „${step}“ zustimmen`, async () => {
     const agreed = async () => await moved(p) || await read(p, (d) => !!d.use()?.none);
