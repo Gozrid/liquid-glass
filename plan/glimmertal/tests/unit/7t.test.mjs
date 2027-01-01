@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, mod } from '../lib.mjs';
+import { actCalm, winFight } from '../waechter.mjs';
 import { fakeAudioContext, valueAt } from '../fixtures/fake-audio.mjs';
 
 const S = await import(mod('glimmer/audio/sounds.js'));
@@ -22,6 +23,7 @@ const { tradeRules, shopRules, chestRules } = await import(mod('glimmer/sim/trad
 const { villageRules } = await import(mod('glimmer/sim/village.js'));
 const { blueprintRules } = await import(mod('glimmer/sim/building.js'));
 const { STORY_CHAPTERS } = await import(mod('glimmer/content/catalog.js'));
+const { createGuardianSystem } = await import(mod('glimmer/sim/encounters.js'));
 const { withStory } = await import(mod('glimmer/sim/story.js'));
 const { blockTable } = await import(mod('glimmer/content/catalog.js'));
 const physics = await import(mod('glimmer/world/collision.js'));
@@ -229,17 +231,26 @@ function storyPair(peaceful) {
   };
   const world = testWorld([{ pos: [3, 3, 0], blockId: 'block.stone' }, { pos: [3, 4, 0], blockId: 'block.stone' }]);
   const options = { state, rules: withStory(A.baseRules, CHAPTERS, { anchor }), physics: { BODY: physics.BODY, moveBody: physics.moveBody, raycast: physics.raycast } };
-  const host = A.createSimulation({ ...options, world });
-  const guest = A.createSimulation({ ...options, world: testWorld(world.edits()) });
-  return (actorId, kind, payload) => {
+  let host = A.createSimulation({ ...options, world });
+  let guest = A.createSimulation({ ...options, world: testWorld(world.edits()) });
+  const send = (actorId, kind, payload) => {
     const actionId = (host.readState().lastActions?.[actorId]?.actionId ?? 0) + 1;
     const out = host.submitAction({ actorId, actionId, kind, payload });
     assert.equal(out.result.accepted, true, `${kind} ${JSON.stringify(payload)}: ${out.result.reason}`);
     assert.equal(guest.applyDelta(structuredClone(out.delta)).applied, true);
     assert.deepEqual(guest.readState(), host.readState());
     return out.delta;
+  };  send.state = () => host.readState();
+  send.edit = (change) => {
+    const next = structuredClone(host.readState());
+    change(next);
+    host = A.createSimulation({ ...options, state: next, world: testWorld(next.blockEdits) });
+    guest = A.createSimulation({ ...options, state: structuredClone(next), world: testWorld(next.blockEdits) });
   };
+  send.strike = (actorId) => { send.last = send(actorId, 'story.strike', { chapterId: 'altwald', stepId: 'waechter', weapon: null }); send.first ??= send.last; };
+  return send;
 }
+const guard = { system: createGuardianSystem({ chapters: CHAPTERS, anchor }), world: () => testWorld(), blocks, physics, ids: ['a', 'b'], chapterId: 'altwald', mark: anchor('test', 'prolog'), kind: 'faden' };
 
 test('echte Regeln: Zustimmung, Schritt, Gabe, Wächtertreffer, Rätsel und Kapitelende klingen auf beiden Geräten gleich', () => {
   const send = storyPair(false);
@@ -253,8 +264,9 @@ test('echte Regeln: Zustimmung, Schritt, Gabe, Wächtertreffer, Rätsel und Kapi
   expect(agree('b', 'altwald', 'start', 'start'), 'story.agree', 'story.step', 'Startstein');
   agree('a', 'altwald', 'bruecke');
   expect(agree('b', 'altwald', 'bruecke'), 'story.agree', 'story.step', 'Brücke mit Planken');
-  expect(send('a', 'story.strike', { chapterId: 'altwald', stepId: 'waechter' }), 'story.strike', 'story.strike', 'Wächtertreffer');
-  expect(send('b', 'story.strike', { chapterId: 'altwald', stepId: 'waechter' }), 'story.strike', 'story.step', 'letzter Treffer');
+  winFight(send, guard);
+  expect(send.first, 'story.strike', 'story.strike', 'Wächtertreffer');
+  expect(send.last, 'story.strike', 'story.step', 'letzter Treffer');
   agree('a', 'altwald', 'gabe');
   expect(agree('b', 'altwald', 'gabe'), 'story.agree', 'story.gift', 'Gabe und Kapitelende: die Gabe geht vor');
   expect(agree('a', 'see', 'schleuse', 'stations', { station: 'mark' }), 'story.agree', 'story.agree', 'erste Station');
@@ -270,8 +282,12 @@ test('echte Regeln: friedliches Rätsel, falsche und richtige Antwort', () => {
   for (const who of ['a', 'b']) agree(who, 'start', 'start');
   for (const who of ['a', 'b']) agree(who, 'bruecke', 'step');
   assert.equal(bothDevices(agree('a', 'waechter', 'riddle', { choice: 'trennen' }), 'story.agree', 'falsch').host, 'story.agree');
+  assert.equal(bothDevices(agree('b', 'waechter', 'riddle', { choice: 'trennen' }), 'story.agree', 'gemeinsam falsch').host, 'reject', 'beide hören das Kopfschütteln');
+  agree('a', 'waechter', 'riddle', { choice: 'trennen' });
   assert.equal(bothDevices(agree('b', 'waechter', 'riddle', { choice: 'verbinden' }), 'story.agree', 'uneins').host, 'story.agree');
-  assert.equal(bothDevices(agree('a', 'waechter', 'riddle', { choice: 'verbinden' }), 'story.agree', 'gelöst').host, 'story.step');
+  assert.equal(bothDevices(agree('a', 'waechter', 'riddle', { choice: 'verbinden' }), 'story.agree', 'einig').host, 'story.agree');
+  actCalm(send, guard);
+  assert.equal(send.state().records.story.altwald.step, 'gabe');
 });
 
 // ---------- nachgebaute Deltas: Dorf, Laden, Truhe und Regeln aus Phase 6 und 7W ----------
@@ -536,4 +552,13 @@ test('Musik im Ersatzkontext: Ortswechsel blendet über zwei Sekunden, Stimmenza
   const perc = ctx.sources.filter((x) => x.buffer.duration === 0.5 || Math.abs(x.buffer.duration - 0.16) < 1e-9);
   assert.ok(perc.length > 10, `Fest mit Trommel und Schellen (${perc.length})`);
   m.dispose();
+});
+
+test('W2 und G10: Phasen des Wächters und seine Verneigung klingen, Ruhe und Warten nicht', () => {
+  const sys = (encounter, more = [], step = 'waechter', done = ['a']) => S.soundOfDelta({ cause: 'sys.guardian', blocks: [], records: [{ collection: 'story', id: 'altwald', value: { step, done, ...(encounter ? { encounter } : {}) } }, ...more] });
+  assert.deepEqual(['wartet', 'ruhe', 'warn', 'offen'].map((phase) => sys({ hits: 0, phase })), [null, null, 'guardian.warn', 'guardian.slam']);
+  assert.equal(sys({ hits: 0, phase: 'offen' }, [{ collection: 'fight', id: 'a', value: { mut: 0, down: { tick: 1 } } }]), 'combat.fall');
+  assert.deepEqual([sys({ hits: 0, calm: { n: 2 } }), sys({ hits: 0, calm: { n: 6, at: 9 } })], [null, 'story.agree']);
+  assert.equal(sys(null, [], 'gabe', ['waechter']), 'story.step');
+  for (const name of ['guardian.warn', 'guardian.slam', 'guardian.open']) { const a = S.renderSound(name, SR); assert.ok(peak(a) > 0.2 && a.length / SR < 1.4, name); }
 });

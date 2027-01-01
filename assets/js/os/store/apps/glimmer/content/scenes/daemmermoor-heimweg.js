@@ -17,7 +17,7 @@ export default {
   blocks: { balken: { at: 'waechterin', cells: [[-1, 2, -3], [0, 2, -3], [1, 2, -3]], show: 'block.air' } },   // Der Torbalken hinge ihr im Gesicht
   props: { schatten: { kind: 'schatten', count: 6, radius: 2.1, at: MOOR } },
   beats: [
-    { when: { peaceful: true }, text: 'Sie hat euch verstanden. Aber im Nebel sieht sie den Heimweg nicht.', ...AUFBRUCH },
+    { when: { peaceful: true }, text: 'Sie hat eure Lichter gesehen. Aber im Nebel verliert sie den Heimweg.', ...AUFBRUCH },
     { when: { peaceful: false }, text: 'Der Kampf ist vorbei. Aber im Nebel sieht sie den Heimweg nicht.', ...AUFBRUCH },
     // Sie irrt über das Wasser
     { camera: { shot: 'fahrt', from: at(-4.4, 1.7, -7.6), to: at(-3.4, 1.5, -8), look: 'moorwaechterin', time: 3.6 }, face: { moorwaechterin: { to: 130, start: 0.8, time: 1.8 } } },

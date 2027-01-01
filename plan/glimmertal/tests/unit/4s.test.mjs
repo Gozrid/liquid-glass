@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mod } from '../lib.mjs';
+import { actCalm, winFight } from '../waechter.mjs';
 
 const { blockTable, STORY_CHAPTERS } = await import(mod('glimmer/content/catalog.js'));
 const { baseRules, createSimulation, formRules } = await import(mod('glimmer/sim/actions.js'));
 const { farmRules } = await import(mod('glimmer/sim/farm.js'));
 const { withStory, storyView } = await import(mod('glimmer/sim/story.js'));
+const { createGuardianSystem } = await import(mod('glimmer/sim/encounters.js'));
 const { createWorld } = await import(mod('glimmer/world/chunks.js'));
 const { BODY, moveBody, raycast } = await import(mod('glimmer/world/collision.js'));
 
@@ -50,11 +52,14 @@ function play({ ability = {}, count = 8, edits = [], actors = [[-1.5, 1, 0.5], [
     act,
     form: (actor, from, to, blockId = PLANK, actionId) => act(actor, 'form.place', { from, to, blockId }, actionId),
     reopen: (localPeaceful) => open(JSON.parse(JSON.stringify(guest.readState())), localPeaceful),
+    edit(change) { const s = JSON.parse(JSON.stringify(host.readState())); change(s); open(s); },
+    strike: (id) => act(id, 'story.strike', { chapterId: 'altwald', stepId: 'waechter', weapon: null }),
     state: () => host.readState(),
     block: (...pos) => world.getBlock(...pos),
   };
 }
 
+const guard = { system: createGuardianSystem({ chapters: STORY_CHAPTERS, anchor }), world: () => createWorld({ meta, blocks, edits: [] }), blocks, physics: { BODY, raycast }, ids: ['a', 'b'], chapterId: 'altwald', mark: guardian, kind: 'faden' };
 const reason = ({ result }) => result.reason;
 const formstab = { formstab: { from: 'altwald' } };
 const thread = { thread: { from: 'prolog' } };
@@ -148,7 +153,7 @@ test('Faden im regulären Spiel: Reichweite, Weltgrenze, Sicht und kooperatives 
 test('Friedlich ist die bestätigte Weltregel, auf Gast und bei neuer Gastgeberrolle', () => {
   const run = play();
   const target = { chapterId: 'altwald', stepId: 'waechter' };
-  const fight = (id) => run.act(id, 'story.strike', target);
+  const fight = (id) => run.strike(id);
   const riddle = (id) => run.act(id, 'story.agree', { ...target, purpose: 'riddle', choice: 'verbinden' });
   assert.equal(reason(riddle('a')), 'locked');
   assert.equal(reason(run.act('a', 'story.peaceful', { enabled: 'true' })), 'invalid');
@@ -162,6 +167,8 @@ test('Friedlich ist die bestätigte Weltregel, auf Gast und bei neuer Gastgeberr
   assert.equal(storyView(STORY_CHAPTERS, run.state(), 'b', { anchor, peaceful: false }).peaceful, true);
   assert.equal(reason(fight('b')), 'locked');
   assert.equal(reason(riddle('b')), null);
+  assert.equal(run.state().records.story.altwald.step, 'waechter');
+  actCalm(run, guard);
   assert.equal(run.state().records.story.altwald.step, 'gabe');
   for (const id of ['b', 'a']) {
     assert.equal(reason(run.act(id, 'story.agree', { chapterId: 'altwald', stepId: 'gabe', purpose: 'step' })), null);
@@ -176,7 +183,6 @@ test('Friedlich ist die bestätigte Weltregel, auf Gast und bei neuer Gastgeberr
   const normal = play();
   normal.reopen(true);
   assert.equal(storyView(STORY_CHAPTERS, normal.state(), 'b', { anchor, peaceful: true }).peaceful, false);
-  assert.equal(reason(normal.act('b', 'story.strike', target)), null);
-  assert.equal(reason(normal.act('a', 'story.strike', target)), null);
+  winFight(normal, guard);
   assert.equal(normal.state().records.story.altwald.step, 'gabe');
 });

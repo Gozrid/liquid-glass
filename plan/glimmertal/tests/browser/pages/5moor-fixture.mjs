@@ -13,9 +13,10 @@ import place, { DAEMMERMOOR_ORIGIN } from '../../../../../assets/js/os/store/app
 export const sample = '../../../berichte/4i-store/2026-12-03-04/lindhain-altwald-0.8.glimmertal.world';
 export const blocks = blockTable();
 export const stations = Object.fromEntries(placeAnchors(place, DAEMMERMOOR_ORIGIN).map(({ id, pos }) => [id, pos]));
-const anchor = (placeId, id) => placeId === place.id ? stations[id] : null;
+export const anchor = (placeId, id) => placeId === place.id ? stations[id] : null;
 const previous = { format: 2, id: chapter.requires, steps: [{ id: 'frei', next: null }] };
-const rules = withStory(baseRules, [previous, chapter], { anchor });
+export const chapters = [previous, chapter];
+const rules = withStory(baseRules, chapters, { anchor });
 const codec = { blocks, validatePlace };
 validateChapter(chapter, { ...codec, places: [{ origin: DAEMMERMOOR_ORIGIN, place }, { origin: LINDHAIN_ORIGIN, place: lindhain }, { origin: [0, 0, 0], place: weidenhang }] });
 

@@ -1449,7 +1449,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
     1. **Verhalten (empfohlen).** Der Faden ist der rote Faden des Spiels, und S19 erzählt genau das. Es gibt eine sanfte Lösung für alle, die nicht schlagen mögen.
     2. Nur den Satz ändern: „Die Schatten sind kein Feind. Es sind Lichter, die ihren Weg verloren haben. Haltet ein Licht bereit, dann bleiben sie fern.“
 
-- [ ] <a id="g10"></a>**G10 · Friedlich gespielt reagiert der Wächter auf jede Antwort, und am Ende beruhigt ihr ihn gemeinsam**
+- [x] <a id="g10"></a>**G10 · Friedlich gespielt reagiert der Wächter auf jede Antwort, und am Ende beruhigt ihr ihn gemeinsam** · 01.01.2027 · 69cc2310
   - **Behebt:** [GESCH-09](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-09--eine-falsche-rätselantwort-bleibt-ohne-reaktion), [GES-06](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-06--wählen-beide-dieselbe-falsche-antwort-schweigt-das-spiel), [SP2-04](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-04--friedlich-gespielt-ist-jeder-wächter-eine-frage-mit-zwei-knöpfen) (hoch)
   - **Lösung:** In `agree` (`sim/story.js:711`): Haben beide dieselbe falsche Antwort gewählt, werden die Stimmen gelöscht und `encounter.wrong = { choice, n }` gespeichert, `n` zählt hoch. Beide Geräte zeigen den Satz des Wächters in der Schrittzeile und im Tagebuch, dazu `sounds.play('reject')`. Wählen beide verschieden, steht dort: „Ihr seid euch noch nicht einig: {Name} will ‚{Antwort}‘.“
     - Je Wächter eine dritte, einleuchtende Antwort. Die Wirkung steht in der Reaktion, daraus lässt sich die richtige erschließen.
@@ -1482,18 +1482,18 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Verträglichkeit:** `spiegelsee.js` behält die Kennung `wasser-ableiten`. Neue Antworten sind neue Kennungen. Offene Einzelstimmen bleiben gültig, gelöste Wächter bleiben gelöst. Wer während der Handlung „Friedlich“ ausschaltet, beginnt den Kampf aus W2. Protokoll wie G2.
   - **Hinweis aus k21:** W2 ändert dieselben `encounter`-Daten. Die Musterwelt `tal-mitte-1.1` steht am Schleusenwächter mit `hits: 1`.
 
-- [ ] <a id="w2"></a>**W2 · Jeder Wächter kämpft auf eigene Art, und nur gemeinsam öffnet ihr ihn**
+- [x] <a id="w2"></a>**W2 · Jeder Wächter kämpft auf eigene Art, und nur gemeinsam öffnet ihr ihn** · 01.01.2027 · 66d582f7
   - **Behebt:** [WELT-03](berichte/review/2026-12-22/welt/BERICHT.md#welt-03--wächterkämpfe-sind-nach-zwei-klicks-vorbei-ohne-gegenwehr), [GES-03](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-03--wächter-wehren-sich-nicht-und-fallen-nach-zwei-klicks), [GESCH-08](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-08--wächter-fallen-nach-zwei-treffern-und-wehren-sich-nicht), [SP1-08](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-08--wächterkämpfe-zwei-klicks-keine-gegenwehr-und-der-text-gehört-zum-rätsel) (hoch)
   - **Lösung:** Der Wächter nimmt immer **eine** von euch ins Visier. Sie weicht aus, die andere schlägt. Dann wechselt ihr die Rollen. So bekommt das vorhandene Abwechseln einen Sinn, und alle Schrittkennungen bleiben.
-    - [ ] **Ablauf einer Runde.** Neues System `createGuardianSystem({ chapters, anchor })` in `sim/encounters.js`, bei der Gastgeberin, in `play.js:212` **vor** `createCreatureSystem()`. Es schreibt nur bei einem Phasenwechsel eine Revision, also etwa drei je Runde.
+    - [x] **Ablauf einer Runde.** Neues System `createGuardianSystem({ chapters, anchor })` in `sim/encounters.js`, bei der Gastgeberin, in `play.js:212` **vor** `createCreatureSystem()`. Es schreibt nur bei einem Phasenwechsel eine Revision, also etwa drei je Runde.
       1. `wartet`: bis beide stehen und höchstens 10 Blöcke von der Marke entfernt sind, danach `ruhe`.
       2. `ruhe`, 1,2 s.
       3. `warn`: Er wendet sich der Zielfigur zu und hebt die Arme. Die Gefahrenfläche am Boden steht fest und läuft nicht mit.
       4. Einschlag: Wer mit der Körpermitte mehr als 0,15 Blöcke innerhalb der Fläche steht, verliert 1 Mut und Kraft nach Tabelle. Sonst passiert nichts.
       5. `offen`: Das Licht in seiner Brust liegt frei. Nur die **andere** kann ihn treffen. Hat die Zielfigur den Schlag abbekommen, bleibt er kürzer offen.
       6. Ist seine Schale bei 0, zählt die Runde (`hits + 1`). Läuft die Zeit ab, bleibt der Schaden an der Schale erhalten. In beiden Fällen wechselt das Ziel, dann wieder `ruhe`.
-    - [ ] **Datensatz.** `story[kapitel].encounter = { hits, last, phase, at, dur, target, schale, zones, wrong? }`. `hits` zählt gewonnene Runden, `encounter.hits` im Kapitel ist die nötige Rundenzahl. `strike` lehnt außerhalb von `offen` und für die Zielfigur mit `not_ready` ab.
-    - [ ] **Werte** als `GUARDIANS[id].fight` in `content/creatures.js:112`:
+    - [x] **Datensatz.** `story[kapitel].encounter = { hits, last, phase, at, dur, target, schale, zones, wrong? }`. `hits` zählt gewonnene Runden, `encounter.hits` im Kapitel ist die nötige Rundenzahl. `strike` lehnt außerhalb von `offen` und für die Zielfigur mit `not_ready` ab.
+    - [x] **Werte** als `GUARDIANS[id].fight` in `content/creatures.js:112`:
 
       | Wächter | Runden | Schale | Gefahrenfläche | Warnung | Offen (getroffen) | Kraft je Treffer |
       |---|---|---|---|---|---|---|
@@ -1504,11 +1504,11 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
       | Sturmwächter | 5 | 4 | Böen, je ein Kreis um beide, Radius 1,8 | 1,9 s | 4,0 s (2,5 s) | 4 |
 
       In der letzten Runde des Sturmwächters dürfen beide schlagen, und **beide** müssen in derselben offenen Phase treffen. Das passt zu „Zwei. Ihr seid wirklich zwei.“ (S23).
-    - [ ] **Schlagen.** `story.strike { chapterId, stepId, weapon }`. Waffe, Takt (`fight.swing`), Reichweite bis zur Oberfläche der Figur und freie Sicht wie bei `combat.hit`. Schaden an der Schale nach W5: Hand 1, Stab 2, Schwert 3, Schleuder 2. Die Glimmerlaterne schadet anderen Wesen nicht, an Wächtern zählt sie 2, an der Moorwächterin 4. Kraft kostet der Schlag wie sonst. Reicht sie nicht, zählt er als Hand und kostet nichts, damit niemand festsitzt. `attack` verlangt nicht mehr, dass beide in Reichweite der Marke stehen.
-    - [ ] **Faire Folgen.** Fällt eine, geht er in `wartet`. Die andere kann in Ruhe mit dem Faden helfen (30 s wie bisher). Wer zu Hause aufwacht, läuft zurück, gewonnene Runden bleiben. Dasselbe gilt, wenn eine von der Insel oder ins Wasser fällt (W1, W7). Gegenstände gehen nie verloren. Andere Wesen halten während des Kampfs Abstand: Der ruhige Kreis aus W10 wächst dafür von 6 auf 10 Blöcke.
-    - [ ] **Sehen und Hören.** `guardianParts` richtet ihn auf die Zielfigur statt auf die Kamera aus. Die Fläche liegt als pulsierender Rand mit schwacher Füllung am Boden, zum Einschlag hin schneller. Form und Bewegung sagen alles, nicht nur die Farbe. In `offen` leuchtet das Brustlicht groß. Die vorhandenen Lichter über seinem Kopf zählen die Runden. Drei neue Klänge: Ausholen, Einschlag, Offen. Sie hängen an `sys.guardian`.
-    - [ ] **Tablet.** In `offen` wächst der Trefferkörper in `guardianAt` von 0,8 auf 1,2 Blöcke, damit grobes Zielen genügt. Schlagen bleibt die vorhandene Fläche „Abbauen“, beschriftet „Schlagen“. Ausweichen ist nur Laufen, Springen ist nirgends nötig.
-    - [ ] **Eigener Text für den Kampf.** `encounter.fight` je Kapitel, `checkEncounter` erlaubt das Feld. `storyView` liefert ihn statt `text`, wenn „Friedlich“ aus ist:
+    - [x] **Schlagen.** `story.strike { chapterId, stepId, weapon }`. Waffe, Takt (`fight.swing`), Reichweite bis zur Oberfläche der Figur und freie Sicht wie bei `combat.hit`. Schaden an der Schale nach W5: Hand 1, Stab 2, Schwert 3, Schleuder 2. Die Glimmerlaterne schadet anderen Wesen nicht, an Wächtern zählt sie 2, an der Moorwächterin 4. Kraft kostet der Schlag wie sonst. Reicht sie nicht, zählt er als Hand und kostet nichts, damit niemand festsitzt. `attack` verlangt nicht mehr, dass beide in Reichweite der Marke stehen.
+    - [x] **Faire Folgen.** Fällt eine, geht er in `wartet`. Die andere kann in Ruhe mit dem Faden helfen (30 s wie bisher). Wer zu Hause aufwacht, läuft zurück, gewonnene Runden bleiben. Dasselbe gilt, wenn eine von der Insel oder ins Wasser fällt (W1, W7). Gegenstände gehen nie verloren. Andere Wesen halten während des Kampfs Abstand: Der ruhige Kreis aus W10 wächst dafür von 6 auf 10 Blöcke.
+    - [x] **Sehen und Hören.** `guardianParts` richtet ihn auf die Zielfigur statt auf die Kamera aus. Die Fläche liegt als pulsierender Rand mit schwacher Füllung am Boden, zum Einschlag hin schneller. Form und Bewegung sagen alles, nicht nur die Farbe. In `offen` leuchtet das Brustlicht groß. Die vorhandenen Lichter über seinem Kopf zählen die Runden. Drei neue Klänge: Ausholen, Einschlag, Offen. Sie hängen an `sys.guardian`.
+    - [x] **Tablet.** In `offen` wächst der Trefferkörper in `guardianAt` von 0,8 auf 1,2 Blöcke, damit grobes Zielen genügt. Schlagen bleibt die vorhandene Fläche „Abbauen“, beschriftet „Schlagen“. Ausweichen ist nur Laufen, Springen ist nirgends nötig.
+    - [x] **Eigener Text für den Kampf.** `encounter.fight` je Kapitel, `checkEncounter` erlaubt das Feld. `storyView` liefert ihn statt `text`, wenn „Friedlich“ aus ist:
 
       | Wächter | Text am Schritt |
       |---|---|
@@ -1519,8 +1519,8 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
       | Sturmwächter | „Er glaubt nicht, dass ihr zwei seid. Weicht den Böen aus. Zum Schluss müsst ihr ihn beide treffen.“ |
 
       Im Spielbild: für die Zielfigur „Er sieht dich an. Weg da!“, für die andere „Er sieht {Name} an. Mach dich bereit.“ In `offen`: „Jetzt! Triff das Licht.“ und „{Name} ist dran. Bleib in Bewegung.“ In `wartet`: „Er wartet, bis ihr beide wieder steht.“ oder „… bis ihr beide da seid.“
-    - [ ] **Tagebuch.** Der Knopf „Wächter treffen“ entfällt. Dort stehen der Text, „Runde 2 von 3“ und „Lieber mit Köpfchen? Stellt auf Friedlich um.“ Der friedliche Weg bleibt. Umschalten mitten im Kampf löscht `phase` und `zones`.
-    - [ ] **Zu den Szenen.** S10, S14 und S22 zeigen den Auftritt. Der Kampf beginnt von selbst danach, weil die Uhr in Szenen steht (A5). S11, S17, S19 und S23 starten wie geplant nach dem letzten Treffer. Solange es A5 nicht gibt, beginnt der Kampf mit `wartet`.
+    - [x] **Tagebuch.** Der Knopf „Wächter treffen“ entfällt. Dort stehen der Text, „Runde 2 von 3“ und „Lieber mit Köpfchen? Stellt auf Friedlich um.“ Der friedliche Weg bleibt. Umschalten mitten im Kampf löscht `phase` und `zones`.
+    - [x] **Zu den Szenen.** S10, S14 und S22 zeigen den Auftritt. Der Kampf beginnt von selbst danach, weil die Uhr in Szenen steht (A5). S11, S17, S19 und S23 starten wie geplant nach dem letzten Treffer. Solange es A5 nicht gibt, beginnt der Kampf mit `wartet`.
   - **Dateien:** `sim/encounters.js`, `sim/story.js:721-732` und `:809`, `content/creatures.js:112`, `content/chapters/{altwald,spiegelsee,kammgebirge,daemmermoor,finale}.js`, `play.js:212`, `:771-787`, `:1250-1268`, `ui/journal.js:485-497`, `ui/hud.js`, `render/actors.js:1775`, `audio/sounds.js:63,131,221,613`, `technik.md` 16.8
   - **Fertig, wenn:** Reine Prüfungen: Die Zielfigur kann nicht treffen, Ausweichen verhindert Schaden, ein Ablauf der Zeit nimmt keinen Fortschritt, Fallen und Rückkehr behalten die Runden, Laden mitten in jeder Phase geht genauso weiter, Umschalten auf „Friedlich“ führt zum Rätsel. `echt-kampf.mjs` aus P1 besiegt vier Wächter mit echter Bedienung. Anzupassen: `7k`, `4s`, `4g-regeln`, `4g-inhalt`, `5berg`, `5moor`, `6fin`, `7t` und die Läufe `4u`, `5i`, `7a`, `7k`, `7q`.
     - **Durchgerechnet** mit echten Orten und echter Bewegung, je 120 Kämpfe (`korrekturen/proben/probe-welt/waechter.mjs`). „Geübt“ heißt 0,55 s Reaktion und 90 % Treffer, „ungeübt am Tablet“ 0,95 s und 65 %. Von jedem Standplatz bleibt mindestens 1 s zum Reagieren.
