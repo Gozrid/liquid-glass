@@ -9,7 +9,8 @@
 //   id     Kennung des Eintrags in Kleinbuchstaben. Sie steht nach dem Heben in world.info.patched und bleibt deshalb für immer.
 //   needs  Orte, die in der Welt liegen müssen, zum Beispiel ['himmelsinseln']. Fehlt einer, wartet der Schritt, bis er da ist.
 //   run    null, solange das Paket nicht gebaut ist: Der Schritt gilt dann als offen und läuft beim nächsten Öffnen nach.
-//          Sonst run(ctx) → { blocks?: [{ pos, blockId }], records?: [{ collection, id, value }] } oder null (hier nichts zu tun).
+//          Sonst run(ctx) → { blocks?: [{ pos, blockId }], records?: [{ collection, id, value }] } oder null (hier nichts zu tun)
+//          oder { later: true }: Gerade steht etwas im Weg. Der Schritt bleibt offen und läuft beim nächsten Öffnen noch einmal.
 //
 // ctx = {
 //   state               der Stand mit allem, was frühere Schritte dieser Umstellung geschrieben haben. blockEdits: die Blockänderungen

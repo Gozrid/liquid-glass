@@ -2080,7 +2080,7 @@ export default Object.freeze({
 
 - `run: null` heißt: noch nicht gebaut. Der Schritt bleibt offen und läuft nach, sobald es ihn gibt, auch in Welten, die schon auf Stand 6 stehen.
 - `ctx` trägt `state`, `blocks`, `getBlock`, `edited`, `placeOf` und `figures`. Frühere Schritte derselben Umstellung sind in `state.records` und `getBlock` eingerechnet. `ctx` ist bis in die Tiefe eingefroren (Kopien): Direktes Schreiben, auch `sort()` oder `push()` auf einer Liste daraus, wirft einen `TypeError` und bricht die Umstellung schon in der Probe ab. Einen Datensatz baut der Schritt neu: `{ ...alt, step: 'saat' }`. Die Felder beschreibt der Kopf von `content-6/index.js`.
-- Ergebnis: `{ blocks?: [{ pos, blockId }], records?: [{ collection, id, value }] }` oder `null`. Auch `null` gilt als erledigt.
+- Ergebnis: `{ blocks?: [{ pos, blockId }], records?: [{ collection, id, value }] }` oder `null`. Auch `null` gilt als erledigt. `{ later: true }` lässt den Schritt offen: Gerade steht etwas im Weg, das beim nächsten Öffnen fort sein kann (Figur auf dem Platz des Brunnens, `g15.js`).
 - Verboten, und die ganze Umstellung bricht ab (`WorldError` `content.6.<id>`, `bad_step`): eine Zelle mit eigener Änderung der Welt überschreiben, eine Zelle oder einen Datensatz zweimal schreiben, `world.info`, `actors`, `clock` oder `lastActions` schreiben (`reserved`), Werte, die JSON nicht unverändert übersteht (`NaN`, `undefined`, `Date` …), leere oder verbotene Namen, `run` als `async`, unbekannte Blöcke, Zellen außerhalb der Welt.
 - Keine Uhr, kein Zufall, nichts Gerätespezifisches.
 - `blockEdits` enthält auch, was das Spiel selbst gesetzt hat (Tore, Krone, Wasserläufe). Ein Schritt kann das nicht von Bauten der Spielerinnen unterscheiden und lässt beides stehen.
