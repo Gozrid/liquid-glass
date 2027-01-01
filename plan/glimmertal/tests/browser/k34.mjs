@@ -12,7 +12,7 @@ import { assertServer, closeAll, launch, mod, runDir, sleep, tally } from '../li
 import { sameLive } from './1i-licht-mess.mjs';
 import { face } from './2i-hof-hilfen.mjs';
 import * as H from './szene-hilfen.mjs';
-import { clockTo, go } from './7q-hilfen.mjs';
+import { anchorCell, clockTo, go } from './7q-hilfen.mjs';
 import { closeJournal, confirmed } from './6i-hilfen.mjs';
 import { talkTo, village } from './dorf-hilfen.mjs';
 import { open, playedWorld } from '../szenen/welt.mjs';
@@ -130,7 +130,7 @@ await part('wuensche', () => {
   await shot(B, 'vorhaben-beisammen');
   await closeVillage(B);
   await clockTo(pair, A, 5, 8);
-  const morning = await H.both(pair, card), lamps = VILLAGE_BUILDS.find((b) => b.id === 'heimweg'), spawn = await H.dbg(A, (d) => d.anchor?.('lindhain', 'spawn.1') ?? null) ?? [5, 20, -22];
+  const morning = await H.both(pair, card), lamps = VILLAGE_BUILDS.find((b) => b.id === 'heimweg'), spawn = await anchorCell(A, 'lindhain', 'spawn.1');
   await H.until(A, (d) => !!d.records().villageBuild.heimweg, null, 8000);
   const cells = lamps.cells.map((c) => [add(spawn, c), c[3]]), stand = await H.both(pair, (p) => H.until(p, (d, list) => list.every(([pos, id]) => d.block(...pos) === id), cells, 8000));
   t.check('Am Morgen danach stehen die sechs Laternen auf beiden Geräten', stand.every(Boolean) && morning.every((x) => x.includes(FUNDS[0].note)), J(morning));

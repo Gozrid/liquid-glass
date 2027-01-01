@@ -25,7 +25,7 @@ Nimm die Szene, die deiner am nächsten kommt, als Ausgangspunkt:
 | Etwas baut sich auf oder öffnet sich | `altwald-bruecke.js`, `spiegelsee-schleuse.js`, `kammgebirge-gatter.js` |
 | Wächter erscheint und stellt seine Frage | `altwald-erwachen.js`, mit Entscheidung `spiegelsee-waechter.js` |
 | Wächter wird ruhig | `altwald-vogelrufe.js`, `daemmermoor-heimweg.js` |
-| Das ganze Dorf | `fest-winter.js`, `fest-sommer.js` |
+| Das ganze Dorf | `fest-winter.js`, `fest-sommer.js`, `dorf-bild.js` |
 | Kleiner Schluss mit einem Bewohner | `neben-ole.js` (Stille), `neben-pim.js` (Bewegung), `neben-mira.js` (Licht) |
 
 ## Aufbau

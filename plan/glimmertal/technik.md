@@ -1465,6 +1465,22 @@ Wohin Jorins Linden kommen, liest `sideChoice(records, 'jorin')` aus `sideStory.
 
 `landmarks(…)` liefert die Gegenstände, die nur im Bild sind: die Glocke unter dem Vordach des Rathauses, die Schrift auf der Tafel und Pims Drachen (nach seiner Geschichte, 7 bis 19 Uhr bei Sonne). Ihre Kennungen beginnen mit `dorf.`. Zeigt eine Szene einen Gegenstand derselben Art, blendet `picture().hides(kind, id)` das Gegenstück des Dorfs aus. Wer die Tafel ansieht, liest am Fadenkreuz `boardText`, mit den Namen beider Figuren in der Reihenfolge ihrer Plätze. [Prüfungen](tests/unit/k26.test.mjs)
 
+### Wünsche, Vorhaben und Einzelstücke (Korrektur G25)
+
+Sobald acht der zwölf ersten Aufträge erledigt sind, legt `sys.wish` (`wishSystem` in `sim/village.js`, einmal je neuem Tag vor `sys.trade`) den Datensatz an. Ab dem nächsten Morgen hängen immer zwei Wünsche aus, mit Heddas dritter Stufe drei (`friendHelps(records, 'wishes')`). `WISHES` in `content/people/wishes.js` nennt drei je Person. Ausgehängt wird nur, was heute gesät noch reif wird und wessen Saat es bei eurem Ruf gibt, nie zwei von derselben Person, und einer der offenen geht das ganze Jahr. Eine Frist gibt es nicht. Erst wenn die Jahreszeit einer Ernte vorbei ist, geht ihr Zettel ab, außer ihr habt sie schon beisammen. Der Lohn ist das 1,25-Fache des Verkaufswerts, höchstens der Ladenpreis: Sonst wäre gekaufter Stoff eine Gewinnkette (`preise.test.mjs`). Stämme haben keinen Verkaufswert, für sie gilt Jorins Preis.
+
+`FUNDS` nennt die vier Vorhaben der Reihe nach. Das Geld gilt dem ersten offenen, die Wünsche zählen insgesamt. Ist beides beisammen, steht der Tag in `villageFund.main.done`, der Bau am nächsten Morgen (`VILLAGE_BUILDS` mit `when: { fund }`). An einem Tag schließt höchstens ein Vorhaben. Das letzte hängt ein `block.painting` über die Rathaustür, `landmarks` legt das Bild der beiden in ihren aktuellen Farben davor (`portraet`), und am Abend beginnt S75.
+
+Fabius' Einzelstücke sind Angebote mit `rare: true` in `SHOPS.fabius`. `rareToday(records, day)` in `sim/trade.js` wählt je Besuch das nächste unverkaufte. Verkauft wird einzeln.
+
+| Datensatz | Inhalt |
+| --- | --- |
+| `villageWish.main` | `{ n, open: [{ n, id }…], done, day, last }`: laufende Nummer, Aushang, erfüllte Wünsche, letzter Morgen, je Wunsch seine letzte Nummer |
+| `villageFund.main` | `{ coins, done: { [id]: Spieltag } }`: Geld fürs laufende Vorhaben, fertige Vorhaben |
+| `rareSold[itemId]` | `{ day, by }`: verkauftes Einzelstück |
+
+Aktionen: `village.wish { n }` bei Hedda oder der Person selbst, bezahlt aus beiden Taschen in die gemeinsame Kasse, und `village.fund { amount }` bei Hedda, nimmt höchstens den Rest. Ablehnungen stehen im Kopf von `sim/village.js`. Alle Datensätze dürfen fehlen, ältere Welten brauchen keinen Schritt in `save/content-6/`. [Prüfungen](tests/unit/k34.test.mjs), [Tor](tests/browser/k34.mjs)
+
 ### 3UI · Pixeloberfläche (03.12.2026)
 
 Store-Fassung 0.7.1 verwendet Protokoll 5 und Weltformat 1. Das Startbild entsteht einmal beim Öffnen. Die Blockvorschauen in Schnellleiste, Baumeister und Inventar verwenden die Ober- und Seitenkacheln aus `render/atlas.js`. Die UI erzeugt jeden Würfel beim ersten Anzeigen des Materials und verwendet ihn anschließend wieder.
@@ -1982,6 +1998,7 @@ Teilchen: `funken`, `staub`, `splitter`, `wolken`, `blueten`, `blasen`, `blaette
 | `{ hug: true }` | nach der gemeinsamen Umarmung |
 | `{ festival: 'spring' }` | beim Fest der Jahreszeit im Jahr danach, mit dem gemeinsamen Moment (G21), solange jemand am Marktplatz steht |
 | `{ side: 'hedda' }` | wenn die Nebengeschichte der Person fertig ist |
+| `{ build: 'bild' }` | wenn dieser Bau aus `VILLAGE_BUILDS` steht, ab 18 Uhr, sobald jemand am Ort der Szene ist (G25) |
 
 **Datensätze.** `scene.meta = { run, known }`, `scene.main = { id, run, beat, who, far, moved, open, dark, there, next, skip }` nur während einer Szene, `sceneSeen[id] = { day, how }` mit `how` aus `gespielt`, `uebersprungen`, `alt`, `aus`, `fehler`. Beide Sammlungen sind gespiegelt. Bestehende Welten kennen sie nicht: `scene.sync` vermerkt beim ersten Öffnen jede Szene, deren Auslöser schon gilt, als `alt`. Sie steht im Tagebuch und spielt nie von selbst. Dasselbe gilt für Szenen, die eine spätere Fassung mitbringt.
 
