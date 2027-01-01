@@ -30,7 +30,7 @@
 //          nächsten drei („Noch 2 Herzen bis …“). Ab der ersten Nebengeschichte darüber „Geschichten: 7 von 12 erzählt“ und je
 //          Person eine Zeile (journalStories). data.day = Spieltag, damit Fabius' nächster Besuch dabeisteht.
 //   Seite „Inschriften“ (tab-lore): nur mit data.lore = [{ id, order, title, text }…] (content/lore.js, 7W). Gelesene Einträge
-//          (records.lore[id] = { by, tick }) in der Reihenfolge der Vorgeschichte, ungelesene als Lücke; mit Miras erster
+//          (records.lore[id] = { by, tick, pos }) in der Reihenfolge der Vorgeschichte, ungelesene als Lücke; mit Miras erster
 //          Freischaltung mit Titel. Fünf erzählt die Geschichte selbst (LORE_BY_CHAPTER, Korrektur G3), dort steht das Kapitel.
 // createValleyMap({ world, blocks, places, budget = 3, auto = true }) → Kartenmaler
 //   { image (ImageData des ganzen Tals), pixels, grid, update(records), changed(blocks?), pump(ms) → fertig?, ready(), heightAt(x, z) → Standhöhe | null,
