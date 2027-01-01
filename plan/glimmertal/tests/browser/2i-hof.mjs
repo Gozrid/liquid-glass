@@ -380,7 +380,7 @@ try {
     (await records(A)).purse.main.coins === spent && (await records(B)).purse.main.coins === spent &&
     !(await records(A)).order?.main?.items[hen]);
   await click(A, '[data-view="village"] [data-act="close"]');
-  await go(A, crossing, gate, barnPass, farmExit);
+  await go(A, [-13.5, -35.5], [6.5, -35.5], crossing, gate, barnPass, farmExit);
   await enterHouse(A, [-3.5, -10.65]);
   await sleepBoth(animalDay);
   await Promise.all([A, B].map(dismiss));

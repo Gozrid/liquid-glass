@@ -368,7 +368,7 @@ try {
   const before = await dbg(A, (d) => d.lastResult()?.actionId ?? null);
   await leftClick(A);
   // H8: Der erste Schlag fragt nur nach
-  const asked = await A.page.waitForFunction((w) => document.querySelector(`${w} [data-glim-hint]`)?.textContent.includes('Möhre ausreißen? Noch einmal abbauen.'), WIN, { timeout: 3000 }).then(() => true, () => false);
+  const asked = await A.page.waitForFunction((w) => document.querySelector(`${w} .glim-hud-status`)?.textContent.includes('Möhre ausreißen? Noch einmal abbauen.'), WIN, { timeout: 3000 }).then(() => true, () => false);
   await until(A, (d) => !d.pending(), null, 3000);
   t.check('Abbauen auf einem besäten Feld fragt erst nach, das Beet bleibt', asked && (await dbg(A, (d) => d.lastResult()?.actionId ?? null)) === before && (await block(A, BEET.west.cells[0])) === 'block.soil_sown');
   t.check('gleicher laufender Fingerabdruck auf beiden Geräten', !!(await sameLive(A, B)), j([await liveHead(A), await liveHead(B)]));
