@@ -1823,7 +1823,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const ready = hasStory && !isCreditsStep(story) ? storyReady(story, actorId, { actors: poses, eye: BODY.eye, reach: config.reach }) : null;
     const partner = ready ? playerNames({ records: rec }, actorId).other : '';
     const stuck = ready ? stuckOf(story, poses, partner) : '';
-    const key = story ? JSON.stringify([story, partner, stuck]) : '';
+    const key = story ? JSON.stringify([story, ready, partner, stuck]) : '';
     if (key !== stepKey) {
       stepKey = key;
       stepView = hasStory && story ? { ...story, control: storyControl(story), ready, partner, stuck, verb: verbOf(story) } : story;
