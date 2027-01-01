@@ -1,0 +1,60 @@
+{
+  "regentag": 4,
+  "fahrten": [
+    {
+      "nach": "korb-inseln",
+      "geraet": "A",
+      "zu": 455,
+      "schwarz": 69,
+      "auf": 500
+    },
+    {
+      "nach": "korb-inseln",
+      "geraet": "B",
+      "zu": 469,
+      "schwarz": 69,
+      "auf": 500
+    },
+    {
+      "nach": "korb-tal",
+      "geraet": "A",
+      "zu": 483,
+      "schwarz": 67,
+      "auf": 517
+    },
+    {
+      "nach": "korb-tal",
+      "geraet": "B",
+      "zu": 482,
+      "schwarz": 68,
+      "auf": 518
+    }
+  ],
+  "wetter": [
+    {
+      "bild": "sun",
+      "staerke": 0,
+      "echt": "rain",
+      "hoehe": 45
+    },
+    {
+      "bild": "rain",
+      "staerke": 1,
+      "echt": "rain",
+      "hoehe": 20
+    }
+  ],
+  "fahrtSekunden": 11,
+  "ersteSekunden": 11,
+  "zusehen": 1.021,
+  "ruhe": 12.306,
+  "ruheSekunden": 17,
+  "nachS25": 0.787,
+  "szeneSekunden": 7,
+  "schmuck": {
+    "n": 14,
+    "wimpel": 3,
+    "laternen": 11
+  },
+  "dorfSekunden": 13
+}
