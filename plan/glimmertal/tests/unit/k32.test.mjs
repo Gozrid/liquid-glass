@@ -318,6 +318,9 @@ test('G21: Lichterabend, der Moment kommt mit dem Faden auf die große Laterne',
   g.join(1, f.own);
   assert.equal(g.note().shared, undefined);
   assert.match(V.festShare(g.st(), a).missing, /Faden auf die große Laterne/);
+  // Ältere Welten ohne Brunnen: Kein Satz schickt dorthin
+  assert.match(V.festShare(g.st(), a, { well: false }).missing, /Faden auf die große Laterne auf dem Marktplatz\.$/);
+  for (const x of FEST) assert.doesNotMatch(JSON.stringify(V.festShare(fest(x).st(), a, { well: false })), /Brunnen/);
   assert.equal(g.system(), false, 'ohne Faden bleibt es dunkel');
   const light = festLight({ market: g.village().marketAt(), well: true });
   // Wer das Dach des Brunnens trifft, meint die Laterne darüber; ein Punkt anderswo auf dem Platz zählt nicht

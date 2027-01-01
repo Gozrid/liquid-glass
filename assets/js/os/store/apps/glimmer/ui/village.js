@@ -279,7 +279,7 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
         : `Gemeinsame Gabe: je ${amountText(after.gift)} für euch beide`) : null,
       share?.missing ? h('p', { dataset: { fest: 'missing' } }, share.missing) : null,
       share?.shared || share?.old ? h('p.glim-village-details', { dataset: { fest: 'done' } }, share.shared ? 'Ihr habt zusammen gefeiert.' : 'Ihr habt bereits mitgefeiert.') : null,
-      open && !here ? h('p.glim-village-details', {}, 'Bringt es zum Brunnen auf dem Marktplatz.') : null,
+      open && !here ? h('p.glim-village-details', {}, share.bring) : null,
       picks.length ? h('div.glim-village-actions', {}, picks) : null);
   }
 

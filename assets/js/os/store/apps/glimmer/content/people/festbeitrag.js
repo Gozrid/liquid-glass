@@ -10,6 +10,7 @@
 // momentText(jahreszeit, { sorts, dish, other }) → Satz zum gemeinsamen Moment
 // sortsOf(saved) → Zahl der Sorten in beiden Körben
 // festLight({ market, well }) → [x, y, z] Mitte der großen Laterne: über dem Brunnen, ohne Brunnen auf der Platzmitte
+// withoutWell(satz) → derselbe Satz für einen Marktplatz ohne Brunnen (ältere Welten, in denen dort schon etwas stand)
 // litByThread(target, light) → boolean     liegt der Zielpunkt eines Fadens an der großen Laterne?
 // festGifts({ season, saved, order, market, well, age }) → { props, lights }   Beiträge am Brunnen und der Moment, nur im Bild
 //   order = Figuren nach Platz · well: Es gibt einen Brunnen · age  Sekunden seit dem Moment oder null
@@ -47,6 +48,7 @@ export function momentText(season, { sorts = 1, dish = '', other = '' } = {}) {
 
 const WELL = 3;
 export const festLight = ({ market, well }) => (well ? [market[0] + WELL + 0.5, market[1] + 4.4, market[2] + 0.5] : [market[0] + 0.5, market[1] + 0.6, market[2] + 0.5]);
+export const withoutWell = (text) => text.replace('an den Brunnen stecken', 'auf den Marktplatz legen').replace('zum Brunnen auf dem Marktplatz', 'auf den Marktplatz').replace('am Brunnen', 'auf dem Marktplatz');
 /** Der Brunnen selbst zählt mit: Wer auf sein Dach oder seinen Rand zielt, meint die Laterne darüber. */
 export const litByThread = (target, light) => Array.isArray(target) && Math.hypot(target[0] - light[0], target[2] - light[2]) <= 2.2 && Math.abs(target[1] - light[1]) <= 5;
 

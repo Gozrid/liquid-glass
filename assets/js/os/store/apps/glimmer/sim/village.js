@@ -67,7 +67,7 @@
 //   shared  Schritt des gemeinsamen Moments · given  Spieltag, an dem es das Andenken gab (am Fest selbst oder am Morgen danach)
 //   village.festival { itemId? }: ein eigener Gegenstand, ohne Angabe die Leihgabe. Ablehnungen: invalid (passt nicht), no_material,
 //   not_ready (kein Fest), not_needed (schon beigetragen), nothing_there, out_of_reach. Der erste Beitrag bringt bei allen Gästen 1 Ruf
-// festShare(state, actorId) → Stand für Tafel und Fadenkreuz · festSystem · festGiftNote(day, records)
+// festShare(state, actorId, { well }) → Stand für Tafel und Fadenkreuz. well: false nennt den Marktplatz statt des Brunnens · festSystem · festGiftNote(day, records)
 //
 // Nebengeschichten (G22):
 //   sideStory[personId] = { step, done: [Schritt…], votes?, choice? }, abgeschlossen { step: SIDE_END, done, choice?, reward: { itemId, count, by, day } }
@@ -82,7 +82,7 @@
 
 import { FABIUS_DAYS, FESTIVALS, FESTIVALS_AFTER, PEOPLE, ROUTINES_AFTER, SIDE_END, addressText, giftOf, personDef, sideStoryOf } from '../content/people/index.js';
 import { BALLOON, CHAPTER_ORDER, FESTIVAL_EVE, FESTIVAL_EVE_LATE, linesOf } from '../content/people/lines.js';
-import { FEST_SHARE, festLight, litByThread } from '../content/people/festbeitrag.js';
+import { FEST_SHARE, festLight, litByThread, withoutWell } from '../content/people/festbeitrag.js';
 import { WELL_FROM_MARKET } from '../content/places/lindhain.js';
 import { itemDef } from '../content/items.js';
 import { threadActive } from '../content/thread.js';
@@ -647,19 +647,19 @@ function festMoment(state, event, value, bags, tick) {
   return [record('villageFestival', event.id, { ...value, shared: tick, given: value.day }), ...out, ...bagRecords(Object.fromEntries(Object.keys(bags).sort().map((id) => [id, bags[id]])))];
 }
 
-/** Stand des laufenden Fests für eine Figur: { act, own, need, lend, options, mine, theirs, shared, old, missing } oder null. */
-export function festShare(state, actorId) {
+/** Stand des laufenden Fests für eine Figur: { act, own, need, lend, bring, options, mine, theirs, shared, old, missing } oder null. */
+export function festShare(state, actorId, { well = true } = {}) {
   const { records } = state, tick = state.clock?.tick ?? 0, event = villageFestival(tick, records);
   if (!event) return null;
-  const share = FEST_SHARE[event.season], stored = records.villageFestival?.[event.id];
+  const share = FEST_SHARE[event.season], say = well ? (text) => text : withoutWell, own = say(share.own), stored = records.villageFestival?.[event.id];
   const saved = stored?.year === calendarOf(timeOf(tick, dayLengthOf(records)).day).year ? stored : null, by = saved?.by ?? {};
   const mine = by[actorId] ?? null, theirs = Object.entries(by).find(([id]) => id !== actorId)?.[1] ?? null;
   const shared = Number.isSafeInteger(saved?.shared), old = !!saved && !saved.by && !(event.after && !event.after.visited);
   const bag = inventoryOf(state, actorId), options = mine ? [] : Object.keys(bag.items ?? {}).filter((id) => share.fits(id) && festPieces(share, bag, id)).sort();
   const other = playerNames(state, actorId).other || 'Die andere';
-  const missing = old || shared ? '' : mine && theirs ? share.wait ?? '' : mine ? `${other} fehlt noch: ${share.need}.`
-    : theirs ? `${other} hat schon etwas gebracht. Es ${share.count > 1 ? 'fehlen' : 'fehlt'} noch ${share.own}.` : `Es fehlt noch: von jeder ${share.need}.`;
-  return { act: share.act, own: share.own, need: share.need, lend: { ...share.lend }, options, mine, theirs, shared, old, missing };
+  const missing = old || shared ? '' : mine && theirs ? say(share.wait ?? '') : mine ? `${other} fehlt noch: ${share.need}.`
+    : theirs ? `${other} hat schon etwas gebracht. Es ${share.count > 1 ? 'fehlen' : 'fehlt'} noch ${own}.` : `Es fehlt noch: von jeder ${share.need}.`;
+  return { act: say(share.act), own, need: share.need, lend: { ...share.lend, act: say(share.lend.act) }, bring: say('Bringt es zum Brunnen auf dem Marktplatz.'), options, mine, theirs, shared, old, missing };
 }
 
 /** festSystem (Gastgeberin), nach paceSystem: am Lichterabend der Moment, sobald der Faden die große Laterne berührt. Am Morgen nach einem

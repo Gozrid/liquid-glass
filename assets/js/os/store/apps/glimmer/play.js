@@ -610,7 +610,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (panel.kind === 'village') {
       const state = { records: rec, clock: { tick: lastTick } };
       const fest = villageFestival(lastTick, rec), here = atFestival();                      // G21: Was fehlt, steht auch in der Tafel einer Person
-      const festival = fest && { ...fest, here, share: festShare({ ...state, actors: cur }, actorId), description: addressText(fest.description, playerNames(state, actorId)) };   // 7N: Anrede
+      const festival = fest && { ...fest, here, share: shareNow(), description: addressText(fest.description, playerNames(state, actorId)) };   // 7N: Anrede
       const conversation = villageConversation(state, panel.personId, actorId);
       const blueprint = panel.personId === 'hedda' && conversation
         ? (chestPlanUnlocked(rec) ? 'Bauplan für die Gemeinschaftstruhe freigeschaltet. Ihr baut sie an der Werkbank.' : CHEST_PLAN_HINT)
@@ -1049,6 +1049,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const near = (c) => Math.hypot(c[0] + 0.5 - pos[0], c[1] + 0.5 - pos[1] - BODY.eye, c[2] + 0.5 - pos[2]) <= config.reach;
     return !!market && (near(market) || (wellAt(market) && near(market.map((v, i) => v + WELL_FROM_MARKET[i]))));
   }
+  function shareNow() {
+    const market = village?.marketAt();
+    return festShare({ records: rec, clock: { tick: lastTick }, actors: cur }, actorId, { well: !market || wellAt(market) });
+  }
   const wellAt = (market) => world.getBlock(...market.map((v, i) => v + WELL_FROM_MARKET[i])) === 'block.water';
   /** G21: am Brunnen oder auf der Platzmitte etwas zum Fest beitragen. Was eindeutig ist, geht ohne Tafel: der passende Gegenstand
    *  in der Hand, der einzige in der Tasche oder die Leihgabe. Mit der Kanne am Brunnen bleibt es beim Wasser. */
@@ -1056,7 +1060,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const market = village.marketAt(), [x, , z] = target.hit, held = heldOwn(), dx = x - market[0] - WELL_FROM_MARKET[0], dz = z - market[2];
     const well = wellAt(market) && Math.abs(dx) <= 1 && Math.abs(dz) <= 1;
     if (!(x === market[0] && z === market[2]) && (!well || CANS.has(held))) return null;
-    const { name } = villageFestival(lastTick, rec), share = festShare({ records: rec, clock: { tick: lastTick }, actors: cur }, actorId);
+    const { name } = villageFestival(lastTick, rec), share = shareNow();
     const panel = { panel: 'village', personId: null, what: name };
     if (share.mine || share.old) return { ...panel, verb: 'Ansehen' };
     const itemId = share.options.includes(held) ? held : share.options.length === 1 ? share.options[0] : null;
@@ -1078,7 +1082,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         festSay(momentText(event.season, { sorts: sortsOf(note), dish: itemDef(note.by[other])?.name, other: names.other }));
         sounds.play('village.festival');
       } else if (!Number.isSafeInteger(note.shared) && Object.keys(note.by).length > Object.keys(old?.by ?? {}).length) {
-        const share = festShare({ records: rec, clock: { tick: lastTick }, actors: cur }, actorId);
+        const share = shareNow();
         if (share?.missing && (share.mine && share.theirs || delta.cause?.actorId === actorId)) festSay(share.missing);
       }
     }
