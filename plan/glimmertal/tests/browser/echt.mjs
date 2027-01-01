@@ -144,8 +144,10 @@ export async function together(host, guest, world = 'Zu zweit') {
     await host.page.keyboard.type(world);
     await hit(host, `${WIN} [data-act="create"]`);
   } else await hit(host, `${WIN} .glim-world[data-world="${world.worldId}"] [data-act="open-world"]`);
-  // Eine Welt aus einer Datei fragt beim ersten Öffnen, wer man ist (S6)
-  if (world.figure) await hit(host, `${WIN} .glim-panel [data-act="figure-${world.figure}"]`);
+  // Eine Welt aus einer Datei fragt beim ersten Öffnen, wer man ist (S6). Kennt das Gerät sie schon, geht es gleich in die Lobby
+  const asked = `${WIN} .glim-panel [data-act="figure-${world.figure ?? 1}"]`;
+  await shown(host, `${WIN} .glim-lobby, ${asked}`, 20000);
+  if (await host.page.locator(asked).first().isVisible()) await hit(host, asked);
   await hit(guest, way('join'));
   await pasted(guest, await copied(host, 'invite'));
   await pasted(host, await copied(guest, 'answer'));

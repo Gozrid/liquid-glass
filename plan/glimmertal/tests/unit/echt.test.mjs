@@ -11,7 +11,7 @@ const dir = path.join(import.meta.dirname, '../browser');
 const files = fs.readdirSync(dir).filter((f) => /^echt.*\.mjs$/.test(f)).sort();
 /** Hilfen anderer Tore, die den Blick stellen, die Uhr drehen, die Figur versetzen oder Aktionen ohne Eingabe auslösen. */
 const HELPERS = ['look', 'lookAt', 'aimCell', 'approach', 'go', 'stride', 'walkTo', 'walkPath', 'clockTo', 'setClock', 'replaceWorld', 'useAt', 'confirmed', 'invoke',
-  'journalAction', 'rightClick', 'dispatchEvent', 'KeyboardEvent', 'MouseEvent', 'PointerEvent', 'TouchEvent', 'exitPointerLock', 'requestPointerLock'];
+  'journalAction', 'rightClick', 'inApp', 'sysOpen', 'dispatchEvent', 'KeyboardEvent', 'MouseEvent', 'PointerEvent', 'TouchEvent', 'exitPointerLock', 'requestPointerLock'];
 /** Kommentare weg, Texte bleiben: In ihnen stehen die Funktionen, die in der Seite laufen, nur selten, aber sie zählen mit. */
 const code = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[\s;{(,])\/\/.*$/gm, '$1');
 
@@ -72,7 +72,7 @@ test('die Suche findet jede Abkürzung', () => {
     'read(p, (d) => { const x = d; x.request(); })', 'seen(p, request)', "p.page.evaluate((w) => document.querySelector(w)?._glimmer.session.play.debug.request('block.set'))",
     "p.page.locator('button').evaluate((el) => el.click())", "p.page.evaluate(() => document.querySelector('button')['click']())", 'p.page.evaluate(() => { document.querySelector("input").value = "x"; })',
     "import { dbg as lies } from './1i-licht-mess.mjs';", "import * as alles from './1i-licht-mess.mjs';", "import { ses } from './1i-licht-mess.mjs';", "import { clickAll } from './7q-hilfen.mjs';",
-    "const m = await import('./6i-hilfen.mjs');"]) assert.ok(forbidden(src).length, src);
+    "const m = await import('./6i-hilfen.mjs');", "import { inApp } from '../lib.mjs';", "await inApp(p.page, (x) => x.session.play.debug.act('break'))", "await sysOpen(p.page, 'glimmer')"]) assert.ok(forbidden(src).length, src);
   // Auch im Router-Tor gelten nur die eingetragenen Stellen
   assert.ok(forbidden("ses(p, (s) => s.play.debug.request('block.set', {}))", 'echt-router.mjs').length);
   assert.ok(forbidden('ses(p, (s) => { window.__peer = s.net.peer; }); ses(p, (s) => s.play)', 'echt-router.mjs').length);

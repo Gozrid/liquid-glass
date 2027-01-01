@@ -546,7 +546,6 @@ await part('karten-b', ending, async (A, B) => {
   }
 }, { hints: true });
 
-fs.writeFileSync(path.join(run.dir, 'messwerte.json'), `${J({ ...metrics, zeilen: t.lines }, null, 1)}\n`);
 // ---------- G1 · Vorrang neben der Marke ----------
 /** Landeplatz im Prolog: Kiste oder Leuchtpunkt, der Hinweis nennt immer, was die Taste dann tut. A mit Q, B mit der Fläche. */
 let crate = null;
@@ -580,6 +579,7 @@ await part('kiste', () => {
 });
 
 const failed = t.done(logs);
+fs.writeFileSync(path.join(run.dir, 'messwerte.json'), `${J({ ...metrics, zeilen: t.lines }, null, 1)}\n`);
 await closeAll(browser);
 console.log(run.dir);
 process.exit(failed ? 1 : 0);
