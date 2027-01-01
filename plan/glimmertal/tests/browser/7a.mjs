@@ -284,6 +284,7 @@ async function scene7k(A, B) {
     d.setClock(tickAt(d.time().day, 21, 0));
   }, WIN);
   assert.ok(await until(B, (d) => d.time().hour >= 21, null, 8000), 'Nacht auf beiden Geräten');
+  const dusk = await dbg(A, (d) => d.tick());
   for (const p of pair) await face(p, [-5.5, 20.8, 30.5]);
   const seen = await Promise.all(pair.map((p) => until(p, (d) => { const c = d.records().creature ?? {}; return Object.keys(c).find((id) => c[id]?.kind === 'schatten') ?? null; }, null, 30000)));
   const same = seen[0] && await until(B, (d, id) => !!d.records().creature?.[id], seen[0], 4000);
@@ -295,8 +296,8 @@ async function scene7k(A, B) {
   await shot(A, 'nacht-gastgeberin');
   await shot(B, 'nacht-gast');
 
-  // Mut sinkt bei einer Berührung
-  const touched = await until(A, (d) => { const f = d.records().fight ?? {}; return Object.keys(f).find((id) => Number.isFinite(f[id]?.hit)) ?? null; }, null, 60000);
+  // Mut sinkt bei einer Berührung. fight.hit kennt auch Treffer des Wächters (W2): Es zählt der erste neue
+  const touched = await until(A, (d, night) => { const f = d.records().fight ?? {}; return Object.keys(f).find((id) => Number.isFinite(f[id]?.hit) && f[id].hit >= night) ?? null; }, dusk, 60000);
   assert.ok(touched, 'eine Figur wird berührt');
   const owner = (await dbg(A, (d) => d.actorId)) === touched ? A : B;
   await sleep(300);
