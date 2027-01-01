@@ -11,11 +11,13 @@
 // atStep(kapitel, schritt, done?) → story-Datensätze einer Welt, die gerade dort steht: Vorgänger fertig, Nachfolger unberührt
 
 import { mod } from '../lib.mjs';
+import { actCalm, winFight } from '../waechter.mjs';
 
 const im = (file) => import(mod(`glimmer/${file}`));
 const CAT = await im('content/catalog.js'), ST = await im('sim/story.js'), V = await im('sim/village.js');
 const A = await im('sim/actions.js'), B = await im('sim/building.js'), FA = await im('sim/farm.js'), CR = await im('sim/crafting.js'), T = await im('sim/trade.js');
 const W = await im('sim/wild.js'), CB = await im('sim/creatures.js'), TH = await im('sim/thread.js'), M = await im('sim/map.js');
+const { createGuardianSystem } = await im('sim/encounters.js'), { GUARDIANS } = await im('content/creatures.js');
 const { newWorld } = await im('state.js'), { createWorld } = await im('world/chunks.js'), { moveBody, BODY, raycast } = await im('world/collision.js');
 
 const blocks = CAT.blockTable();
@@ -57,6 +59,7 @@ export function partie({ seed = 20261222, records = {}, items = {}, state: loade
       rules: ST.withStory(RULES, { ...CAT.CHAPTERS, ...CHAPTERS }, { anchor }), systems: [] });
   }
   edit();
+  const guardians = createGuardianSystem({ chapters: CHAPTERS, anchor });
   const g = {
     ids, edit, anchor,
     st: () => sim.readState(),
@@ -91,8 +94,15 @@ export function partie({ seed = 20261222, records = {}, items = {}, state: loade
       g.stand({ [a]: near[0], [b]: near[1] });
       if (step.when?.op === 'threadAtMark') { const t = g.act(a, 'thread.hold', { target: v.id === 'vereint' ? [m[0] - 0.02, m[1] + 0.5, m[2] + 0.5] : [m[0] + 0.5, m[1] + 0.1, m[2] + 0.5] }); if (t !== 'ok') return [`faden: ${t}`]; }
       if (v.agree === 'encounter') {
-        if (v.peaceful) return ids.map((id) => g.vote(id, { choice: step.encounter.answer }));
-        return Array.from({ length: step.encounter.hits }, (_, i) => g.act(ids[i % 2], 'story.strike', { chapterId: v.chapterId, stepId: v.id }));
+        // Runden (W2) und Handlung nach der Antwort (G10) rechnet das Wächtersystem aus play.js
+        const def = GUARDIANS[step.encounter.id], strikes = [];
+        const env = { system: guardians, world: () => world, blocks, physics: { moveBody, BODY, raycast }, ids, chapterId: v.chapterId, mark: m, kind: def.riddle.calm.kind,
+          last: (rec) => def.fight.beide && (rec.encounter?.hits ?? 0) === step.encounter.hits - 1 };
+        const run = { state: g.st, edit, strike: (id) => strikes.push(g.act(id, 'story.strike', { chapterId: v.chapterId, stepId: v.id, weapon: null })) };
+        if (!v.peaceful) { winFight(run, env); return strikes; }
+        const votes = g.st().records.story[v.chapterId].encounter?.calm ? ['ok'] : ids.map((id) => g.vote(id, { choice: step.encounter.answer }));
+        if (votes.every((x) => x === 'ok')) actCalm(run, env);
+        return votes;
       }
       return [g.vote(a), g.vote(b)];
     },

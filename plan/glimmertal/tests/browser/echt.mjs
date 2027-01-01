@@ -13,6 +13,7 @@
 //   choose(p, blockId) · aim(p, zelle, punkt?)           Platz der Leiste wählen · Zelle ins Fadenkreuz nehmen
 //   setBlock(p, boden, blockId) · breakBlock(p, zelle)   Block auf eine Zelle setzen · Zelle abbauen, wartet auf die Bestätigung
 //   hit(p, auswahl) · view(p, name) · free(p)            Knopf klicken oder antippen · Ist die Tafel offen? · schließt, was offen ist, über den Knopf der Tafel, jede Tafel ein Schritt
+//   steer(p) → lenken(richtung), jump()                  läuft, ohne sich umzudrehen: Tasten W A S D oder Knüppel. richtung in rad neben dem Blick, null hält an
 //   circle(p) → stop()                                   läuft im Kreis, bis stop() (nur Computer)
 //   faces(p)                                             Touch-Flächen und Leiste: Anzahl und was nicht frei im Bild liegt
 //   finish(t, run, werte, logs, aufruf)                  Messwerte und Protokoll schreiben, Zahl der Fehler
@@ -143,6 +144,8 @@ export async function together(host, guest, world = 'Zu zweit') {
     await host.page.keyboard.type(world);
     await hit(host, `${WIN} [data-act="create"]`);
   } else await hit(host, `${WIN} .glim-world[data-world="${world.worldId}"] [data-act="open-world"]`);
+  // Eine Welt aus einer Datei fragt beim ersten Öffnen, wer man ist (S6)
+  if (world.figure) await hit(host, `${WIN} .glim-panel [data-act="figure-${world.figure}"]`);
   await hit(guest, way('join'));
   await pasted(guest, await copied(host, 'invite'));
   await pasted(host, await copied(guest, 'answer'));
@@ -446,6 +449,25 @@ export const walkKeys = (p, cell, opt) => walkWith(p, cell, opt);
 /** Weg zu einer Zelle mit dem Knüppel. sweep: schaut sich dabei mit dem rechten Daumen um. → { pos, umgesehen (rad) } */
 export const walkStick = (p, cell, opt) => walkWith(p, cell, opt);
 export const walk = walkWith;
+/**
+ * Läuft in eine Richtung neben dem Blick (rad, 0 geradeaus, + nach links), ohne sich umzudrehen, wie man einer Gefahr ausweicht. null hält an.
+ * Am Computer mit W A S D auf 45° genau, am Tablet mit dem linken Daumen. → lenken(richtung)
+ */
+export function steer(p) {
+  const down = new Set();
+  let base = null;
+  return async (dir) => {
+    if (p.touch) {
+      if (dir === null) { await finger(p, LEFT, null); base = null; return; }
+      if (!base) { base = await spot(p, [0.22, 0.7], 'links'); if (!base) throw new Error('kein Platz für den linken Daumen'); await finger(p, LEFT, base.at); }
+      await finger(p, LEFT, [base.at[0] - Math.sin(dir) * STICK, base.at[1] - Math.cos(dir) * STICK]);
+      return;
+    }
+    const on = dir === null ? [] : [[Math.cos(dir), 'KeyW', 'KeyS'], [Math.sin(dir), 'KeyA', 'KeyD']].flatMap(([v, plus, minus]) => (v > 0.38 ? [plus] : v < -0.38 ? [minus] : []));
+    for (const key of [...down]) if (!on.includes(key)) { down.delete(key); await p.page.keyboard.up(key); }
+    for (const key of on) if (!down.has(key)) { down.add(key); await p.page.keyboard.down(key); }
+  };
+}
 /** Läuft im Kreis, bis stop() aufgerufen wird: W gehalten, die Maus zieht zur Seite. */
 export async function circle(p) {
   await turnMouse(p, level((await read(p, (d) => d.me())).pos.map((v, i) => v + (i === 0 ? 5 : 0))), { flat: true, tol: 0.05 });

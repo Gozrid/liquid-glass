@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mod } from '../lib.mjs';
+import { actCalm, openUp, winFight } from '../waechter.mjs';
 
 const { validateChapter, withStory, storyView } = await import(mod('glimmer/sim/story.js'));
+const { createGuardianSystem } = await import(mod('glimmer/sim/encounters.js'));
 const { createSimulation, baseRules } = await import(mod('glimmer/sim/actions.js'));
 const { blockTable } = await import(mod('glimmer/content/catalog.js'));
 const { BODY, moveBody, raycast } = await import(mod('glimmer/world/collision.js'));
@@ -60,6 +62,9 @@ function testWorld(edits = []) {
   };
 }
 
+/** Wächter für die Partie dieser Datei, siehe waechter.mjs. */
+const env = { system: createGuardianSystem({ chapters, anchor }), world: () => testWorld(), blocks, physics: { BODY, raycast }, ids: ['a', 'b'], chapterId: 'altwald', mark: marks.guardian, kind: 'faden' };
+
 function play({ peaceful = false, begun = 'thread', altStep = 'start', edits = [] } = {}) {
   const state = initial();
   state.records.story.prolog.step = begun;
@@ -88,7 +93,8 @@ function play({ peaceful = false, begun = 'thread', altStep = 'start', edits = [
   }
   return {
     reopen, send, vote,
-    strike: (actor) => send(actor, 'story.strike', { chapterId: 'altwald', stepId: 'waechter' }),
+    strike: (actor) => send(actor, 'story.strike', { chapterId: 'altwald', stepId: 'waechter', weapon: null }),
+    edit: reopen,
     state: () => host.readState(),
     block: (...pos) => world.getBlock(...pos),
     view: () => storyView(chapters, host.readState(), 'b', { anchor }),
@@ -211,18 +217,23 @@ for (const peaceful of [true, false]) test(`Wächter und einmalige Gabe (${peace
     riddle('a', 'trennen');
     riddle('b', 'trennen');
     assert.equal(run.view().id, 'waechter');
+    assert.deepEqual([run.view().votes, run.view().encounter.wrong], [{}, { choice: 'trennen', n: 1 }], 'gemeinsam falsch: die Stimmen sind wieder frei');
+    riddle('a', 'trennen');
     riddle('b', 'verbinden');
     assert.deepEqual(run.view().votes.riddle, { a: 'trennen', b: 'verbinden' });
     assert.equal('answer' in run.view().encounter, false);
     run.reopen();
     riddle('a', 'verbinden');
+    assert.equal(run.view().id, 'waechter', 'erst die Handlung löst ihn');
+    actCalm(run, env);
   } else {
     assert.equal(reason(riddle('a', 'verbinden')), 'locked');
-    run.strike('b');
     assert.equal(reason(run.strike('b')), 'not_ready');
-    run.reopen();
+    winFight(run, env, { rounds: 1 });
     assert.equal(run.view().encounter.hits, 1);
-    run.strike('a');
+    const target = openUp(run, env);
+    assert.equal(reason(run.strike(target)), 'not_ready', 'die Angesehene trifft nicht');
+    winFight(run, env);
   }
   assert.equal(run.view().id, 'gabe');
   assert.equal(run.state().records.ability?.formstab, undefined);

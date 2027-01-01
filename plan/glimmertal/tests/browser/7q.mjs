@@ -32,6 +32,7 @@ const { WIN, dbg, frames, loaded, ses, stateIs, until, walkTo, way } = await imp
 const { face, panel } = await import('./2i-hof-hilfen.mjs');
 const H = await import('./7q-hilfen.mjs');
 const S6 = await import('./6i-hilfen.mjs');
+const { calmDown } = await import('./waechter-hilfen.mjs');
 const { daytime, visit } = await import('./dorf-hilfen.mjs');
 const { agreeHere, aimCell, approach, chooseGift, confirmed, creditsSeen, journalAction, lookAt, statusText, useAt, wait } = S6;
 const { anchorCell, both, center, clockTo, command, go, hold, journal, node, openJournal, closeJournal, records, step } = H;
@@ -510,6 +511,7 @@ async function stationAltwald() {
   await ensurePeaceful(pair, b, true);
   await journalAction(a, 'riddle-verbinden');
   await journalAction(b, 'riddle-verbinden');
+  await calmDown(pair, 'altwald');
   await step(pair, 'altwald', 'gabe');
   await agreeBoth(pair);
   await step(pair, 'altwald', 'heimkehr');
@@ -598,6 +600,7 @@ async function region(chapterId, hooks = {}) {
   if (hooks.beforeRiddle) { await hooks.beforeRiddle(chapter, fight); pair = pairOf(); }
   else await journalAction(pair[0], `riddle-${fight.encounter.answer}`);
   await journalAction(pair[1], `riddle-${fight.encounter.answer}`);
+  await calmDown(pair, chapter.id);
   await step(pair, chapter.id, fight.next);
   if (hooks.firstAgree) { await hooks.firstAgree(chapter, gift); pair = pairOf(); }
   else await agreeBoth(pair);
@@ -764,6 +767,7 @@ async function stationFinale() {
   await Promise.all([go(a, center(guard), { log: metrics.walked }), go(b, [guard[0] - 0.5, guard[1], guard[2] + 1.5], { log: metrics.walked })]);
   await journalAction(a, 'riddle-zusammenstehen');
   await journalAction(b, 'riddle-zusammenstehen');
+  await calmDown(pair, 'finale');
   await step(pair, 'finale', 'vereint');
   await blocksAre(pair, offset(guard, STORM_WALL_B), 'block.air', 'Sturmwand B offen');
   const plaza = await anchorCell(a, 'himmelsinseln', 'kronenplatz');

@@ -107,24 +107,28 @@ test('B1: vorbei, friedlich und sonst gesperrt', () => {
   const run = world('altwald', 'schrein');
   assert.deepEqual(run.say(0, 'story.agree', run.agree('schrein')), ['locked', 'Diesen Schritt habt ihr schon geschafft.']);
   // Gleiche Kennung in einem anderen Kapitel zählt nicht als derselbe Schritt
-  assert.deepEqual(run.say(0, 'story.strike', { chapterId: 'spiegelsee', stepId: 'waechter' }), ['locked', 'Diesen Schritt habt ihr schon geschafft.']);
+  assert.deepEqual(run.say(0, 'story.strike', { chapterId: 'spiegelsee', stepId: 'waechter', weapon: null }), ['locked', 'Diesen Schritt habt ihr schon geschafft.']);
   assert.deepEqual(run.say(0, 'story.agree', run.agree('waechter')), ['locked', 'Das geht bei diesem Schritt noch nicht.']);
   const calm = world('altwald', 'schrein', { peaceful: true });
-  assert.deepEqual(calm.say(0, 'story.strike', { chapterId: 'altwald', stepId: 'waechter' }), ['locked', 'Im friedlichen Spiel löst ihr den Wächter im Tagebuch.']);
+  assert.deepEqual(calm.say(0, 'story.strike', { chapterId: 'altwald', stepId: 'waechter', weapon: null }), ['locked', 'Im friedlichen Spiel löst ihr den Wächter im Tagebuch.']);
 });
 
-test('B1: am Wächter – abwechselnd, die andere fehlt, selbst zu weit', () => {
-  const hit = { chapterId: 'altwald', stepId: 'waechter' };
+test('B1: am Wächter – noch nicht offen, die andere darf fehlen, selbst zu weit', () => {
+  const hit = { chapterId: 'altwald', stepId: 'waechter', weapon: null };
   const run = world('altwald', 'schrein');
   const mark = run.view().mark;
   run.beside(0, mark); run.beside(1, mark);
-  run.ok(0, 'story.strike', hit);
-  assert.deepEqual(run.say(0, 'story.strike', hit), ['not_ready', 'Bo ist dran. Ihr schlagt abwechselnd.']);
+  const early = ['not_ready', 'Noch nicht. Weicht aus, bis das Licht frei liegt. Dann trifft die von euch, die nicht angesehen wird.'];
+  assert.deepEqual(run.say(0, 'story.strike', hit), early);
+  const tick = run.state().clock.tick;
+  run.put({ records: [{ collection: 'story', id: 'altwald', value: { ...run.state().records.story.altwald, encounter: { hits: 0, last: null, phase: 'offen', start: tick, at: tick, dur: 100, target: run.ids[1], schale: 3 } } }] });
+  assert.deepEqual(run.say(1, 'story.strike', hit), early, 'die Angesehene');
   run.away(1);
-  assert.deepEqual(run.say(0, 'story.strike', hit), ['partner_away', 'Bo steht noch nicht nah genug am Wächter. Schlagen geht nur, wenn ihr beide dort seid.']);
-  // Beide zu weit: Zuerst zählt, wer handelt, unabhängig von der Reihenfolge der Kennungen
+  run.ok(0, 'story.strike', hit);
+  // Selbst zu weit, im Takt der Hand
   run.away(0);
-  for (const i of [0, 1]) assert.deepEqual(run.say(i, 'story.strike', hit), ['out_of_reach', 'Geh näher an den Wächter.']);
+  run.put({ records: [{ collection: 'fight', id: run.ids[0], value: null }] });
+  assert.deepEqual(run.say(0, 'story.strike', hit), ['out_of_reach', 'Geh näher an den Wächter.']);
 });
 
 test('B1: Zustimmen – die andere fehlt, an der Station, beim Rufen des Steins', () => {

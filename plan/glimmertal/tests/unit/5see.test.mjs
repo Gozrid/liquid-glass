@@ -2,12 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { mod } from '../lib.mjs';
+import { actCalm, openUp, winFight } from '../waechter.mjs';
 import { SAMPLE, blocks, createLakeScene, prepareSample } from '../fixtures/5see.mjs';
 
 const { default: place } = await import(mod('glimmer/content/places/spiegelsee.js'));
 const { default: chapter } = await import(mod('glimmer/content/chapters/spiegelsee.js'));
 const { encodePlace, decodePlace, validatePlace } = await import(mod('glimmer/place-format.js'));
 const { createWater, sourcesOf } = await import(mod('glimmer/sim/water.js'));
+const { createGuardianSystem } = await import(mod('glimmer/sim/encounters.js'));
+const physics = await import(mod('glimmer/world/collision.js'));
 const { solidAt } = await import(mod('glimmer/world/collision.js'));
 const sample = readFileSync(SAMPLE, 'utf8');
 const fresh = () => createLakeScene(prepareSample(sample));
@@ -111,15 +114,24 @@ for (const peaceful of [true, false]) {
     operate(scene);
     scene = scene.reopen();
     for (const [slot, x] of [[1, -6], [2, 6]]) walk(scene, slot, [x, 20, 19], [0, 20, 20], [0, 20, slot === 1 ? 38 : 37]);
+    const slotOf = (actorId) => scene.actors().findIndex((a) => a.id === actorId) + 1;
+    const run = { state: () => scene.state(), strike: (actorId) => accepted(scene, slotOf(actorId), 'strike', { weapon: null }), edit(change) { const s = structuredClone(scene.state()); change(s); scene = createLakeScene(s); } };
+    const env = { system: createGuardianSystem({ chapters: [{ ...chapter, requires: null }], anchor: (placeId, id) => (placeId === place.id ? scene.point(id) : null) }), world: () => scene.world, blocks, physics,
+      ids: scene.actors().map((a) => a.id).sort(), chapterId: chapter.id, mark: scene.point('waechter'), kind: 'seiten' };
     if (peaceful) {
       agree(scene, 1, 'riddle', { choice: 'wasser-stauen' });
       agree(scene, 2, 'riddle', { choice: 'wasser-ableiten' });
       assert.equal(scene.view().id, 'waechter');
       agree(scene, 1, 'riddle', { choice: 'wasser-ableiten' });
+      assert.equal(scene.view().id, 'waechter');
+      actCalm(run, env);
     } else {
-      accepted(scene, 1, 'strike');
-      assert.equal(scene.act(1, 'strike').result.reason, 'not_ready');
-      accepted(scene, 2, 'strike');
+      assert.equal(scene.act(1, 'strike', { weapon: null }).result.reason, 'not_ready');
+      const target = openUp(run, env);
+      assert.equal(scene.act(slotOf(target), 'strike', { weapon: null }).result.reason, 'not_ready');
+      winFight(run, env, { rounds: 1 });
+      scene = scene.reopen();
+      winFight(run, env);
     }
     assert.equal(scene.view().id, 'gabe');
     agree(scene, 1, 'step');

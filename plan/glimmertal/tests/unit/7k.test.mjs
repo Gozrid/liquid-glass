@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mod } from '../lib.mjs';
+import { actCalm, openUp, winFight } from '../waechter.mjs';
 import { fallState, guardianScene, placed, sceneState, read, RULES, save, scene, SPOTS, standOn } from '../browser/pages/7k-fixture.mjs';
 
 const { createSimulation } = await import(mod('glimmer/sim/actions.js'));
@@ -16,7 +17,7 @@ const {
   combatActive, combatRules, createCreatureSystem, creatureAt, creatureConfig, creatureProps, creatureStep, mutOf,
 } = await import(mod('glimmer/sim/creatures.js'));
 const { reviveRules } = await import(mod('glimmer/sim/thread.js'));
-const { guardianAt, guardianProps, strikeOf } = await import(mod('glimmer/sim/encounters.js'));
+const { createGuardianSystem, guardianAt, guardianProps, strikeOf } = await import(mod('glimmer/sim/encounters.js'));
 const { STORY_CHAPTERS, WORLD, blockTable } = await import(mod('glimmer/content/catalog.js'));
 const { ITEMS, itemDef, knownItem } = await import(mod('glimmer/content/items.js'));
 const { RECIPES } = await import(mod('glimmer/content/recipes.js'));
@@ -64,6 +65,7 @@ function party(state, { systems = true } = {}) {
       if (out.delta) relay(out.delta);
       return out;
     },
+    edit(change) { const next = read(save(host.sim.readState())); change(next); host = scene(next, { host: systems }); guest = scene(next, { host: false }); },
     reload() {
       run.flush();                              // wie die Partie vor dem Speichern: laufende Uhr und Figuren bestätigen
       const next = read(save(host.sim.readState()));
@@ -473,6 +475,8 @@ for (const chapterId of GUARDIAN_CHAPTERS) {
       const { state, step, mark } = guardianScene(chapterId, peaceful);
       const run = party(state, { systems: false });
       const { anchor } = run.host();
+      const env = { system: createGuardianSystem({ chapters: STORY_CHAPTERS, anchor }), world: () => run.host().world, blocks, physics, ids, chapterId, mark,
+        kind: GUARDIANS[step.encounter.id].riddle.calm.kind, last: (rec) => chapterId === 'finale' && rec.encounter?.hits === step.encounter.hits - 1 };
       let [g] = guardianProps(STORY_CHAPTERS, run.state().records, anchor);
       assert.equal(guardianProps(STORY_CHAPTERS, run.state().records, anchor).length, 1);
       assert.equal(g.id, step.encounter.id);
@@ -485,18 +489,21 @@ for (const chapterId of GUARDIAN_CHAPTERS) {
       const len = Math.hypot(...aim);
       assert.equal(guardianAt({ eye, dir: aim.map((v) => v / len), limit: 6, guardians: [g] })?.id, g.id);
       if (!peaceful) {
-        let slot = 0;
-        for (let n = 0; n < step.encounter.hits; n++) {
-          const action = strikeOf(guardianProps(STORY_CHAPTERS, run.state().records, anchor)[0]);
+        const act = (actorId) => {
+          const action = strikeOf(guardianProps(STORY_CHAPTERS, run.state().records, anchor)[0], null);
           assert.equal(action.kind, 'story.strike');
-          accept(run.act(slot, action.kind, action.payload));
-          if (n === 0) assert.equal(run.act(slot, action.kind, action.payload).result.reason, 'not_ready');
-          if (n === 0) { run.reload(); }
-          slot = 1 - slot;
-        }
+          return run.act(ids.indexOf(actorId), action.kind, action.payload);
+        };
+        run.strike = (actorId) => accept(act(actorId));
+        assert.equal(act(ids[0]).result.reason, 'not_ready', 'er wartet noch');
+        assert.equal(act(openUp(run, env)).result.reason, 'not_ready', 'die Angesehene trifft nicht');
+        winFight(run, env, { rounds: 1 });
+        run.reload();
+        winFight(run, env);
       } else {
         assert.equal(strikeOf(g), null, '„Friedlich“: Rätsel statt Kampf');
         for (const slot of [0, 1]) accept(run.act(slot, 'story.agree', { chapterId, stepId: step.id, purpose: 'riddle', choice: step.encounter.answer }));
+        actCalm(run, env);
       }
       const s = run.state();
       assert.notEqual(s.records.story[chapterId].step, step.id);

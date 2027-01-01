@@ -1,11 +1,12 @@
 // spiegelsee-waechter.js — Glimmertal: Der Schleusenwächter fragt (S14), gleich nach S13. Format: technik.md 17.2.
 //
-// Er steigt neben dem Steg aus dem Wasser und tritt vor die beiden. Friedlich stellt er seine Frage und beide antworten in der Szene. Mit
-// Gefahren fordert er sie heraus, danach beginnt der Kampf. Die Wasserform gibt es erst nach dem Schritt `gabe` (S01, spiegelsee.gabe).
+// Er steigt neben dem Steg aus dem Wasser und tritt vor die beiden. Friedlich stellt er seine Frage, beide antworten in der Szene und zeigen es ihm
+// danach im Spiel (G10). Mit Gefahren fordert er sie heraus, danach beginnt der Kampf. Beide Wege führen zu S46 (spiegelsee-glocke.js).
+import { GUARDIANS } from '../creatures.js';
 
 const am = (x, y, z) => ['waechter', [x, y, z]];                           // Steg über dem Dorf, Wasserspiegel bei −2,1
 const NASS = [176, 222, 255], TIEF = am(3.6, -4.95, -1.5), OBEN = am(3.6, -2.5, -1.5), SPIEGEL = am(3.6, -2, -1.5);
-const GELOEST = { peaceful: true, done: 'spiegelsee/waechter' };
+const { answers, wrong } = GUARDIANS.schleusenwaechter.riddle;            // dieselben Antworten wie im Tagebuch
 
 export default {
   id: 'spiegelsee.waechter', name: 'Der Schleusenwächter fragt', place: 'spiegelsee', after: { scene: 'spiegelsee.schleuse' }, start: 'blende', alone: true,
@@ -26,12 +27,13 @@ export default {
     { say: 'schleusenwaechter', text: 'Ohne Licht vergisst der See. Zuerst die Lieder, dann die Häuser.', camera: { shot: 'nah', on: 'schleusenwaechter' }, gesture: { schleusenwaechter: 'sprechen' }, music: 'spiegelsee' },
     // Friedlich: seine Frage
     { when: { peaceful: true }, say: 'schleusenwaechter', text: 'Bald steigt das Wasser wieder. Wie schützt ihr das Dorf?', camera: { shot: 'schulter', from: 'ich', on: 'schleusenwaechter', zoom: 0.8 },
-      choice: { chapter: 'spiegelsee', step: 'waechter', options: { 'wasser-stauen': 'Das Wasser stauen', 'wasser-ableiten': 'Das Wasser ableiten' }, wrong: { 'wasser-stauen': 'Wer das Wasser einsperrt, macht es zornig.' } } },
-    { when: GELOEST, say: 'schleusenwaechter', text: 'Ihr gebt dem Wasser einen Weg und dem Dorf seine Ruhe. So dachten auch die Former.', camera: { shot: 'schulter', from: 'du', on: 'schleusenwaechter', side: 'links' }, gesture: { schleusenwaechter: 'beruhigen', ich: { kind: 'nod', start: 1 }, du: { kind: 'nod', start: 1.3 } } },
-    { when: GELOEST, camera: { shot: 'fahrt', from: am(3.8, 2.4, -6), to: am(4.6, 3.4, -7), look: am(0, 0.4, -0.5), time: 5 }, sky: { hour: 20.2, time: 4 }, light: { at: am(0, -2.4, 1), radius: 12, strength: 1, time: 2 }, face: { ich: 'du', du: 'ich' },
-      sound: { name: 'scene.deepbell', start: 0.6, at: am(0, -3, 1) }, particles: { kind: 'funken', at: am(0, -1.6, 0), radius: 5, count: 50, color: [150, 220, 255] } },
+      choice: { chapter: 'spiegelsee', step: 'waechter', options: answers, wrong } },
+    // Richtig geantwortet: Er will es sehen. Die Handlung folgt im Spiel, die Glocke läutet in S46
+    { when: { peaceful: true }, say: 'schleusenwaechter', text: 'So dachten auch die Former. Dann macht ihm Platz: eine links von mir, eine rechts.', camera: { shot: 'schulter', from: 'du', on: 'schleusenwaechter', side: 'links' }, gesture: { schleusenwaechter: 'sprechen', ich: { kind: 'nod', start: 1.6 }, du: { kind: 'nod', start: 1.9 } } },
+    { when: { peaceful: true }, camera: { shot: 'fahrt', from: am(0, 1.5, -4.6), to: am(0, 1.5, -5.3), look: am(0, 1.4, -0.8), time: 3 }, gesture: { schleusenwaechter: 'beruhigen' }, face: { ich: { to: 'du', start: 0.3 }, du: { to: 'ich', start: 0.6 } },
+      sound: { name: 'gift.water', start: 0.5, gain: 0.6, at: SPIEGEL }, particles: { kind: 'blasen', at: SPIEGEL, radius: 1.5, count: 30 } },
     // Mit Gefahren: Er will es sehen
-    { when: { peaceful: false }, say: 'schleusenwaechter', text: 'Das Wasser gehorcht nur zweien. Zeigt mir, dass ihr zwei seid: Schlagt im Wechsel.', camera: { shot: 'schulter', from: 'ich', on: 'schleusenwaechter', zoom: 0.8 }, gesture: { schleusenwaechter: 'sprechen' } },
+    { when: { peaceful: false }, say: 'schleusenwaechter', text: 'Das Wasser gehorcht nur zweien. Weicht ihm aus, und dann zeigt mir, dass ihr zwei seid.', camera: { shot: 'schulter', from: 'ich', on: 'schleusenwaechter', zoom: 0.8 }, gesture: { schleusenwaechter: 'sprechen' } },
     { when: { peaceful: false }, camera: { shot: 'fahrt', from: am(0, 0.8, -4.7), to: am(0, 0.45, -5.6), look: am(0, 1.8, 0), time: 3, shake: { strength: 0.5, start: 0.6, time: 1.6 } }, gesture: { schleusenwaechter: { kind: 'aufrichten', start: 0.3 } }, weather: { kind: 'rain', strength: 0.6, time: 2 },
       sound: [{ name: 'scene.storm', start: 0.3, gain: 0.7 }, { name: 'scene.rock', start: 0.5, at: 'waechter' }], light: { at: am(0, 1.8, -0.6), radius: 10, strength: 1, time: 0.8 } },
   ],

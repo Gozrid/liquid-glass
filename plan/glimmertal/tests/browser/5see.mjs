@@ -43,6 +43,8 @@ try {
   await page.locator('#peaceful').check();
   await action(1, 'wasser-ableiten');
   await action(2, 'wasser-ableiten');
+  assert.equal(await step(), 'waechter');
+  await page.evaluate(() => window.waechter.calm());
   assert.equal(await step(), 'gabe');
   await action(1, 'step');
   await action(2, 'step');

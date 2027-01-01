@@ -14,6 +14,7 @@ import { face } from './2i-hof-hilfen.mjs';
 import { agreeHere, closeJournal, node, openJournal } from './6i-hilfen.mjs';
 import { anchorCell, center, go, step } from './7q-hilfen.mjs';
 import { say, talkTo, village, visit } from './dorf-hilfen.mjs';
+import { calmDown } from './waechter-hilfen.mjs';
 import { open, playedWorld } from '../szenen/welt.mjs';
 
 const { encodeWorld } = await import(mod('glimmer/save/codec.js'));
@@ -121,7 +122,9 @@ await part('ole', () => playedWorld('altwald', 'heimkehr', { day: 4, hour: 9, na
   await step(pair, 'spiegelsee', 'waechter');
   await Promise.all(pair.map(async (p, i) => go(p, await at('waechter'), { near: 1 + i * 0.7 })));
   for (const p of pair) await dbg(p, (d) => d.request('story.agree', { chapterId: 'spiegelsee', stepId: 'waechter', purpose: 'riddle', choice: 'wasser-ableiten' }));
+  await calmDown(pair, 'spiegelsee');
   await step(pair, 'spiegelsee', 'gabe');
+  await Promise.all(pair.map(async (p, i) => go(p, await at('waechter'), { near: 1 + i * 0.7 })));
   for (const p of pair) await agreeHere(p);
   await step(pair, 'spiegelsee', 'heimkehr');
   t.check('G4 · nach der Gabe schickt das Kapitel beide zu Ole', await dbg(B, (d) => d.step()?.id) === 'heimkehr');

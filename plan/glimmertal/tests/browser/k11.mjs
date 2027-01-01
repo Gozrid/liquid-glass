@@ -164,31 +164,26 @@ const strikeWorld = (far) => () => made('altwald', 'schrein', (w, h) => {
   beside('altwald', 'waechter')(w, h);
   if (far) { const c = h.spots(w.anchor('altwald', 'story-stein'), 1)[0]; h.at(1, c); }
 }, { peaceful: false });
-/** Tagebuchknopf drücken, bis die Aktion beantwortet ist. → Satz im Tagebuch */
-async function pressJournal(p, key) {
-  await openJournal(p, 'chapter');
-  const before = await dbg(p, (d) => d.lastResult()?.actionId ?? -1);
-  await clickOn(p, `[data-view="journal"][data-open="true"] [data-key="${key}"]`);
-  const result = await until(p, (d, n) => { const r = d.lastResult(); return r && r.actionId !== n && !d.pending() ? r : null; }, before, 8000);
-  await sleep(250);
-  return { result, page: await textOf(p, '[data-view="journal"][data-open="true"]') };
-}
-await part('b1 wächter', strikeWorld(false), {}, async (A) => {
-  const one = await pressJournal(A, 'strike');
-  t.check('B1 · der erste Schlag zählt', one.result?.accepted, J(one.result));
-  t.check('B1 · im Tagebuch ist der Knopf gesperrt, solange Tom dran ist', await A.page.locator(`${WIN} [data-view="journal"][data-open="true"] [data-key="strike"]`).isDisabled());
+await part('b1 wächter', strikeWorld(false), {}, async (A, B) => {
+  await openJournal(A, 'chapter');
+  const page = await textOf(A, '[data-view="journal"][data-open="true"]');
+  t.check('B1 · W2: das Tagebuch erklärt den Kampf und hat keinen Knopf zum Schlagen', page.includes('Runde 1 von 3.') && !await A.page.locator(`${WIN} [data-view="journal"][data-open="true"] [data-key="strike"]`).count(), page.slice(0, 300));
   await closeJournal(A);
-  // In der Welt bleibt der Schlag möglich: „Abbauen“ auf die Wächterfigur
+  // Solange das Licht nicht frei liegt, tut „Abbauen“ auf die Wächterfigur nichts, und beide lesen, was dran ist
   const at = await until(A, (d) => d.fight().guardians[0]?.pos ?? null, null, 5000);
   for (const up of [1, 1.6, 0.6, 2.2]) { await lookAt(A, [at[0], at[1] + up, at[2]]); if (await until(A, (d) => d.sight().guardian, null, 1200)) break; }
-  const two = await confirmed(A, () => dbg(A, (d) => d.act('break')), { accept: false });
-  const says = 'Tom ist dran. Ihr schlagt abwechselnd.';
-  t.check('B1 · zweimal hintereinander in der Welt: die Meldung nennt den Grund', two?.reason === 'not_ready' && await settle(() => statusText(A), (x) => x === says) === says, J([two, await statusText(A)]));
-  await shot(A, 'b1-abwechselnd');
+  await until(A, (d) => d.fight().guardians[0]?.phase === 'warn', null, 15000);
+  const was = await dbg(A, (d) => d.lastResult()?.actionId ?? -1), says = await Promise.all([A, B].map((p) => textOf(p, '[data-glim-fight]')));
+  await dbg(A, (d) => d.act('break'));
+  await sleep(300);
+  t.check('B1 · W2: vor der offenen Phase kommt kein Schlag und keine Ablehnung', await dbg(A, (d) => d.lastResult()?.actionId ?? -1) === was);
+  t.check('B1 · W2: eine liest „Weg da!“, die andere „Mach dich bereit.“', says.some((x) => x === 'Er sieht dich an. Weg da!') && says.some((x) => /^Er sieht (Lena|Tom) an\. Mach dich bereit\.$/.test(x)), J(says));
+  await shot(A, 'b1-holt-aus');
 });
 await part('b1 fern', strikeWorld(true), {}, async (A) => {
-  const one = await pressJournal(A, 'strike');
-  t.check('B1 · die andere ist nicht am Wächter: der Satz nennt sie', one.result?.reason === 'partner_away' && one.page.includes('Tom steht noch nicht nah genug am Wächter. Schlagen geht nur, wenn ihr beide dort seid.'), J(one.result));
+  const says = await settle(() => textOf(A, '[data-glim-fight]'), Boolean);
+  await sleep(4000);
+  t.check('B1 · die andere ist nicht am Wächter: er wartet, und der Satz sagt es', says === 'Er wartet, bis ihr beide da seid.' && (await dbg(A, (d) => d.fight().guardians[0]?.phase)) === 'wartet', J(says));
 });
 await part('b1 station', () => made('spiegelsee', 'start', (w, { at, spots }) => {
   at(0, spots(w.anchor('spiegelsee', 'schleuse-west'), 3)[2]); at(1, spots(w.anchor('spiegelsee', 'schleuse-ost'), 3)[2]);

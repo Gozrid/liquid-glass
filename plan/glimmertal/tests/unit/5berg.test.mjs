@@ -2,12 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { mod } from '../lib.mjs';
+import { actCalm, openUp, winFight } from '../waechter.mjs';
 import { anchorPosition, createMountainWorld, gateCells, position } from '../fixtures/5berg.mjs';
 
 const { default: chapter } = await import(mod('glimmer/content/chapters/kammgebirge.js'));
 const { default: place } = await import(mod('glimmer/content/places/kammgebirge.js'));
 const { validatePlace } = await import(mod('glimmer/place-format.js'));
 const { validateChapter, withStory } = await import(mod('glimmer/sim/story.js'));
+const { createGuardianSystem } = await import(mod('glimmer/sim/encounters.js'));
 const { createWorld } = await import(mod('glimmer/world/chunks.js'));
 const { baseRules, createSimulation } = await import(mod('glimmer/sim/actions.js'));
 const { stepActor } = await import(mod('glimmer/sim/movement.js'));
@@ -78,7 +80,10 @@ function start(peaceful) {
   };
   const send = (slot, kind, payload) => submit(slot, kind, payload).result;
   const vote = (slot, stepId, purpose, extra) => submit(slot, 'story.agree', { chapterId: id, stepId, purpose, ...extra });
-  const strike = (slot) => send(slot, 'story.strike', { chapterId: id, stepId: 'waechter' });
+  const strike = (slot) => send(slot, 'story.strike', { chapterId: id, stepId: 'waechter', weapon: null });
+  const run = { state: () => sim.readState(), strike: (actorId) => strike(actors.indexOf(actorId)),
+    edit(change) { state = structuredClone(sim.readState()); change(state); sim = createSimulation({ world, state, rules, physics }); } };
+  const env = { system: createGuardianSystem({ chapters: [previous, chapter], anchor }), world: () => world, blocks, physics, ids: [...actors].sort(), chapterId: id, mark: anchor(id, 'waechter'), kind: 'nah' };
   const step = () => sim.readState().records.story[id].step;
   const agree = (...args) => assert.equal(vote(...args).result.accepted, true);
   const entry = [[4.5, 12, 5.5], [4.5, 12, 6.5]];
@@ -113,11 +118,15 @@ function start(peaceful) {
     agree(1, 'waechter', 'riddle', { choice: 'belasten' });
     assert.equal(step(), 'waechter');
     agree(1, 'waechter', 'riddle', { choice: 'entlasten' });
-  } else {
-    assert.equal(strike(0).accepted, true);
-    assert.equal(strike(0).reason, 'not_ready');
     assert.equal(step(), 'waechter');
-    assert.equal(strike(1).accepted, true);
+    actCalm(run, env);
+  } else {
+    assert.equal(strike(0).reason, 'not_ready');
+    const target = openUp(run, env);
+    assert.equal(run.strike(target).reason, 'not_ready');
+    winFight(run, env, { rounds: 2 });
+    assert.equal(step(), 'waechter');
+    winFight(run, env);
   }
   assert.equal(step(), 'gabe');
   agree(0, 'gabe', 'step');

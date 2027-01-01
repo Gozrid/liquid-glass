@@ -9,6 +9,7 @@ import chapter from '../../../../assets/js/os/store/apps/glimmer/content/chapter
 import place, { SPIEGELSEE_ORIGIN } from '../../../../assets/js/os/store/apps/glimmer/content/places/spiegelsee.js';
 
 export const SAMPLE = new URL('../../berichte/4i-store/2026-12-03-04/lindhain-altwald-0.8.glimmertal.world', import.meta.url);
+export { chapter };
 export const blocks = blockTable();
 const codec = { blocks, validatePlace };
 const chapters = { ...STORY_CHAPTERS, [chapter.id]: chapter };

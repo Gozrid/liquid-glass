@@ -55,11 +55,14 @@ export default freeze({
     {
       id: 'waechter',
       title: 'Der Steinwächter',
-      text: { both: 'Ein schwerer Fels drückt auf das Herz des Wächters. Wechselt euch ab oder entscheidet gemeinsam über die Last.' },
+      text: { both: 'Ein schwerer Fels drückt auf das Herz des Wächters. Entscheidet gemeinsam über die Last.' },
       mark: mark('waechter'),
       agree: 'encounter',
       when: null,
-      encounter: { id: 'steinwaechter', hits: 2, choices: ['belasten', 'entlasten'], answer: 'entlasten' },
+      encounter: {
+        id: 'steinwaechter', hits: 3, choices: ['belasten', 'entlasten', 'festhalten'], answer: 'entlasten',
+        fight: 'Der Fels auf seinem Herzen macht ihn blind. Geht zur Seite, wenn er rollt, und schlagt den Stein von ihm los.',
+      },
       next: 'gabe',
     },
     {
