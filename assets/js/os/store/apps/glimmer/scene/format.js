@@ -6,7 +6,7 @@
 // expandScene(def) → [Szene…]          Vorlage auflösen: je Eintrag aus def.instances eine Szene, `$name` durch values ersetzt
 // sceneList(defs)  → [Szene…]          alle Dateien auflösen, nach order und id sortiert, Kennungen eindeutig (sonst Fehler)
 // validateScene(szene, refs) → [{ path, code, message }…]     leer: in Ordnung. Prüft alles und nennt jede Stelle mit Grund
-//   refs = { anchors: Set('ort/anker'), places: Set, people: Set, guardians: Set, gestures: Set, poses: Set (nur Wächter), sounds: Set,
+//   refs = { anchors: Set('ort/anker'), places: Set, people: Set, builds: Set, guardians: Set, gestures: Set, poses: Set (nur Wächter), sounds: Set,
 //            music: Set, blocks: Set, items: Set, props: Set, particles: Set, chapters: { [id]: Set(Schritte) }, scenes: Set, choices: Set('person/antwort') }
 //   Fehlt eine Liste in refs, entfällt die zugehörige Prüfung.
 // castKind(id, refs?)                  'ich' | 'spiel' | 'waechter' | 'person'
@@ -35,7 +35,7 @@ const SCENE_FIELDS = ['id', 'name', 'place', 'after', 'order', 'when', 'agree', 
   'season', 'music', 'blocks', 'props', 'beats'];
 const BEAT_FIELDS = ['when', 'time', 'camera', 'say', 'as', 'text', 'move', 'show', 'hide', 'face', 'gesture', 'hold', 'sound', 'music', 'sky', 'weather',
   'fade', 'title', 'build', 'props', 'light', 'thread', 'beacon', 'particles', 'choice'];
-const AFTER = ['chapter', 'step', 'world', 'region', 'scene', 'festival', 'side', 'hug'];
+const AFTER = ['chapter', 'step', 'world', 'region', 'scene', 'festival', 'side', 'build', 'hug'];
 const WEATHERS = ['sun', 'rain', 'storm', 'snow', 'fog'];
 const FADES = ['zu', 'auf', 'weiss'];
 const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
@@ -188,14 +188,15 @@ export function validateScene(scene, refs = {}) {
   if (!isObj(a)) bad('after', 'bad_after', 'after nennt den Auslöser');
   else {
     fields(a, AFTER, 'after');
-    const kinds = ['chapter', 'world', 'region', 'scene', 'festival', 'side', 'hug'].filter((k) => a[k] !== undefined);
-    if (kinds.length !== 1) bad('after', 'bad_after', 'genau einer von chapter+step, world, region, scene, festival, side, hug');
+    const kinds = ['chapter', 'world', 'region', 'scene', 'festival', 'side', 'build', 'hug'].filter((k) => a[k] !== undefined);
+    if (kinds.length !== 1) bad('after', 'bad_after', 'genau einer von chapter+step, world, region, scene, festival, side, build, hug');
     if (a.chapter !== undefined) { if (a.step === undefined) bad('after.step', 'bad_after', 'step fehlt'); else stepRef(`${a.chapter}/${a.step}`, 'after'); }
     if (a.world !== undefined && a.world !== 'neu') bad('after.world', 'bad_after', 'nur „neu“');
     if (a.region !== undefined && !known(refs.places, a.region)) bad('after.region', 'unknown_place', `Ort „${a.region}“ gibt es nicht`);
     if (a.scene !== undefined && !known(refs.scenes, a.scene)) bad('after.scene', 'unknown_scene', `Szene „${a.scene}“ gibt es nicht`);
     if (a.festival !== undefined && !SEASONS.includes(a.festival)) bad('after.festival', 'bad_after', `Jahreszeit: ${SEASONS.join(', ')}`);
     if (a.side !== undefined && !known(refs.people, a.side)) bad('after.side', 'unknown_person', `Person „${a.side}“ gibt es nicht`);
+    if (a.build !== undefined && !known(refs.builds, a.build)) bad('after.build', 'bad_after', `Bau „${a.build}“ gibt es nicht`);
     if (a.hug !== undefined && a.hug !== true) bad('after.hug', 'bad_after', 'nur true');
   }
   when(scene.when, 'when');

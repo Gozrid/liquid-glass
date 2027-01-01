@@ -94,7 +94,7 @@
 import { FABIUS_DAYS, FESTIVALS, FESTIVALS_AFTER, PEOPLE, ROUTINES_AFTER, SIDE_END, addressText, giftOf, personDef, sideStoryOf } from '../content/people/index.js';
 import { BALLOON, CHAPTER_ORDER, FESTIVAL_EVE, FESTIVAL_EVE_LATE, linesOf } from '../content/people/lines.js';
 import { FEST_SHARE, festLight, litByThread } from '../content/people/festbeitrag.js';
-import { FUNDS, WISHES, WISH_LIMIT, WISH_QUESTS, WISH_THANKS, fundDef, wishCrops, wishDef, wishInSeason, wishOpen, wishReward } from '../content/people/wishes.js';
+import { FUNDS, WISHES, WISH_LIMIT, WISH_QUESTS, WISH_THANKS, fundDef, seedReputation, wishCrops, wishDef, wishInSeason, wishOpen, wishReward } from '../content/people/wishes.js';
 import { WELL_FROM_MARKET } from '../content/places/lindhain.js';
 import { itemDef } from '../content/items.js';
 import { threadActive } from '../content/thread.js';
@@ -888,11 +888,14 @@ export function fundLine(fund) {
   return `${fund.name.replace(/^Der /, '')}: ${fund.missing || fund.rest ? parts.join(', ') : 'Alles ist beisammen'}`;
 }
 
+/** Seltene Saat gibt es bei Rosweth erst mit Ruf: Davor wünscht sich niemand, was daraus wächst. */
+const seedsOpen = (wish, records) => wishCrops(wish).every((crop) => seedReputation(crop.seed) <= villageReputation({ records }, 'rosweth'));
+
 /** Der nächste Wunsch für heute: nie zwei von derselben Person, einer der offenen geht das ganze Jahr, sonst der, der am längsten nicht hing. */
-function nextWish({ n, open, last }, day) {
+function nextWish({ n, open, last }, day, records) {
   const held = open.map(({ id }) => wishDef(id)).filter(Boolean), steady = held.some((w) => !wishCrops(w).length);
   const rank = WISHES.map((wish, i) => ({ wish, key: [(wishCrops(wish).length === 0) === steady ? 1 : 0, last?.[wish.id] ?? 0, (i * 11 + n * 5) % WISHES.length] }))
-    .filter(({ wish }) => wishOpen(wish, day) && !held.some((w) => w.personId === wish.personId || w.itemId === wish.itemId));
+    .filter(({ wish }) => wishOpen(wish, day) && seedsOpen(wish, records) && !held.some((w) => w.personId === wish.personId || w.itemId === wish.itemId));
   return rank.sort((a, b) => a.key[0] - b.key[0] || a.key[1] - b.key[1] || a.key[2] - b.key[2])[0]?.wish ?? null;
 }
 
@@ -907,7 +910,7 @@ export const wishSystem = Object.freeze({
     }
     // Was in dieser Jahreszeit nicht mehr wächst, geht ab, außer ihr habt es schon beisammen
     const next = { ...main, day: today, last: { ...main.last }, open: main.open.filter(({ id }) => { const w = wishDef(id); return w && (wishInSeason(w, today) || sharedCount(records, w.itemId) >= w.count); }) };
-    for (let wish; next.open.length < wishLimit(records) && (wish = nextWish(next, today));) {
+    for (let wish; next.open.length < wishLimit(records) && (wish = nextWish(next, today, records));) {
       next.n += 1;
       next.open = [...next.open, { n: next.n, id: wish.id }];
       next.last[wish.id] = next.n;
@@ -918,8 +921,10 @@ export const wishSystem = Object.freeze({
 });
 
 export function wishNote(day, records) {
-  const main = records?.villageWish?.main, done = Object.entries(records?.villageFund?.main?.done ?? {}).sort((a, b) => b[1] - a[1])[0];
-  if (done && done[1] < day && (records.villageBuild?.[done[0]]?.day ?? day) === day) return fundDef(done[0])?.note ?? '';
+  const main = records?.villageWish?.main, done = Object.entries(records?.villageFund?.main?.done ?? {}).filter(([, d]) => d < day).sort((a, b) => b[1] - a[1])[0];
+  if (done && (records.villageBuild?.[done[0]]?.day ?? day) === day) return fundDef(done[0])?.note ?? '';
+  // Den Abend im Pavillon verpasst niemand: Er wartet, bis ihr kommt
+  if (records?.villageBuild?.bild && records.scene?.meta && !records.sceneSeen?.['dorf.bild']) return 'Abends ab 18 Uhr warten alle im Pavillon auf euch.';
   return main?.day === day && main.done === 0 && main.open.length && main.open.length === main.n ? 'Am Rathaus hängen die ersten Wünsche aus. Hedda weiß mehr.' : '';
 }
 

@@ -144,7 +144,7 @@ export default [
       'glimmer/content/scenes/neben-hedda.js', 'glimmer/content/scenes/neben-ole.js', 'glimmer/content/scenes/neben-pim.js',
       'glimmer/content/scenes/neben-rosweth.js', 'glimmer/content/scenes/neben-mira.js', 'glimmer/content/scenes/neben-fabius.js',
       'glimmer/content/scenes/neben-jorin.js', 'glimmer/content/scenes/neben-jorin-hof.js', 'glimmer/content/scenes/neben-brannik.js', 'glimmer/content/scenes/neben-lotte.js',
-      'glimmer/content/scenes/neben-anselm.js', 'glimmer/content/scenes/neben-gerda.js', 'glimmer/content/scenes/neben-selma.js',
+      'glimmer/content/scenes/neben-anselm.js', 'glimmer/content/scenes/neben-gerda.js', 'glimmer/content/scenes/neben-selma.js', 'glimmer/content/scenes/dorf-bild.js',
 
       'glimmer/render/mesh.js', 'glimmer/render/mesh-worker.js', 'glimmer/render/atlas.js', 'glimmer/render/actors.js',
       'glimmer/render/camera.js', 'glimmer/render/renderer.js', 'glimmer/render/sky.js', 'glimmer/render/figure.js'],

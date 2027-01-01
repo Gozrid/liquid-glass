@@ -17,7 +17,9 @@
 // boardAt(records, pos) → boolean        gehört diese Zelle zu Heddas Tafel?
 // boardText(names) → Text am Fadenkreuz  names = [erste, zweite] Figur nach Platz, ohne beide Namen die Fassung ohne
 // landmarks({ records, anchor, getBlock, minute, weather }) → Gegenstände fürs Bild: Glocke über der Rathaustür, Schrift auf der Tafel,
-//                                        Pims Drache. In einer Szene mit eigener Glocke, Tafel oder eigenem Drachen ruht das Gegenstück.
+//                                        Pims Drache, das Bild von euch. In einer Szene mit eigener Glocke, Tafel oder eigenem Drachen ruht das Gegenstück.
+
+import { LOOKS } from '../looks.js';
 
 const freeze = (v) => { if (v && typeof v === 'object') { Object.values(v).forEach(freeze); Object.freeze(v); } return v; };
 const linde = (x, z) => [[x, 0, z, 'block.log'], [x, 1, z, 'block.leaves'], [x - 1, 0, z, 'block.fence'], [x + 1, 0, z, 'block.fence']];
@@ -50,6 +52,9 @@ export const VILLAGE_BUILDS = freeze([
   { id: 'pavillon', when: { fund: 'pavillon' }, place: 'lindhain', anchor: 'market', loose: true, cells: PAVILION },
   { id: 'bild', when: { fund: 'bild' }, place: 'lindhain', anchor: 'door.hedda', cells: [[0, 4, -1, 'block.painting']] },
 ]);
+
+/** G25: Die zwei auf dem Bild über der Rathaustür, mit Haut, Haaren und Oberteil, wie sie gerade aussehen. */
+const couple = (looks) => Object.keys(looks ?? {}).sort().slice(0, 2).map((id) => Object.fromEntries([['skin', 'skin'], ['hair', 'hairColor'], ['top', 'topColor']].map(([part, field]) => [part, (LOOKS[field][looks[id]?.[field]] ?? LOOKS[field][0]).map((v) => v / 255)])));
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -96,6 +101,7 @@ export function landmarks({ records, anchor, getBlock, minute, weather }) {
   const out = [], hall = anchor('lindhain', 'door.hedda'), yard = anchor('lindhain', 'work.pim');
   // Unter dem Vordach: ohne Dach hängt keine Glocke
   if (hall && getBlock(...add(hall, [0, 3, -1])) !== 'block.air') out.push({ kind: 'glocke', id: 'dorf.glocke', pos: middle(hall, [0, 2.13, -1]), yaw: 0, size: 0.7, age: 60 });
+  if (hall && records?.villageBuild?.bild && getBlock(...add(hall, [0, 4, -1])) === 'block.painting') out.push({ kind: 'portraet', id: 'dorf.portraet', pos: middle(hall, [0, 4, -1.53]), yaw: 0, age: 60, figures: couple(records.look) });
   // Über der Bank: Tiefer verdeckt sie die Schrift, und die Tafel nähme ihr Licht aus der Bank und wäre schwarz
   const board = boardCells(records);
   if (board.length === 4 && board.every((cell) => getBlock(...cell) === 'block.plank')) {

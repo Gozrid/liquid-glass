@@ -10,6 +10,7 @@
 import * as files from '../content/scenes/index.js';
 import { sceneList } from './format.js';
 import { GESTURES, SCENE_POSES, GUARDIAN_POSES } from '../content/gestures.js';
+import { VILLAGE_BUILDS } from '../content/people/builds.js';
 import { PEOPLE, SIDE_STORIES } from '../content/people/index.js';
 import { GUARDIANS } from '../content/creatures.js';
 import { ITEMS } from '../content/items.js';
@@ -26,6 +27,7 @@ export function sceneRefs({ anchors, places, blocks, scenes = SCENES }) {
   return {
     anchors: new Set(anchors.map((a) => `${a.placeId}/${a.id}`)),
     places: new Set(places.map(({ place }) => place.id)),
+    builds: new Set(VILLAGE_BUILDS.map((b) => b.id)),
     people: new Set(PEOPLE.map((p) => p.id)),
     guardians: new Set(Object.keys(GUARDIANS)),
     gestures: new Set([...GESTURES, ...SCENE_POSES].map((g) => g.id)),

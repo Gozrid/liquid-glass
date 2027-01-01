@@ -10,6 +10,7 @@
 //     festival       Festtag nach dem Finale, beide auf dem Marktplatz und nach ihrem gemeinsamen Moment
 //     side           Nebengeschichte abgeschlossen, beide bei der Person, das Kapitel gerade geschafft, nach dem sie beginnt (G22),
 //                    mit der Wahl aus when.chosen
+//     build          alle vier Vorhaben stehen (G25), am Abend danach, beide am Ort der Szene
 //     hug            zwei Schritte vor der Umarmung: Die Prüfung sendet sie selbst (gesture.show)
 // playedWorld(chapterId, stepId, opts) → Checkpoint   Stand direkt nach diesem Schritt, ohne Szenen
 // open(checkpoint) → { blocks, world, setting, anchors, anchor, village, sim, ids }   Welt zum Rechnen in Node
@@ -25,6 +26,8 @@ const { withStory, travelCells } = await load('sim/story.js');
 const { createVillage, villageRules, villageFestival } = await load('sim/village.js');
 const { tickAt, dayOf } = await load('sim/clock.js');
 const { SIDE_END, sideStoryOf } = await load('content/people/index.js');
+const { VILLAGE_BUILDS, buildCells } = await load('content/people/builds.js');
+const { FUNDS } = await load('content/people/wishes.js');
 const { settingOf } = await load('scene/setting.js');
 const { SCENES, allScenes } = await load('scene/list.js');
 const { createSceneRules } = await load('sim/scenes.js');
@@ -155,6 +158,19 @@ export function sceneWorld(scene, { scenes = allScenes(SCENES.some((s) => s.id =
     put(w, { records: [{ collection: 'sideStory', id: a.side, value: { step: SIDE_END, done: story.steps.map((s) => s.id), ...(chosen ? { choice: chosen } : {}), reward: { ...story.reward, by: w.ids[0], day } } }] });
     const person = w.village.personAt(a.side, w.sim.readState().clock.tick, w.sim.readState().records);
     stand(w, person ? person.pos.map(Math.floor) : at('lindhain', 'market'));
+  }
+  if (a.build) {
+    finishAll(w);
+    const next = clone(w.sim.readState());
+    next.clock.tick = tickAt(day, 19);
+    w = open(next, { scenes });
+    const isSolid = (id) => w.blocks.list[w.blocks.index[id]]?.solid === true;
+    for (const b of VILLAGE_BUILDS.filter((x) => x.when.fund)) {
+      const cells = buildCells(b, { origin: at(b.place, b.anchor), getBlock: w.world.getBlock, isSolid });
+      put(w, { blocks: cells, records: [{ collection: 'villageBuild', id: b.id, value: { day, cells: cells.map((c) => c.pos) } }] });
+    }
+    put(w, { records: [{ collection: 'villageWish', id: 'main', value: { n: 22, open: [], done: 20, day, last: {} } }, { collection: 'villageFund', id: 'main', value: { coins: 0, done: Object.fromEntries(FUNDS.map((f, i) => [f.id, Math.max(0, day - 4 + i)])) } }] });
+    stand(w, at('lindhain', 'market').map((v, i) => v + [0, 0, 6][i]));
   }
   const out = clone(w.sim.readState());
   // Alles andere, was schon gilt, ist alt. Die Vorgängerinnen sind gespielt, die gesuchte Szene steht noch aus.

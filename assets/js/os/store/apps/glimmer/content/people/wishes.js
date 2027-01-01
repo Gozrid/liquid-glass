@@ -7,6 +7,7 @@
 //                         kaufte man Stoff bei Fabius und verdiente daran. Holz hat keinen Verkaufswert, dort gilt der Ladenpreis
 // wishCrops(wish) → [Pflanze…]   Ernten, die darin stecken, auch über Mehl und andere Zwischenstufen
 // wishOpen(wish, day) → boolean  darf heute aushängen: Alles, was darin wächst, wird heute gesät noch in dieser Jahreszeit reif
+// seedReputation(seed) → Ruf   so viel Ruf bei Rosweth verlangt diese Saat
 // wishInSeason(wish, day) → boolean   alles darin wächst in der heutigen Jahreszeit
 // WISH_QUESTS = 8 · WISH_LIMIT = 2    ab so vielen erledigten ersten Aufträgen · Wünsche zugleich (Heddas dritte Stufe: 3)
 //
@@ -91,6 +92,9 @@ export function wishReward({ itemId, count }) {
   const sell = itemDef(itemId)?.sell, price = shopPrice(itemId);
   return Math.floor(sell ? Math.min(1.25 * sell, price) * count : price * count);
 }
+
+/** Ruf bei Rosweth, ab dem es diese Saat gibt, 0: jederzeit. */
+export const seedReputation = (seed) => SHOPS.rosweth.buy.find((o) => o.itemId === seed)?.requiredReputation ?? 0;
 
 const MADE = new Map(RECIPES.flatMap((r) => Object.keys(r.out).map((id) => [id, r])));
 const growsIn = (itemId) => {
