@@ -12,7 +12,7 @@ const W = await im('content/people/wishes.js'), V = await im('sim/village.js'), 
 const { itemDef } = await im('content/items.js'), { PEOPLE, FABIUS_DAYS } = await im('content/people/index.js'), { VILLAGE_BUILDS, buildCells, buildDay, landmarks } = await im('content/people/builds.js');
 const { festLight } = await im('content/people/festbeitrag.js');
 const { dayNotes } = await im('sim/farm.js'), { tickAt } = await im('sim/clock.js'), U = await im('content/people/unlocks.js'), { blockTable } = await im('content/catalog.js');
-const { pieceOfItem } = await im('content/looks.js'), { festDecor } = await im('content/people/festschmuck.js'), { decodeWorld } = await im('save/codec.js'), { validatePlace } = await im('place-format.js');
+const { pieceOfItem } = await im('content/looks.js'), { FEST_DECOR, festDecor } = await im('content/people/festschmuck.js'), { decodeWorld } = await im('save/codec.js'), { validatePlace } = await im('place-format.js');
 const clone = (v) => JSON.parse(JSON.stringify(v)), blocks = blockTable();
 const SEASONS = ['spring', 'summer', 'autumn', 'winter'], seasonOf = (day) => SEASONS[Math.floor((day - 1) / 14) % 4];
 const quests = (n) => Object.fromEntries(PEOPLE.slice(0, n).map(({ id }) => [id, { stage: 'completed', day: 1 }]));
@@ -231,6 +231,15 @@ test('Die Vorhaben lassen jedes Fest, wie es war: Schmuck, Gästewege, Brunnen u
       const decor = (w) => festDecor({ season, after, market, getBlock: w.world.getBlock, isSolid, ways: w.village.festivalWays() });
       assert.deepEqual(decor(built), decor(plain), `${season}${after ? ' nach dem Finale' : ''}`);
       if (season === 'summer') assert.equal(decor(built).props.filter((p) => p.kind === 'festtafel').length, 2);
+    }
+    // Feierschmuck nach dem Abspann (G9): dieselben Girlanden und Laternen, und keine Zelle der Vorhaben ragt hinein. Alles hängt unter
+    // der Traufe, das Bild über der Rathaustür (y 4) darüber
+    const feast = (w) => festDecor({ season: 'finale', name: 'feier', market, getBlock: w.world.getBlock, isSolid });
+    assert.deepEqual(feast(built), feast(plain), 'Feierschmuck');
+    assert.equal(feast(built).props.length, FEST_DECOR.finale.props.length, 'Feierschmuck vollständig');
+    for (const { hooks } of FEST_DECOR.finale.props) {
+      const a = hooks[0], b = hooks.at(-1);
+      for (let x = a[0]; x <= b[0]; x += 1) for (let z = a[2]; z <= b[2]; z += 1) for (let y = 1; y <= a[1]; y += 1) { const at = [market[0] + x, market[1] + y, market[2] + z]; assert.equal(built.world.getBlock(...at), plain.world.getBlock(...at), `Feierschmuck ${at}`); }
     }
     // Beitrag am Brunnen und große Laterne: ringsum und darüber bleibt alles, wie es war
     for (let x = -3; x <= 6; x += 1) for (let z = -3; z <= 3; z += 1) for (let y = 0; y <= 6; y += 1) { const at = [market[0] + x, market[1] + y, market[2] + z]; assert.equal(built.world.getBlock(...at), plain.world.getBlock(...at), at.join()); }
