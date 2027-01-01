@@ -258,7 +258,7 @@ test('Kapitel: gültig, Schritte nach Vertrag, Fahrtenden und Reparaturbedarf', 
   assert.equal(chapter.requires, 'daemmermoor');
   assert.equal(chapter.name, 'Über den Wolken');
   const ballon = chapter.steps.find((s) => s.id === 'ballon');
-  assert.deepEqual(ballon.when, { op: 'hasItem', itemId: 'item.cloth', min: 2, who: 'any' });
+  assert.deepEqual(ballon.when, { op: 'hasItem', itemId: 'item.cloth', min: 2, who: 'team' });
   assert.deepEqual(ballon.then.map((e) => e.op), ['spend', 'swap', 'bridge']);
   assert.deepEqual(chapter.steps.find((s) => s.id === 'gabe').then, [{ op: 'grant', abilityId: 'freiform' }]);
   const krone = chapter.steps.find((s) => s.id === 'krone');

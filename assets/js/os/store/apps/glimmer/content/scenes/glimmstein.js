@@ -1,7 +1,8 @@
 // glimmstein.js — Glimmertal: Der Glimmstein zerspringt (S06), nach prolog/glimmerfaden. Format: technik.md 17.2.
 //
 // Nacht vor dem Hofhaus. Der Stein bricht, in jeder Hälfte bleibt ein Licht. Halten beide ihre Hälfte nah aneinander, spannt sich der Faden.
-// Die Szene setzt nichts aus Lindhain voraus (S07): Beide Schritte lassen sich in beliebiger Folge erreichen.
+// Der erste Abend: Beet, Lindhain (S07) und Heddas Auftrag liegen hinter ihnen (Korrektur G6). In älteren Welten kam sie vor S07, deshalb
+// setzt sie nichts daraus voraus.
 
 const at = (x, y, z) => ['path.start', [x, y, z]];
 const STEIN = at(0, 0.45, 2.4), MITTE = at(0, 1.15, 2.4), LINKS = at(-0.58, 1.15, 2.4), RECHTS = at(0.58, 1.15, 2.4);

@@ -7,7 +7,7 @@ import { BASE, ROOT, WHERE, assertServer, desktop, inRegistry, mod, openProfile,
 import { WIN, connect, dbg, frames, handFree, sameLive, ses, stateIs, until, walkTo, way } from './1i-licht-mess.mjs';
 import { face, openSaved, panel, records, slot } from './2i-hof-hilfen.mjs';
 import { calmDown } from './waechter-hilfen.mjs';
-import { visit } from './dorf-hilfen.mjs';
+import { deed, evening, visit } from './dorf-hilfen.mjs';
 import { go } from './7q-hilfen.mjs';
 const { VERSIONS } = await import(mod('glimmer/versions.js'));
 
@@ -252,13 +252,7 @@ try {
     await windowNode(b, `${journal} [aria-label="Zustimmungen"] [data-who="other"]`).getAttribute('data-voted'), 'true');
   await close(b);
   await vote(b);
-  await chapterStep(a, 'prolog', 'glimmerfaden');
-
-  await meetAtMark(a, b, ['weidenhang', 'path.start']);
-  await vote(a);
-  await vote(b);
-  await chapterStep(a, 'prolog', 'ankunft');
-  assert.ok((await records(a)).ability.thread);
+  await deed([a, b], 'prolog', 'saat');
 
   const market = await meetAtMark(a, b, ['lindhain', 'market']);
   // Hedda geht um sieben zur Arbeit: Die Prüfung sucht sie so oft, wie es eine Spielerin täte
@@ -290,8 +284,14 @@ try {
   await walk(a, [market[0] + 0.5, market[2] + 0.5]);
   await vote(a);
   await vote(b);
+  await chapterStep(a, 'prolog', 'glimmerfaden');
+  await evening([a, b]);
+  await meetAtMark(a, b, ['weidenhang', 'path.start']);
+  await vote(a);
+  await vote(b);
   await chapterStep(a, 'prolog', 'frei');
-  check('Heddas echter Auftrag öffnet nach beider Wahl den Altwald', (await records(a)).villageQuest.hedda.stage, 'completed');
+  assert.ok((await records(a)).ability.thread);
+  check('Heddas echter Auftrag und der Glimmstein am Abend öffnen nach beider Wahl den Altwald', (await records(a)).villageQuest.hedda.stage, 'completed');
 
   await visit([a, b], 'altwald', 'auftakt');
   check('Jorin schickt beide in den Altwald', (await records(b)).story.altwald.step, 'start');
@@ -375,9 +375,10 @@ try {
   await vote(a);
   check('Erste Wahl allein vergibt die Gabe nicht', !!(await records(a)).ability.formstab, false);
   await vote(b);
-  await chapterStep(a, 'altwald', 'heimkehr');
+  await chapterStep(a, 'altwald', 'probe');
   check('Nach der zweiten Wahl entsteht genau eine gemeinsame Formstab-Gabe', (await records(a)).story.altwald.done.filter((id) => id === 'gabe').length, 1);
 
+  await deed([a, b], 'altwald', 'probe');
   await visit([a, b], 'altwald', 'heimkehr', { by: b });
   check('Jorin hört von der Amsel, der Altwald ist abgeschlossen', (await records(a)).story.altwald.step, 'frei');
   await go(b, [-37.5, 20, -0.5]);

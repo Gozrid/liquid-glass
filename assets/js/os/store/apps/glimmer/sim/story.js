@@ -15,7 +15,7 @@
 //
 // Bedingungen (Cond):
 //   { op: 'threadOn', blockId }                         ein aktiver Faden beleuchtet eine Zelle mit diesem Block
-//   { op: 'hasItem', itemId, min = 1, who }             who 'any': eine Figur hat mindestens min, 'both': jede Figur
+//   { op: 'hasItem', itemId, min = 1, who }             who 'any': eine Figur hat mindestens min, 'both': jede Figur, 'team': beide zusammen (H2)
 //   { op: 'count', collection, has?, min }              mindestens min Datensätze, wahlweise nur mit gesetztem Feld has
 //
 // withChapter: Nach einer angenommenen Gruppe bildet es die Sicht danach (Datensätze der Gruppe ersetzen die bestehenden,
@@ -32,11 +32,18 @@
 //   Bedingung { op: 'did', kind, personId? } (Korrekturen G4)   erfüllt von der Aktion kind, die gerade angenommen wurde, mit personId nur
 //                                            bei dieser Person. Sie zählt für höchstens einen Schritt eines Kapitels und verträgt kein agree.
 //                                            mark ist hier nur Wegweiser: Fehlt der Anker in der Welt, rückt der Schritt trotzdem vor.
+//   Bedingung { op: 'evening' } (Korrekturen G6)   Spieluhr ab 18 Uhr, bis der Tag um zwei endet.
+//   Bedingung { op: 'newDay' } (Korrekturen G5)   erfüllt, sobald ein späterer Spieltag läuft als der, an dem der Schritt begann. Diesen Tag
+//                                            schreibt nextRecord als day in den Kapitelstand, beim Weiterrücken fällt er weg. Verträgt kein agree,
+//                                            mark ist wie bei did nur Wegweiser.
+//   Reihenfolge (G6)                         Ein Schritt, der schon in done steht, wird beim Weiterrücken übersprungen. So kommen Welten, die
+//                                            ihn in einer älteren Reihenfolge erledigt haben, nicht zurück.
 //   Kapitelwechsel (G4)                      Erreicht ein Kapitel seinen letzten Schritt, beginnt das Kapitel, das es voraussetzt, bei seinem
 //                                            ersten Schritt, solange dort nichts geschehen ist. So bekommen auch Welten, die es noch mit
 //                                            einem älteren Anfang vermerkt haben, den neuen Auftakt. Laufende Kapitel bleiben, wo sie sind.
 //   Folge { op: 'spend', itemId, count }     nimmt count Stück aus den Beständen beider Figuren (nach Figuren-ID sortiert,
 //                                            zuerst die erste), zu wenig zusammen: no_material
+//   Folge { op: 'give', itemId, count }      schenkt count Stück der nach Figuren-ID ersten Figur (Korrekturen H2)
 //   Folge { op: 'swap', blockId, to, offsets }   ersetzt an Marke + Versatz blockId durch to (Luft erlaubt), andere Blöcke
 //                                            bleiben. Ein fester Ersatz in einer Figur: blocked_by_actor
 //   Folge { op: 'travel', mark }             versetzt beide Figuren über move (sim/actions.js) auf freie Standzellen am Anker
@@ -87,13 +94,16 @@
 
 import { threadActive, litCells, lightsCell } from '../content/thread.js';
 import { knownItem } from '../content/items.js';
+import { dayLengthOf, timeOf } from './clock.js';
 import { AIR, actorInCell, blockDef, checkTarget, hasFields, isCell } from './building.js';
 import { bodyOverlapsCell, eyeOf } from './movement.js';
-import { countOf, inventoryOf, inventoryRecord, take } from './inventory.js';
+import { countOf, give, inventoryOf, inventoryRecord, take, toBar } from './inventory.js';
 import { answered, checkEncounter, encounterText, encounterView, strikeRule, switched } from './encounters.js';
 
 export const STORY_OPS = Object.freeze(['threadOn', 'hasItem', 'count']);
-const STORY_OPS_V2 = [...STORY_OPS, 'questDone', 'threadAtMark', 'bothAtMark', 'did'];
+const STORY_OPS_V2 = [...STORY_OPS, 'questDone', 'threadAtMark', 'bothAtMark', 'did', 'evening', 'newDay'];
+/** Ab dieser Minute der Spieluhr gilt evening: 18 Uhr. */
+const EVENING = 18 * 60;
 /** Freischaltungen, die eine Weltvorlage nennen darf (technik.md 10.2). Nur anhängen. */
 export const ABILITIES = Object.freeze(['thread', 'farm', 'formstab', 'wasserform', 'steinruf', 'lichtsaat', 'freiform']);
 /** Größter Abstand der anderen Figur vom Fußpunkt der handelnden bei story.travel. */
@@ -167,8 +177,8 @@ function checkCond(when, field, blocks, extended) {
     onlyFields(when, ['op', 'itemId', 'min', 'who'], field);
     if (!knownItem(blocks, when.itemId)) fail(`${field}.itemId`, 'unknown_item', `unbekannter Gegenstand ${JSON.stringify(when.itemId ?? null)}`);
     if (when.min !== undefined && !(isInt(when.min) && when.min >= 1)) fail(`${field}.min`, 'bad_cond', 'min muss eine ganze Zahl ab 1 sein');
-    if (!['any', 'both'].includes(when.who)) fail(`${field}.who`, 'bad_cond', "who muss 'any' oder 'both' sein");
-  } else if (when.op === 'threadAtMark') {
+    if (!['any', 'both', 'team'].includes(when.who)) fail(`${field}.who`, 'bad_cond', "who muss 'any', 'both' oder 'team' sein");
+  } else if (when.op === 'threadAtMark' || when.op === 'evening' || when.op === 'newDay') {
     onlyFields(when, ['op'], field);
   } else if (when.op === 'bothAtMark') {
     onlyFields(when, ['op', 'radius'], field);
@@ -279,7 +289,7 @@ function checkAgreement(step, field, blocks, anchors) {
   if (step.agree !== undefined && (!AGREEMENTS.includes(step.agree) || !step.mark || step.next === null)) {
     fail(`${field}.agree`, 'bad_agreement', 'eine Zustimmung braucht Art, Weiterführung und Zielanker');
   }
-  if (step.agree && step.when?.op === 'did') fail(`${field}.agree`, 'bad_agreement', 'did rückt von selbst vor und verträgt keine Zustimmung');
+  if (step.agree && ['did', 'newDay'].includes(step.when?.op)) fail(`${field}.agree`, 'bad_agreement', `${step.when.op} rückt von selbst vor und verträgt keine Zustimmung`);
   if (step.use !== undefined) {
     const label = (value, at, more = []) => {
       if (!isObj(value)) fail(at, 'bad_use', 'use muss { verb, what } sein');
@@ -313,7 +323,7 @@ function checkAgreement(step, field, blocks, anchors) {
     if (effect.op === 'grant') {
       onlyFields(effect, ['op', 'abilityId'], at);
       if (!ABILITIES.includes(effect.abilityId)) fail(`${at}.abilityId`, 'unknown_ability', 'unbekannte Gabe');
-    } else if (effect.op === 'spend') {
+    } else if (effect.op === 'spend' || effect.op === 'give') {
       onlyFields(effect, ['op', 'itemId', 'count'], at);
       if (!knownItem(blocks, effect.itemId)) fail(`${at}.itemId`, 'unknown_item', `unbekannter Gegenstand ${JSON.stringify(effect.itemId ?? null)}`);
       if (!(isInt(effect.count) && effect.count >= 1)) fail(`${at}.count`, 'bad_effect', 'count muss eine ganze Zahl ab 1 sein');
@@ -343,7 +353,7 @@ function checkAgreement(step, field, blocks, anchors) {
     } else {
       fail(`${at}.op`, 'unknown_op', 'unbekannte Folge');
     }
-    const key = effect.op === 'grant' ? `grant.${effect.abilityId}` : effect.op === 'spend' ? `spend.${effect.itemId}` : effect.op;
+    const key = effect.op === 'grant' ? `grant.${effect.abilityId}` : effect.itemId ? `${effect.op}.${effect.itemId}` : effect.op;
     if (effects.has(key)) fail(at, 'bad_effect', 'Folge steht doppelt');
     effects.add(key);
   });
@@ -412,8 +422,8 @@ export function validateChapter(chapter, { blocks, validatePlace = null, places 
 // ---------------------------------------------------------------------------
 // Bedingungen auswerten
 // ---------------------------------------------------------------------------
-/** view = { records, actors, getBlock(x,y,z) } */
-function holds(when, view, mark = null) {
+/** view = { records, actors, getBlock(x,y,z), time: { day, minute } } · rec: Kapitelstand, nur für newDay */
+function holds(when, view, mark = null, rec = null) {
   switch (when.op) {
     case 'threadOn': {
       const threads = view.records.thread || {};
@@ -430,9 +440,15 @@ function holds(when, view, mark = null) {
     case 'hasItem': {
       const min = when.min ?? 1;
       const ids = Object.keys(view.actors);
-      const has = (id) => (view.records.inventory?.[id]?.items?.[when.itemId] ?? 0) >= min;
+      const stock = (id) => countOf(view.records.inventory?.[id], when.itemId);
+      const has = (id) => stock(id) >= min;
+      if (when.who === 'team') return ids.reduce((n, id) => n + stock(id), 0) >= min;
       return when.who === 'both' ? ids.length > 0 && ids.every(has) : ids.some(has);
     }
+    case 'evening':
+      return view.time.minute >= EVENING;
+    case 'newDay':
+      return (rec?.day ?? 0) < view.time.day;
     case 'questDone':
       return view.records.villageQuest?.[when.personId]?.stage === 'completed';
     case 'bothAtMark': {
@@ -460,7 +476,8 @@ function viewAfter(ctx, out) {
   }
   const overlay = new Map((out.blocks ?? []).map((e) => [`${e.pos[0]},${e.pos[1]},${e.pos[2]}`, e.blockId]));
   const getBlock = (x, y, z) => overlay.get(`${x},${y},${z}`) ?? ctx.world.getBlock(x, y, z);
-  return { records, actors: ctx.state?.actors || {}, getBlock };
+  const time = timeOf(out.clock ?? ctx.state?.clock?.tick ?? 0, dayLengthOf(records));
+  return { records, actors: ctx.state?.actors || {}, getBlock, time };
 }
 
 const wellFormed = (out) => (out.records === undefined || Array.isArray(out.records)) && (out.blocks === undefined || Array.isArray(out.blocks))
@@ -612,15 +629,20 @@ function openNext(chapters, before, changes, byId) {
   return out;
 }
 
-function nextRecord(rec, step) {
-  const result = { step: step.next, done: [...new Set([...(rec.done ?? []), step.id])] };
+/** Datensatz nach dem erledigten Schritt am Spieltag day. Was schon in done steht, wird übersprungen (Kopfkommentar, Reihenfolge). */
+function nextRecord(chapter, rec, step, day) {
+  const done = [...new Set([...(rec.done ?? []), step.id])];
+  let next = step.next;
+  while (done.includes(next)) next = chapter.steps.find((s) => s.id === next).next;
+  const result = { step: next, done };
   if (isCell(rec.stone)) result.stone = rec.stone;
+  if (chapter.steps.find((s) => s.id === next).when?.op === 'newDay') result.day = day;
   return result;
 }
 
 /** Baut die komplette Delta-Gruppe auf, bevor die Simulation Welt oder Fortschritt bestätigt. */
 export function completeStep(ctx, chapter, step, rec, mark, anchor) {
-  const out = updateStory(chapter, nextRecord(rec, step));
+  const out = updateStory(chapter, nextRecord(chapter, rec, step, viewAfter(ctx, {}).time.day));
   // Bestände und Blöcke dieser Gruppe: spätere Folgen sehen die früheren, je Figur steht ein Datensatz inventory.
   const stock = {};
   const charge = (id, inv) => {
@@ -670,6 +692,8 @@ export function completeStep(ctx, chapter, step, rec, mark, anchor) {
         if (n > 0) { charge(id, take(stockOf(id), effect.itemId, n)); missing -= n; }
       }
       if (missing > 0) return { reject: 'no_material' };
+    } else if (effect.op === 'give') {
+      charge(ids[0], toBar(give(stockOf(ids[0]), effect.itemId, effect.count), effect.itemId));
     } else if (effect.op === 'swap') {
       const solid = blockDef(ctx, effect.to)?.solid;
       for (const offset of effect.offsets) {
@@ -830,8 +854,8 @@ export function withStory(rules, chapters, { anchor = () => null } = {}) {
         if (next.when.op === 'did') {
           if (used || !didIt(next.when, action)) break;
           used = true;
-        } else if ((next.mark && !isCell(mark)) || !holds(next.when, view, mark)) break;
-        value = nextRecord(value, next);
+        } else if ((next.mark && !isCell(mark) && next.when.op !== 'newDay') || !holds(next.when, view, mark, value)) break;
+        value = nextRecord(chapter, value, next, view.time.day);
         next = chapter.steps.find((s) => s.id === value.step);
       }
       if (value !== rec) changes.push(storyRecord(chapter, value));

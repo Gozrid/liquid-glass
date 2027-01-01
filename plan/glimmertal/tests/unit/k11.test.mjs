@@ -95,7 +95,7 @@ test('B1: gesperrte Schritte nennen ihre Bedingung', () => {
   assert.deepEqual(bridge.say(0, 'story.agree', bridge.agree('bruecke')), ['locked', 'Jede von euch braucht 5 × Holzplanke.']);
   const cloth = world('finale', 'start');
   cloth.put({ records: cloth.ids.map((id) => inventory(id, {})) });
-  assert.deepEqual(cloth.say(0, 'story.agree', cloth.agree('ballon')), ['locked', 'Eine von euch muss 2 × Stoff dabeihaben.']);
+  assert.deepEqual(cloth.say(0, 'story.agree', cloth.agree('ballon')), ['locked', 'Euch fehlt noch 2 Stoff. Fabius hat welchen, er ist heute in Lindhain.']);
 
   const steps = STORY_CHAPTERS.prolog.steps, quest = steps.findIndex((s) => s.when?.op === 'questDone');
   const hedda = world('prolog', steps[quest - 1].id);

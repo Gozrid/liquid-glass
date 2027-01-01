@@ -245,7 +245,7 @@ await part('g24', () => made('finale', 'start', (w, { at, spots, items }) => {
 
 // ---------- G7 ----------
 // Der letzte Schritt eines Kapitels ist das Gespräch zu Hause (Korrekturen G4): beide stehen bei Jorin, danach kommt die Karte
-const lastWorld = () => made('altwald', 'gabe', (w, { at, spots }) => {
+const lastWorld = () => made('altwald', 'probe', (w, { at, spots }) => {
   const state = w.sim.readState(), person = w.village.personAt('jorin', state.clock.tick, state.records);
   spots(person.pos.map(Math.floor), 4).slice(2).forEach((c, i) => at(i, c));
 });
@@ -281,10 +281,7 @@ await part('g7', lastWorld, { hints: true }, async (A, B) => {
   const look = await dbg(A, (d) => d.people()[d.actorId]?.look ?? d.records().look?.[d.actorId]);
   t.check('G7 · „Anziehen“ öffnet den Editor mit dem Stück, Speichern übernimmt es', !!piece && Object.values(look ?? {}).some((v) => v === piece || v === piece.split('.').at(-1)), J([piece, look]));
 });
-await part('g7 prolog', () => made('prolog', 'glimmerfaden', (w, h) => {
-  beside('lindhain', 'market')(w, h);
-  h.put({ records: [{ collection: 'villageQuest', id: 'hedda', value: { stage: 'completed', day: 2 } }] });
-}, { hour: 20 }), { hints: true }, async (A, B) => {
+await part('g7 prolog', () => made('prolog', 'ankunft', (w, h) => beside('weidenhang', 'path.start')(w, h), { hour: 20 }), { hints: true }, async (A, B) => {
   for (const p of [A, B]) { await sleep(600); await q(p, '.glim-av [data-act="cancel"]', (e) => { e?.click(); return !!e; }); }
   t.note(`Schritt ${J(await dbg(A, (d) => [d.step()?.id, d.step()?.agree]))}`);
   await agreeHere(A); await agreeHere(B);

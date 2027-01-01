@@ -1,6 +1,6 @@
 // Nebel über dem Moor: zwei Moorlichter führen die verlorene Wächterin heim.
 import { DAEMMERMOOR_GATE_OFFSETS } from '../places/daemmermoor.js';
-import { visit } from './besuch.js';
+import { visit, probe } from './besuch.js';
 
 const mark = (anchorId) => ({ placeId: 'daemmermoor', anchorId });
 function freeze(value) {
@@ -63,6 +63,16 @@ export default freeze({
       use: { verb: 'Annehmen', what: 'Lichtsaat' },
       when: null,
       then: [{ op: 'grant', abilityId: 'lichtsaat' }],
+      next: 'probe',
+    },
+    probe('gift.light', 'Ein Licht für den Heimweg',
+      'Pflanzt eine Lichtsaat dorthin, wo ihr nachts nach Hause kommt.', 'nacht'),
+    {
+      id: 'nacht',
+      title: 'Über Nacht',
+      text: { both: 'Die Lichtsaat braucht eine Nacht. Schlaft euch aus und seht am Morgen nach ihr.' },
+      mark: { placeId: 'weidenhang', anchorId: 'bed.1' },
+      when: { op: 'newDay' },
       next: 'heimkehr',
     },
     visit('heimkehr', 'mira', 'Ein Satz für Mira',

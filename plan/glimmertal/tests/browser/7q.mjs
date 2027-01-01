@@ -33,7 +33,7 @@ const { face, panel } = await import('./2i-hof-hilfen.mjs');
 const H = await import('./7q-hilfen.mjs');
 const S6 = await import('./6i-hilfen.mjs');
 const { calmDown } = await import('./waechter-hilfen.mjs');
-const { daytime, visit } = await import('./dorf-hilfen.mjs');
+const { daytime, deed, evening, visit } = await import('./dorf-hilfen.mjs');
 const { agreeHere, aimCell, approach, chooseGift, confirmed, creditsSeen, journalAction, lookAt, statusText, useAt, wait } = S6;
 const { anchorCell, both, center, clockTo, command, go, hold, journal, node, openJournal, closeJournal, records, step } = H;
 
@@ -171,7 +171,10 @@ async function stationMuster() {
     const kept = await both([a, b], (p) => dbg(p, (d, list) => list.filter(([pos, id]) => d.block(...pos) !== id).length, edits));
     const story = await both([a, b], async (p) => {
       const r = await records(p);
-      return Object.keys(state.records.story ?? {}).filter((id) => JSON.stringify(r.story?.[id]) !== JSON.stringify(state.records.story[id]));
+      // Wer beim Faden stand, beginnt mit Inhaltsstand 6 bei der Saat (G6), alles andere bleibt Zeichen für Zeichen
+      const due = (id, { votes, ...rec }) => (id === 'prolog' && rec.step === 'glimmerfaden' ? { ...rec, step: 'saat' } : votes ? { ...rec, votes } : rec);
+      const same = (x) => JSON.stringify(Object.entries(x ?? {}).sort());
+      return Object.keys(state.records.story ?? {}).filter((id) => same(r.story?.[id]) !== same(due(id, state.records.story[id])));
     });
     const lost = await both([a, b], async (p) => {
       const r = await records(p);
@@ -280,11 +283,7 @@ async function stationProlog() {
   const [a, b] = pair;
   const hofMusic = await music('prolog-hof', 'hof');
   await agreeBoth(pair);
-  await step(pair, 'prolog', 'glimmerfaden');
-  await meet(pair, 'weidenhang', 'path.start');
-  await agreeBoth(pair);
-  await step(pair, 'prolog', 'ankunft');
-  for (const p of pair) assert.ok((await records(p)).ability?.thread, 'Glimmerfaden');
+  await deed(pair, 'prolog', 'saat');
   await meet(pair, 'lindhain', 'market', [2, 2.5]);
   const villageMusic = await music('prolog-dorf', 'lindhain');
   check('Musik je Ort · Hof und Lindhain klingen auf beiden Geräten nach ihrem Ort', hofMusic && villageMusic, JSON.stringify(metrics.music));
@@ -296,9 +295,14 @@ async function stationProlog() {
   await closeVillage(a);
   await meet(pair, 'lindhain', 'market', [2, 2.5]);
   await agreeBoth(pair);
+  await step(pair, 'prolog', 'glimmerfaden');
+  await evening(pair, helper);
+  await meet(pair, 'weidenhang', 'path.start');
+  await agreeBoth(pair);
   await step(pair, 'prolog', 'frei');
+  for (const p of pair) assert.ok((await records(p)).ability?.thread, 'Glimmerfaden');
   const r = await records(b);
-  check('Prolog · Bruchlandung, Glimmerfaden, Heddas Auftrag und Ankunft über „Benutzen“ und Gespräch, auf beiden Geräten', r.villageQuest?.hedda?.stage === 'completed',
+  check('Prolog · Bruchlandung, erste Saat, Heddas Auftrag, Ankunft und am Abend der Glimmerfaden über „Benutzen“ und Gespräch, auf beiden Geräten', r.villageQuest?.hedda?.stage === 'completed',
     JSON.stringify(r.story.prolog));
   // Kleidung: das Andenken an die Bruchlandung (Fliegerbrille) ist jetzt offen
   await H.dress(a, { pick: { extra: 'fliegerbrille' } });
@@ -514,7 +518,7 @@ async function stationAltwald() {
   await calmDown(pair, 'altwald');
   await step(pair, 'altwald', 'gabe');
   await agreeBoth(pair);
-  await step(pair, 'altwald', 'heimkehr');
+  await deed(pair, 'altwald', 'probe', { note: helper });
   const gifts = await both(pair, async (p) => (await records(p)).ability?.formstab);
   await shot(b, '06-altwald-frei');
   check('Altwald · Stein, Brücke, Schrein mit gehaltenem Faden, friedlicher Wurzelwächter, Formstab für beide, Musik des Altwalds',
@@ -604,11 +608,12 @@ async function region(chapterId, hooks = {}) {
   await step(pair, chapter.id, fight.next);
   if (hooks.firstAgree) { await hooks.firstAgree(chapter, gift); pair = pairOf(); }
   else await agreeBoth(pair);
-  await step(pair, chapter.id, 'heimkehr');
+  await step(pair, chapter.id, 'probe');
   const got = await both(pair, async (p) => { const r = await records(p); return { gift: r.ability?.[gift], gabe: r.story[chapter.id].done.filter((x) => x === 'gabe').length }; });
   await shot(pair[0], `${String(STATIONS.indexOf(chapterId === 'daemmermoor' ? 'moor' : chapterId) + 1).padStart(2, '0')}-${chapterId}`);
   check(`${chapter.name} · Start, beide Stationen, Gatter, friedlicher Wächter, ${gift} genau einmal für beide, Musik des Orts`,
     got.every((g) => g.gift?.from === chapter.id && g.gabe === 1) && tune, JSON.stringify({ got, music: metrics.music[chapterId] }));
+  await deed(pair, chapter.id, 'probe', { by: pair[1], note: helper });
   await visit(pair, chapter.id, 'heimkehr', { by: pair[1], note: helper });
   check(`${chapter.name} · beginnt und endet bei einem Menschen aus Lindhain`, (await both(pair, records)).every((r) => r.story[chapter.id].step === 'frei'));
 }
@@ -636,7 +641,7 @@ async function guestCloses(chapter, gift) {
   const kept = await records(guest);
   const stillVoted = JSON.stringify(kept.story[chapter.id].votes ?? {}).includes(hostId) && kept.story[chapter.id].step === 'gabe' && !kept.ability?.[gift];
   await agreeHere(guest);
-  await step([host, guest], chapter.id, 'heimkehr');
+  await step([host, guest], chapter.id, 'probe');
   const after = await both([host, guest], (p) => records(p));
   const onlyGift = after.every((r) => JSON.stringify(Object.keys(r.ability).sort()) === JSON.stringify([...Object.keys(before.ability), gift].sort()));
   check('Unterbrechung · nach dem Neubeitritt steht die erste Zustimmung noch, erst die zweite gibt die Gabe, genau einmal',
@@ -682,8 +687,8 @@ async function hostCloses(chapter, fight) {
 }
 
 // =====================================================================================================================
-// 11 · Prüfhilfe Material: zwei Stoff für die Ballonreparatur, Glimmerbeere, Dünger
-const KIT = { 'item.cloth': 2, 'item.seed.glimmerberry': 1, 'item.crop.glimmerberry': 1, 'item.fertilizer': 2 };
+// 11 · Prüfhilfe Material: das zweite Stück Stoff für die Ballonreparatur (das erste kommt aus dem Kammgebirge, H2), Glimmerbeere, Dünger
+const KIT = { 'item.cloth': 1, 'item.seed.glimmerberry': 1, 'item.crop.glimmerberry': 1, 'item.fertilizer': 2 };
 async function stationMaterial() {
   const [host, guest] = pairOf();
   await saveNow();

@@ -322,7 +322,7 @@ test('G4 Fest: Am Festtag geht der Auftakt vor, danach kommt der Festsatz', () =
 });
 
 test('G4 alte Welten: Laufende Kapitel gehen weiter, jedes Kapitel von jedem alten Schritt aus bis zum Ende', () => {
-  const NEW = ['auftakt', 'heimkehr'];
+  const NEW = ['auftakt', 'probe', 'nacht', 'heimkehr'];   // probe und nacht: G5
   for (const [chapter, personId] of Object.entries(PERSON)) {
     const old = STORY_CHAPTERS[chapter].steps.map((s) => s.id).filter((id) => !NEW.includes(id));
     for (const step of old.slice(0, -1)) {
