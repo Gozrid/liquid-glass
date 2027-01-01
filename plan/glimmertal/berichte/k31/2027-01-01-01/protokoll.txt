@@ -1,0 +1,47 @@
+     --- lesen
+OK   W3 · beide Steine stehen auf beiden Geräten
+OK   W3 · der erste Stein erzählt die erste Inschrift — Der erste Block: „Am Anfang war das Tal nur Fels und Nebel. Wir setzten den ersten Block, und der Nebel wich ein Stück. So begann das Formen.“
+OK   W3 · der zweite die zweite, die Meldung passt dazu — Vom Glimmer: „Unter dem Fels fanden wir ein warmes Licht. Wir nannten es Glimmer. Es wärmte die Hände und ließ die Saat schneller keimen.“
+OK   W3 · der erste Stein behält seine Inschrift — {"kind":"lore.read","payload":{"pos":[10,21,57]},"verb":"Lesen","what":"Der erste Block","lore":{"id":"inschrift.01","order":1,"title":"Der erste Block","text":"Am Anfang war das Tal nur Fels und Nebel. Wir setzten den ersten Block, und der Nebel wich ein Stück. So begann das Formen.","read":true}}
+OK   W3 · mit Stelle vermerkt, auf beiden Geräten gleich — {"inschrift.01":{"by":"p-5z4x1e3k2j6i5g","pos":[10,21,57],"tick":87412},"inschrift.02":{"by":"p-0j164c5e4i6w34","pos":[-10,21,57],"tick":87417}}
+OK   G3 · vier Inschriften kamen mit den Kapiteln, zwei von Steinen — [["01","true"],["02","true"],["03","true"],["04","false"],["05","false"],["06","false"],["07","true"],["08","true"],["09","false"],["10","true"],["11","false"],["12","false"],["13","false"],["14","false"]]
+OK   G3 · dort steht das Kapitel — 3 · Der Leuchtbaum Unter den Himmelsinseln pflanzten wir einen Samen aus Glimmer. Daraus wuchs der Leuchtbaum. Seine Wurzeln tragen das Licht in jeden Winkel. Erfahren im Kapitel „Das flüsternde Holz“
+OK   W3 · die Lücken sagen, wo es Steine gibt — 4 · Eine Lücke Noch nicht gefunden. Es gibt Steine am See, im Berg, im Moor und über den Wolken. · 14 · Eine Lücke Noch nicht erfahren. Davon erzählt euch eure Geschichte.
+OK   inschriften computer: passt in die Breite
+OK   inschriften tablet: passt in die Breite
+OK   inschriften hoch: passt in die Breite
+OK   inschriften quer: passt in die Breite
+OK   G18 · der Verlauf erzählt nach, Gabe und Ausprobieren fehlen — ["Euer Ballon stürzte bei Weidenhang ab. Hedda erzählte vom Leuchtbaum, dessen Licht seit Jahren schwächer wird.","Hedda überließ euch den alten Hof, und ihr habt die ersten Möhren gesät.","In Lindhain habt ihr Hedda geholfen. Mira erzählte von den Formern, die das Tal gebaut haben.","In der ersten Nacht zerbrach der Glimmstein. Zwischen seinen Hälften spannte sich ein Faden aus Licht.","Weidenhang ist euer Zuhause, und zwischen euch spannt sich ein Licht. Aber im Altwald ist es still geworden.","Jorin vermisste die Vögel im Altwald.","Ihr seid der Stille in den Wald gefolgt.","Mit zehn Planken wurde die alte Brücke wieder begehbar.","Eine hielt den Faden, und der Schrein der Former öffnete sich.","Der Wurzelwächter erkannte euch nicht. Als das Licht wieder floss, wurde er ruhig.","Am nächsten Morgen weckte Jorin eine Amsel.","Die Vögel sind zurück. Der Wächter sagt, die Wurzeln führen zum Baum. Eine verschwindet unter dem See.","Ole hatte unter dem See Glocken gehört.","Sein Steg führte euch über ein versunkenes Dorf.","Jede drehte das Rad der anderen, bis beide Pegel stimmten.","Der Schleusenwächter fragte, wie man ein Dorf vor dem Wasser schützt. Eure Antwort war gut.","Seitdem klingt die Glocke für Ole wie ein Gruß.","Das alte Dorf ruht wieder, und der See erinnert sich. Die Wurzel führt weiter, tief unter den Berg.","Branniks Feuer war blass geworden, ihm fehlte Glimmererz.","Ihr seid in die Tiefmine hinabgestiegen.","Am Fuß der Treppe glitzerte die Ader.","Eine hielt die Winde, die andere ging durchs Gatter.","Dem Steinwächter lag ein Fels auf dem Herzen. Ihr habt ihn davon befreit.","In Branniks Esse brennt die Flamme wieder weiß.","Das Licht im Berg ist frei. Nur über dem Moor steht noch Nebel, und jemand ruft darin.","Mira fand den Namen einer Wächterin, die in den Nebel ging.","Im Moor rief eine Stimme nach dem Baum.","Mit beiden Fäden habt ihr ein Irrlicht bis zum Tor geführt.","Die Wächterin fand heim. Die Schatten waren nur mit ihr verirrt."]
+OK   verlauf computer: passt in die Breite
+OK   verlauf tablet: passt in die Breite
+OK   verlauf hoch: passt in die Breite
+OK   verlauf quer: passt in die Breite
+OK   lesen: beide Welten sind danach gleich
+     --- orte eins
+OK   W3 · 20,21,38: Stein steht
+OK   W3 · -31,21,29: Stein steht
+OK   orte eins: beide Welten sind danach gleich
+     --- orte zwei
+OK   W3 · 22,21,-25: Stein steht
+OK   W3 · 41,47,-40: Stein steht
+OK   orte zwei: beide Welten sind danach gleich
+     --- orte drei
+OK   W3 · 33,14,57: Stein steht
+OK   W3 · -20,21,33: Stein steht
+OK   orte drei: beide Welten sind danach gleich
+     --- orte vier
+OK   W3 · -35,21,25: Stein steht
+OK   W3 · 60,54,-52: Stein steht
+OK   orte vier: beide Welten sind danach gleich
+     --- orte fuenf
+OK   W3 · 49,48,-34: Stein steht
+OK   W3 · 41,47,-40: Stein steht
+OK   orte fuenf: beide Welten sind danach gleich
+     --- alt
+OK   W3 · wo A beim Sichern stand, ist frei, auf beiden Geräten
+OK   W3 · der Stein im Westen steht auch in der alten Welt
+OK   W3 · A kann gehen — 10.5,20,57.5 → 10.5,20,54.91999999999996
+OK   W3 · und erzählt die nächste, die noch fehlt — {"inschrift.01":{"by":"p-0b654o1d1c5j4z","pos":[-10,21,57],"tick":24068}}
+OK   alt: beide Welten sind danach gleich
+Konsole: nichts Unerwartetes
+== 38 bestanden, 0 fehlgeschlagen
