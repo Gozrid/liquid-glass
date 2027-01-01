@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { assertServer, closeAll, launch, mod, runDir, tally } from '../lib.mjs';
 import { sameLive } from './1i-licht-mess.mjs';
-import { WIN, button, finish, free, fromStore, goal, player, press, read, scenes, seen, sleep, steer, together, turn, visit } from './echt.mjs';
+import { WIN, button, finish, free, fromStore, goal, player, press, read, scenes, seen, sleep, sleepTillMorning, steer, together, turn, visit } from './echt.mjs';
 import { moveOf, places } from '../waechter.mjs';
 import { open, playedWorld } from '../szenen/welt.mjs';
 
@@ -43,13 +43,10 @@ function before(chapter) {
 async function play(p, chapter, home, cells, state) {
   const lean = steer(p), pictures = {};
   let blows = 0;
-  const swings = new Set(), hurts = new Set();
   try {
     while (!state.over) {
-      const s = await read(p, (d, id) => { const f = d.fight(); return { me: d.me().pos, yaw: d.me().yaw, g: f.guardians[0] ?? null, fallen: f.fallen, mut: f.mut, swing: f.swing ?? null, hit: f.hit ?? null, sight: d.sight(), actorId: d.actorId, rec: d.records().story[id] }; }, chapter);
+      const s = await read(p, (d, id) => { const f = d.fight(); return { me: d.me().pos, yaw: d.me().yaw, g: f.guardians[0] ?? null, fallen: f.fallen, mut: f.mut, sight: d.sight(), actorId: d.actorId, rec: d.records().story[id] }; }, chapter);
       if (!s) throw new Error(`${p.name}: keine Partie`);
-      if (s.swing !== null) swings.add(s.swing);
-      if (s.hit !== null) hurts.add(s.hit);
       if (s.rec.step !== state.from) { state.over = true; break; }
       state.mut[p.name] = Math.min(state.mut[p.name] ?? 9, s.mut);
       if (s.fallen) { state.falls += 1; state.over = true; throw new Error(`${p.name} ist gefallen`); }
@@ -65,8 +62,20 @@ async function play(p, chapter, home, cells, state) {
       await sleep(30);
     }
   } finally { await lean(null); }
-  return { blows, swings: swings.size, hurts: hurts.size };
+  return blows;
 }
+
+/** Schreibt in der Seite Bild für Bild mit, bis der Kampf vorbei ist: Kraft vorher und nachher, Zahl der Schläge und der Treffer. Liest nur. */
+const ledger = (p, chapter, from) => read(p, (d, [chapter, from]) => new Promise((resolve) => {
+  const start = d.fight(), swings = new Set([start.swing]), hurts = new Set([start.hit]), vorher = d.energy().value, t0 = performance.now();
+  const step = () => {
+    const f = d.fight();
+    swings.add(f.swing); hurts.add(f.hit);
+    if (d.records().story[chapter].step !== from || performance.now() - t0 > 250000) resolve({ vorher, nachher: d.energy().value, schlaege: swings.size - 1, treffer: hurts.size - 1 });
+    else requestAnimationFrame(step);
+  };
+  step();
+}), [chapter, from]);
 
 const browser = await launch();
 for (const chapter of chapters) {
@@ -79,24 +88,23 @@ for (const chapter of chapters) {
     await A.page.locator(`${WIN} .glim-world[data-world="${world.worldId}"]`).waitFor();
     await together(A, B, { worldId: world.worldId, figure: 1 });
     if (!await seen(B, (d) => d.fight().guardians[0] ?? null)) throw new Error('kein Wächter im Bild');
-    const bag = () => Promise.all(both.map((p) => read(p, (d) => ({ items: d.items(), kraft: d.energy().value })))), had = await bag();
+    const bag = () => Promise.all(both.map((p) => read(p, (d) => d.items()))), had = await bag(), books = Promise.all(both.map((p) => ledger(p, chapter, step.id)));
     const start = Date.now(), state = { from: step.id, over: false, falls: 0, mut: {} };
     const stop = setTimeout(() => { state.over = true; state.late = true; }, 240000);
-    const fought = await Promise.all(both.map((p, i) => play(p, chapter, spots[i], cells, state))).finally(() => { clearTimeout(stop); state.over = true; });
-    const blows = fought.map((f) => f.blows);
+    const blows = await Promise.all(both.map((p, i) => play(p, chapter, spots[i], cells, state))).finally(() => { clearTimeout(stop); state.over = true; });
     const end = await Promise.all(both.map((p) => seen(p, (d, [id, next]) => (d.records().story[id].step === next ? next : null), [chapter, step.next], 5000)));
     metrics.kampf[chapter] = { sekunden: Math.round((Date.now() - start) / 1000), runden: need, schlaege: blows, tiefsterMut: state.mut };
     t.check(`${chapter}: Maus und Finger besiegen den Wächter in ${need} Runden, niemand fällt`, end.every((e) => e === step.next) && !state.late, J(metrics.kampf[chapter]));
     t.check(`${chapter}: beide haben getroffen`, blows.every((n) => n > 0), J(blows));
-    const has = await bag(), lost = both.flatMap((p, i) => Object.entries(had[i].items).filter(([id, n]) => (has[i].items[id] ?? 0) < n).map(([id, n]) => `${p.name}: ${id} ${n} → ${has[i].items[id] ?? 0}`));
+    const has = await bag(), lost = both.flatMap((p, i) => Object.entries(had[i]).filter(([id, n]) => (has[i][id] ?? 0) < n).map(([id, n]) => `${p.name}: ${id} ${n} → ${has[i][id] ?? 0}`));
     t.check(`${chapter}: niemand hat im Kampf etwas verloren`, !lost.length, lost.join(', '));
     // Jeder Schlag mit der Hand kostet 1. Ein Treffer des Wächters kostet seine Kraft, die Berührung eines Wesens höchstens TOUCH
-    const kraft = metrics.kampf[chapter].kraft = fought.map((f, i) => ({ vorher: had[i].kraft, nachher: has[i].kraft, schlaege: f.swings, treffer: f.hurts }));
+    const kraft = metrics.kampf[chapter].kraft = await books;
     const worst = Math.max(guardianDef(step.encounter.id).fight.kraft, TOUCH);
     t.check(`${chapter}: Die Kraft sinkt genau um Schläge und Treffer`, kraft.every((k) => { const rest = k.vorher - k.nachher - k.schlaege; return k.treffer ? rest >= k.treffer && rest <= k.treffer * worst : rest === 0; }), J(kraft));
     await scenes(both, 8000);
     await Promise.all(both.map(free));
-    if (STORY_CHAPTERS[chapter].steps.find((s) => s.id === step.next).when) t.check(`${chapter}: Danach zeigt das Kapitel beiden den nächsten Leuchtpunkt`, (await Promise.all(both.map((p) => seen(p, (d) => d.goals()[0] ?? null)))).every(Boolean), step.next);
+    if (STORY_CHAPTERS[chapter].steps.find((s) => s.id === step.next).when) t.check(`${chapter}: Danach zeigt das Kapitel beiden den nächsten Leuchtpunkt`, (await Promise.all(both.map((p) => seen(p, (d) => d.step()?.mark ?? null)))).every(Boolean), step.next);
     else {
       await goal(both, chapter, step.next);
       await scenes(both, 6000);
@@ -122,6 +130,9 @@ if (stations.includes(SIDE)) {
     await A.page.locator(`${WIN} [data-field="world-file"]`).setInputFiles(file.pathname);
     await A.page.locator(`${WIN} .glim-world[data-world="${worldId}"]`).waitFor();
     await together(A, B, { worldId, figure: 1 });
+    await scenes(both);
+    // In dieser Welt ist es kurz vor Mitternacht: erst schlafen, am Morgen steht Hedda am Rathaus
+    await sleepTillMorning(both);
     await scenes(both);
     const before = await lamps(), from = await side(A), planks = await read(A, (d) => d.items()['block.plank']);
     await Promise.all(both.map((p) => visit(p, 'hedda')));

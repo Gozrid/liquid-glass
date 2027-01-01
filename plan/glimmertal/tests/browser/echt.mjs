@@ -17,6 +17,7 @@
 //   circle(p) → stop()                                   läuft im Kreis, bis stop() (nur Computer)
 //   faces(p)                                             Touch-Flächen und Leiste: Anzahl und was nicht frei im Bild liegt
 //   use(p, art, fertig) · goal(beide, kapitel, schritt)  „Benutzen“, sobald die Taste das Richtige täte · zu zweit am Leuchtpunkt zustimmen
+//   sleepTillMorning(beide)                              beide ins Bett auf dem Hof, sobald es sie nimmt (ab 12 Uhr), danach die Morgenkarte schließen
 //   scenes(beide, ms) · visit(p, person) · button(p, knopf, fertig)   Szene überspringen · jemanden ansprechen · Knopf im Dorffenster
 //   finish(t, run, werte, logs, aufruf)                  Messwerte und Protokoll schreiben, Zahl der Fehler
 
@@ -539,8 +540,8 @@ export async function use(p, kind, done) {
 }
 /** Zustimmung zu zweit: Beide gehen zum Leuchtpunkt und drücken dort „Benutzen“, bis der Kapitelschritt weiter ist. */
 export async function goal(both, chapter, step) {
-  const at = await seen(both[0], (d, [id, step]) => (d.records().story[id]?.step === step ? d.goals()[0]?.pos : null), [chapter, step]);
-  if (!at) throw new Error(`Kein Ziel für ${step}: ${J(await read(both[0], (d, id) => [d.records().story[id], d.goals()], chapter))}`);
+  const at = await seen(both[0], (d, [id, step]) => (d.records().story[id]?.step === step ? d.step()?.mark : null), [chapter, step]);
+  if (!at) throw new Error(`Kein Ziel für ${step}: ${J(await read(both[0], (d, id) => [d.records().story[id], d.step()], chapter))}`);
   await Promise.all(both.map((p) => walk(p, at.map(Math.floor), { near: 2.2 })));
   const moved = (p) => read(p, (d, [id, step]) => d.records().story[id].step !== step, [chapter, step]);
   await Promise.all(both.map((p) => tries(`${p.name}: am Ziel „${step}“ zustimmen`, async () => {
@@ -552,13 +553,32 @@ export async function goal(both, chapter, step) {
   if (!await until(() => moved(both[0]), 10000)) throw new Error(`Der Schritt ${step} geht nicht weiter: ${J(await read(both[0], (d, id) => d.records().story[id], chapter))}`);
 }
 
+const BEDS = [[-5, 20, -11], [-5, 20, -9]], BED_FROM = 720;
+/** Beide gehen ins Bett, sobald es sie nimmt, und lesen am Morgen die Karte. → Kam sie? je Gerät */
+export async function sleepTillMorning(both) {
+  const today = await read(both[0], (d) => d.day());
+  await Promise.all(both.map((p, i) => walk(p, [BEDS[i][0] + 1, BEDS[i][1], BEDS[i][2]])));
+  await until(() => read(both[0], (d, from) => d.time().minute > from, BED_FROM), 900000);
+  const woke = (p) => read(p, (d, day) => d.day() > day, today), lies = async (p) => await woke(p) || await read(p, (d) => !!d.records().rest?.[d.actorId]);
+  await Promise.all(both.map((p, i) => tries(`${p.name}: ins Bett`, async () => {
+    if (await lies(p)) return;
+    const [x, y, z] = BEDS[i];
+    await aim(p, BEDS[i], [x + 0.7, y + 0.5, z + 0.5]);
+    await use(p, 'rest.start', () => lies(p));
+  })));
+  if (!(await Promise.all(both.map((p) => until(() => woke(p), 20000)))).every(Boolean)) throw new Error(`Nach Tag ${today} wird es nicht Morgen`);
+  const cards = await Promise.all(both.map((p) => view(p, 'summary', 8000)));
+  await Promise.all(both.map(free));
+  for (const p of both) if (await view(p, 'summary')) throw new Error(`${p.name}: Die Morgenkarte bleibt offen`);
+  return cards;
+}
 export const key$ = (k) => `${WIN} [data-view="village"][data-open="true"] [data-key="${k}"]`;
 /** Geht zu einer Person und spricht sie an, das Dorffenster steht danach offen. */
 export async function visit(p, id) {
   await free(p);
-  // Bis neun sind alle unterwegs zum Markt: erst warten, bis die Person steht
+  // Nachts stehen alle hinter ihren Häusern, bis neun sind sie unterwegs zum Markt: erst warten, bis die Person dort steht
   await tries(`${p.name}: ${id} ansprechen`, async () => {
-    const at = await seen(p, (d, id) => new Promise((r) => { const a = d.people().find((x) => x.id === id)?.pos; setTimeout(() => { const b = d.people().find((x) => x.id === id)?.pos; r(a && b && Math.hypot(a[0] - b[0], a[2] - b[2]) < 0.05 ? b : null); }, 400); }), id, 150000);
+    const at = await seen(p, (d, id) => new Promise((r) => { const a = d.people().find((x) => x.id === id)?.pos; setTimeout(() => { const b = d.people().find((x) => x.id === id)?.pos; r(a && b && d.time().minute >= 540 && Math.hypot(a[0] - b[0], a[2] - b[2]) < 0.05 ? b : null); }, 400); }), id, 240000);
     if (!at) throw new Error(`${id} steht nirgends still`);
     await walk(p, [Math.floor(at[0]), Math.round(at[1]), Math.floor(at[2])], { near: 2.3 });
     await turn(p, [at[0], at[1] + 1.2, at[2]], { tol: 0.02 });

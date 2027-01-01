@@ -10,19 +10,19 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { assertServer, closeAll, launch, mod, runDir, tally } from '../lib.mjs';
 import { sameLive } from './1i-licht-mess.mjs';
-import { WIN, aim, button, choose, finish, free, fromStore, goal, hit, key$, player, read, scenes, seen, sleep, together, tries, turn, use, view, visit, walk } from './echt.mjs';
+import { WIN, aim, button, choose, finish, free, fromStore, goal, hit, key$, player, read, scenes, seen, sleepTillMorning, together, tries, turn, use, view, visit, walk } from './echt.mjs';
 
 const { weatherOf } = await import(mod('glimmer/content/farm.js'));
 const { FABIUS_DAYS } = await import(mod('glimmer/content/people/index.js'));
 const SAVE = new URL('../fixtures/saves/lindhain-drei-gaben-0.9.glimmertal.world', import.meta.url), WORLD = 'w-3m3g641k1d466g';
-const LAST_DAY = 14, NOON = 720, CLOTH = 'item.cloth', CLOTH_PRICE = 210;
+const LAST_DAY = 14, CLOTH = 'item.cloth', CLOTH_PRICE = 210;
 const CARROT = 'item.seed.carrot', POTATO = 'item.seed.potato', RADISH = 'item.seed.radish', MARIGOLD = 'item.seed.marigold';
 const crop = (seed) => seed.replace('.seed.', '.crop.');
 /** Ein Beet je Spielerin auf der Wiese am Bach: Stand, Zellen (Boden) und Saat. Jede erreicht alles von ihrem Stand aus. */
 const block = (x0, x1) => { const out = []; for (let z = 6; z <= 8; z++) for (let x = x0; x <= x1; x++) out.push([x, 19, z]); return out; };
 const BEDS = {
-  A: { stand: [-16, 20, 9], cells: block(-17, -15), seeds: [...Array(6).fill(CARROT), ...Array(3).fill(POTATO)], brook: [-15, 20, 11], water: [-15, 19, 12], bed: [-5, 20, -11] },
-  B: { stand: [-12, 20, 9], cells: block(-13, -11), seeds: [...Array(6).fill(CARROT), MARIGOLD, MARIGOLD, RADISH], brook: [-12, 20, 11], water: [-12, 19, 12], bed: [-5, 20, -9] },
+  A: { stand: [-16, 20, 9], cells: block(-17, -15), seeds: [...Array(6).fill(CARROT), ...Array(3).fill(POTATO)], brook: [-15, 20, 11], water: [-15, 19, 12] },
+  B: { stand: [-12, 20, 9], cells: block(-13, -11), seeds: [...Array(6).fill(CARROT), MARIGOLD, MARIGOLD, RADISH], brook: [-12, 20, 11], water: [-12, 19, 12] },
 };
 await assertServer();
 const run = runDir('echt-stoff');
@@ -112,22 +112,8 @@ async function night() {
   const today = await now(A);
   metrics.abende.push({ tag: today.day, muenzen: today.coins, stoff: await shared(CLOTH), kraft: [today.energy, (await now(B)).energy] });
   console.log(`   Tag ${today.day}: ${today.coins} Münzen, ${metrics.abende.at(-1).stoff} Stoff`);
-  await Promise.all(both.map((p) => walk(p, [BEDS[p.name].bed[0] + 1, 20, BEDS[p.name].bed[2]])));
-  while ((await now(A)).minute < NOON + 1) await sleep(1000);
-  await Promise.all(both.map((p) => tries(`${p.name}: ins Bett`, async () => {
-    const lies = () => read(p, (d, day) => d.day() > day || !!d.records().rest?.[d.actorId], today.day);
-    if (await lies()) return;
-    const { bed } = BEDS[p.name];
-    await aim(p, bed, [bed[0] + 0.7, bed[1] + 0.5, bed[2] + 0.5]);
-    await use(p, 'rest.start', lies);
-  })));
-  const woke = await Promise.all(both.map((p) => seen(p, (d, day) => d.day() > day, today.day, 20000)));
-  if (!woke.every(Boolean)) throw new Error(`Nach Tag ${today.day} wird es nicht Morgen`);
-  const cards = await Promise.all(both.map((p) => view(p, 'summary', 8000)));
-  await Promise.all(both.map(free));
-  const left = await Promise.all(both.map((p) => view(p, 'summary')));
+  const cards = await sleepTillMorning(both);
   metrics.abende.at(-1).karte = cards;
-  if (left.some(Boolean)) throw new Error('Die Morgenkarte bleibt offen');
 }
 const text = fs.readFileSync(SAVE, 'utf8'), { seed } = JSON.parse(text).world;
 const browser = await launch();
