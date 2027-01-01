@@ -276,7 +276,7 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
     return h('section.glim-village-card', { dataset: { id: 'wishes' } }, h('h3', {}, fund ? 'Wünsche im Dorf' : 'Ein Wunsch'),
       open.length ? open.map((wish) => h('div.glim-village-wish', { dataset: { wish: wish.id } },
         h('p', {}, `${wish.text} Lohn: ${coinsText(wish.reward)}`),
-        h('p.glim-village-details', {}, needText(wish)),
+        h('p.glim-village-details', {}, [needText(wish), wish.until].filter(Boolean).join(' · ')),
         h('div.glim-village-actions', {}, runs(h('button', { type: 'button', disabled: wish.have < wish.count, dataset: { key: `village.wish:${wish.n}` } }, 'Wunsch erfüllen'),
           { click: () => onAct('village.wish', { n: wish.n }) }))))
         : h('p', {}, 'Heute sind alle Wünsche erfüllt. Morgen hängen neue aus.'));

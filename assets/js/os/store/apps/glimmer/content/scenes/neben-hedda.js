@@ -20,7 +20,7 @@ export default {
     { camera: { shot: 'fest', at: at(0.7, 1.6, -4.4), look: ['hedda', [0, 1.6, 0]] }, props: { glocke: { mode: 'ruhe' } }, gesture: { hedda: { kind: 'lift', time: 1.5 } }, face: { ich: { to: 'hedda', start: 0.5 }, du: { to: 'hedda', start: 0.8 } }, time: 2.4 },
     { say: 'hedda', text: 'Zweimal. Fürs dritte Mal müsste ich die Leiter holen, und Brannik sieht zu.', props: { glocke: { tie: null } }, camera: { shot: 'nah', on: 'hedda' }, music: 'lindhain' },
     // Die Tafel
-    { text: 'Auf der Tafel steht, was mit dem Baum war. {„@ und &“ steht|Eure Namen stehen} ganz unten, ganz klein.', camera: { shot: 'fahrt', from: at(-2, 1.9, -5), to: at(-1.6, 1.75, -3), look: TAFEL, lookTo: at(-1.5, 1.4, -1.56), time: 5 }, show: { ich: { at: at(-3.7, 0, -2.3), face: TAFEL }, du: { at: at(-3.4, 0, -3.4), face: TAFEL } } },
+    { text: 'Auf der Tafel steht, was mit dem Baum war. {„@ und &“ steht|Eure Namen stehen} ganz unten, ganz klein.', camera: { shot: 'fahrt', from: at(-2, 1.9, -5), to: at(-1.6, 1.75, -3), look: TAFEL, lookTo: at(-1.5, 1.4, -1.56), time: 5 }, show: { ich: { at: at(-3.85, 0, -2.3), face: TAFEL }, du: { at: at(-3.4, 0, -3.4), face: TAFEL } } },
     { say: 'hedda', text: 'Lindhain prahlt nicht. Aber ich lese sie jeden Morgen.', camera: { shot: 'fahrt', from: at(-1.1, 1.75, -6.4), to: at(-1.1, 1.7, -5.8), look: at(-0.95, 1.2, -1.8), time: 3 }, show: { hedda: { at: at(-0.05, 0, -2), face: TAFEL } }, face: { hedda: { to: at(-1.1, 0, -6), start: 0.7 } } },
   ],
 };

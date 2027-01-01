@@ -11,6 +11,8 @@
 //     side           Nebengeschichte abgeschlossen, beide bei der Person, das Kapitel gerade geschafft, nach dem sie beginnt (G22),
 //                    mit der Wahl aus when.chosen
 //     build          alle vier Vorhaben stehen (G25), am Abend danach, beide am Ort der Szene
+//   builds: true stellt dazu alle Dorfbauten hinein (content/people/builds.js), als wäre alles längst gebaut: Spielt eine Szene in einer alten Welt
+//   oder beim Wiedersehen, stehen sie im Bild. Nur was die Szene selbst erst bringt, fehlt (ownBuild). Der Checkpoint trägt dann builtCells = [{ id, pos: [x, y, z] }…]
 //     hug            zwei Schritte vor der Umarmung: Die Prüfung sendet sie selbst (gesture.show)
 // playedWorld(chapterId, stepId, opts) → Checkpoint   Stand direkt nach diesem Schritt, ohne Szenen
 // open(checkpoint) → { blocks, world, setting, anchors, anchor, village, sim, ids }   Welt zum Rechnen in Node
@@ -26,7 +28,7 @@ const { withStory, travelCells } = await load('sim/story.js');
 const { createVillage, villageRules, villageFestival } = await load('sim/village.js');
 const { tickAt, dayOf } = await load('sim/clock.js');
 const { SIDE_END, sideStoryOf } = await load('content/people/index.js');
-const { VILLAGE_BUILDS, buildCells } = await load('content/people/builds.js');
+const { PAVILION_FROM_MARKET, VILLAGE_BUILDS, buildCells } = await load('content/people/builds.js');
 const { FUNDS } = await load('content/people/wishes.js');
 const { settingOf } = await load('scene/setting.js');
 const { SCENES, allScenes } = await load('scene/list.js');
@@ -113,7 +115,17 @@ export function playedWorld(chapterId, stepId, { peaceful = true, day = 3, hour 
   return clone(w.sim.readState());
 }
 
-export function sceneWorld(scene, { scenes = allScenes(SCENES.some((s) => s.id === scene.id) ? [] : [scene]), peaceful = true, day = 3, hour = 10, seed = 20261223, names = { 1: 'Ada', 2: 'Bo' } } = {}) {
+/** Stellt einen Bau hin wie das Morgensystem der Gastgeberin → gesetzte Zellen. */
+function raise(w, b, day) {
+  const isSolid = (id) => w.blocks.list[w.blocks.index[id]]?.solid === true;
+  const cells = buildCells(b, { origin: w.anchor(b.place, b.anchor), getBlock: w.world.getBlock, isSolid });
+  put(w, { blocks: cells, records: [{ collection: 'villageBuild', id: b.id, value: { day, cells: cells.map((c) => c.pos) } }] });
+  return cells.map((c) => c.pos);
+}
+/** Diesen Bau kündigt die Szene selbst erst an, er kommt am Morgen danach. Von den zwei Lindenplätzen steht im Spiel nur einer, hier beide. */
+const ownBuild = (b, after) => !!b.when.side && b.when.side === after.side;
+
+export function sceneWorld(scene, { scenes = allScenes(SCENES.some((s) => s.id === scene.id) ? [] : [scene]), peaceful = true, day = 3, hour = 10, seed = 20261223, names = { 1: 'Ada', 2: 'Bo' }, builds = false } = {}) {
   const byId = new Map(scenes.map((s) => [s.id, s]));
   let root = scene;
   const seen = [];
@@ -164,14 +176,11 @@ export function sceneWorld(scene, { scenes = allScenes(SCENES.some((s) => s.id =
     const next = clone(w.sim.readState());
     next.clock.tick = tickAt(day, 19);
     w = open(next, { scenes });
-    const isSolid = (id) => w.blocks.list[w.blocks.index[id]]?.solid === true;
-    for (const b of VILLAGE_BUILDS.filter((x) => x.when.fund)) {
-      const cells = buildCells(b, { origin: at(b.place, b.anchor), getBlock: w.world.getBlock, isSolid });
-      put(w, { blocks: cells, records: [{ collection: 'villageBuild', id: b.id, value: { day, cells: cells.map((c) => c.pos) } }] });
-    }
+    for (const b of VILLAGE_BUILDS.filter((x) => x.when.fund)) raise(w, b, day);
     put(w, { records: [{ collection: 'villageWish', id: 'main', value: { n: 22, open: [], done: 20, day, last: {} } }, { collection: 'villageFund', id: 'main', value: { coins: 0, done: Object.fromEntries(FUNDS.map((f, i) => [f.id, Math.max(0, day - 4 + i)])) } }] });
-    stand(w, at('lindhain', 'market').map((v, i) => v + [0, 0, 6][i]));
+    stand(w, at('lindhain', 'market').map((v, i) => v + PAVILION_FROM_MARKET[i]));
   }
+  const built = builds ? VILLAGE_BUILDS.filter((b) => !ownBuild(b, a) && !w.sim.readState().records.villageBuild?.[b.id]).flatMap((b) => raise(w, b, day).map((pos) => ({ id: b.id, pos }))) : [];
   const out = clone(w.sim.readState());
   // Alles andere, was schon gilt, ist alt. Die Vorgängerinnen sind gespielt, die gesuchte Szene steht noch aus.
   const records = out.records, view = { ...out, bounds: out.bounds };
@@ -181,6 +190,7 @@ export function sceneWorld(scene, { scenes = allScenes(SCENES.some((s) => s.id =
   records.scene = { meta: { run: 0, known: scenes.map((s) => s.id).sort() } };
   out.lastActions = {};
   out.rev = 0;
+  if (builds) Object.defineProperty(out, 'builtCells', { value: built, enumerable: false });
   return out;
 }
 export { hashState };

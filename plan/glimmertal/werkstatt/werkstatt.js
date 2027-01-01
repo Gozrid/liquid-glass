@@ -63,7 +63,7 @@ const taste = new Set();
 
 // ---------- Auswahl ----------
 for (const s of szenen) $('szene').append(el('option', { value: s.id, textContent: `${s.id} · ${s.name}` }));
-$('welt').append(el('option', { value: 'friedlich', textContent: 'passend zur Szene, friedlich' }), el('option', { value: 'gefahren', textContent: 'passend zur Szene, mit Gefahren' }),
+$('welt').append(el('option', { value: 'friedlich', textContent: 'passend zur Szene, friedlich' }), el('option', { value: 'gefahren', textContent: 'passend zur Szene, mit Gefahren' }), el('option', { value: 'gebaut', textContent: 'passend zur Szene, alle Dorfbauten stehen' }),
   ...SAVES.map((s) => el('option', { value: s, textContent: `Musterwelt ${s}` })), el('option', { value: 'datei', textContent: 'eigene Weltdatei …' }));
 $('szene').value = szene.id;
 $('welt').value = wert.welt && wert.welt !== 'datei' ? wert.welt : 'friedlich';
@@ -81,8 +81,8 @@ function merke() {
 async function weltLaden(datei = null) {
   const art = $('welt').value;
   if (datei) checkpoint = JSON.parse(await datei.text()).world;
-  else if (art === 'friedlich' || art === 'gefahren') {
-    try { checkpoint = M.sceneWorld(szene, { scenes: szenen, peaceful: art === 'friedlich' }); }
+  else if (['friedlich', 'gefahren', 'gebaut'].includes(art)) {
+    try { checkpoint = M.sceneWorld(szene, { scenes: szenen, peaceful: art !== 'gefahren', builds: art === 'gebaut' }); }
     catch (err) { melde('fehler', `Prüfwelt: ${err.message}`); checkpoint = M.sceneWorld(M.PROBE[0], { scenes: szenen }); }
   } else checkpoint = (await (await fetch(new URL(`fixtures/saves/${art}.glimmertal.world`, TESTS))).json()).world;
   w = M.open(checkpoint, { scenes: szenen });
@@ -397,7 +397,7 @@ async function beobachte() {
 }
 
 // ---------- Bedienung ----------
-$('szene').onchange = async () => { szene = szenen.find((s) => s.id === $('szene').value); abschnitt = 0; t = 0; spiele(false); if (['friedlich', 'gefahren'].includes($('welt').value)) await weltLaden(); aufloesen(); };
+$('szene').onchange = async () => { szene = szenen.find((s) => s.id === $('szene').value); abschnitt = 0; t = 0; spiele(false); if (['friedlich', 'gefahren', 'gebaut'].includes($('welt').value)) await weltLaden(); aufloesen(); };
 $('welt').onchange = async () => { spiele(false); if ($('welt').value === 'datei') { $('datei').click(); return; } await weltLaden(); aufloesen(); };
 $('datei').onchange = async () => { const [d] = $('datei').files; if (!d) return; try { await weltLaden(d); aufloesen(); } catch (err) { melde('fehler', `Weltdatei: ${err.message}`); } };
 $('sicht').onchange = $('ruhig').onchange = () => aufloesen();

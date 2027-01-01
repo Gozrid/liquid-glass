@@ -7,6 +7,7 @@
 // --bericht D   legt Bilderbögen und Protokoll zusätzlich im Ordner D ab (sonst nur unter plan/glimmertal/.lokal/szenen/)
 // --kurz        nur Durchspielen ohne Wiedersehen und Überspringen
 // --gefahren    in einer Welt mit Gefahren statt friedlich, für Szenen nach einem Kampf
+// --bauten      in einer Welt, in der alle Dorfbauten schon stehen (content/people/builds.js)
 //
 // Je Szene: Prüfwelt aus szenen/welt.mjs, die Szene beginnt von selbst über ihren Auslöser · beide spielen durch (Computer und Handy hoch) mit
 // Warten auf die andere, Entscheidung falsch und richtig · danach läuft das Spiel weiter (Uhr, HUD, gleicher Stand, Kapitelschritt) · Wiedersehen aus dem
@@ -36,7 +37,7 @@ try {
   for (const id of ids) {
     const scene = scenes.find((s) => s.id === id), dir = path.join(base, id), cam = H.camera(dir), check = (name, ok, more) => t.check(`${id} · ${name}`, ok, more), t0 = Date.now(), pair = [A, B];
     try {
-      const world = sceneWorld(scene, { scenes, peaceful: !args.includes('--gefahren') });
+      const world = sceneWorld(scene, { scenes, peaceful: !args.includes('--gefahren'), builds: args.includes('--bauten') });
       await Promise.all([H.setFormat(A, 'computer'), H.setFormat(B, 'hoch')]);
       await H.play(A, B, world);
       const hug = async () => { for (const p of pair) await H.dbg(p, (d) => d.request('gesture.show', { kind: 'hug' })); };

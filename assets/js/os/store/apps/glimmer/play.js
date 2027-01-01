@@ -380,8 +380,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (journal.isOpen() && ['story', 'ability', 'storySettings', 'inventory', 'villageQuest', 'villageWish', 'villageFund', 'blueprint'].some((name) => touched.has(name))) refreshJournal();
     if (touched.has('ledger')) morning();
     mapAbsorb(delta, touched, earnedBefore);                 // 7M: Karte, Tagebuch, Neuigkeiten der Freundschaft
-    const ready = touched.has('villageFund') && FUNDS.find(({ id }) => rec.villageFund.main?.done?.[id] !== undefined && !had.built.includes(id));
-    if (ready) hud.setStatus(`Hedda: „${ready.ready}“`);      // G25: Beide erfahren es, egal wer den letzten Schritt tat
+    const ready = touched.has('villageFund') ? FUNDS.filter(({ id }) => rec.villageFund.main?.done?.[id] !== undefined && !had.built.includes(id)) : [];
+    if (ready.length) hud.setStatus(`Hedda: „${ready.map((f) => f.ready).join(' ')}“`);      // G25: Beide erfahren es, egal wer den letzten Schritt tat
     if (touched.has('villageFestival')) festNews(had.festival, delta);
     if (hasStory && touched.has('story')) cardsDue.push(...chapterEnds(had.story, rec.story, STORY_CHAPTERS));      // Korrekturen G7
     if (hasStory && touched.has('ability')) giftDue = Object.keys(rec.ability).find((id) => GIFTS[id] && !had.ability[id]) ?? giftDue;

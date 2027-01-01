@@ -2,6 +2,7 @@
 //   node --test plan/glimmertal/tests/unit/k34.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
 import { mod } from '../lib.mjs';
 import { partie, atStep } from '../fixtures/geschichte.mjs';
 import { playedWorld, open } from '../szenen/welt.mjs';
@@ -10,7 +11,7 @@ const im = (file) => import(mod(`glimmer/${file}`));
 const W = await im('content/people/wishes.js'), V = await im('sim/village.js'), T = await im('sim/trade.js'), R = await im('content/recipes.js'), F = await im('content/farm.js');
 const { itemDef } = await im('content/items.js'), { PEOPLE, FABIUS_DAYS } = await im('content/people/index.js'), { VILLAGE_BUILDS, buildCells, buildDay, landmarks } = await im('content/people/builds.js');
 const { dayNotes } = await im('sim/farm.js'), { tickAt } = await im('sim/clock.js'), U = await im('content/people/unlocks.js'), { blockTable } = await im('content/catalog.js');
-const { pieceOfItem } = await im('content/looks.js');
+const { pieceOfItem } = await im('content/looks.js'), { festDecor } = await im('content/people/festschmuck.js'), { decodeWorld } = await im('save/codec.js'), { validatePlace } = await im('place-format.js');
 const clone = (v) => JSON.parse(JSON.stringify(v)), blocks = blockTable();
 const SEASONS = ['spring', 'summer', 'autumn', 'winter'], seasonOf = (day) => SEASONS[Math.floor((day - 1) / 14) % 4];
 const quests = (n) => Object.fromEntries(PEOPLE.slice(0, n).map(({ id }) => [id, { stage: 'completed', day: 1 }]));
@@ -168,7 +169,7 @@ test('Fertig 2 · Einzahlen über den Betrag hinaus nimmt nur den Rest', () => {
   assert.equal(away.act(away.ids[0], 'village.fund', { amount: 30 }), 'out_of_reach');
 });
 
-test('Ein Vorhaben ist mit Geld und Wünschen fertig, egal was zuletzt kommt, und höchstens eines am Tag', () => {
+test('Ein Vorhaben ist mit Geld und Wünschen fertig, egal was zuletzt kommt', () => {
   const pay = town({ coins: 600, done: 3 });
   assert.equal(pay.act(pay.ids[0], 'village.fund', { amount: 600 }), 'ok');
   assert.deepEqual(pay.rec().villageFund.main, { coins: 0, done: { heimweg: 30 } });
@@ -177,18 +178,86 @@ test('Ein Vorhaben ist mit Geld und Wünschen fertig, egal was zuletzt kommt, un
   const wish = town({ coins: 0, done: 2, fund: { coins: 500, done: {} }, items: [{ 'item.crop.thyme': 5 }] });
   assert.equal(wish.act(wish.ids[0], 'village.wish', { n: 1 }), 'ok');
   assert.deepEqual(wish.rec().villageFund.main, { coins: 0, done: { heimweg: 30 } });
-  // Das letzte kostet nichts: Nach dem Pavillon schließt es der nächste Morgen
+  // Das letzte kostet nichts: Mit dem Pavillon ist es im selben Moment beisammen, beide stehen am nächsten Morgen
   const last = town({ coins: 3000, done: 20, fund: { coins: 0, done: { heimweg: 10, bluehen: 15 } } });
   assert.equal(last.act(last.ids[0], 'village.fund', { amount: 3000 }), 'ok');
-  assert.deepEqual(last.rec().villageFund.main.done, { heimweg: 10, bluehen: 15, pavillon: 30 });
+  assert.deepEqual(last.rec().villageFund.main, { coins: 0, done: { heimweg: 10, bluehen: 15, pavillon: 30, bild: 30 } });
+  assert.equal(last.said(last.ids[0]), `${W.FUNDS[2].ready} ${W.FUNDS[3].ready}`);
   const r = morning(clone(last.rec()), 31);
-  assert.deepEqual(r.villageFund.main.done, { heimweg: 10, bluehen: 15, pavillon: 30, bild: 31 });
-  assert.equal(V.wishNote(31, r), W.FUNDS[2].note);
-  assert.equal(V.wishNote(32, morning(r, 32)), W.FUNDS[3].note);
+  assert.equal(V.wishNote(31, r), `${W.FUNDS[2].note} ${W.FUNDS[3].note}`);
+  assert.ok(dayNotes(31, r, { village: true }).length <= 3);
   assert.equal(V.villageWishes({ records: r }).fund.id, null);
-  const later = { ...r, villageBuild: { bild: { day: 32 } }, scene: { meta: { run: 0, known: [] } } };
+  const later = { ...r, villageBuild: { pavillon: { day: 32 }, bild: { day: 32 } }, scene: { meta: { run: 0, known: [] } } };
   assert.equal(V.wishNote(33, later), 'Abends ab 18 Uhr warten alle im Pavillon auf euch.');
   assert.equal(V.wishNote(33, { ...later, sceneSeen: { 'dorf.bild': { day: 32, how: 'gespielt' } } }), '');
+});
+
+test('Zwei Vorhaben am selben Tag: Beide stehen am nächsten Morgen, und die Morgenkarte nennt beide', () => {
+  const g = town({ coins: 1700, done: 20 }), [a, b] = g.ids;
+  assert.equal(g.act(a, 'village.fund', { amount: 500 }), 'ok');
+  assert.equal(g.act(b, 'village.fund', { amount: 1000 }), 'ok');
+  assert.deepEqual(g.rec().villageFund.main, { coins: 0, done: { heimweg: 30, bluehen: 30 } });
+  assert.equal(g.said(b), W.FUNDS[1].ready);
+  const s = playedWorld('finale', 'abspann'), w = open(s, { scenes: [] }), sys = V.createBuildSystem({ anchor: w.anchor }), records = { ...s.records, villageFund: g.rec().villageFund, calendar: { main: { day: 31 } } };
+  const built = [];
+  for (let n = 0; n < 9; n += 1) { const out = sys.run({ state: { records, actors: {} }, blocks, world: w.world }); if (!out) break; built.push(out.records[0].id); apply(records, out); }
+  assert.deepEqual(built.filter((id) => W.fundDef(id)), ['heimweg', 'bluehen']);
+  assert.equal(records.villageBuild.bluehen.day, 31);
+  assert.equal(V.wishNote(31, records), `${W.FUNDS[0].note} ${W.FUNDS[1].note}`);
+  assert.equal(V.wishNote(32, records), '');
+});
+
+test('Der Zettel sagt, bis wann er hängt: bis zum Ende der letzten Jahreszeit, in der alles darin wächst', () => {
+  const g = town({ wishes: ['anselm.3', 'rosweth.3'] }), until = (id, day) => V.villageWishes({ records: { ...g.rec(), calendar: { main: { day } }, villageWish: { main: { n: 1, open: [{ n: 1, id }], done: 0 } } } }).open[0].until;
+  const names = ['Frühling', 'Sommer', 'Herbst', 'Winter'];
+  for (const w of W.WISHES) for (const day of [1, 15, 29, 43].filter((d) => W.wishInSeason(w, d))) {
+    const text = until(w.id, day);
+    if (!W.wishCrops(w).length || [1, 15, 29, 43].every((d) => W.wishInSeason(w, d))) { assert.equal(text, '', w.id); continue; }
+    const last = names.findIndex((n) => text === `Gilt, solange ${n} ist.`);
+    assert.ok(last >= 0 && W.wishInSeason(w, last * 14 + 1) && !W.wishInSeason(w, ((last + 1) % 4) * 14 + 1), `${w.id} ${day}: ${text}`);
+  }
+  assert.equal(until('pim.1', 12), 'Gilt, solange Frühling ist.');
+});
+
+test('Die Vorhaben lassen jedes Fest, wie es war: Schmuck, Gästewege, Brunnen und Platzmitte, vor und nach dem Finale, mit allen Dorfbauten', () => {
+  const isSolid = (id) => blocks.list[blocks.index[id]]?.solid === true;
+  for (const seed of [20261223, 7]) {
+    const s = clone(playedWorld('finale', 'abspann', { seed })), plain = open(s, { scenes: [] }), market = plain.village.marketAt();
+    const with_ = (list) => open({ ...s, blockEdits: [...s.blockEdits, ...list.flatMap((b) => buildCells(b, { origin: plain.anchor(b.place, b.anchor), getBlock: plain.world.getBlock, isSolid }))].sort((a, b) => a.pos[1] - b.pos[1] || a.pos[2] - b.pos[2] || a.pos[0] - b.pos[0]) }, { scenes: [] });
+    const built = with_(VILLAGE_BUILDS), before = with_(VILLAGE_BUILDS.filter((b) => !b.when.fund));
+    assert.deepEqual([...built.village.festivalWays()].sort(), [...before.village.festivalWays()].sort());
+    for (const season of SEASONS) for (const after of [false, true]) {
+      const decor = (w) => festDecor({ season, after, market, getBlock: w.world.getBlock, isSolid, ways: w.village.festivalWays() });
+      assert.deepEqual(decor(built), decor(plain), `${season}${after ? ' nach dem Finale' : ''}`);
+      if (season === 'summer') assert.equal(decor(built).props.filter((p) => p.kind === 'festtafel').length, 2);
+    }
+    // Beitrag am Brunnen und große Laterne: ringsum und darüber bleibt alles, wie es war
+    for (let x = -3; x <= 6; x += 1) for (let z = -3; z <= 3; z += 1) for (let y = 0; y <= 6; y += 1) { const at = [market[0] + x, market[1] + y, market[2] + z]; assert.equal(built.world.getBlock(...at), plain.world.getBlock(...at), at.join()); }
+  }
+});
+
+test('Auch in alten Welten ist auf den Bauplätzen Platz, auf festem Boden, und der Zaun öffnet sich nur, wo er noch steht', () => {
+  const isSolid = (id) => blocks.list[blocks.index[id]]?.solid === true, dir = new URL('../fixtures/saves/', import.meta.url);
+  let worlds = 0;
+  for (const file of readdirSync(dir).filter((f) => f.endsWith('.world'))) {
+    let s;
+    try { s = decodeWorld(readFileSync(new URL(file, dir), 'utf8'), { blocks, validatePlace }); } catch { continue; }
+    const w = open(s, { scenes: [] });
+    if (!w.anchor('lindhain', 'market')) continue;
+    worlds += 1;
+    const own = new Set(s.blockEdits.map((e) => e.pos.join()));
+    for (const b of VILLAGE_BUILDS.filter((x) => x.when.fund)) {
+      const origin = w.anchor(b.place, b.anchor), got = new Set(buildCells(b, { origin, getBlock: w.world.getBlock, isSolid }).map((c) => c.pos.join()));
+      for (const c of b.cells) {
+        const at = c.slice(0, 3).map((v, i) => v + origin[i]);
+        assert.ok(got.has(at.join()) || own.has(at.join()), `${file} ${b.id}: ${c.join()} ist belegt (${w.world.getBlock(...at)})`);
+        if (c[1] === 0) assert.ok(isSolid(w.world.getBlock(at[0], at[1] - 1, at[2])) || own.has([at[0], at[1] - 1, at[2]].join()), `${file} ${b.id}: kein Boden unter ${c.join()}`);
+      }
+    }
+  }
+  assert.ok(worlds >= 5, `${worlds} Welten mit Lindhain`);
+  const b = VILLAGE_BUILDS.find((x) => x.id === 'pavillon'), gate = b.cells.filter((c) => c[3] === 'block.air'), at = (kind) => buildCells(b, { origin: [0, 0, 0], getBlock: (x, y, z) => (gate.some((c) => c[0] === x && c[1] === y && c[2] === z) ? kind : 'block.air'), isSolid }).filter((c) => c.blockId === 'block.air').length;
+  assert.deepEqual([at('block.fence'), at('block.air'), at('block.plank')], [3, 0, 0], 'nur der Zaun weicht, nichts anderes');
 });
 
 test('Fertig 3 · Alle Bauplätze sind in einer frischen Welt frei und versperren keinen Tagesweg, auch nicht den der beiden zum Hof', () => {

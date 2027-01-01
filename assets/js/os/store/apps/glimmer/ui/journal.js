@@ -798,7 +798,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
         h('p.glim-journal-small', 'Ein Gespräch und ein Geschenk in der Woche bringen Herzen, Aufträge und Geschichten viele auf einmal. Sie zählen für euch beide, und was ihr freischaltet, bleibt.'),
         wishes && [h('h4', 'Wünsche'),                                                        // G25
           wishes.open.length ? h('ul.glim-journal-unlocks', { dataset: { id: 'wishes' } }, wishes.open.map((w) => h('li', { dataset: { id: w.id, unlocked: String(w.have >= w.count) } },
-            `${w.text} Lohn: ${w.reward} Münzen`, h('small', `Ihr habt zusammen ${w.have} von ${w.count}. ${w.personId === 'hedda' ? 'Bringt es ihr' : `Bringt es zu ${w.name} oder zu Hedda`}.`)))) : h('p', 'Heute sind alle Wünsche erfüllt. Morgen hängen neue aus.'),
+            `${w.text} Lohn: ${w.reward} Münzen`, h('small', `Ihr habt zusammen ${w.have} von ${w.count}. ${w.personId === 'hedda' ? 'Bringt es ihr' : `Bringt es zu ${w.name} oder zu Hedda`}.${w.until ? ` ${w.until}` : ''}`)))) : h('p', 'Heute sind alle Wünsche erfüllt. Morgen hängen neue aus.'),
           fundLine(wishes.fund) ? [h('h4', 'Dorfkasse'), h('p', { dataset: { id: 'fund' } }, fundLine(wishes.fund)), h('p.glim-journal-small', 'Einzahlen könnt ihr bei Hedda, so oft und so viel ihr wollt.')] : null],
         stories.count ? [h('h4', `Geschichten: ${stories.told} von ${stories.count} erzählt`),
           h('ul.glim-journal-unlocks', { dataset: { id: 'stories' } }, stories.rows.map((s) =>

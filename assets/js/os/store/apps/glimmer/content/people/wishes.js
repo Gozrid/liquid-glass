@@ -119,7 +119,7 @@ export const FUNDS = freeze([
   { id: 'pavillon', name: 'Der Pavillon', price: 3000, wishes: 12,
     text: 'Zwölf Leute, zwei vom Hof, und bei Regen passen wir nirgends zusammen unter ein Dach. Das will ich ändern.',
     ready: 'Dreitausend. Ich habe zweimal gezählt und einmal geweint. Morgen steht er.',
-    note: 'Am Marktplatz steht der Pavillon. Zwei Plätze auf der Bank sind noch frei.' },
+    note: 'Am Ende des Marktwegs steht der Pavillon. Zwei Plätze auf der Bank sind noch frei.' },
   { id: 'bild', name: 'Ein Bild von euch', price: 0, wishes: 20,
     text: 'Das Dorf hat abgestimmt. Zwölf zu null. Pim hat zweimal die Hand gehoben.',
     ready: 'Zwanzig Wünsche! Kommt morgen Abend in den Pavillon. Und zieht an, was ihr mögt.',

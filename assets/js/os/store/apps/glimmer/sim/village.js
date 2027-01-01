@@ -85,7 +85,8 @@
 //                             gemeinsame Kasse. Ablehnungen: invalid, not_needed (hängt nicht mehr), nothing_there, out_of_reach, no_material, full
 //   village.fund { amount }   bei Hedda. Nimmt höchstens den Rest. Ablehnungen: invalid, locked (noch keine Wünsche), not_needed (Geld
 //                             beisammen oder alles gebaut), nothing_there, out_of_reach, no_coins (weniger Geld als amount und Rest)
-//   villageWishes(state) → { open: [{ n, id, personId, name, text, itemId, count, have, reward }…], done, fund } oder null
+//   villageWishes(state) → { open: [{ n, id, personId, name, text, itemId, count, have, reward, until }…], done, fund } oder null
+//     until = '' oder 'Gilt, solange Frühling ist.' für Wünsche, deren Ernte nur in manchen Jahreszeiten wächst
 //     fund = { id, name, text, coins, price, rest, wishes, missing, built: [id…] }, ohne weiteres Vorhaben { id: null, built }
 //   fundLine(fund) → 'Pavillon: 1.850 von 3.000 Münzen, noch 2 Wünsche' · wishLimit(records) → 2, mit Heddas dritter Stufe 3
 //   wishSystem   einmal je neuem Tag, vor tradeSystem · wishNote(day, records) → Satz für die Morgenkarte oder ''
@@ -96,14 +97,14 @@
 import { FABIUS_DAYS, FESTIVALS, FESTIVALS_AFTER, PEOPLE, ROUTINES_AFTER, SIDE_END, addressText, giftOf, personDef, sideStoryOf } from '../content/people/index.js';
 import { BALLOON, CHAPTER_ORDER, FESTIVAL_EVE, FESTIVAL_EVE_LATE, linesOf } from '../content/people/lines.js';
 import { FEST_SHARE, festLight, litByThread } from '../content/people/festbeitrag.js';
-import { FUNDS, WISHES, WISH_LIMIT, WISH_QUESTS, WISH_THANKS, fundDef, seedReputation, wishCrops, wishDef, wishInSeason, wishOpen, wishReward } from '../content/people/wishes.js';
+import { FUNDS, WISHES, WISH_LIMIT, WISH_QUESTS, WISH_THANKS, seedReputation, wishCrops, wishDef, wishInSeason, wishOpen, wishReward } from '../content/people/wishes.js';
 import { WELL_FROM_MARKET } from '../content/places/lindhain.js';
 import { itemDef } from '../content/items.js';
 import { threadActive } from '../content/thread.js';
 import folgejahr from '../content/chapters/folgejahr.js';
 import { solidAt } from '../world/collision.js';
 import { actorInCell, checkTarget, hasFields } from './building.js';
-import { calendarOf, clockFor, DAY_START, dayLengthOf, DEFAULT_DAY_LENGTH, restore, tickAt, timeOf } from './clock.js';
+import { calendarOf, clockFor, SEASON_DAYS, DAY_START, dayLengthOf, DEFAULT_DAY_LENGTH, restore, tickAt, timeOf } from './clock.js';
 import { countOf, give, inventoryOf, inventoryRecord, take, toBar } from './inventory.js';
 
 const PLACE_ID = 'lindhain';
@@ -837,7 +838,7 @@ export const villageRules = Object.freeze({
     const tick = state.clock.tick, { day } = timeOf(tick, dayLengthOf(state)), next = { ...main, open: main.open.filter((o) => o !== entry), done: main.done + 1 };
     const closed = closeFund(records.villageFund?.main, next.done, day);
     return { records: [...bagRecords(bags), record('purse', 'main', { coins }), record('villageWish', 'main', next), ...(closed ? [record('villageFund', 'main', closed.main)] : []),
-      message(actorId, host.id, host.id === 'hedda' && closed ? closed.fund.ready : WISH_THANKS[host.id === wish.personId ? host.id : 'hall'], tick)], flush: true };
+      message(actorId, host.id, host.id === 'hedda' && closed ? closed.ready : WISH_THANKS[host.id === wish.personId ? host.id : 'hall'], tick)], flush: true };
   },
   'village.fund'(ctx, { actorId, payload }) {
     if (!hasFields(payload, ['amount']) || !Number.isSafeInteger(payload.amount) || payload.amount < 1) return { reject: 'invalid' };
@@ -850,7 +851,7 @@ export const villageRules = Object.freeze({
     if (coins < paid) return { reject: 'no_coins' };
     const tick = state.clock.tick, { day } = timeOf(tick, dayLengthOf(state)), main = { done: {}, ...records.villageFund?.main, coins: view.coins + paid };
     const closed = closeFund(main, records.villageWish.main.done, day);
-    return { records: [record('purse', 'main', { coins: coins - paid }), record('villageFund', 'main', closed?.main ?? main), ...(closed ? [message(actorId, 'hedda', closed.fund.ready, tick)] : [])], flush: true };
+    return { records: [record('purse', 'main', { coins: coins - paid }), record('villageFund', 'main', closed?.main ?? main), ...(closed ? [message(actorId, 'hedda', closed.ready, tick)] : [])], flush: true };
   },
 });
 
@@ -865,21 +866,33 @@ function besideProblem(ctx, id) {
 }
 
 const openFund = (main) => FUNDS.find(({ id }) => main?.done?.[id] === undefined) ?? null;
-/** Sind Münzen und Wünsche des laufenden Vorhabens beisammen: { fund, main: neuer Datensatz } oder null. Höchstens eines je Tag. */
+/** Sind Münzen und Wünsche des laufenden Vorhabens beisammen: { ready: Heddas Satz, main: neuer Datensatz } oder null. Das letzte kostet nichts: Fehlte nur noch der Pavillon, ist es im selben Moment beisammen. */
 function closeFund(main, done, day) {
-  const fund = openFund(main);
-  if (!fund || (main?.coins ?? 0) < fund.price || done < fund.wishes || Object.values(main?.done ?? {}).some((d) => d >= day)) return null;
-  return { fund, main: { coins: 0, done: { ...main?.done, [fund.id]: day } } };
+  const ready = [];
+  let next = main;
+  for (let fund; (fund = openFund(next)) && (next?.coins ?? 0) >= fund.price && done >= fund.wishes;) {
+    ready.push(fund.ready);
+    next = { coins: 0, done: { ...next?.done, [fund.id]: day } };
+  }
+  return ready.length ? { ready: ready.join(' '), main: next } : null;
 }
 
 export const wishLimit = (records) => friendHelps(records, 'wishes').reduce((n, u) => Math.max(n, u.limit), WISH_LIMIT);
 
+/** Bis zu welcher Jahreszeit der Zettel hängt: die letzte am Stück, in der alles darin wächst. */
+function wishUntil(wish, today) {
+  if (!Number.isSafeInteger(today) || !wishCrops(wish).length) return '';
+  let last = null;
+  for (let day = today, n = 0; n < 4; day += SEASON_DAYS, n += 1) { if (!wishInSeason(wish, day)) return `Gilt, solange ${SEASON_TEXT[last ?? calendarOf(today).season]} ist.`; last = calendarOf(day).season; }
+  return '';
+}
 export function villageWishes(state) {
   const records = state?.records, main = records?.villageWish?.main;
   if (!main) return null;
+  const today = records.calendar?.main?.day;
   const open = main.open.flatMap(({ n, id }) => {
     const wish = wishDef(id);
-    return wish ? [{ n, ...wish, name: personDef(wish.personId).name, have: sharedCount(records, wish.itemId), reward: wishReward(wish) }] : [];
+    return wish ? [{ n, ...wish, name: personDef(wish.personId).name, have: sharedCount(records, wish.itemId), reward: wishReward(wish), until: wishUntil(wish, today) }] : [];
   });
   const saved = records.villageFund?.main, fund = openFund(saved), built = Object.keys(saved?.done ?? {}), coins = saved?.coins ?? 0;
   return { open, done: main.done, fund: fund ? { id: fund.id, name: fund.name, text: fund.text, coins, price: fund.price, rest: Math.max(0, fund.price - coins), wishes: fund.wishes, missing: Math.max(0, fund.wishes - main.done), built } : { id: null, built } };
@@ -919,14 +932,14 @@ export const wishSystem = Object.freeze({
       next.open = [...next.open, { n: next.n, id: wish.id }];
       next.last[wish.id] = next.n;
     }
-    const closed = closeFund(records.villageFund?.main, next.done, today);
-    return { records: [record('villageWish', 'main', next), ...(closed ? [record('villageFund', 'main', closed.main)] : [])] };
+    return { records: [record('villageWish', 'main', next)] };
   },
 });
 
 export function wishNote(day, records) {
-  const main = records?.villageWish?.main, done = Object.entries(records?.villageFund?.main?.done ?? {}).filter(([, d]) => d < day).sort((a, b) => b[1] - a[1])[0];
-  if (done && (records.villageBuild?.[done[0]]?.day ?? day) === day) return fundDef(done[0])?.note ?? '';
+  const main = records?.villageWish?.main, done = records?.villageFund?.main?.done ?? {}, last = Math.max(...Object.values(done).filter((d) => d < day));
+  const fresh = FUNDS.filter(({ id }) => done[id] === last && (records.villageBuild?.[id]?.day ?? day) === day);
+  if (fresh.length) return fresh.map(({ note }) => note).join(' ');
   // Den Abend im Pavillon verpasst niemand: Er wartet, bis ihr kommt
   if (records?.villageBuild?.bild && records.scene?.meta && !records.sceneSeen?.['dorf.bild']) return 'Abends ab 18 Uhr warten alle im Pavillon auf euch.';
   return main?.day === day && main.done === 0 && main.open.length && main.open.length === main.n ? 'Am Rathaus hängen die ersten Wünsche aus. Hedda weiß mehr.' : '';

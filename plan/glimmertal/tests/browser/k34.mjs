@@ -4,7 +4,7 @@
 //
 // wuensche:      Welt mit acht Aufträgen ohne Wünsche. Am nächsten Morgen hängen zwei aus, die Morgenkarte und das Tagebuch nennen sie. Erfüllen mit Sachen aus
 //                beiden Taschen, einzahlen in Schritten und über den Betrag hinaus. Nach dem dritten Wunsch stehen am Morgen darauf sechs Laternen
-// vorhaben:      Beete und Pavillon stehen, das Gemälde kommt am übernächsten Morgen, am Abend beginnt S75 im Pavillon auf beiden Geräten
+// vorhaben:      Laternen und Beete stehen. Mit den letzten Münzen sind Pavillon und Bild zugleich beisammen, beide stehen am nächsten Morgen, am Abend beginnt S75
 // einzelstueck:  Fabius' Stück des Tages mit seinem Satz, einmal gekauft ist es auf beiden Geräten weg. Die vier Möbel im Bild
 import fs from 'node:fs';
 import path from 'node:path';
@@ -147,24 +147,30 @@ await part('wuensche', () => {
 
 await part('vorhaben', () => {
   const s = playedWorld('spiegelsee', 'auftakt', { day: 20, hour: 9, names: NAMES });
-  place(s, 20, 9, ['lindhain', 'market', [[-1, 0, 3], [0, 0, 3]]], 50);
+  place(s, 20, 9, HALL, 50);
   s.records.villageQuest = Object.fromEntries(PEOPLE.map(({ id }) => [id, { stage: 'completed', day: 5 }]));
   s.records.villageWish = { main: { n: 20, open: [], done: 20, day: 19, last: {} } };
-  s.records.villageFund = { main: { coins: 0, done: { heimweg: 12, bluehen: 15, pavillon: 19 } } };
+  s.records.villageFund = { main: { coins: 0, done: { heimweg: 12, bluehen: 15 } } };
+  s.records.villageFund.main.coins = 2990;
   return s;
 }, async () => {
-  const ids = ['heimweg', 'bluehen', 'pavillon'];
-  t.check('Die drei Bauten stehen auf beiden Geräten', (await H.both(pair, (p) => H.until(p, (d, ids) => ids.every((id) => d.records().villageBuild[id]), ids, 15000))).every(Boolean));
+  const ids = ['heimweg', 'bluehen', 'pavillon', 'bild'];
+  await H.until(A, (d) => !!d.records().villageBuild.bluehen, null, 15000);
+  await talkTo(A, 'hedda');
+  await confirmed(A, () => H.node(A, `${village} [data-key="village.fund:all"]`).click());
+  const closed = await rec(B), said = await H.node(A, `${village} [data-talk="hedda"]`).textContent();
+  t.check('Pavillon und Bild sind im selben Moment beisammen, Hedda sagt beides, gebaut ist noch nichts', closed.fund.done.pavillon === 20 && closed.fund.done.bild === 20 && !closed.built.includes('pavillon') && said === `${FUNDS[2].ready} ${FUNDS[3].ready}`, J([closed.fund, closed.built, said]));
+  await shot(A, 'pavillon-beisammen');
+  await closeVillage(A);
+  const txt = await dawn(21, 'morgenkarte-bild');
+  t.check('Die Morgenkarte nennt beide und lädt zum Abend ein', txt.every((x) => x.includes(FUNDS[2].note) && x.includes(FUNDS[3].note)), J(txt));
+  t.check('Alle vier Bauten stehen auf beiden Geräten', (await H.both(pair, (p) => H.until(p, (d, ids) => ids.every((id) => d.records().villageBuild[id]), ids, 15000))).every(Boolean));
   const built = await H.dbg(A, (d) => Object.fromEntries(Object.entries(d.records().villageBuild).map(([k, v]) => [k, v.cells.length])));
   t.check('mit allen Zellen', ids.every((id) => built[id] === VILLAGE_BUILDS.find((b) => b.id === id).cells.length), J(built));
   const m = [-1, 20, -33];
-  await view(A, [m[0] + 1.5, 20, m[2] - 1.5], [m[0] + 0.5, 21.6, m[2] + 7], 'pavillon-tag');
+  await view(A, [m[0] + 1.5, 20, m[2] + 2.5], [m[0] - 0.5, 21.6, m[2] + 13], 'pavillon-tag');
+  await view(B, [m[0] + 1.5, 20, m[2] + 6.5], [m[0] - 0.5, 21.4, m[2] + 13], 'pavillon-nah');
   await view(B, [m[0] - 2.5, 20, m[2] + 2.5], [m[0] - 8, 20.4, m[2] + 4.6], 'beete');
-  await dawn(21);
-  const closed = await rec(A);
-  t.check('Zwanzig Wünsche und der Pavillon: Das Bild ist am nächsten Morgen beschlossen', closed.fund.done.bild === 20 || closed.fund.done.bild === 21, J(closed.fund));
-  if (!closed.built.includes('bild')) { const txt = await dawn(22, 'morgenkarte-bild'); t.check('Die Morgenkarte lädt zum Abend ein', txt.every((x) => x.includes(FUNDS[3].note) || /im Pavillon auf euch/.test(x)), J(txt)); }
-  await H.until(A, (d) => !!d.records().villageBuild.bild, null, 8000);
   await view(A, [-15.5, 20, -33.5], [-15.5, 24.5, -28.5], 'gemaelde');
   const kinds = await H.both(pair, (p) => H.dbg(p, (d) => d.scene().props.filter((x) => x.kind === 'portraet').length));
   t.check('Das Bild von euch hängt über der Rathaustür', kinds.every((n) => n === 1), J(kinds));
