@@ -53,7 +53,7 @@ import { compass } from './compass.js';
 
 style('glimmer-journal', `
 .glim-journal { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center;
-  padding: clamp(8px, 3%, 24px); background: #101e19a8; pointer-events: auto; }
+  padding: clamp(8px, 3%, 24px); background: #101e19a8; pointer-events: auto; container-type: size; }
 .glim-journal[hidden] { display: none; }
 .glim-journal-box { display: flex; flex-direction: column; width: min(660px, 100%); max-height: 100%; min-height: 0;
   box-sizing: border-box; padding: clamp(10px, 2.5cqw, 18px); font: 500 14px/1.45 system-ui, sans-serif; }
@@ -162,6 +162,14 @@ style('glimmer-journal', `
 .glim-journal-lore > li { display: grid; gap: 4px; padding: 8px 10px; background: #182b236b; border-left: 3px solid #e3c180; }
 .glim-journal-lore > li[data-read="false"] { border-left-style: dashed; border-color: #5d6e62; color: #b9b29d; background: #1a2a2240; }
 .glim-journal-lore p { font-family: Georgia, serif; font-style: italic; }
+/* Handy quer im Fenster: unter 300 Pixel Höhe rücken Reiter und Schließen in eine Zeile, der Inhalt bekommt den Platz. Der Titel bleibt für Vorlesehilfen */
+@container (min-width: 600px) and (max-height: 300px) {
+  .glim-journal-box { position: relative; width: 100%; margin-block: -16px; max-height: calc(100% + 32px); padding: 8px 10px; }
+  .glim-journal-head { position: absolute; top: 8px; right: 10px; }
+  .glim-journal-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .glim-journal nav { margin: 0 52px 6px 0; }
+  .glim-journal nav button { padding: 6px 8px; }
+}
 `);
 
 const same = (a, b) => a && b && a.every((value, i) => value === b[i]);
