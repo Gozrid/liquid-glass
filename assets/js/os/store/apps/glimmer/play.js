@@ -1877,7 +1877,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const props = [...fixedProps, ...feedProps, ...animalProps({ records: rec, tick: lastTick + part })];
     props.push(...creatureProps({ records: rec, tick: lastTick + part }), ...guardians);   // 7K: Wesen und Wächter
     props.push(...pets);                                                                    // 7F: Glimmerwesen
-    if (wisp) props.push({ kind: 'teilchen', mode: 'funken', pos: story.mark.map((v) => v + 0.5), age: (lastTick + part) * TICK, radius: 0.5, count: 18, size: 1.4, color: [170, 255, 196] });
+    if (wisp && !scene) props.push({ kind: 'teilchen', mode: 'funken', pos: story.mark.map((v) => v + 0.5), age: (lastTick + part) * TICK, radius: 0.5, count: 18, size: 1.4, color: [170, 255, 196] });
     const festive = decorNow(!!scene);                                                      // G15: Festschmuck, in Szenen ruht er
     if (festive) { props.push(...festive.props); lights.push(...festive.lights); }
     if (village) props.push(...landmarks({ records: rec, anchor, getBlock: world.getBlock, minute, weather: date?.weather ?? 'sun' }));   // G14: Glocke, Tafel, Pims Drache

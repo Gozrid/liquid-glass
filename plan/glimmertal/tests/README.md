@@ -150,7 +150,7 @@ Wer in einem Browsertor durch ein Kapitel geht, löst Auftakt und Heimkehr mit `
 
 ```sh
 node --test plan/glimmertal/tests/unit/k30.test.mjs                                                            # ohne Browser
-python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k30.mjs [pegel] [gatter] [irrlicht] [akkord]   # Computer und Tablet
+python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k30.mjs [pegel] [gatter] [irrlicht] [szene] [akkord]   # Computer und Tablet
 ```
 
 Wer an einem der vier Rätsel vorbei muss, löst es in reinen Prüfungen mit `solvePuzzle(run)` aus `raetsel.mjs` und im Browser mit `puzzleTogether(pair, …)` aus `browser/raetsel-hilfen.mjs`. Beide senden echte Aktionen. Eine Simulation mit Rätselschritten braucht `createPuzzleSystem` in `systems`.
