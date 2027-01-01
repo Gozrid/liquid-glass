@@ -131,6 +131,7 @@ export async function deed(pair, chapterId, stepId, { by = pair[0], walk = go, n
     await send('farm.till', { pos: cell });
     await send('farm.sow', { pos: cell, itemId: seed });
   } else if (when.kind === 'gift.water') {
+    if (!await until(by, (d) => /^Grabt neben dem Beet ein Loch/.test(d.step()?.tip), null, 5000)) throw new Error(`die Anzeige schickt niemanden zum Graben: ${await dbg(by, (d) => d.step()?.tip)}`);
     const cells = await dbg(by, (d) => { d.settleWater(); return d.water().cells; });
     await send('block.remove', { pos: cell });
     await send('gift.water', { pos: cell, mode: 'source' });

@@ -1864,7 +1864,12 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const flow = water.step(WATER_BUDGET);
     for (const c of flow.chunks) stage.setWater(c, water.cells(c));
     if (flow.chunks.length) spillDue = true;
-    if (spillDue && flow.done) { spillDue = false; spill = spillOf({ world, water }); }
+    if (spillDue && flow.done) {
+      const before = spill;
+      spillDue = false;
+      spill = spillOf({ world, water });
+      if (spill && !before) hud.setStatus(spillText(touchOn(el)));       // auch ohne Schrittanzeige und am Handy quer, wo sie unten abgeschnitten ist
+    }
     // Hof im Bild: Felder, Pflanzen und Aufträge (nur bei Änderung neu), Tiere an ihrem Ort zur laufenden Uhr
     if (!fixedProps || propsDay !== day) { fixedProps = propsOf({ records: rec, today: day, weather: date?.weather }); propsDay = day; }
     feedProps ??= troughProps({ records: rec, troughs: allTroughs() });

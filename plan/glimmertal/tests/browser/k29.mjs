@@ -177,6 +177,8 @@ await part('loch', lake, async (A, B) => {
   await four(A, B, 'loch-text', () => {}, () => {});
   const { bed, sides: [one, two] } = await bedside(A), dry = await wetness(A, bed);
   await hold(A, PLANK);
+  await canvas(A).click();                                        // der erste Klick fängt nur die Maus
+  await A.page.waitForFunction(() => !!document.pointerLockElement);
   await sees(A, one, mid(one, 0.99), 'hit');
   await confirmed(A, () => canvas(A).click());
   await chooseGift(A, 'wasserform');
@@ -210,10 +212,10 @@ await part('boden', lake, async (A, B) => {
   await placeOn(A, one);
   await confirmed(A, () => canvas(A).click({ button: 'right' }));
   await step([A, B], 'spiegelsee', 'heimkehr');
-  const told = await both(A, B, async (p) => { for (let i = 0; i < 30; i++) { const w = await warning(p); if (w) return w; await sleep(100); } return null; });
+  const told = await both(A, B, async (p) => { for (let i = 0; i < 30; i++) { const w = await warning(p); if (w) return { ...w, said: await statusText(p) }; await sleep(100); } return null; });
   const flood = await wetness(B, bed);
   t.check('G5 · auf dem Boden flutet die Quelle das Beet', flood.bed > 0 && flood.cells > dry.cells + 30, J({ dry, flood }));
-  t.check('G5 · beide lesen sofort, wie man sie fortnimmt', told.every((w) => /Eure Quelle läuft über/.test(w?.text)) && /Linksklick/.test(told[0]?.text) && /Fläche „Abbauen“/.test(told[1]?.text), J(told));
+  t.check('G5 · beide lesen sofort, wie man sie fortnimmt', told.every((w) => /Eure Quelle läuft über/.test(w?.text) && w.said === w.text) && /Linksklick/.test(told[0]?.text) && /Fläche „Abbauen“/.test(told[1]?.text), J(told));
   await shot(A, 'boden-computer');
   await four(A, B, 'boden', () => {}, () => {});
   await sleep(8000);
