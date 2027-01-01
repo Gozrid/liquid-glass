@@ -5,7 +5,7 @@ import { mod } from '../lib.mjs';
 const { createBlocks } = await import(mod('glimmer/content/blocks.js'));
 const { knownItem, itemDef } = await import(mod('glimmer/content/items.js'));
 const { CATALOG, SHOPS } = await import(mod('glimmer/content/recipes.js'));
-const { orderCatalog, shopView, shopRules, tradeRules, tradeSystem } = await import(mod('glimmer/sim/trade.js'));
+const { orderCatalog, shopView, shopRules, tradeRules, tradeSystem, rareToday } = await import(mod('glimmer/sim/trade.js'));
 const { createSimulation } = await import(mod('glimmer/sim/actions.js'));
 const { createWorld } = await import(mod('glimmer/world/chunks.js'));
 const { moveBody, BODY } = await import(mod('glimmer/world/collision.js'));
@@ -71,7 +71,8 @@ test('Sortimente enthalten gültige Waren und den angezeigten Preis in jeder Han
     assert.ok(view.name && view.greeting);
     for (const kind of ['buy', 'sell']) {
       // 7F/7G: heute geschlossene Angebote (Jahreszeit, Finale) fehlen in der Ansicht, alle übrigen stehen darin
-      const open = shop[kind].filter((o) => offerOpen(o, cp.records, dayOf(cp)));
+      // G25: von Fabius' Einzelstücken liegt nur das des Tages im Wagen
+      const open = shop[kind].filter((o) => offerOpen(o, cp.records, dayOf(cp)) && (!o.rare || o.itemId === rareToday(cp.records, dayOf(cp))));
       assert.deepEqual(view[kind].map((x) => x.itemId), open.map((x) => x.itemId));
       assert.equal(new Set(view[kind].map((x) => x.itemId)).size, view[kind].length);
       for (const offer of view[kind]) {

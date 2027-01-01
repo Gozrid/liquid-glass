@@ -2,6 +2,8 @@
 //
 // Beide kommen von Süden auf den Marktplatz, das Dorf winkt, Mira erzählt von den Formern und ihren Wächtern.
 
+import { LINDEN } from '../people/builds.js';
+
 const at = (x, y, z) => ['market', [x, y, z]];
 const winkt = (start) => ({ kind: 'wave', start });
 
@@ -13,6 +15,7 @@ export default {
     brannik: { at: 'work.brannik', face: at(1, 0, 1.5) }, fabius: { at: 'work.fabius', face: at(1, 0, 1.5) }, selma: { at: 'work.selma', face: at(1, 0, 1.5) },
   },
   sky: { hour: 10.5 }, weather: 'sun', music: 'lindhain',
+  blocks: { ...LINDEN },                                                     // beim Wiedersehen: Jorin hat sie an diesem Tag noch nicht gepflanzt
   beats: [
     { camera: { shot: 'fahrt', from: at(7, 4.2, 12.6), to: at(4.6, 3.2, 9), look: at(2.4, 1, 3), lookTo: at(0.8, 1, -1), time: 4 }, move: { ich: { to: at(-0.7, 0, 1.9), speed: 2.6 }, du: { to: at(0.9, 0, 2.1), speed: 2.6 } } },
     // Schwenk über den Platz

@@ -2,10 +2,11 @@
 //
 //   GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:<port> GLIMMER_PLAYWRIGHT=<playwright> \
 //     python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/szenen/bilder.mjs <szene>… [--format computer,hoch,quer,vollquer,tablet]
-//       [--abschnitt 2,3] [--zeit 0.1,0.5,1] [--welt gefahren | <Musterwelt>] [--sicht 1] [--ziel <ordner>] [--gross]
+//       [--abschnitt 2,3] [--zeit 0.1,0.5,1] [--welt gefahren | gebaut | <Musterwelt>] [--sicht 1] [--ziel <ordner>] [--gross]
 //
 // Je Szene und Bildformat ein Bogen mit jedem Abschnitt zu den genannten Anteilen seiner Dauer (Vorgabe 0.1, 0.5, 1). Endet mit Pfaden und den
-// Meldungen der Werkstatt. --gross legt die einzelnen Bilder in voller Größe daneben. --sicht 1 zeigt das Gerät der zweiten Spielerin.
+// Meldungen der Werkstatt. --gross legt die einzelnen Bilder in voller Größe daneben. --welt gebaut stellt alle Dorfbauten
+// dazu. --sicht 1 zeigt das Gerät der zweiten Spielerin.
 import fs from 'node:fs';
 import path from 'node:path';
 import { BASE, PLAN, assertServer, closeAll, launch, mod, openContext, sleep } from '../lib.mjs';

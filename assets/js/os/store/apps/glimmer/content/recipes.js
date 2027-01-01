@@ -361,6 +361,11 @@ const SEED_OFFERS_7F = freeze({
 });
 // ---------- Ende 7F ----------
 const offers = (ids) => ids.map((id) => offer(id));
+/** Fabius' Einzelstücke (G25): Jedes gibt es genau einmal. Je Besuch liegt eines im Wagen, reihum in dieser Folge (sim/trade.js · rareToday).
+ *  Nur anhängen: Was verkauft ist, steht in rareSold. */
+const rare = (itemId, price) => freeze({ itemId, price, requiredReputation: 0, rare: true });
+const RARES = freeze([rare('item.wear.mitternachtsblau', 600), rare('block.music_box', 900), rare('item.wear.pfirsich', 650), rare('block.mosaic_table', 750),
+  rare('item.wear.mondsilber', 800), rare('block.painted_cupboard', 1000), rare('item.wear.brombeer', 700), rare('block.sky_globe', 1200)]);
 const shop = (name, greeting, buy, sell) => freeze({ name, greeting, buy: freeze(buy), sell: freeze(sell) });
 
 export const SHOPS = freeze({
@@ -403,6 +408,7 @@ export const SHOPS = freeze({
     ...SEED_OFFERS_7F.fabius,
     // 7G · Seltenes aus den Bergen
     offer('block.ore_glimmer', 120, 5),
+    ...RARES,
   ], offers([CLOTH, IRON, F('leek_pie'), ...['melon', 'glimmerberry', 'starlily', 'moonherb'].map(C)])),
 });
 
@@ -427,6 +433,10 @@ function wearGoods() {
     wear('ruebenrot', 'Farbe Rübenrot', [158, 42, 74]),
     wear('kohlgruen', 'Farbe Kohlgrün', [53, 87, 74]),
     wear('abendrot', 'Farbe Abendrot', [224, 96, 63]),                                  // G22: Lohn von Fabius' Nebengeschichte
+    wear('mitternachtsblau', 'Farbe Mitternachtsblau', [35, 47, 107]),                  // G25: Fabius' Einzelstücke
+    wear('pfirsich', 'Farbe Pfirsich', [255, 179, 137]),
+    wear('mondsilber', 'Farbe Mondsilber', [195, 204, 219]),
+    wear('brombeer', 'Farbe Brombeer', [90, 36, 80]),
   ];
 }
 

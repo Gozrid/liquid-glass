@@ -289,6 +289,10 @@ Je der letzte Schritt eines Kapitels, bei der Person, die euch losgeschickt hat:
 - [x] **S44 · Brannik, „Weiß im Kern“** (nach `kammgebirge/heimkehr`): Das Glimmererz glüht in der Esse weiß, Brannik nickt einmal. · 28.12.2026 · 382738b8
 - [x] **S45 · Mira, „Ein Satz für Mira“** (nach `daemmermoor/heimkehr`): Unter der Inschrift, die im Nebel aufhörte, leuchten die drei Wörter auf, die Mira ergänzt hat. · 28.12.2026 · 382738b8
 
+## L · Vorhaben des Dorfs (Korrektur G25)
+
+- [x] **S75 · Ein Bild von euch** (`dorf.bild`, nach dem letzten der vier Vorhaben, am Abend im Pavillon): Alle zwölf warten unter dem Lampion, über der Rathaustür hängt das Bild der beiden.
+
 ## J · Gesamtabnahme
 
 - [x] Ganzer Durchlauf zu zweit vom Absturz bis zur letzten Nebengeschichte, alle Szenen an ihrer Stelle · 24.12.2026 · 188f47a6

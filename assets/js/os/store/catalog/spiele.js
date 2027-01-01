@@ -106,7 +106,7 @@ export default [
       'glimmer/content/chapters/spiegelsee.js', 'glimmer/content/places/spiegelsee.js',
       'glimmer/content/chapters/kammgebirge.js', 'glimmer/content/places/kammgebirge.js',
       'glimmer/content/chapters/daemmermoor.js', 'glimmer/content/chapters/folgejahr.js', 'glimmer/content/places/daemmermoor.js',
-      'glimmer/content/chapters/finale.js', 'glimmer/content/places/himmelsinseln.js', 'glimmer/sim/wild.js', 'glimmer/content/lore.js', 'glimmer/content/creatures.js', 'glimmer/sim/creatures.js', 'glimmer/sim/map.js', 'glimmer/content/people/unlocks.js', 'glimmer/sim/finds.js', 'glimmer/content/people/festschmuck.js', 'glimmer/content/people/festbeitrag.js', 'glimmer/content/people/builds.js',
+      'glimmer/content/chapters/finale.js', 'glimmer/content/places/himmelsinseln.js', 'glimmer/sim/wild.js', 'glimmer/content/lore.js', 'glimmer/content/creatures.js', 'glimmer/sim/creatures.js', 'glimmer/sim/map.js', 'glimmer/content/people/unlocks.js', 'glimmer/sim/finds.js', 'glimmer/content/people/festschmuck.js', 'glimmer/content/people/festbeitrag.js', 'glimmer/content/people/builds.js', 'glimmer/content/people/wishes.js',
       'glimmer/world/coords.js', 'glimmer/world/terrain.js', 'glimmer/world/features.js', 'glimmer/world/chunks.js', 'glimmer/world/light.js', 'glimmer/world/collision.js',
       'glimmer/sim/actions.js', 'glimmer/sim/movement.js', 'glimmer/sim/forecast.js', 'glimmer/sim/inventory.js', 'glimmer/sim/clock.js', 'glimmer/sim/building.js', 'glimmer/sim/thread.js', 'glimmer/sim/farm.js', 'glimmer/sim/story.js',
       'glimmer/sim/water.js', 'glimmer/sim/crafting.js', 'glimmer/sim/trade.js', 'glimmer/sim/village.js',
@@ -144,7 +144,7 @@ export default [
       'glimmer/content/scenes/neben-hedda.js', 'glimmer/content/scenes/neben-ole.js', 'glimmer/content/scenes/neben-pim.js',
       'glimmer/content/scenes/neben-rosweth.js', 'glimmer/content/scenes/neben-mira.js', 'glimmer/content/scenes/neben-fabius.js',
       'glimmer/content/scenes/neben-jorin.js', 'glimmer/content/scenes/neben-jorin-hof.js', 'glimmer/content/scenes/neben-brannik.js', 'glimmer/content/scenes/neben-lotte.js',
-      'glimmer/content/scenes/neben-anselm.js', 'glimmer/content/scenes/neben-gerda.js', 'glimmer/content/scenes/neben-selma.js',
+      'glimmer/content/scenes/neben-anselm.js', 'glimmer/content/scenes/neben-gerda.js', 'glimmer/content/scenes/neben-selma.js', 'glimmer/content/scenes/dorf-bild.js',
 
       'glimmer/render/mesh.js', 'glimmer/render/mesh-worker.js', 'glimmer/render/atlas.js', 'glimmer/render/actors.js',
       'glimmer/render/camera.js', 'glimmer/render/renderer.js', 'glimmer/render/sky.js', 'glimmer/render/figure.js'],

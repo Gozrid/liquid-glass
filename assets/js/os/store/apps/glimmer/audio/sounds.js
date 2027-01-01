@@ -108,6 +108,7 @@ export const KIND_SOUND = Object.freeze({
   'gift.water': 'gift.water', 'gift.stone': 'gift.stone', 'gift.light': 'gift.light',                         // 14
   'story.travel': 'balloon', 'blueprint.copy': 'blueprint.copy', 'blueprint.place': 'blueprint.place', 'blueprint.remove': 'ui.tap',   // 15
   'cache.open': 'cache.open', 'lore.read': 'lore.read',                                                       // 16.1
+  'village.wish': 'village.quest', 'village.fund': 'coins',                                                   // Korrektur G25
   'village.side': 'village.quest',                                                                            // 15.4 (6D)
   // 7A · 7K: Schlag (löst sich ein Wesen auf: combat.dispel, soundOfDelta), gehaltenes Licht bewusst still (die Partie meldet es
   // von selbst beim Wechsel der Hand), Aufwachen zu Hause, Wiederbeleben mit dem Faden
@@ -129,6 +130,7 @@ export const SYSTEM_SOUND = Object.freeze({
   'sys.guardian': null,                                                                       // W2: Phasen des Kampfs (guardianSound)
   // 7A · 7M: besuchte Flächen der Karte und Morgenhilfen der Freundschaft ändern sich still (Geschenke meldet die Versandkiste)
   'sys.map': null, 'sys.friendship': null,
+  'sys.wish': null,                                                                           // Korrektur G25: neue Wünsche hängen morgens still aus
 });
 /** Fortschritt der Geschichte, den der Inhalt einer Revision trägt (milestoneOf), in absteigendem Vorrang. */
 export const MILESTONES = Object.freeze(['story.gift', 'story.chapter', 'story.solve', 'story.step']);
@@ -224,6 +226,8 @@ export function kindOfDelta(delta) {
   // 7T: Abschnitte 12 bis 16
   if (has('villageFestival')) return 'village.festival';
   if (has('sideStory')) return 'village.side';
+  if (has('villageWish')) return 'village.wish';
+  if (has('villageFund')) return 'village.fund';
   if (has('villageQuest')) return val('villageQuest')?.stage === 'completed' ? 'village.quest.complete' : 'village.quest.accept';
   if (has('villageTalk')) return has('inventory') ? 'village.gift' : 'village.talk';
   if (has('chest')) return 'chest.put';

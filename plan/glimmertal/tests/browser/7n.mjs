@@ -59,7 +59,7 @@ try {
     const locks = await text(page, '[data-view="avatar"] [data-locks="top"]');
     t.check('A1 Gruppe nennt Herkunft', /Webstuhl: 3 Wolle/.test(locks) && /Andenken an das Finale/.test(locks), locks.slice(0, 90));
     const lockedCount = (await debug(page)).locked.length;
-    t.check('A1 Zahl gesperrter Knöpfe', lockedCount === 5 + 10 + 7, `${lockedCount}`);   // 5 Oberteile (Weste liegt im Gepäck), je 5 Farben oben/unten (mit Abendrot, G22), 7 Zubehör
+    t.check('A1 Zahl gesperrter Knöpfe', lockedCount === 5 + 18 + 7, `${lockedCount}`);   // 5 Oberteile (Weste liegt im Gepäck), je 9 Farben oben/unten (mit Abendrot, G22, und Fabius’ vier Einzelfarben, G25), 7 Zubehör
     await page.click(btn('top', 'strickjacke'), { force: true });   // aria-disabled: Playwright wartet sonst
     const after = await debug(page);
     const hint = await text(page, '[data-view="avatar"] .glim-av-hint');

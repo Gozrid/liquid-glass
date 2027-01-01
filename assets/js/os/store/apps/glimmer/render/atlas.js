@@ -961,9 +961,10 @@ export function buildAtlas(blocks, { size = TILE } = {}) {
     }
     if (FACES[style]) {
       const f = FACES[style];
-      layerOf[n * 3 + KIND.top] = add(painters[f.top](size, c, rng(seed), style));
-      layerOf[n * 3 + KIND.side] = add(painters[f.side](size, c, rng(seed + 1), style));
-      layerOf[n * 3 + KIND.bottom] = f.bottom === f.side ? layerOf[n * 3 + KIND.side] : f.bottom === f.top ? layerOf[n * 3 + KIND.top]
+      const face = (kind, salt) => (f.like?.[kind] ? layerOf[list.findIndex((b) => b.id === f.like[kind]) * 3 + KIND[kind]] : add(painters[f[kind]](size, c, rng(seed + salt), style)));
+      layerOf[n * 3 + KIND.top] = face('top', 0);
+      layerOf[n * 3 + KIND.side] = face('side', 1);
+      layerOf[n * 3 + KIND.bottom] = f.like ? layerOf[n * 3 + KIND.top] : f.bottom === f.side ? layerOf[n * 3 + KIND.side] : f.bottom === f.top ? layerOf[n * 3 + KIND.top]
         : add(painters[f.bottom](size, c, rng(seed + 2), style));
       return;
     }
@@ -1210,6 +1211,8 @@ for (const style of ['former_stone', 'former_cache', 'former_cache_open', 'inscr
 //     painting    seitlich Landschaft im Goldrahmen           tapestry  gewebtes Rautenmuster mit Borten (eine Kachel)
 //     mirror      seitlich Spiegelglas mit Glanzstreifen      tiled_stove  grüne Kacheln mit Messingtür (leuchtet 6)
 //     flowerpot   Tontopf mit Minzbusch (Ausschnitt)          planter  Kasten mit Ringelblumen (Ausschnitt)
+//     sky_globe   Himmelskugel mit Sternbild im Messingring (Ausschnitt)   music_box  Kästchen mit Notenwalze
+//     painted_cupboard  zwei Türen mit gemalten Sträußen      mosaic_table  oben Sternmosaik (Ausschnitt)
 //   Licht (Ausschnitt außer fireplace): candle Kerze im Halter · lampion Papierlaterne mit Rippen · torch Fackel
 //     floor_lamp Schirm, Stange und Fuß · star achtzackige Sternlaterne (eine Kachel) · fireplace Steinkamin mit Feuer
 //     chandelier Kronleuchter mit Kette und Kerzen · lamp_post Laternenkopf über dem Pfahl
@@ -1841,6 +1844,49 @@ Object.assign(FACES, {
   fireplace: { top: 'fireplaceTop', side: 'fireplaceSide', bottom: 'fireplaceTop' },
   chandelier: { top: 'chandelierTop', side: 'chandelierSide', bottom: 'chandelierTop' },
   lamp_post: { top: 'lampPostTop', side: 'lampPostSide', bottom: 'lampPostTop' },
+});
+// Korrektur G25 · Fabius' Einzelstücke. like: Diese Fläche nimmt die Kachel eines früheren Blocks, das spart Ebenen (höchstens 200, 7b.test.mjs)
+const STARS = [[6, 3], [9, 4], [10, 7], [7, 8], [5, 6]];
+Object.assign(painters, {
+  skyGlobeSide: draw16((g, c, r) => {
+    g.each((x, y) => { const d = Math.hypot(x - 7.5, y - 5.5); if (d <= 5.3) g.set(x, y, c, (1.3 - (x + y) * 0.028) * (0.96 + r() * 0.06)); else if (d <= 6.3) g.set(x, y, BRASS, x < 8 ? 1.12 : 0.82); });
+    for (const [x, y] of [[7, 5], [8, 6], [6, 7]]) g.set(x, y, [110, 130, 200], 0.9);
+    for (const [x, y] of STARS) g.set(x, y, CREAM, 1.08);
+    g.rect(7, 12, 8, 13, (x, y) => g.set(x, y, BRASS, x === 7 ? 1.05 : 0.8));
+    g.rect(3, 14, 12, 15, (x, y) => g.set(x, y, DARK_WOOD, y === 14 ? 1.3 : 0.95));
+  }, true),
+  musicBoxSide: draw16((g, c, r) => {
+    g.each((x, y) => g.set(x, y, c, (x === 0 || y === 0 ? 1.18 : x === 15 || y >= 14 ? 0.68 : 1) * (0.96 + r() * 0.06)));
+    g.rect(2, 3, 13, 10, (x, y) => g.set(x, y, x === 2 || x === 13 || y === 3 || y === 10 ? BRASS : [58, 34, 34], y === 3 ? 1.15 : 0.95));
+    g.rect(4, 5, 11, 8, (x, y) => g.set(x, y, BRASS, [1.25, 1.05, 0.9, 0.7][y - 5] * ((x * 3 + y * 5) % 7 === 0 ? 0.55 : 1)));
+    for (const [x, y] of [[4, 12], [7, 12], [8, 12], [11, 12]]) g.set(x, y, CREAM, 0.95);
+  }),
+  paintedCupboardSide: draw16((g, c, r) => {
+    g.each((x, y) => g.set(x, y, c, (x === 0 || y === 0 ? 1.18 : x === 15 || y === 15 ? 0.68 : 1) * (0.96 + r() * 0.06)));
+    for (const x0 of [2, 9]) {
+      g.rect(x0, 2, x0 + 4, 13, (x, y) => g.set(x, y, CREAM, x === x0 || y === 2 ? 0.86 : 1));
+      g.rect(x0 + 2, 6, x0 + 2, 10, (x, y) => g.set(x, y, [88, 130, 74], 1));
+      for (const [dx, dy] of [[1, 8], [3, 7]]) g.set(x0 + dx, dy, [104, 150, 84], 1);
+      for (const [dx, dy, col] of [[2, 4, [206, 74, 70]], [1, 5, [206, 74, 70]], [3, 5, [206, 74, 70]], [2, 5, [248, 206, 96]], [1, 7, [88, 112, 190]], [3, 6, [88, 112, 190]]]) g.set(x0 + dx, dy, col, 1);
+      g.rect(x0 + 1, 11, x0 + 3, 12, (x, y) => g.set(x, y, [186, 110, 70], y === 11 ? 1.1 : 0.85));
+    }
+    g.rect(7, 1, 7, 14, (x, y) => g.set(x, y, c, 0.5));
+    for (const x of [6, 8]) g.set(x, 8, BRASS, 1.15);
+  }),
+  mosaicTableTop: draw16((g, c, r) => {
+    const TILES = [[236, 226, 200], [64, 118, 158], [214, 138, 62], [58, 146, 132]];
+    g.each((x, y) => {
+      const u = Math.abs(x - 7.5), v = Math.abs(y - 7.5), ray = Math.max(u, v) + Math.min(u, v) * 0.9;
+      if (x === 0 || y === 0 || x === 15 || y === 15) { g.set(x, y, c, x === 0 || y === 0 ? 1.15 : 0.75); return; }
+      g.set(x, y, TILES[ray < 2 ? 2 : u < 1 || v < 1 || ray < 5 ? 0 : Math.abs(u - v) < 1.1 ? 2 : ray < 9 ? 1 : 3], (x + y) % 2 ? 0.9 + r() * 0.06 : 1.02 + r() * 0.06);
+    });
+  }),
+});
+Object.assign(FACES, {
+  sky_globe: { side: 'skyGlobeSide', like: { top: 'block.candle' } },
+  music_box: { side: 'musicBoxSide', like: { top: 'block.clock' } },
+  painted_cupboard: { side: 'paintedCupboardSide', like: { top: 'block.cupboard' } },
+  mosaic_table: { top: 'mosaicTableTop', like: { side: 'block.stool' } },
 });
 /** Farben der Familien wie DYES in content/blocks.js (Prüfung in unit/7b.test.mjs). */
 export const DYE_SUFFIXES = Object.freeze(['yellow', 'orange', 'red', 'pink', 'purple', 'blue', 'mint', 'green', 'brown']);

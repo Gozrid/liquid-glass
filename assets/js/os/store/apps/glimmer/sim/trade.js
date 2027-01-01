@@ -18,6 +18,9 @@
 //
 // Neue Tiere werden in Welten mit Lindhain im Dorf gekauft. Offene Bestellungen und Lieferungen gelten weiter.
 // shop.buy und shop.sell { personId, itemId, count } → Inventar und gemeinsame Kasse in einer Revision.
+// Einzelstücke (G25): Angebote mit rare: true. An einem Besuchstag liegt davon eines im Wagen (rareToday), nur einzeln (sonst invalid).
+//   records.rareSold[itemId] = { day, by }   verkauft, kommt nicht wieder. An diesem Tag liegt kein zweites da
+// rareToday(records, day) → itemId oder null
 //   gemeinsam: invalid (Felder, pos keine ganze Zelle, itemId kein String, count keine ganze Zahl 1…MAX_COUNT)
 //              · out_of_bounds, out_of_reach (checkTarget) · nothing_there (an pos steht kein block.crate)
 //   ship.put { pos, itemId, count }    … · not_for_sale (kein sell) · no_material   → inventory, shipping + count
@@ -44,7 +47,8 @@ import { CATALOG, shopOf } from '../content/recipes.js';
 import { itemDef, knownItem } from '../content/items.js';
 import { CHEST_BLOCK } from '../content/blocks.js';
 import { offerOpen } from '../content/farm.js';   // 7F/7G: Angebote nach Jahreszeit und Finale
-import { dayOf } from './clock.js';
+import { FABIUS_DAYS } from '../content/people/index.js';
+import { calendarOf, dayOf } from './clock.js';
 
 export const MAX_COUNT = 999;
 export const CRATE = 'block.crate';
@@ -99,12 +103,22 @@ function shopAccess(ctx, personId) {
     ? null : 'out_of_reach';
 }
 
+const RARE = (shopOf('fabius')?.buy ?? []).filter((offer) => offer.rare).map(({ itemId }) => itemId);
+/** Besuche zählen durch, das nächste unverkaufte Stück der Reihe liegt im Wagen. */
+export function rareToday(records, day) {
+  const { dayOfSeason } = calendarOf(day), at = FABIUS_DAYS.indexOf(dayOfSeason), sold = records?.rareSold ?? {};
+  if (at < 0 || Object.values(sold).some((s) => s?.day === day)) return null;
+  const visit = Math.floor((day - 1) / 14) * FABIUS_DAYS.length + at;
+  return RARE.map((_, i) => RARE[(visit + i) % RARE.length]).find((id) => !sold[id]) ?? null;
+}
+
 function shopOffers(ctx, personId, shop, kind) {
   const saved = recordsOf(ctx).villageReputation?.[personId]?.value;
   const reputation = Number.isSafeInteger(saved) && saved > 0 ? saved : 0;
   const day = dayOf(ctx.state);
-  return shop[kind].filter((offer) => offerOpen(offer, recordsOf(ctx), day)).map(({ itemId, price: listed, requiredReputation }) => ({
-    itemId, price: listed ?? price(itemId, kind), requiredReputation, locked: reputation < requiredReputation,
+  const single = rareToday(recordsOf(ctx), day);
+  return shop[kind].filter((offer) => offerOpen(offer, recordsOf(ctx), day) && (!offer.rare || offer.itemId === single)).map(({ itemId, price: listed, requiredReputation, rare }) => ({
+    itemId, price: listed ?? price(itemId, kind), requiredReputation, locked: reputation < requiredReputation, ...(rare ? { rare } : {}),
   })).filter((offer) => offer.price > 0);
 }
 
@@ -129,6 +143,7 @@ function shopTransaction(ctx, { actorId, payload }, kind) {
   const offer = shopOffers(ctx, personId, shop, kind).find((entry) => entry.itemId === itemId);
   if (!offer) return { reject: 'not_for_sale' };
   if (offer.locked) return { reject: 'locked' };
+  if (offer.rare && count !== 1) return INVALID;
 
   const inv = inventoryOf(ctx.state, actorId);
   const coins = coinsOf(recordsOf(ctx));
@@ -137,7 +152,7 @@ function shopTransaction(ctx, { actorId, payload }, kind) {
     if (coins < price) return { reject: 'no_coins' };
     if (!Number.isSafeInteger(countOf(inv, itemId) + count)) return { reject: 'full' };
     const next = toBar(give(inv, itemId, count), itemId);
-    return { records: [inventoryRecord(actorId, next), purseRecord(coins - price)] };
+    return { records: [inventoryRecord(actorId, next), purseRecord(coins - price), ...(offer.rare ? [{ collection: 'rareSold', id: itemId, value: { day: dayOf(ctx.state), by: actorId } }] : [])] };
   }
 
   const next = take(inv, itemId, count);

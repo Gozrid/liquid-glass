@@ -41,7 +41,7 @@ import { h } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
 import { controlSvg } from './pixels.js';
 import { MAP_HALO, TILE, createMapSurface, mapGrid, mapMarks, mapPixels, seenOf, tilesToFill, MARK_NAME, cleanMarkName } from '../sim/map.js';
-import { fabiusReturn, friendHelps, friendNext, friendUnlocked, friendView, markLimit, sideWait, villageDates, villageReputation, villageSideStory } from '../sim/village.js';
+import { fabiusReturn, friendHelps, friendNext, friendUnlocked, friendView, fundLine, markLimit, sideWait, villageDates, villageWishes, villageReputation, villageSideStory } from '../sim/village.js';
 import { dayLengthOf, tickAt, timeOf } from '../sim/clock.js';
 import { arrowFocus, controlText, panelKeys, touchOn, freeformHand, copyCheck, copyPayload, cleanName, blueprintName, blueprintRows, blueprintShape,
   sizeText, turnText, thingDef, SEASON_NAME, COPY_PROBLEMS, FREEFORM_LIMITS } from './hud.js';
@@ -798,11 +798,16 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     const people = friendView(records);
     const next = friendNext(records, 3);
     const dates = data.day ? villageDates(data.day, records) : null;
+    const wishes = villageWishes({ records });
     const stories = journalStories(records, { day: data.day, nameOf: (id) => thingDef(blocks, id, items)?.name ?? id });
     return [
       h('section.glim-inset.glim-journal-card', { dataset: { view: 'village-next' } }, h('h3', 'Lindhain'),
         dates && [h('p', { dataset: { id: 'fest' } }, dates.fest), h('p.glim-journal-small', { dataset: { id: 'fabius' } }, dates.fabius)],
         h('p.glim-journal-small', 'Ein Gespräch und ein Geschenk in der Woche bringen Herzen, Aufträge und Geschichten viele auf einmal. Sie zählen für euch beide, und was ihr freischaltet, bleibt.'),
+        wishes && [h('h4', 'Wünsche'),                                                        // G25
+          wishes.open.length ? h('ul.glim-journal-unlocks', { dataset: { id: 'wishes' } }, wishes.open.map((w) => h('li', { dataset: { id: w.id, unlocked: String(w.have >= w.count) } },
+            `${w.text} Lohn: ${w.reward} Münzen`, h('small', `Ihr habt zusammen ${w.have} von ${w.count}. ${w.personId === 'hedda' ? 'Bringt es ihr' : `Bringt es zu ${w.name} oder zu Hedda`}.${w.until ? ` ${w.until}` : ''}`)))) : h('p', 'Heute sind alle Wünsche erfüllt. Morgen hängen neue aus.'),
+          fundLine(wishes.fund) ? [h('h4', 'Dorfkasse'), h('p', { dataset: { id: 'fund' } }, fundLine(wishes.fund)), h('p.glim-journal-small', 'Einzahlen könnt ihr bei Hedda, so oft und so viel ihr wollt.')] : null],
         stories.count ? [h('h4', `Geschichten: ${stories.told} von ${stories.count} erzählt`),
           h('ul.glim-journal-unlocks', { dataset: { id: 'stories' } }, stories.rows.map((s) =>
             h('li', { dataset: { id: `story-${s.personId}`, stage: s.stage, unlocked: String(s.stage === 'completed') } }, h('b', s.name), ` · ${s.text}`)))] : null,
@@ -868,7 +873,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     const next = JSON.stringify([page, data.names?.other, pins, history, figures, prints, page === 'chapter' && [view, target, peaceful, data.away, data.formActive, data.gift, records?.ability,
       creditsSeen(records)], page === 'history' && creditsSeen(records),
       page === 'map' && [data.yaw, records?.mapMark, records?.mapSeen, spot, renaming?.id ?? null, removing, map?.ready() ?? true, markLimit(records ?? {})],
-      page === 'village' && [records?.villageReputation, records?.sideStory, records?.story, records?.villagePace, creditsSeen(records), data.day],
+      page === 'village' && [records?.villageReputation, records?.sideStory, records?.story, records?.villagePace, records?.villageWish, records?.villageFund, records?.inventory, creditsSeen(records), data.day],
       page === 'scenes' && data.scenes,
       page === 'lore' && [data.lore?.map((e) => e.id), records?.lore, records?.story, friendUnlocked(records ?? {}, 'mira.1')]]);
     if (signature === next) return;

@@ -1891,11 +1891,11 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** mittel · **Braucht:** H4, G8, G22, W8
   - **Verträglichkeit:** Protokoll gemeinsam, keine Migration. Wer schon Ruf 20 hat, bekommt Stufe 3 am nächsten Morgen.
 
-- [ ] <a id="g25"></a>**G25 · Das Dorf hat Wünsche und vier Vorhaben, auf die ihr zusammen spart**
+- [x] <a id="g25"></a>**G25 · Das Dorf hat Wünsche und vier Vorhaben, auf die ihr zusammen spart** · 01.01.2027 · 13b7c9f6
   - **Behebt:** [SPASS-02](berichte/review/2026-12-22/spass/BERICHT.md#spass-02--ab-dem-herbst-wächst-das-geld-und-es-gibt-nichts-worauf-man-spart) (mittel)
   - **Lösung:** Ein Ziel für Geld und Nachmittage, das man danach im Dorf stehen sieht. Es löst auch den letzten Teil von SP2-02 („danach wechselnde kleine Wünsche am Rathaus“).
-    - [ ] **Wünsche.** Sobald acht der zwölf ersten Aufträge erledigt sind, hängen immer zwei Wünsche aus, bei Hedda und auf der Dorfseite: „Gerda braucht 4 Zwiebeln für die Suppe am Sonntag. Lohn: 90 Münzen“. So füllt sich schon die Mitte des ersten Jahres. Eine Tabelle `WISHES` nennt drei je Person, zusammen 36: Ernten, Gerichte, Stoff, Honig, Holz, Barren. Ernten kommen nur in ihrer Jahreszeit dran. Lohn ist das 1,25-Fache des Verkaufswerts. Es gibt keine Frist, ein erfüllter Wunsch wird am nächsten Morgen ersetzt. Regel `village.wish { n }`, gezahlt wird aus beiden Taschen (`takeShared`, H2). Datensatz `villageWish.main = { n, open, done }`.
-    - [ ] **Vorhaben.** Hedda sammelt dafür in einer Dorfkasse. Einzahlen könnt ihr jederzeit in beliebigen Schritten (`village.fund { amount }`, Datensatz `villageFund.main`). Die Dorfseite zeigt „Pavillon: 1.850 von 3.000 Münzen, noch 2 Wünsche“. Ist beides beisammen, steht der Bau am nächsten Morgen, gesetzt wie in G14.
+    - [x] **Wünsche.** Sobald acht der zwölf ersten Aufträge erledigt sind, hängen immer zwei Wünsche aus, bei Hedda und auf der Dorfseite: „Gerda braucht 4 Zwiebeln für die Suppe am Sonntag. Lohn: 90 Münzen“. So füllt sich schon die Mitte des ersten Jahres. Eine Tabelle `WISHES` nennt drei je Person, zusammen 36: Ernten, Gerichte, Stoff, Honig, Holz, Barren. Ernten kommen nur in ihrer Jahreszeit dran. Lohn ist das 1,25-Fache des Verkaufswerts. Es gibt keine Frist, ein erfüllter Wunsch wird am nächsten Morgen ersetzt. Regel `village.wish { n }`, gezahlt wird aus beiden Taschen (`takeShared`, H2). Datensatz `villageWish.main = { n, open, done }`.
+    - [x] **Vorhaben.** Hedda sammelt dafür in einer Dorfkasse. Einzahlen könnt ihr jederzeit in beliebigen Schritten (`village.fund { amount }`, Datensatz `villageFund.main`). Die Dorfseite zeigt „Pavillon: 1.850 von 3.000 Münzen, noch 2 Wünsche“. Ist beides beisammen, steht der Bau am nächsten Morgen, gesetzt wie in G14.
 
       | Vorhaben | Münzen | Wünsche insgesamt | Bau |
       | --- | --- | --- | --- |
@@ -1905,7 +1905,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
       | Ein Bild von euch | 0 | 20 | ein Gemälde über der Rathaustür und ein Abend mit allen zwölf im Pavillon |
 
       Hedda zum letzten: „Das Dorf hat abgestimmt. Zwölf zu null. Pim hat zweimal die Hand gehoben.“
-    - [ ] **Fabius' Einzelstück.** An jedem Besuchstag liegt ein besonderes Stück in seinem Wagen, das es sonst nirgends gibt, zwischen 600 und 1.200 Münzen: reihum acht neue Kleiderfarben und Möbel. Was verkauft ist, kommt nicht wieder. „Davon gibt es genau eins. Also bis heute Abend.“
+    - [x] **Fabius' Einzelstück.** An jedem Besuchstag liegt ein besonderes Stück in seinem Wagen, das es sonst nirgends gibt, zwischen 600 und 1.200 Münzen: reihum acht neue Kleiderfarben und Möbel. Was verkauft ist, kommt nicht wieder. „Davon gibt es genau eins. Also bis heute Abend.“
     - Gerechnet: Durchlauf 2 hatte am Ende 5.364 Münzen übrig, die Vorhaben kosten zusammen 4.500. Bei zwei Wünschen am Tag dauern sie mindestens zehn Tage, geruhsam gespielt bis in den Winter.
   - **Dateien:** neu `content/people/wishes.js`, `content/people/builds.js` (G14), `sim/village.js` (Regeln, Morgensystem), `content/recipes.js:338` (`SHOPS`), `content/looks.js`, `ui/village.js`, `ui/journal.js:720`, `play.js:116`
   - **Fertig, wenn:** Eine reine Prüfung stellt sicher, dass jeder Wunsch in seiner Jahreszeit erfüllbar ist und `preise.test` (H1) mit ihnen keine Gewinnkette findet. Einzahlen über den Betrag hinaus nimmt nur den Rest. Alle Bauplätze sind in einer frischen Welt frei und versperren keinen Tagesweg. Die Bauplätze sind noch nicht gerechnet.

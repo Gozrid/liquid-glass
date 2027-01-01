@@ -42,6 +42,7 @@ export const CLOSE = 2.5;                 // dasselbe für Szenen mit Entscheidu
 export const FRESH = 1200;                // Schritte (eine Minute), in denen eine Welt als neu gilt
 export const HUG_REST = 24;               // Schritte nach dem gemeinsamen Umarmen, bis dessen Szene beginnt
 const FEST_NEAR = 9;
+const BUILD_FROM = 18 * 60;               // G25: Szene eines Baus am Abend, am Ort der Szene
 const deny = (reason) => ({ reject: reason });
 const put = (collection, id, value) => ({ collection, id, value });
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -77,6 +78,10 @@ export function createSceneRules({ scenes, anchor, places }) {
       const fest = villageFestival(state.clock?.tick ?? 0, r), saved = r.villageFestival?.[fest?.id], market = village?.marketAt?.();
       return !!fest?.after?.visited && fest.season === a.festival && Number.isSafeInteger(saved?.shared) && saved.day === dayOf(state) && !!market && actors.some((x) => dist(x.pos, market) <= FEST_NEAR);
     }
+    if (a.build) {
+      const spot = r.villageBuild?.[a.build] && spotOf(scene);
+      return !!spot && clockFor(dayLengthOf(r)).timeOf(state.clock?.tick ?? 0).minute >= BUILD_FROM && actors.some((x) => dist(x.pos, spot) <= FEST_NEAR);
+    }
     return false;
   }
   /** Lag der Auslöser schon hinter dieser Welt, bevor sie die Szene kannte? */
@@ -84,6 +89,7 @@ export function createSceneRules({ scenes, anchor, places }) {
     const a = scene.after, r = state.records;
     if (a.hug || a.world) return a.world ? !(holds(scene, state)) : false;
     if (a.scene) return !!seen[a.scene];
+    if (a.build) return !!r.villageBuild?.[a.build];
     if (a.festival) return !!r.story?.folgejahr?.done?.includes(`fest.${a.festival}`) || Object.values(r.villageFestival ?? {}).some((f) => f?.season === a.festival && f.after);
     if (a.region) {
       const chapter = a.region === 'himmelsinseln' ? 'finale' : a.region, box = boxOf(a.region);

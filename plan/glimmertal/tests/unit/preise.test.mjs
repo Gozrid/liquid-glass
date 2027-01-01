@@ -7,6 +7,7 @@ import { mod } from '../lib.mjs';
 
 const { CATALOG, RECIPES, SHOPS } = await import(mod('glimmer/content/recipes.js'));
 const { ITEMS, itemDef } = await import(mod('glimmer/content/items.js'));
+const { WISHES, wishReward } = await import(mod('glimmer/content/people/wishes.js'));
 
 const FREE = ['block.dirt', 'block.sand', 'block.stone'];
 const listed = { ...Object.fromEntries(ITEMS.map((i) => [i.id, i.sell ?? 0])) };
@@ -42,6 +43,12 @@ for (const [name, reputation] of [['ohne Ruf', 0], ['mit vollem Ruf', Infinity]]
     assert.deepEqual(chains(reputation), []);
   });
 }
+
+test('G25 · Kein Wunsch zahlt mehr, als die Sache im Einkauf kostet, und die Suche fände einen, der es täte', () => {
+  const pay = (factor) => { const out = { ...listed }; for (const w of WISHES) out[w.itemId] = Math.max(out[w.itemId] ?? 0, factor(w)); return out; };
+  for (const reputation of [0, Infinity]) assert.deepEqual(chains(reputation, pay((w) => wishReward(w) / w.count)), []);
+  assert.ok(chains(0, pay((w) => 1.25 * (itemDef(w.itemId)?.sell ?? 0))).some((line) => line.startsWith('item.cloth')), 'ohne Deckel wäre Stoff von Fabius eine Kette');
+});
 
 test('Die Suche findet die alten Ketten: Waffen aus Planken und ein zu billiges Maisbrot', () => {
   const old = { ...listed, 'item.weapon.staff': 20, 'item.weapon.sword.copper': 70, 'item.weapon.sling': 25, 'item.weapon.lantern': 140 };

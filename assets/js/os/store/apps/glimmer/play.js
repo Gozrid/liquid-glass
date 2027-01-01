@@ -62,7 +62,8 @@ import { creditsWait, fairSky, feastDay, rideOf } from './finale.js';
 import { FEST_SHARE, festGifts, festLight, festShow, momentText, MOMENT_TIME, sortsOf } from './content/people/festbeitrag.js';
 import { WELL_FROM_MARKET } from './content/places/lindhain.js';
 import { boardAt, boardText, landmarks } from './content/people/builds.js';
-import { createVillage, fabiusReturn, darkEarly, festivalAhead, festShare, festSystem, festivalToday, sharedCount, villageRules, villageConversation, villageFestival } from './sim/village.js';
+import { FUNDS } from './content/people/wishes.js';
+import { createVillage, fabiusReturn, darkEarly, festivalAhead, festShare, festSystem, festivalToday, sharedCount, villageRules, villageConversation, villageFestival, villageWishes, fundLine } from './sim/village.js';
 import { createWater, sourcesOf } from './sim/water.js';
 import { withStory, chapterView, storyMarks, storyView, stationsAway, storyTargetAt, storyReady, bridgeBlockers, handsTo, travelEnd, travelJoin, travelUse } from './sim/story.js';
 import { PITCH_LIMIT, inWater, tempoOf, wetOf } from './sim/movement.js';
@@ -120,7 +121,7 @@ import { buffLight, buffOf } from './sim/crafting.js';
 import { BUFF_NAME } from './content/recipes.js';
 // 7M · Karte und Geschichte
 import { mapRules, createMapSystem, stoneGlow, storyPlace, GLOW_NEAR } from './sim/map.js';
-import { createBuildSystem, friendshipSystem, paceSystem, friendHelps, friendNews, friendRecipeLock, friendText, recipeNews } from './sim/village.js';
+import { createBuildSystem, friendshipSystem, paceSystem, wishSystem, friendHelps, friendNews, friendRecipeLock, friendText, recipeNews } from './sim/village.js';
 import { createFindSystem, findCircle } from './sim/finds.js';   // W8
 import { createValleyMap } from './ui/journal.js';
 import { LORE } from './content/lore.js';
@@ -145,7 +146,7 @@ const HAND = 1.15;              // Höhe eines gehaltenen Lichts über dem Fußp
 const SELF_HIDE = 1.2;           // rückt die Schulterkamera näher an den Kopf (Wand im Rücken), entfällt die eigene Figur im Bild
 const LOOK_RANGE = 48;          // so weit reicht der Blick für „Schau hier!“ (die Regel erlaubt 64)
 const EARNING = ['villageReputation', 'villageQuest', 'sideStory', 'story'];   // daraus leiten sich Freischaltungen und verdiente Rezepte ab
-const VILLAGE_RECORDS = ['villageReputation', 'villageDaily', 'villageTalk', 'villageQuest', 'villageFestival', 'villageHeard', 'sideStory', 'villageBuild', 'villagePace'];
+const VILLAGE_RECORDS = ['villageReputation', 'villageDaily', 'villageTalk', 'villageQuest', 'villageFestival', 'villageHeard', 'sideStory', 'villageBuild', 'villagePace', 'villageWish', 'villageFund', 'rareSold'];
 const COMBAT_RECORDS = ['creature', 'fight'];   // 7K: Wesen und Kampfstand der Figuren
 const PET_STEP = 0.05;           // 7F: Blöcke Weg, ab denen ein Glimmerwesen die Richtung seiner Figur übernimmt
 const MIRRORED = [...VILLAGE_RECORDS, 'inventory', 'look', 'gesture', 'ghost', 'thread', 'field', 'story', 'storySettings', 'ability',
@@ -241,7 +242,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const wet = wetOf(water);
   const sim = createSimulation({
     world, state: checkpoint, rules: withStory({ ...RULES, ...sceneRules.rules }, { ...CHAPTERS, ...STORY_CHAPTERS }, { anchor }), config, physics: { moveBody, BODY, raycast }, blocks,
-    systems: host ? [daySystem, createGuardianSystem({ chapters: STORY_CHAPTERS, anchor }), createCreatureSystem({ marks: (records) => storyMarks(STORY_CHAPTERS, records, anchor) }), farmSystem, createFindSystem({ places }), paceSystem, festSystem, tradeSystem, createMapSystem({ places }), friendshipSystem, createBuildSystem({ anchor })] : [], water,
+    systems: host ? [daySystem, createGuardianSystem({ chapters: STORY_CHAPTERS, anchor }), createCreatureSystem({ marks: (records) => storyMarks(STORY_CHAPTERS, records, anchor) }), farmSystem, createFindSystem({ places }), paceSystem, festSystem, wishSystem, tradeSystem, createMapSystem({ places }), friendshipSystem, createBuildSystem({ anchor })] : [], water,
   });
   const TICK = 1 / config.tickRate;
   const otherId = Object.keys(checkpoint.actors).find((id) => id !== actorId);
@@ -355,7 +356,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const touched = new Set();
     // 7M und H5: Stand davor, sobald sich Ruf, Auftrag, Nebengeschichte oder Kapitel ändern
     const earnedBefore = (delta.records || []).some((r) => EARNING.includes(r.collection)) ? Object.fromEntries(EARNING.map((name) => [name, { ...rec[name] }])) : null;
-    const had = { story: { ...rec.story }, ability: { ...rec.ability }, festival: { ...rec.villageFestival } };
+    const had = { story: { ...rec.story }, ability: { ...rec.ability }, festival: { ...rec.villageFestival }, built: Object.keys(rec.villageFund?.main?.done ?? {}) };
     for (const r of delta.records || []) {
       if (!MIRRORED.includes(r.collection)) continue;
       if (r.value === null) delete rec[r.collection][r.id]; else rec[r.collection][r.id] = plain(r.value);
@@ -379,9 +380,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (!rec.rest[actorId]) stopAsked = false;
     if (PANEL_TOUCH.some((name) => touched.has(name))) refreshPanel();
     if (touched.has('blueprint')) { freeform = freeformNext(freeform, { type: 'sync', blueprints: rec.blueprint }); freeMarks.key = ''; }
-    if (journal.isOpen() && ['story', 'ability', 'storySettings', 'inventory', 'villageQuest', 'blueprint'].some((name) => touched.has(name))) refreshJournal();
+    if (journal.isOpen() && ['story', 'ability', 'storySettings', 'inventory', 'villageQuest', 'villageWish', 'villageFund', 'blueprint'].some((name) => touched.has(name))) refreshJournal();
     if (touched.has('ledger')) morning();
     mapAbsorb(delta, touched, earnedBefore);                 // 7M: Karte, Tagebuch, Neuigkeiten der Freundschaft
+    const ready = touched.has('villageFund') ? FUNDS.filter(({ id }) => rec.villageFund.main?.done?.[id] !== undefined && !had.built.includes(id)) : [];
+    if (ready.length) hud.setStatus(`Hedda: „${ready.map((f) => f.ready).join(' ')}“`);      // G25: Beide erfahren es, egal wer den letzten Schritt tat
     if (touched.has('villageFestival')) festNews(had.festival, delta);
     if (hasStory && touched.has('story')) cardsDue.push(...chapterEnds(had.story, rec.story, STORY_CHAPTERS));      // Korrekturen G7
     if (hasStory && touched.has('ability')) giftDue = Object.keys(rec.ability).find((id) => GIFTS[id] && !had.ability[id]) ?? giftDue;
@@ -605,6 +608,12 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const today = () => worldClock().timeOf(lastTick).day;
   /** Was beide zusammen in den Taschen haben: Aufträge nehmen aus beiden (Korrekturen H2). */
   const sharedBag = () => Object.fromEntries(Object.values(rec.inventory).flatMap((inv) => Object.keys(inv?.items ?? {})).map((id) => [id, sharedCount(rec, id)]));
+  /** G25: bei Hedda alle Wünsche und die Dorfkasse, bei den anderen der eigene Wunsch. */
+  function wishesAt(personId, state) {
+    const all = villageWishes(state);
+    if (!all) return null;
+    return personId === 'hedda' ? { ...all, line: fundLine(all.fund) } : { open: all.open.filter((w) => w.personId === personId) };
+  }
   function panelData() {
     if (!panel) return null;
     if (panel.kind === 'village') {
@@ -616,7 +625,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         ? (chestPlanUnlocked(rec) ? 'Bauplan für die Gemeinschaftstruhe freigeschaltet. Ihr baut sie an der Werkbank.' : CHEST_PLAN_HINT)
         : '';
       return {
-        conversation, blueprint, festival, names: playerNames(state, actorId),
+        conversation, blueprint, festival, wishes: wishesAt(panel.personId, state), names: playerNames(state, actorId),
         shop: shopView({ state, world, actor: cur[actorId], config }, panel.personId),
         items: inventory().items, shared: sharedBag(), coins: rec.purse.main?.coins ?? 0, notice: dialogNotice, day: today(), records: rec, actorId, stalls: freeStalls(rec, allTroughs()),
       };

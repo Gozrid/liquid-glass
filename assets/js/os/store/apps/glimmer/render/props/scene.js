@@ -4,7 +4,7 @@
 // Streuung kommt aus einer festen Streufunktion je Teil.
 //
 // SCENE_PROPS = [Name…]      ballon, kleinerballon, glimmstein, glimmhaelfte, brot, glocke, tafel, karte, vogel, fisch, lichtstrom, gabe,
-//                            drachen, angel, wagen, schrift, schale, blume, biene, schatten
+//                            drachen, angel, wagen, schrift, schale, blume, biene, schatten, portraet
 // GIFTS = [Name…]            Arten einer Gabe (mode), wie die Freischaltungen: formstab, wasserform, steinruf, lichtsaat, freiform
 // PARTICLES = [Name…]        funken, staub, splitter, wolken, blueten, blasen, blaetter, nebel
 // sceneProp(kind) → boolean  gehört diese Art hierher ('teilchen' eingeschlossen)
@@ -16,7 +16,7 @@ import { mul } from '../camera.js';
 import { FEST_PROPS, festParts } from './fest.js';
 
 export const SCENE_PROPS = Object.freeze(['ballon', 'kleinerballon', 'glimmstein', 'glimmhaelfte', 'brot', 'glocke', 'tafel', 'karte', 'vogel', 'fisch', 'lichtstrom', 'gabe',
-  'drachen', 'angel', 'wagen', 'schrift', 'schale', 'blume', 'biene', 'schatten', ...FEST_PROPS]);
+  'drachen', 'angel', 'wagen', 'schrift', 'schale', 'blume', 'biene', 'schatten', 'portraet', ...FEST_PROPS]);
 export const GIFTS = Object.freeze(['formstab', 'wasserform', 'steinruf', 'lichtsaat', 'freiform']);
 export const PARTICLES = Object.freeze(['funken', 'staub', 'splitter', 'wolken', 'blueten', 'blasen', 'blaetter', 'nebel']);
 const KINDS = new Set([...SCENE_PROPS, 'teilchen']);
@@ -226,6 +226,24 @@ function board(prop) {
   }
   // Schriftzeilen aus festen Längen: lesbar als Schrift, nicht als Text
   for (let i = 0; i < 4; i += 1) box(at(-0.08 + 0.1 * spread(i, 3), 1.29 - i * 0.16, -0.07), [0.7 + 0.4 * spread(i, 1), 0.045, 0.012], [0.32, 0.24, 0.16]);
+  return parts;
+}
+/** Ein Bild von euch (G25): zwei Köpfe unter einer Sonne im Goldrahmen. figures = [{ skin, hair, top }…] in den Farben beider Figuren. */
+function portraits(prop) {
+  const s = prop.size ?? 1, { parts, at, box } = kit(prop, chain(translate(...prop.pos), rotY(prop.yaw ?? 0), scale(s, s, s)));
+  const [a, b] = [0, 1].map((i) => prop.figures?.[i] ?? { skin: [0.9, 0.7, 0.55], hair: [0.4, 0.26, 0.16], top: i ? [0.29, 0.68, 0.66] : [0.93, 0.47, 0.38] });
+  box(at(0, 0.5, 0), [1, 1, 0.05], [0.83, 0.62, 0.26]);
+  box(at(0, 0.5, -0.02), [0.84, 0.84, 0.03], [0.56, 0.74, 0.86]);
+  box(at(0, 0.2, -0.03), [0.84, 0.24, 0.03], [0.44, 0.62, 0.36]);
+  box(at(0, 0.8, -0.03), [0.13, 0.13, 0.03], [1, 0.86, 0.46], { glow: 0.35 });
+  for (const [x, c] of [[0.19, a], [-0.19, b]]) {
+    box(at(x, 0.2, -0.045), [0.34, 0.24, 0.03], c.top);
+    box(at(x, 0.45, -0.045), [0.25, 0.26, 0.03], c.skin);
+    box(at(x, 0.57, -0.055), [0.29, 0.09, 0.03], c.hair);
+    for (const dx of [-0.13, 0.13]) box(at(x + dx, 0.5, -0.055), [0.04, 0.12, 0.03], c.hair);
+    for (const dx of [-0.055, 0.055]) box(at(x + dx, 0.45, -0.062), [0.035, 0.045, 0.012], [0.16, 0.13, 0.12]);
+    box(at(x, 0.37, -0.062), [0.08, 0.022, 0.012], [0.6, 0.28, 0.24]);
+  }
   return parts;
 }
 function chart(prop) {
@@ -546,6 +564,7 @@ function shapeOf(prop, time, eye) {
     case 'brot': return bread(prop);
     case 'glocke': return bell(prop, time);
     case 'tafel': return board(prop);
+    case 'portraet': return portraits(prop);
     case 'karte': return chart(prop);
     case 'vogel': return birds(prop, time);
     case 'fisch': return fishes(prop, time);

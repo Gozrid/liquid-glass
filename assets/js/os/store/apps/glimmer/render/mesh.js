@@ -50,7 +50,7 @@ export const padIndex = (x, y, z) => (x + 1) + PAD * ((z + 1) + PAD * (y + 1));
 
 /** Stile mit Ausschnitt (nur für durchsichtige Blöcke). 7B: Rankgitter, Sitzmöbel, Pflanzgefäße und Lampen (technik.md 16.7). */
 export const CUT_STYLES = new Set(['fence', 'leaves',
-  'lattice', 'chair', 'stool', 'settle', 'armchair', 'flowerpot', 'planter', 'candle', 'lampion', 'torch', 'floor_lamp', 'star', 'chandelier', 'lamp_post']);
+  'lattice', 'chair', 'stool', 'settle', 'armchair', 'flowerpot', 'planter', 'candle', 'lampion', 'torch', 'floor_lamp', 'star', 'chandelier', 'lamp_post', 'sky_globe', 'mosaic_table']);
 const cache = new WeakMap();
 const NONE = new Uint8Array(65536);
 const styleName = (def) => String(def?.style || String(def?.id || '').replace(/^block\./, ''));
