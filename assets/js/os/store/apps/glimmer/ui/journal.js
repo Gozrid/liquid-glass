@@ -31,7 +31,7 @@
 //          Person eine Zeile (journalStories). data.day = Spieltag, damit Fabius' nächster Besuch dabeisteht.
 //   Seite „Inschriften“ (tab-lore): nur mit data.lore = [{ id, order, title, text }…] (content/lore.js, 7W). Gelesene Einträge
 //          (records.lore[id] = { by, tick }) in der Reihenfolge der Vorgeschichte, ungelesene als Lücke; mit Miras erster
-//          Freischaltung mit Titel.
+//          Freischaltung mit Titel. Fünf erzählt die Geschichte selbst (LORE_BY_CHAPTER, Korrektur G3), dort steht das Kapitel.
 // createValleyMap({ world, blocks, places, budget = 3, auto = true }) → Kartenmaler
 //   { image (ImageData des ganzen Tals), pixels, grid, update(records), changed(blocks?), pump(ms) → fertig?, ready(), heightAt(x, z) → Standhöhe | null,
 //     onChange(fn) → abmelden, stats() → { tiles, filled, pending, ms, slices, worst }, dispose() }
@@ -46,6 +46,7 @@ import { dayLengthOf, tickAt, timeOf } from '../sim/clock.js';
 import { arrowFocus, controlText, panelKeys, touchOn, freeformHand, copyCheck, copyPayload, cleanName, blueprintName, blueprintRows, blueprintShape,
   sizeText, turnText, thingDef, SEASON_NAME, COPY_PROBLEMS, FREEFORM_LIMITS } from './hud.js';
 import { itemDef } from '../content/items.js';
+import { LORE_BY_CHAPTER, chapterLore } from '../content/lore.js';
 import { PEOPLE, sideStoryOf } from '../content/people/index.js';
 import { keep, patch, runs } from './patch.js';
 import { compass } from './compass.js';
@@ -223,12 +224,17 @@ export function journalPins({ actors, actorId, anchors, view, balloon = null, na
   return [...sites.values(), ...ballonPins, ...glint, ...figures.filter(({ pos }) => pos), ...goal, ...proposal];
 }
 
+/**
+ * Verlauf: je begonnenem Kapitel die erledigten Schritte und am Ende der Abschluss. Schritte mit memory: null fehlen (G18).
+ * text ist, was der Verlauf erzählt: memory, sonst der Text des Schritts.
+ */
 export function journalHistory(chapters, records) {
   return Object.values(chapters ?? {}).flatMap((chapter) => {
     const record = records?.story?.[chapter.id];
     if (!record) return [];
     const complete = record.step === chapter.steps.at(-1)?.id;
-    const steps = chapter.steps.filter(({ id, next }) => record.done?.includes(id) || (complete && next === null));
+    const steps = chapter.steps.filter(({ id, next, memory }) => (next === null ? complete : record.done?.includes(id) && memory !== null))
+      .map(({ id, title, text, memory }) => ({ id, title, text: memory ?? text.both }));
     return steps.length ? [{ id: chapter.id, name: chapter.name, complete, steps }] : [];
   });
 }
@@ -263,14 +269,18 @@ export function journalStories(records, { day = null, nameOf = (id) => id } = {}
     rows: rows.sort((a, b) => STORY_ORDER.indexOf(a.stage) - STORY_ORDER.indexOf(b.stage)) };
 }
 
-/** Inschriften in der Reihenfolge der Vorgeschichte: gelesen mit Text, ungelesen als Lücke (7W liefert lore, technik.md 16.1). */
+/**
+ * Inschriften in der Reihenfolge der Vorgeschichte: gelesen mit Text, ungelesen als Lücke (7W liefert lore, technik.md 16.1).
+ * chapter: Kennung des Kapitels, das diese Inschrift erzählt (auch vorher), sonst null. Mit seinem Schritt gilt sie als gelesen.
+ */
 export function journalLore(lore, records) {
   const read = records?.lore && typeof records.lore === 'object' ? records.lore : {};
   return (Array.isArray(lore) ? lore : []).filter((e) => e && typeof e.id === 'string')
     .map((e, i) => ({ e, i })).sort((a, b) => (a.e.order ?? a.i) - (b.e.order ?? b.i) || a.i - b.i)
     .map(({ e }, n) => {
       const r = Object.hasOwn(read, e.id) ? read[e.id] : null;
-      return { id: e.id, n: n + 1, title: e.title, text: r ? e.text : null, read: Boolean(r), by: r?.by ?? null, tick: r?.tick ?? null };
+      const known = Boolean(r || chapterLore(e.id, records));
+      return { id: e.id, n: n + 1, title: e.title, text: known ? e.text : null, read: known, by: r?.by ?? null, tick: r?.tick ?? null, chapter: LORE_BY_CHAPTER[e.id]?.chapter ?? null };
     });
 }
 
@@ -405,6 +415,12 @@ export function createValleyMap({ world, blocks, places = [], budget = 3, auto =
   };
 }
 
+/** Was bei einer Lücke steht (Korrektur W3). Fünf erzählt die Geschichte selbst, sie stehen auf keinem Stein. */
+const LORE_GAP = Object.freeze({
+  stone: 'Noch nicht gefunden. Es gibt Steine am See, im Berg, im Moor und über den Wolken.',
+  chapter: 'Noch nicht erfahren. Davon erzählt euch eure Geschichte.',
+});
+
 function historyCard(history, opened, onToggle, recap) {
   return h('section.glim-inset.glim-journal-card', {},
     h('h3', recap ? 'Erlebnisse wiederholen' : 'Wo waren wir?'),
@@ -412,7 +428,7 @@ function historyCard(history, opened, onToggle, recap) {
       const summary = runs(h('summary', { dataset: { key: `history-${id}` } }, name, complete ? ' · abgeschlossen' : ''),
         { click: (event) => onToggle(id, !event.currentTarget.parentElement.open) });
       return h('details', { open: opened.has(id), dataset: { id } }, summary,
-        h('ol.glim-journal-memory', {}, steps.map(({ title, text }) => h('li', {}, h('h4', title), h('p', text.both)))));
+        h('ol.glim-journal-memory', {}, steps.map(({ title, text }) => h('li', {}, h('h4', title), h('p', text)))));
     }) : h('p', 'Eure abgeschlossenen Stationen erscheinen hier.'));
 }
 
@@ -803,12 +819,11 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     const read = entries.filter((e) => e.read).length;
     return h('section.glim-inset.glim-journal-card', { dataset: { view: 'lore' } },
       h('div.glim-journal-progress', {}, h('h3', 'Inschriften der Former'), h('span.glim-journal-small', `${read} von ${entries.length} gelesen`)),
-      h('p.glim-journal-small', 'In Ruinen erzählen alte Steine, wie das Tal entstand. Was ihr gelesen habt, steht hier in der Reihenfolge der Geschichte.'),
+      h('p.glim-journal-small', 'An alten Orten und in Ruinen erzählen Steine, wie das Tal entstand. Was ihr gelesen habt, steht hier in der Reihenfolge der Geschichte.'),
       h('ol.glim-journal-lore', {}, entries.map((e) => h('li', { dataset: { id: e.id, read: String(e.read) } },
         e.read ? [h('h4', `${e.n} · ${e.title}`), h('p', e.text),
-          h('small.glim-journal-small', `Gelesen ${e.by === data.actorId ? 'von dir' : `von ${data.names?.other || 'der anderen'}`}${Number.isSafeInteger(e.tick) ? `, Tag ${recordDay(e.tick, data.records)}` : ''}`)]
-          : [h('h4', `${e.n} · ${titles ? `„${e.title}“` : 'Noch nicht gefunden'}`),
-            h('small.glim-journal-small', titles ? 'Mira kennt den Titel. Die Inschrift selbst müsst ihr noch finden.' : 'Eine Lücke in der Geschichte. Vielleicht in einer Ruine der Former?')]))));
+          h('small.glim-journal-small', e.by === null ? `Erfahren im Kapitel „${data.chapters?.[e.chapter]?.name ?? ''}“` : `Gelesen ${e.by === data.actorId ? 'von dir' : `von ${data.names?.other || 'der anderen'}`}${Number.isSafeInteger(e.tick) ? `, Tag ${recordDay(e.tick, data.records)}` : ''}`)]
+          : [h('h4', `${e.n} · ${titles ? `„${e.title}“` : 'Eine Lücke'}`), h('small.glim-journal-small', LORE_GAP[e.chapter ? 'chapter' : 'stone'])]))));
   }
 
   /** Szenen (17.9): alles, was ihr gesehen habt, zum Wiedersehen. Nur auf diesem Gerät, ohne Wirkung auf die Welt. */
@@ -847,7 +862,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
       page === 'map' && [data.yaw, records?.mapMark, records?.mapSeen, spot, renaming?.id ?? null, removing, map?.ready() ?? true, markLimit(records ?? {})],
       page === 'village' && [records?.villageReputation, records?.sideStory, records?.story, records?.villagePace, creditsSeen(records), data.day],
       page === 'scenes' && data.scenes,
-      page === 'lore' && [data.lore?.map((e) => e.id), records?.lore, friendUnlocked(records ?? {}, 'mira.1')]]);
+      page === 'lore' && [data.lore?.map((e) => e.id), records?.lore, records?.story, friendUnlocked(records ?? {}, 'mira.1')]]);
     if (signature === next) return;
     signature = next;
     const active = body.contains(document.activeElement) ? document.activeElement : null;

@@ -122,7 +122,6 @@ import { createBuildSystem, friendshipSystem, paceSystem, friendHelps, friendNew
 import { createFindSystem, findCircle } from './sim/finds.js';   // W8
 import { createValleyMap } from './ui/journal.js';
 import { LORE } from './content/lore.js';
-import { wildSites } from './world/terrain.js';
 // Szenen (technik.md 17)
 import { allScenes } from './scene/list.js';
 import { settingOf, sceneEnv, figureOf } from './scene/setting.js';
@@ -574,7 +573,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       balloon: valleyBasket ? [{ pos: valleyBasket, placeId: 'himmelsinseln' }] : null,
       scenes: scenes.filter((s) => rec.sceneSeen[s.id] && rec.sceneSeen[s.id].how !== 'fehler').map((s) => ({ id: s.id, name: s.name })),
       find: findCircle(rec, checkpoint.seed, friendHelps(rec, 'find').length > 0),
-      lore: wildSites(meta) ? LORE : null,                    // 7M: Inschriften nur in Welten mit Wildnis
+      lore: LORE,                                             // auch ohne Wildnis: Die Kapitel erzählen fünf davon (Korrektur G3)
     };
   }
   function refreshJournal() { journal.update(journalData()); }
@@ -1237,7 +1236,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
 
   // ---------- 7M · Karte und Geschichte ----------
   // Systeme map (besuchte Flächen) und friendship (Morgenhilfen) nur bei der Gastgeberin, Regeln mapRules, Sammlungen mapSeen
-  // und mapMark gespiegelt. Das Tagebuch zeigt die Karte mit dem Maler valley, die Inschriften in Welten mit Wildnis. Die
+  // und mapMark gespiegelt. Das Tagebuch zeigt die Karte mit dem Maler valley, dazu die Inschriften. Die
   // Steinhälften an beiden Figuren leuchten nach ihrem Abstand (stoneGlow), stärker an Orten der Geschichte. Neue Freischaltungen
   // durch den Ruf im Dorf meldet das HUD.
   function mapAbsorb(delta, touched, earnedBefore) {
