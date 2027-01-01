@@ -28,7 +28,7 @@ export default {
     { camera: { shot: 'fahrt', from: at(0, 2.1, -10.4), to: at(0, 1.9, -9.2), look: at(0, 1.3, -3), time: 4 }, gesture: { ich: null, du: null }, props: { fadenich: null, fadendu: null, irrlicht: { kind: 'lichtstrom', at: BALKEN, via: [at(0, 1.1, -3.6), at(0, 1.2, -1.6)], to: LATERNE, start: 0.4, time: 2.2, color: IRR, size: 0.7 } },
       build: { tor: { start: 1, time: 1.2, order: 'mitte', sound: 'block.remove' } }, light: schein(LATERNE, 1.8), particles: irrt(LATERNE, 2.4), sound: { name: 'story.solve', start: 1 } },
     // Unter dem Bogen steht jemand
-    { text: 'Dahinter steht jemand und blickt hinaus aufs Moor.', camera: { shot: 'fahrt', from: at(0, 1.9, -7.4), to: at(0, 1.8, -5.6), look: at(0, 1.3, 0), time: 4.6 }, show: { moorwaechterin: true }, props: { irrlicht: null }, light: schein(LATERNE), particles: irrt(LATERNE), music: 'ort',
+    { text: 'Dahinter steht jemand und blickt hinaus aufs Moor.', camera: { shot: 'fahrt', from: at(0, 0.9, -5.4), to: at(0, 0.9, -3.9), look: at(0, 1.35, 0.5), time: 4.6 }, show: { moorwaechterin: true }, props: { irrlicht: null }, light: schein(LATERNE), particles: irrt(LATERNE), music: 'ort',
       weather: { kind: 'fog', strength: 1.1, time: 4 } },
     { camera: { shot: 'fahrt', from: at(0, 2, -2.2), to: at(0, 1.9, -2.6), look: at(0, 1.2, -8), time: 3.2 }, face: { ich: { to: 'du', start: 0.2 }, du: { to: 'ich', start: 0.4 } }, gesture: { ich: { kind: 'nod', start: 0.9 }, du: { kind: 'nod', start: 1.2 } }, particles: [], light: { at: at(0, 1.8, -5.4), radius: 6, strength: 0.7 } },
   ],
