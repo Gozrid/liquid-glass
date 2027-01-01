@@ -203,6 +203,7 @@ Das Tor bildet eine verdeckte Seite nach: `visibilityState`, `visibilitychange` 
 ```sh
 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/echt-maus.mjs      # zwei Computer
 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/echt-touch.mjs     # Computer und Tablet, mit Drehen
+python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/echt-kampf.mjs     # vier Wächter, mit finale den fünften
 GLIMMER_GEGENPROBE=ohne python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/echt-maus.mjs   # muss rot enden
 python3 plan/glimmertal/tests/phase2-pruefen.py --phase 8 JJJJ-MM-TT-01 vollbild echt-maus echt-touch echt-router
 ```
@@ -231,6 +232,9 @@ process.exit(await finish(t, run, metrics, logs, 'node …') ? 1 : 0);
 - **Figuren-Editor (B10).** `together()` sieht im ausgelieferten `play.js` nach, ob das Spiel beim ersten Betreten nach der Figur fragt. Wenn ja, muss der Editor in einer neuen Welt auf beiden Geräten kommen, sonst bricht das Tor rot ab. Ohne die Frage laufen nur Gegenproben mit älteren Ständen, das steht dann im Protokoll.
 - **Texte ändern sich.** Knöpfe und Tafeln über `data-act`, `data-key` und `data-view` ansprechen, nicht über den Wortlaut.
 - `echt-maus` zählt 40 Klicks in Tafeln, während die andere läuft, und wiederholt keinen. Die Pausen dazwischen wechseln, damit die Klicks nicht im Takt des Neuzeichnens liegen, und das Tor ist rot, wenn zu wenige Klicks in ein Neuzeichnen fielen. Es sichert [B2](../korrekturen.md#b2), `echt-touch` mit dem Drehen [B3](../korrekturen.md#b3).
+- `echt-kampf` besiegt die Wächter (W2) mit Maus und Fingern: ausweichen über `steer()`, ohne sich umzudrehen, dann „Abbauen“. Wohin die Figuren laufen, entscheidet `moveOf` aus `tests/waechter.mjs`. Es ist rot, wenn jemand fällt oder eine der beiden nie trifft.
+
+Die übrigen Tore kommen über `browser/waechter-hilfen.mjs` an einem Wächter vorbei (`fight`, `vote`, `calmDown`), Paketseiten ohne laufende Uhr über `pages/waechter-seite.mjs`. `browser/k27.mjs` zeigt Kampf, Kopfschütteln und Verneigung auf beiden Geräten.
 
 Echte Finger, Safari, das iPad und zwei Internetanschlüsse gehören weiter zur Geräteabnahme 0T.
 

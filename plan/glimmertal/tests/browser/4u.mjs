@@ -91,11 +91,10 @@ try {
       test.data.records.story.altwald = { step: 'waechter', done: ['start', 'bruecke', 'schrein'], encounter: { hits: 1, last: 'b' } };
       test.update();
     });
-    check(`${mode} · der Wächter zeigt Trefferzahl und Zug`, (await dialog.innerText()).includes('Treffer 1 von 2. Du bist dran.'));
-    await activate(at('strike'));
+    const fightPage = await dialog.innerText();
+    check(`${mode} · der Wächter zeigt die Runde und den Kampf in Worten, ohne Knopf zum Schlagen`, fightPage.includes('Runde 2 von 3.') && fightPage.includes('Lieber mit Köpfchen? Stellt auf Friedlich um.') && !await at('strike').count(), fightPage.slice(0, 300));
     await activate(at('peaceful'));
     assert.deepEqual(await page.evaluate(() => window.testJournal.actions.splice(0)), [
-      { kind: 'story.strike', payload: { chapterId: 'altwald', stepId: 'waechter' } },
       { kind: 'story.peaceful', payload: { enabled: true } },
     ]);
     await page.evaluate(() => {

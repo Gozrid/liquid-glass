@@ -10,6 +10,13 @@ import { go as walk } from './7q-hilfen.mjs';
 import { deed } from './dorf-hilfen.mjs';
 import { lindhain07, load, legacyFarm } from '../fixtures/saves/4p-hof.mjs';
 const { CONTENT } = await import(mod('glimmer/save/migrations.js'));
+const { liftOf } = await import(mod('glimmer/save/lift.js'));
+const { applyDelta } = await import(mod('glimmer/state.js'));
+const { createWorld } = await import(mod('glimmer/world/chunks.js'));
+const { settingOf } = await import(mod('glimmer/scene/setting.js'));
+const { createFindSystem } = await import(mod('glimmer/sim/finds.js'));
+const { blockTable } = await import(mod('glimmer/content/catalog.js'));
+const { WELL_CELLS } = await import(mod('glimmer/content/places/lindhain.js'));
 
 await assertServer();
 const { encodeWorld } = await import(mod('glimmer/save/codec.js'));
@@ -20,8 +27,10 @@ const checks = tally();
 const logs = [];
 const metrics = {};
 const fixtures = [
-  { id: 'lindhain', text: lindhain07 },
-  { id: 'stall', text: encodeWorld(legacyFarm()) },
+  // find: Am zweiten Tag legt sys.find gleich nach dem Öffnen die Fundkiste ins Tal (W8).
+  // added: was die Schritte von Inhaltsstand 6 (save/content-6) dazustellen. Den Brunnen (G15) bekommt nur, wer das Dorf schon gespeichert hat.
+  { id: 'lindhain', text: lindhain07, added: WELL_CELLS.map((cell) => cell[3]), find: false },
+  { id: 'stall', text: encodeWorld(legacyFarm()), added: [], find: true },
 ];
 
 async function toMenu(profile) {
@@ -85,8 +94,17 @@ async function finishProlog(host, guest, source) {
   return { story: result.state.records.story, quest: result.state.records.villageQuest.hedda, revision: result.state.rev };
 }
 
-async function play({ id, text }, host, guest) {
+async function play({ id, text, added, find }, host, guest) {
   const source = load(text);
+  // Erwartet sind die eigenen Änderungen, genau die Zellen der Umstellung (keine davon auf einer eigenen) und die eine Fundkiste
+  const lift = liftOf(source), own = new Set(source.blockEdits.map(({ pos }) => pos.join()));
+  assert.deepEqual(lift.blocks.map(({ blockId }) => blockId).sort(), [...added].sort(), id + ' · die Umstellung stellt nur den Brunnen dazu');
+  assert.ok(lift.blocks.every(({ pos }) => !own.has(pos.join())), id + ' · die Umstellung lässt eigene Änderungen stehen');
+  const lifted = applyDelta(source, lift), { places } = settingOf(lifted);
+  const world = createWorld({ meta: lifted, places, blocks: blockTable(), edits: lifted.blockEdits });
+  const found = createFindSystem({ places }).run({ world, state: lifted });
+  assert.deepEqual(found?.blocks.map(({ blockId }) => blockId) ?? [], find ? ['block.former_cache'] : [], id + ' · Fundkiste nur am Fundtag');
+  const wanted = found ? applyDelta(lifted, { ...found, worldId: lifted.worldId, prevRev: lifted.rev, rev: lifted.rev + 1 }) : lifted;
   await host.page.locator(`${WIN} [data-field="world-file"]`).setInputFiles({
     name: id + '.glimmertal.world', mimeType: 'application/json', buffer: Buffer.from(text),
   });
@@ -107,14 +125,15 @@ async function play({ id, text }, host, guest) {
     await Promise.all([host, guest].map(async (p) => {
       const loaded = await until(p, (d, c) => d.sim.readState().records.world?.info?.content === c, CONTENT);
       assert.ok(loaded, `Inhalt ${CONTENT} auf beiden Profilen`);
+      if (find) assert.ok(await until(p, (d, n) => d.sim.readState().records.find?.main?.n === n, found.records[0].value.n), id + ' · Fundkiste auf beiden Profilen');
     }));
     const head = await sameLive(host, guest);
     assert.ok(head, id + ' · gleicher bestätigter Fingerabdruck');
-    const [a, b] = await Promise.all([host, guest].map((p) => sample(p, source)));
+    const [a, b] = await Promise.all([host, guest].map((p) => sample(p, wanted)));
     for (const { state, anchors, blocks } of [a, b]) {
       assert.deepEqual(state.places, source.places, id + ' · gespeicherte Baupläne erhalten');
-      assert.deepEqual(state.blockEdits, source.blockEdits, id + ' · Spieleränderungen und Luft erhalten');
-      assert.deepEqual(blocks, source.blockEdits.map(({ blockId }) => blockId), id + ' · gerenderte Blockwelt enthält Spieleränderungen');
+      assert.deepEqual(state.blockEdits, wanted.blockEdits, id + ' · Spieleränderungen und Luft erhalten, dazu nur Umstellung und Fundkiste');
+      assert.deepEqual(blocks, wanted.blockEdits.map(({ blockId }) => blockId), id + ' · gerenderte Blockwelt enthält Spieleränderungen, Umstellung und Fundkiste');
       for (const [collection, values] of Object.entries(source.records)) {
         if (collection !== 'world') assert.deepEqual(state.records[collection], values, id + ' · ' + collection);
       }
@@ -128,7 +147,7 @@ async function play({ id, text }, host, guest) {
 
   // 7A: Neben der Hebung (sys.content) schreiben die Systeme der Phase 7 schon in den ersten Schritten (sys.map vermerkt
   // besuchte Flächen, sys.creature, sys.friendship). Die Ursachen aller Revisionen stehen im Journal der Gastgeberin.
-  const LATER = ['sys.map', 'sys.creature', 'sys.friendship'];
+  const LATER = ['sys.map', 'sys.creature', 'sys.friendship', ...(find ? ['sys.find'] : [])];
   const causesOf = (from, to) => ses(host, async (s, [a, b]) => (await s.net.store.deltas(a, b))?.map((x) => (typeof x.cause === 'string' ? x.cause : x.cause?.kind ?? 'aktion')) ?? null, [from, to]);
   const first = await round();
   const firstCauses = await causesOf(source.rev, first.head.rev);

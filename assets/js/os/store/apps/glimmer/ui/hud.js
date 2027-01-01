@@ -80,6 +80,7 @@
 //   7K · Gefahr und Kampf (technik.md 16.8):
 //   setCourage({ mut, max, hit } | null)   Mut als max Punkte neben der Energie · [data-glim-courage] data-value, data-max. Ändert
 //                               sich hit (Uhr der letzten Berührung), leuchten Mut und Energie kurz auf (data-hit am Mut, Klasse is-hit).
+//   setFight(text)              Wächterkampf (W2): was diese Figur jetzt tun soll, oben in der Bildmitte. '' blendet aus · [data-glim-fight]
 //   setDown({ self, left, canWake, name } | null)   name: Name der anderen, leer „Die andere“. self: Karte „Gefallen“ mit Restzeit left (Sekunden) und, wenn canWake, Knopf
 //                               „Zu Hause aufwachen“ (onHome()) · [data-glim-down] data-self, data-left, data-wake; Knopf data-act="home".
 //                               self false: kleiner Hinweis bei der Uhr, dass die andere gefallen ist und der Faden sie holt
@@ -346,13 +347,13 @@ export function storyReason(reason, { kind, payload = {}, step = null, view = nu
       return bridge ? `Jede von euch braucht ${NUMBER[bridge.costPerActor] ?? bridge.costPerActor} Planken.` : null;
     }
     case 'not_ready':
-      if (strike) return `${P} ist dran. Ihr schlagt abwechselnd.`;
+      if (strike) return 'Noch nicht. Weicht aus, bis das Licht frei liegt. Dann trifft die von euch, die nicht angesehen wird.';
       return purpose === 'relocate' ? 'Dort fehlt fester Boden. Wähle eine freie Stelle auf dem Boden.' : null;
     case 'partner_away':
-      if (strike) return `${P} steht noch nicht nah genug am Wächter. Schlagen geht nur, wenn ihr beide dort seid.`;
       if (purpose === 'stations') return `${P} hat bestätigt, steht aber nicht mehr am Platz. Es geht weiter, wenn ihr beide an eurer Station seid.`;
       if (purpose === 'relocate') return `${P} erreicht diese Stelle nicht. Stellt euch beide in die Nähe.`;
       return `${P} ist noch zu weit weg. Kommt beide zum Leuchtpunkt.`;
+    case 'not_needed': return strike ? null : 'Eure Antwort steht. Jetzt zeigt es gemeinsam.';
     case 'blocked_by_actor':
       return step?.then?.some((e) => e.op === 'bridge') ? `Tretet beide einen Schritt ${gapOf(view?.chapterId).from}.` : null;
     case 'out_of_reach':
@@ -1016,6 +1017,23 @@ style('glimmer-hud', `
   background: radial-gradient(circle at 36% 30%, #fff4c8 0 16%, #f6cf72 17% 58%, #c8923a 59%); }
 .glim-hud-wait .glim-hud-ico { color: #f4ecc8; }
 /* --hint-side, --hint-down, --hint-room: Am Tablet weicht er den Touch-Flächen aus (dodgeFaces) */
+.glim-hud-fight { position: absolute; left: 50%; top: 24%; margin: 0; transform: translateX(-50%); width: max-content; max-width: min(340px, calc(100cqw - 32px)); box-sizing: border-box; padding: 7px 14px;
+  background: rgba(14, 22, 34, .82); border: 2px solid #f3a9c0; color: #fff; font-size: 16px; font-weight: 700; line-height: 1.25; text-align: center; }
+.glim-hud-fight[hidden] { display: none; }
+/* Schmale Fläche: links steht der Schritt, die Zeile daneben. Am Handy über dem Fadenkreuz, quer zwischen Münzen und „Kamera“. Meldungen rücken unter sie, Lernhinweise warten */
+@container (max-width: 1099px) {
+  .glim-hud-fight { left: auto; right: calc(12px + env(safe-area-inset-right, 0px)); top: calc(12px + env(safe-area-inset-top, 0px)); max-width: calc(50cqw - 20px); transform: none; }
+  .glim-input:has(> .glim-touch) .glim-hud-fight { top: calc(66px + env(safe-area-inset-top, 0px)); }
+  .glim-hud:has(> .glim-hud-fight:not([hidden])) > .glim-hud-status { margin-top: 48px; }
+  .glim-hud:has(> .glim-hud-fight:not([hidden])) > .glim-hud-teach { visibility: hidden; }
+}
+@container (min-width: 600px) and (max-width: 1099px) and (max-height: 480px) {
+  .glim-input:has(> .glim-touch) .glim-hud-fight { top: calc(40px + env(safe-area-inset-top, 0px)); left: calc(346px + env(safe-area-inset-left, 0px)); right: auto; max-width: calc(100cqw - 580px); padding: 4px 8px; font-size: 13.5px; }
+}
+@container (max-width: 599px) {
+  .glim-hud-fight, .glim-input:has(> .glim-touch) .glim-hud-fight { top: calc(164px + env(safe-area-inset-top, 0px)); max-width: calc(50cqw - 26px); padding: 6px 10px; font-size: 15px; }
+  .glim-hud:has(> .glim-hud-fight:not([hidden])) > .glim-hud-status { margin-top: 0; }
+}
 .glim-hud-hint { position: absolute; left: 50%; top: calc(50% + 26px + var(--hint-down, 0px)); transform: translateX(calc(-50% - var(--hint-side, 0px))); display: flex; align-items: center; gap: 7px;
   max-width: min(86cqw, 380px, var(--hint-room, 380px)); box-sizing: border-box; padding: 3px 12px 3px 4px; border-radius: 12px; background: rgba(10, 16, 26, .7);
   box-shadow: 0 0 0 .5px rgba(255, 255, 255, .24), 0 3px 12px rgba(0, 0, 0, .3); text-shadow: 0 1px 2px rgba(0, 0, 0, .8); font-size: 13px; }
@@ -1430,7 +1448,8 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
   let hintNow = null;          // { text, control }
   let shown = { energy: null, coins: null, date: null, rest: null, turn: null };   // zuletzt gezeichnete Werte (je Bild gerufen: nichts doppelt)
   let summary = null;          // { el, release, timer }
-  const el = h('div.glim-hud', { class: typeof onSlot === 'function' ? 'can-pick' : '' }, rest, fallen, cross, guide, aim, hint, info, teach, status, name, bar);
+  const fight = h('p.glim-hud-fight', { hidden: true, role: 'status', 'aria-live': 'assertive', dataset: { glimFight: '' } });     // W2
+  const el = h('div.glim-hud', { class: typeof onSlot === 'function' ? 'can-pick' : '' }, rest, fallen, cross, guide, aim, fight, hint, info, teach, status, name, bar);
   let courageKey = null;       // 7K: zuletzt gezeichneter Mut und Fallen
   let courageHit = null;
   let downKey = null;
@@ -1986,6 +2005,11 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       buff.dataset.kind = text ? String(b.kind ?? '') : '';
       buff.dataset.left = text ? String(Math.max(0, Math.ceil(Number(b.left) || 0))) : '';
       buffLabel.textContent = text;
+    },
+    setFight(text) {
+      if (gone || fight.textContent === text) return;
+      fight.textContent = text;
+      fight.hidden = !text;
     },
     setDown(d) {
       if (gone) return;

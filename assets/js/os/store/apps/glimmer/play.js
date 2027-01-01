@@ -62,7 +62,7 @@ import { FEST_SHARE, festGifts, festLight, momentText, MOMENT_TIME, sortsOf } fr
 import { WELL_FROM_MARKET } from './content/places/lindhain.js';
 import { boardAt, boardText, landmarks } from './content/people/builds.js';
 import { FUNDS } from './content/people/wishes.js';
-import { createVillage, fabiusReturn, festivalAhead, festShare, festSystem, festivalToday, sharedCount, villageRules, villageConversation, villageFestival, villageWishes, fundLine } from './sim/village.js';
+import { createVillage, fabiusReturn, darkEarly, festivalAhead, festShare, festSystem, festivalToday, sharedCount, villageRules, villageConversation, villageFestival, villageWishes, fundLine } from './sim/village.js';
 import { createWater, sourcesOf } from './sim/water.js';
 import { withStory, chapterView, storyMarks, storyView, stationsAway, storyTargetAt, storyReady, bridgeBlockers, handsTo, travelEnd, travelJoin, travelUse } from './sim/story.js';
 import { PITCH_LIMIT, inWater, tempoOf, wetOf } from './sim/movement.js';
@@ -70,7 +70,7 @@ import { createForecast } from './sim/forecast.js';
 import { barOf } from './sim/inventory.js';
 import { daySystem, calendarOf, LATE_FROM, MORNING } from './sim/clock.js';
 import { animalAt, waterAt, spillOf, handUse, goalFirst, clearOf, askTwice, CONFIRM_MS, hintOf, canLevel, packedText, propsOf, troughProps, animalProps, wreckProps, shadowsAtNight, shadowPropsOf, dateOf } from './hof.js';
-import { skyAt } from './render/sky.js';
+import { lanternMinute, skyAt } from './render/sky.js';
 import { aimFrom, EYE } from './render/camera.js';
 import { mountFigure } from './render/figure.js';
 import { HEART_TIME } from './render/actors.js';
@@ -101,7 +101,7 @@ import { savePhoto } from './ui/photo.js';
 // 7K · Gefahr und Kampf (technik.md 16.8)
 import { combatRules, createCreatureSystem, creatureConfig, creatureProps, creatureAt, fightOf, isDown, mutOf, combatActive } from './sim/creatures.js';
 import { reviveRules } from './sim/thread.js';
-import { guardianProps, guardianAt, strikeOf } from './sim/encounters.js';
+import { canStrike, createGuardianSystem, guardianAt, guardianFocus, guardianLine, guardianProps, inReach, strikeOf } from './sim/encounters.js';
 import { COMBAT, CARRY_LIGHT, GUARDIANS, creatureDef, weaponDef } from './content/creatures.js';
 // 7F · Pflanzen und Glimmerwesen (technik.md 16.4)
 import { farmExtraRules, petProps, wildPetProps, petAt, dayNotes, berryNote, eveningNote, SHADOW_NOTE } from './sim/farm.js';
@@ -123,7 +123,6 @@ import { createBuildSystem, friendshipSystem, paceSystem, wishSystem, friendHelp
 import { createFindSystem, findCircle } from './sim/finds.js';   // W8
 import { createValleyMap } from './ui/journal.js';
 import { LORE } from './content/lore.js';
-import { wildSites } from './world/terrain.js';
 // Szenen (technik.md 17)
 import { allScenes } from './scene/list.js';
 import { settingOf, sceneEnv, figureOf } from './scene/setting.js';
@@ -241,7 +240,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const wet = wetOf(water);
   const sim = createSimulation({
     world, state: checkpoint, rules: withStory({ ...RULES, ...sceneRules.rules }, { ...CHAPTERS, ...STORY_CHAPTERS }, { anchor }), config, physics: { moveBody, BODY, raycast }, blocks,
-    systems: host ? [daySystem, createCreatureSystem({ marks: (records) => storyMarks(STORY_CHAPTERS, records, anchor) }), farmSystem, createFindSystem({ places }), paceSystem, festSystem, wishSystem, tradeSystem, createMapSystem({ places }), friendshipSystem, createBuildSystem({ anchor })] : [], water,
+    systems: host ? [daySystem, createGuardianSystem({ chapters: STORY_CHAPTERS, anchor }), createCreatureSystem({ marks: (records) => storyMarks(STORY_CHAPTERS, records, anchor) }), farmSystem, createFindSystem({ places }), paceSystem, festSystem, wishSystem, tradeSystem, createMapSystem({ places }), friendshipSystem, createBuildSystem({ anchor })] : [], water,
   });
   const TICK = 1 / config.tickRate;
   const otherId = Object.keys(checkpoint.actors).find((id) => id !== actorId);
@@ -299,6 +298,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let stepView = null;            // Schritt der Hofprobe, wie ihn das HUD zuletzt erhielt
   let stepKey = '';
   let spill = null, spillDue = true;             // selbst gesetzte Quelle, die überläuft (G5), und ob nach dem Fließen neu zu suchen ist
+  const oldSprings = new Set(sourcesOf({ world, edits: checkpoint.blockEdits }).map(String));   // standen schon beim Laden da: kein Hinweis, außer über einem Beet
   let wayAt = -Infinity;         // letzte Prüfung der Richtungszeile, höchstens zweimal je Sekunde
   let holding = false;            // die eigene Figur hält einen aktiven Faden
   let use = null;                 // was „Benutzen“ jetzt täte (hof.js useOf), je Bild neu
@@ -568,7 +568,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   });
   let journalTarget = null;
   function journalData() {
-    const view = storyView(STORY_CHAPTERS, { records: rec, actors: cur }, actorId, { anchor });
+    const view = storyView(STORY_CHAPTERS, { records: rec, actors: cur }, actorId, { anchor, partner: nameOf(rec.look[otherId]) });
     return {
       view, names: playerNames({ records: rec }, actorId), away: stationsAway(view, cur, { eye: BODY.eye, reach: config.reach }),
       chapters: STORY_CHAPTERS, records: rec, actorId, actors: cur, yaw: turnOf(look.yaw, 15), day: today(), target: journalTarget, anchors,
@@ -576,7 +576,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       balloon: valleyBasket ? [{ pos: valleyBasket, placeId: 'himmelsinseln' }] : null,
       scenes: scenes.filter((s) => rec.sceneSeen[s.id] && rec.sceneSeen[s.id].how !== 'fehler').map((s) => ({ id: s.id, name: s.name })),
       find: findCircle(rec, checkpoint.seed, friendHelps(rec, 'find').length > 0),
-      lore: wildSites(meta) ? LORE : null,                    // 7M: Inschriften nur in Welten mit Wildnis
+      lore: LORE,                                             // auch ohne Wildnis: Die Kapitel erzählen fünf davon (Korrektur G3)
     };
   }
   function refreshJournal() { journal.update(journalData()); }
@@ -1107,10 +1107,26 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const reach = weaponDef(weaponHeld()).reach;
     if (!guardians.length && !Object.keys(rec.creature).length) return { creature: null, guardian: null };
     const wall = stage.raycast(eye, dir, Math.max(reach, 5))?.distance ?? Infinity;
+    const guardian = guardianAt({ eye, dir, limit: Math.min(Math.max(reach, 5), wall), guardians });
     return {
       creature: creatureAt({ eye, dir, limit: Math.min(reach, wall), records: rec, tick: lastTick }),
-      guardian: guardianAt({ eye, dir, limit: Math.min(5, wall), guardians }),
+      guardian, near: !!guardian && inReach(guardian, eye, weaponHeld()),
     };
+  }
+  // Was der Wächter auf diesem Gerät gerade tut: wohin er schaut (yaw, gleitet), seit wann er den Kopf schüttelt (no), welcher Augenblick schon geklungen hat
+  const stance = {};
+  /** Wächter dieses Bilds: Er wendet sich im Kampf der Figur zu, die er ansieht, sonst beiden. */
+  function guardiansNow(dt, poses) {
+    const now = lastTick + part;
+    return guardianProps(STORY_CHAPTERS, rec, anchor, now).map((g) => {
+      const goal = guardianFocus(g, poses), want = goal ? Math.atan2(g.pos[0] - goal[0], g.pos[2] - goal[1]) : null;
+      const s = stance[g.id] ??= { yaw: want ?? 0, wrong: g.wrong, no: Infinity, rang: null };
+      if (want !== null && !['warn', 'offen'].includes(g.phase)) s.yaw += Math.atan2(Math.sin(want - s.yaw), Math.cos(want - s.yaw)) * (1 - Math.exp(-dt * 7));
+      if (g.wrong > s.wrong) s.no = 0; else s.no += dt;
+      s.wrong = g.wrong;
+      if (g.phase === 'offen' && s.rang !== g.start && g.age > 0.3) { s.rang = g.start; if (g.age < 1) sounds.play('guardian.open', { pos: g.pos }); }
+      return { ...g, yaw: s.yaw, no: s.no < 1 ? s.no : null };
+    });
   }
   /** „Abbauen“ auf ein Wesen oder einen Wächter: schlagen. → true, wenn die Taste damit verbraucht ist. */
   function strike() {
@@ -1123,8 +1139,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       return true;
     }
     if (sight.guardian) {
-      const s = strikeOf(sight.guardian);
-      if (s) request(s.kind, s.payload); else hud.setStatus('Im friedlichen Spiel löst ihr den Wächter im Tagebuch.');
+      const weapon = weaponHeld(), s = strikeOf(sight.guardian, weapon), swing = fightOf(rec, actorId)?.swing;
+      // W2: vor dem Takt der Waffe, außer Reichweite und solange das Licht nicht für mich frei liegt, bleibt der Schlag still
+      const early = !sight.near || !canStrike(sight.guardian, actorId) || (Number.isFinite(swing) && lastTick < swing + weaponDef(weapon).tempo);
+      if (s) { if (!early && pending?.kind !== s.kind && !waiting.some((w) => w.kind === s.kind)) request(s.kind, s.payload); } else hud.setStatus('Im friedlichen Spiel löst ihr den Wächter im Tagebuch.');
       return true;
     }
     return false;
@@ -1166,6 +1184,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const otherLeft = other ? Math.max(0, other.tick + COMBAT.REVIVE_WINDOW - lastTick) : 0;
     hud.setCourage(combatActive(rec) || down ? { mut: mutOf(self, lastTick), max: COMBAT.MUT_MAX, hit: self?.hit ?? null } : null);
     const name = nameOf(rec.look[otherId]);
+    hud.setFight(running && guardians.length && !player.busy() ? guardians.map((g) => guardianLine(g, { actorId, partner: name, figures: poses, down: { [actorId]: !!down, [otherId]: isDown(rec, otherId) } })).find(Boolean) ?? '' : '');
     hud.setDown(down ? { self: true, left: Math.ceil(left / rate), canWake, name }
       : other && otherLeft > 0 && !!rec.ability.thread ? { self: false, left: Math.ceil(otherLeft / rate), name } : null);
   }
@@ -1226,7 +1245,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
 
   // ---------- 7M · Karte und Geschichte ----------
   // Systeme map (besuchte Flächen) und friendship (Morgenhilfen) nur bei der Gastgeberin, Regeln mapRules, Sammlungen mapSeen
-  // und mapMark gespiegelt. Das Tagebuch zeigt die Karte mit dem Maler valley, die Inschriften in Welten mit Wildnis. Die
+  // und mapMark gespiegelt. Das Tagebuch zeigt die Karte mit dem Maler valley, dazu die Inschriften. Die
   // Steinhälften an beiden Figuren leuchten nach ihrem Abstand (stoneGlow), stärker an Orten der Geschichte. Neue Freischaltungen
   // durch den Ruf im Dorf meldet das HUD.
   function mapAbsorb(delta, touched, earnedBefore) {
@@ -1389,7 +1408,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       },
       compile: (scene) => compileScene(scene, sceneEnv({ world, anchor, raycast: stage.raycast, records: rec, actors: figuresNow(), actorId,
         people: village?.peopleAt(lastTick) ?? [],               // ganzer Schritt: beide Geräte bilden dieselbe Szene
-        minute: worldClock().minuteAt(lastTick, 0) % 1440, reduced: !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches })),
+        minute: skyMinute(worldClock().minuteAt(lastTick, 0) % 1440), reduced: !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches })),
       real(id) {
         const mine = figureOf(id, { actors: figuresNow(), actorId });
         return mine ? poses[mine] : people.find((p) => p.id === id) ?? guardians.find((g) => g.id === id) ?? null;
@@ -1628,6 +1647,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   /** Kapitel der Geschichte: Wartet der Schritt auf einen Faden, den noch niemand hält, nennt das HUD ihn. Sonst steht alles im Text. */
   function storyControl(story) {
     const op = STORY_CHAPTERS[story.chapterId]?.steps.find((s) => s.id === story.id)?.when?.op;
+    if (story.encounter?.calm && ['faden', 'faeden'].includes(GUARDIANS[story.encounter.id]?.riddle.calm.kind)) return 'thread';
     return (op === 'threadAtMark' || op === 'threadOn') && story.role === null ? 'thread' : null;
   }
   /** Verlangt der Schritt die neue Gabe (probe, Korrekturen G5), sagt die Anzeige, wo sie liegt. Die Karte dazu kommt erst am Kapitelende. */
@@ -1683,6 +1703,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     }
     return minute % 1440;
   }
+  /** Uhrzeit, deren Himmel zu sehen ist: am Lichterabend dunkelt es früher (G21), sonst die der Uhr. Nur für Bild und Musik. */
+  const skyMinute = (minute) => (village && darkEarly(worldClock().timeOf(lastTick).day) ? lanternMinute(minute) : minute);
   let part = 0;                   // Bruchteil des laufenden Schritts im Bild: Bewohner, Gesten, Tiere und Wesen gleiten damit (D6)
   /** Geste einer Figur für die Darstellung, solange sie gilt (technik.md 9.6). */
   function gestureOf(id, pos) {
@@ -1758,7 +1780,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         dialogTick = lastTick;
       }
     }
-    guardians = guardianProps(STORY_CHAPTERS, rec, anchor);   // 7K: Wächter als Figur, vor dem Zielen
+    guardians = guardiansNow(dt, poses);                      // 7K: Wächter als Figur, vor dem Zielen
     pets = petsAt(poses);                                      // 7F: Glimmerwesen, vor dem Zielen
     if (active()) target = aim(me); else { target = null; ghostTarget = null; sight = { animal: null, waterCell: null }; }
     use = active() && !viewOpen() && !rec.rest[actorId] ? useNow() : null;
@@ -1777,8 +1799,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const heldKind = itemDef(heldOwn())?.kind;
     // 7K: ein Wesen oder Wächter im Blick geht vor (Abbauen schlägt)
     const foe = sight.creature ? creatureDef(rec.creature[sight.creature.id]?.kind)?.name
-      : sight.guardian && !sight.guardian.peaceful ? GUARDIANS[sight.guardian.id]?.name ?? 'Wächter' : '';
-    const fightHint = foe && !isDown(rec, actorId) && !suggest ? `Schlagen · ${foe}` : '';
+      : canStrike(sight.guardian, actorId) ? GUARDIANS[sight.guardian.id]?.name ?? 'Wächter' : '';
+    const far = !!foe && !sight.creature && !sight.near;      // angewählt, aber der Schlag reicht noch nicht hin
+    const fightHint = foe && !isDown(rec, actorId) && !suggest ? `${far ? 'Näher heran' : 'Schlagen'} · ${foe}` : '';
     const useHint = use?.hint ? use.hint : use && !use.none && !(use.kind === 'farm.till' && heldKind !== 'seed' && heldKind !== 'tool') ? hintOf(use) : '';
     // Die Gabe erklärt ihre eigene Zeile (B24). Nur Freies Formen sagt hier noch, was „Setzen“ tut, solange „Benutzen“ kein Ziel hat
     const formHint = gift !== 'freiform' ? '' : freeformHand(freeform).mode === 'copy' ? 'Freies Formen · Ecke wählen / verwerfen' : 'Freies Formen · Bauwerk setzen';
@@ -1786,7 +1809,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const boardHint = target && boardAt(rec, target.hit) ? boardText(Object.keys(slots).sort((a, b) => slots[a] - slots[b]).map((id) => nameOf(rec.look[id]))) : '';
     const hint = fightHint || useHint || formHint || boardHint;
     const note = hint && hint === useHint ? use.note ?? '' : '', hintKey = note ? `${hint}\n${note}` : hint;
-    if (hintKey !== hudKey.hint) { hudKey.hint = hintKey; hud.setHint(hint ? { text: hint, note, control: fightHint ? 'break' : !useHint ? (formHint ? 'place' : null) : use.hint ? null : 'use' } : null); }
+    if (hintKey !== hudKey.hint) { hudKey.hint = hintKey; hud.setHint(hint ? { text: hint, note, control: fightHint ? (far ? null : 'break') : !useHint ? (formHint ? 'place' : null) : use.hint ? null : 'use' } : null); }
 
     // Hof im HUD: Kraft, Münzen, Datum und Wetter, sobald die Welt den Hof kennt (Inhaltsstand 2)
     const hof = !!rec.calendar.main;
@@ -1871,7 +1894,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       if (a.fallen && !a.hidden && lastTick <= fightOf(rec, a.id).down.tick + COMBAT.REVIVE_WINDOW) marks.push({ pos: [a.pos[0], a.pos[1] + DOWN_LIFT, a.pos[2]], kind: 'beacon', slot: a.slot });
     }
     // Schritt der Hofprobe: Text ans HUD, Leuchtpunkt über dem Ziel, Zustand des eigenen Fadens an die Touch-Fläche
-    const story = hasStory ? storyView(STORY_CHAPTERS, { records: rec, actors: poses }, actorId, { anchor }) : storyDone ? null : viewFor(poses);
+    const story = hasStory ? storyView(STORY_CHAPTERS, { records: rec, actors: poses }, actorId, { anchor, partner: nameOf(rec.look[otherId]) }) : storyDone ? null : viewFor(poses);
     const stall = animalOfItem(mineHeld) ? stallFor(me.pos) : null;                          // H15: Das Tier in der Hand geht der Geschichte vor
     if (stall) marks.push({ pos: stall.map((v, i) => v + GOAL_LIFT[i]), kind: 'goal' });
     else if (story?.mark) marks.push({ pos: story.mark.map((v, i) => v + GOAL_LIFT[i]), kind: 'goal' });
@@ -1938,8 +1961,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     hud.setGuide(near && view && !screenOf(view, near, el.clientWidth, el.clientHeight) ? edgeTurn(view, near) : null);
     const mine = threads.some((t) => t.id === actorId);
     if (mine !== holding) { holding = mine; offInput?.setThread?.(holding); }
-    const minute = clockNow();
-    const sky = skyAt(scene?.sky ? turnMinute(minute, scene.sky.minute, film.k) : minute);
+    const minute = clockNow(), shownMinute = skyMinute(minute);
+    const sky = skyAt(scene?.sky ? turnMinute(shownMinute, scene.sky.minute, film.k) : shownMinute);
     // Wasser: ein Stück weiterrechnen, geänderte Teilstücke an die Darstellung
     const flow = water.step(WATER_BUDGET);
     for (const c of flow.chunks) stage.setWater(c, water.cells(c));
@@ -1947,7 +1970,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (spillDue && flow.done) {
       const before = spill;
       spillDue = false;
-      spill = spillOf({ world, water });
+      for (const k of oldSprings) if (world.getBlock(...k.split(',').map(Number)) !== 'block.water') oldSprings.delete(k);   // fortgenommen: Hier zählt die nächste wieder
+      spill = spillOf({ world, water, old: oldSprings });
       if (spill && !before) hud.setStatus(spillText(touchOn(el)));       // auch ohne Schrittanzeige und am Handy quer, wo sie unten abgeschnitten ist
     }
     // Hof im Bild: Felder, Pflanzen und Aufträge (nur bei Änderung neu), Tiere an ihrem Ort zur laufenden Uhr
@@ -1970,7 +1994,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       props.push(...own.props);
       lights.push(...own.lights);
     }
-    if (village) props.push(...landmarks({ records: rec, anchor, getBlock: world.getBlock, minute, weather: date?.weather ?? 'sun' }));   // G14: Glocke, Tafel, Pims Drache
+    if (village) props.push(...landmarks({ records: rec, anchor, getBlock: world.getBlock, minute: shownMinute, weather: date?.weather ?? 'sun' }));   // G14: Glocke, Tafel, Pims Drache
     if (shadowsAtNight(rec, minute)) {
       shadowProps ??= shadowPropsOf({ records: rec, world, hof: farmPlace });
       props.push(...shadowProps);
@@ -2004,7 +2028,6 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // Regen und Donner: dasselbe Wetter und dieselbe Zeit wie im Bild, gedämpft nach dem Himmelslicht am Kopf
     const ear = frames % 20 ? null : scene ? view.eye : [me.pos[0], me.pos[1] + EYE, me.pos[2]];
     weatherSound.step({ weather: image.weather, time: image.time, quiet, sky: ear && world.lightAt(...ear.map(Math.floor)).sky });
-    const night = minute >= 1260 || minute < 360;
     if (frames % 20 === 0) {
       // Höhle: in der Wildnis außerhalb aller Orte, mit fester Decke deutlich über dem Kopf. Stollen und Mine nennt sceneOf selbst.
       const placeId = placeAt(places, me.pos);
@@ -2015,6 +2038,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     }
     // Szene: eigenes Stück, Stille oder die Musik ihres Orts, dazu ihr Wetter
     const song = !scene ? musicPlace : scene.music === 'ort' ? sceneOf({ placeId: film.scene.place, festival: false, cave: false, credits: false }) : scene.music;
+    // Nachts klingt alles leiser, wie der Himmel es zeigt. Nur die Festmusik richtet sich nach der Uhr, am Lichterabend bleibt sie voll
+    const heard = song === 'fest' ? minute : shownMinute, night = heard >= 1260 || heard < 360;
     const sound = scene?.weather?.kind ?? date?.weather ?? 'sun';
     const season = (scene && film.scene.season) || (date ? date.season : 'spring');
     const sceneKey = date || scene ? `${song}:${season}:${sound}:${night ? 1 : 0}` : song;

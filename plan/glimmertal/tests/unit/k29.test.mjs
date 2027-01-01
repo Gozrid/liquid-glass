@@ -295,6 +295,94 @@ test('G5 Hinweis: Rinne, kleiner Teich und Bach am Hof bleiben ohne', () => {
   assert.equal(spill(), null, 'Rinne mit Teich');
 });
 
+/** Ebene Wiese am Hof (12 × 12, Gras auf y 19) und was der Hinweis zu Bauten darauf sagt. Zellen relativ zur Ecke, y 0 = Grasschicht. */
+function meadow(seed = 20261222) {
+  const g = partie({ seed }), N = 12, w = g.world(), all = (x, z) => Array.from({ length: N * N }, (_, i) => [x + i % N, z + Math.floor(i / N)]);
+  const { origin, place } = g.st().places.find((p) => p.place.id === 'weidenhang');
+  let at = null;
+  for (let x = origin[0]; !at && x <= origin[0] + place.size[0] - N; x++) for (let z = origin[2]; !at && z <= origin[2] + place.size[2] - N; z++) {
+    if (all(x, z).every(([i, k]) => w.getBlock(i, 19, k) === 'block.grass' && [20, 21, 22, 23].every((y) => w.getBlock(i, y, k) === 'block.air'))) at = [x, 19, z];
+  }
+  assert.ok(at, 'ebene Wiese am Hof');
+  const before = g.st().blockEdits;
+  /** built: [[Zellen], Block]…, source: Zelle der Quelle. → Gilt sie als überlaufend? */
+  return (built, source, { old } = {}) => {
+    const cells = new Map(before.map((e) => [e.pos.join(), e]));
+    const put = (c, blockId) => { const pos = c.map((n, i) => n + at[i]); cells.set(pos.join(), { pos, blockId }); return pos; };
+    for (const [list, blockId] of built) for (const c of list) put(c, blockId);
+    const spring = put(source, 'block.water');
+    g.edit((s) => { s.blockEdits = [...cells.values()]; });
+    const world = g.world(), water = createWater({ world, blocks, sources: sourcesOf({ world, places: g.st().places, edits: world.edits() }) });
+    water.settle();
+    const spill = spillOf({ world, water, old: old ? new Set([spring.join()]) : null });
+    if (spill) assert.deepEqual(spill, spring);
+    return !!spill;
+  };
+}
+const box = (x0, y0, z0, x1, y1, z1) => { const out = []; for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) out.push([x, y, z]); return out; };
+const AIR = 'block.air', PLANKS = 'block.plank', BED = 'block.soil';
+/** Becken über dem Boden: w × d Zellen innen ab Ecke 1,1, Wand eine Zelle hoch, ohne die Zellen in gaps. */
+const basin = (w, d, gaps = []) => [box(0, 1, 0, w + 1, 1, d + 1).filter(([x, , z]) => (x === 0 || z === 0 || x === w + 1 || z === d + 1) && !gaps.some((c) => c.join() === [x, z].join())), PLANKS];
+const PONDS = {
+  'Teich 6 × 6': [[[box(0, 0, 0, 5, 0, 5), AIR]], [3, 0, 3]],
+  'Teich 7 × 7': [[[box(0, 0, 0, 6, 0, 6), AIR]], [3, 0, 3]],
+  'Teich 8 × 8': [[[box(0, 0, 0, 7, 0, 7), AIR]], [3, 0, 3]],
+  'Teich 8 × 4': [[[box(0, 0, 0, 7, 0, 3), AIR]], [3, 0, 1]],
+  'Teich 12 × 12, das Wasser reicht nicht bis an den Rand': [[[box(0, 0, 0, 11, 0, 11), AIR]], [6, 0, 6]],
+  'tiefer Teich, Quelle am Grund': [[[box(0, -2, 0, 6, 0, 6), AIR]], [3, -2, 3]],
+  'tiefer Teich, Quelle fällt von oben hinein': [[[box(0, -2, 0, 6, 0, 6), AIR]], [3, 0, 3]],
+  'tiefer Teich, Quelle über der Mitte': [[[box(0, -2, 0, 6, 0, 6), AIR]], [3, 1, 3]],
+  'unregelmäßiger Teich mit Insel': [[[[...box(0, 0, 0, 6, 0, 3), ...box(2, 0, 4, 5, 0, 8), ...box(7, 0, 1, 8, 0, 2)].filter((c) => c.join() !== '4,0,4'), AIR]], [3, 0, 3]],
+  'lange Rinne mit Gefälle': [[[[...box(0, 0, 0, 11, 0, 0), ...box(6, -1, 0, 11, -1, 0), ...box(11, -2, 0, 11, -2, 11), ...box(11, -1, 0, 11, 0, 11)], AIR]], [0, 0, 0]],
+  'Teich direkt neben einem Beet': [[[box(0, 0, 0, 5, 0, 5), AIR], [box(6, 0, 0, 6, 0, 5), BED]], [3, 0, 3]],
+  'Becken über dem Boden': [[basin(7, 7)], [4, 1, 4]],
+  'großes Becken über dem Boden': [[basin(10, 10)], [5, 1, 5]],
+  'Treppe im Schacht, unten ein Teich': [[[[...box(0, 0, 0, 5, 0, 5), ...box(1, -1, 0, 5, 0, 5), ...box(2, -2, 0, 5, 0, 5)], AIR]], [0, 0, 3]],
+};
+const FLOODS = {
+  'Quelle auf dem Boden': [[], [6, 1, 6]],
+  'Quelle über einem Beet': [[[[[6, 0, 6]], BED]], [6, 1, 6]],
+  'Quelle im Becken über einem Beet': [[basin(3, 3), [[[2, 0, 2]], BED]], [2, 1, 2]],
+  'Quelle neben dem Teich statt darin': [[[box(0, 0, 0, 5, 0, 5), AIR]], [7, 1, 3]],
+  'Becken mit offener Wand': [[basin(7, 7, [[8, 4]])], [6, 1, 4]],
+  'Wasser läuft über die Kante einer Plattform': [[[box(4, 1, 4, 7, 2, 7), PLANKS]], [5, 3, 5]],
+  'Wasser läuft eine Treppe hinab auf den Hof': [[[[...box(4, 1, 0, 6, 3, 0), ...box(4, 1, 1, 6, 2, 1), ...box(4, 1, 2, 6, 1, 2)], PLANKS]], [5, 4, 0]],
+};
+
+test('G5 Hinweis: Teiche, Becken und Rinnen laufen nicht über, auch große nicht', () => {
+  for (const seed of [20261222, 77]) {
+    const look = meadow(seed);
+    assert.deepEqual(Object.keys(PONDS).filter((name) => look(...PONDS[name])), []);
+  }
+});
+
+test('G5 Hinweis: Was offen ausläuft oder über einem Beet steht, wird gemeldet', () => {
+  for (const seed of [20261222, 77]) {
+    const look = meadow(seed);
+    assert.deepEqual(Object.keys(FLOODS).filter((name) => !look(...FLOODS[name])), []);
+  }
+});
+
+test('G5 Hinweis: Eine Quelle aus einer früheren Sitzung zählt nur noch über einem Beet', () => {
+  const look = meadow();
+  assert.deepEqual(Object.keys(FLOODS).filter((name) => look(...FLOODS[name], { old: true })), ['Quelle über einem Beet', 'Quelle im Becken über einem Beet']);
+});
+
+test('G5 Hinweis: Ein Kanal bis an den Bach läuft nicht über, eine Quelle auf dem Ufer schon', () => {
+  const g = partie({ seed: 20261222 }), w = g.world(), before = g.st().blockEdits, bank = [-12, 19, 11];
+  const pond = box(-14, 19, 6, -8, 19, 10);
+  assert.ok([...pond, bank].every(([x, y, z]) => w.getBlock(x, y, z) === 'block.grass' && w.getBlock(x, y + 1, z) === AIR), 'Wiese am Bach');
+  assert.equal(w.getBlock(-12, 19, 12), 'block.water', 'Bach');
+  const look = (air, spring) => {
+    g.edit((s) => { s.blockEdits = [...before, ...air.filter((c) => c.join() !== spring.join()).map((pos) => ({ pos, blockId: AIR })), { pos: spring, blockId: 'block.water' }]; });
+    const world = g.world(), water = createWater({ world, blocks, sources: sourcesOf({ world, places: g.st().places, edits: world.edits() }) });
+    water.settle();
+    return spillOf({ world, water });
+  };
+  assert.equal(look([...pond, bank], [-12, 19, 8]), null);
+  assert.deepEqual(look([], [-12, 20, 11]), [-12, 20, 11]);
+});
+
 // ---------------------------------------------------------------------------
 // H2 · Stoff für den Ballon
 // ---------------------------------------------------------------------------

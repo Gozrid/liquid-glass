@@ -7,6 +7,7 @@ import { BASE, PLAN, WHERE, assertServer, desktop, inRegistry, mod, openProfile,
 import { WIN, connect, dbg, handFree, sameLive, ses, stateIs, until, walkTo, way } from './1i-licht-mess.mjs';
 import { face, openSaved, panel, records } from './2i-hof-hilfen.mjs';
 import { agreeHere } from './6i-hilfen.mjs';
+import { calmDown } from './waechter-hilfen.mjs';
 import { deed, visit } from './dorf-hilfen.mjs';
 import { go } from './7q-hilfen.mjs';
 const { VERSIONS } = await import(mod('glimmer/versions.js'));
@@ -230,6 +231,7 @@ async function explore(pair, chapter) {
   for (const pos of gate) await verifyBlock(pair, pos, 'block.air');
   await attend(pair, fight.mark);
   await actTogether(pair, `riddle-${fight.encounter.answer}`);
+  await calmDown(pair, chapter.id);
   await step(pair, chapter.id, fight.next);
   await actTogether(pair, 'agree');
   await step(pair, chapter.id, 'probe');

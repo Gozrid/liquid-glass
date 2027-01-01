@@ -17,7 +17,7 @@ export default {
   blocks: { balken: { at: 'waechterin', cells: [[-1, 2, -3], [0, 2, -3], [1, 2, -3]], show: 'block.air' } },   // Der Torbalken hinge ihr im Gesicht
   props: { schatten: { kind: 'schatten', count: 6, radius: 2.1, at: MOOR } },
   beats: [
-    { when: { peaceful: true }, text: 'Sie hat euch verstanden. Aber im Nebel sieht sie den Heimweg nicht.', ...AUFBRUCH },
+    { when: { peaceful: true }, text: 'Sie hat eure Lichter gesehen. Aber im Nebel verliert sie den Heimweg.', ...AUFBRUCH },
     { when: { peaceful: false }, text: 'Der Kampf ist vorbei. Aber im Nebel sieht sie den Heimweg nicht.', ...AUFBRUCH },
     // Sie irrt über das Wasser
     { camera: { shot: 'fahrt', from: at(-4.4, 1.7, -7.6), to: at(-3.4, 1.5, -8), look: 'moorwaechterin', time: 3.6 }, face: { moorwaechterin: { to: 130, start: 0.8, time: 1.8 } } },
@@ -28,7 +28,7 @@ export default {
     { say: 'moorwaechterin', text: 'Zwei Lichter. So wie früher.', camera: { shot: 'nah', on: 'moorwaechterin' }, music: 'ort' },
     // Der Weg zwischen den Lichtern
     { camera: { shot: 'fahrt', from: at(0, 2.3, 1.1), to: at(0, 2, 0.5), look: at(0, 1.3, -7), lookTo: at(0, 1.5, -5), time: 6 }, move: { moorwaechterin: { to: TOR, time: 5.6 } }, props: { schatten: { to: BECKEN, time: 6 } } },
-    { say: 'moorwaechterin', text: 'Fürchtet euch nicht vor ihnen. Sie sind nur verirrt, so wie ich.', camera: { shot: 'fahrt', from: at(-5.2, 2, -9), to: at(-4.6, 1.8, -8.7), look: at(0.3, 1.2, -5.5), time: 4 }, face: { moorwaechterin: at(0, 0, -8) } },
+    { say: 'moorwaechterin', text: 'Ich suchte das Licht im Nebel, und die Schatten gingen mit mir. Sie sind nur verirrt, so wie ich.', camera: { shot: 'fahrt', from: at(-5.2, 2, -9), to: at(-4.6, 1.8, -8.7), look: at(0.3, 1.2, -5.5), time: 4 }, face: { moorwaechterin: at(0, 0, -8) } },
     // Die Schatten werden wieder Lichter, der Nebel geht
     { camera: { shot: 'fahrt', from: at(0, 1.7, -13.2), to: at(0, 2.3, -14), look: at(0, 1.3, -6), time: 6.5 }, props: { schatten: { mode: 'leuchten', start: 0.8 } }, light: [...lichter(9, 1), { at: at(0, 1.4, -7.4), radius: 8, strength: 0.9, start: 1, time: 3 }],
       weather: { kind: 'fog', strength: 0.4, time: 6 }, sky: { hour: 22, time: 6 }, sound: { name: 'story.gift', start: 1 } },

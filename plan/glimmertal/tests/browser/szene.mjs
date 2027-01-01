@@ -59,6 +59,11 @@ try {
       const held = await H.until(A, (d, id) => (d.film().seen[id] ? { how: d.film().seen[id].how, tick: d.tick() } : null), id);
       check('endet als gespielt, die Uhr stand', held?.how === 'gespielt' && held.tick - tick <= 25, JSON.stringify({ ...held, vorher: tick }));
 
+      // Nach der Antwort folgt die Handlung am Wächter (G10). Am Sturmwächter stehen beide nach der Szene schon dicht zusammen: Dann gelingt sie von selbst,
+      // und der nächste Schritt mit seiner Szene kommt, bevor hier das Wiedersehen beginnt
+      const asked = scene.beats.find((b) => b.choice)?.choice, calm = asked && await H.until(A, (d, ch) => d.records().story[ch]?.encounter?.calm?.n > 0, asked.chapter, 1500);
+      if (calm) check('die Handlung am Wächter führt weiter', !!await H.until(A, (d, [ch, st]) => d.records().story[ch].done.includes(st), [asked.chapter, asked.step], 15000), `${asked.chapter}/${asked.step}`);
+
       // 2 · Das Spiel geht weiter. Folgt gleich die nächste Szene, wird sie übersprungen
       const follow = [];
       for (let i = 0; i < 8; i++) {

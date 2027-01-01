@@ -98,7 +98,7 @@ Eine neue Person bekommt eine Zeile in dieser Tabelle und eine Stimme in `conten
 
 ## Kampf und friedlich
 
-Bei Wächtern sieht das Paar dieselbe Szene. Nur einzelne Sätze unterscheiden sich über `when: { peaceful: true }` und `when: { peaceful: false }`, und beide Fassungen führen zum selben Schluss. Eine Entscheidung gibt es nur friedlich. Auf eine falsche Antwort folgt ein Satz in der Bildwelt des Wächters, aus dem sich die richtige erschließt.
+Bei Wächtern sieht das Paar dieselbe Szene. Nur einzelne Sätze unterscheiden sich über `when: { peaceful: true }` und `when: { peaceful: false }`, und beide Fassungen führen zum selben Schluss. Eine Entscheidung gibt es nur friedlich. Auf eine falsche Antwort folgt ein Satz in der Bildwelt des Wächters, aus dem sich die richtige erschließt. Auf die richtige folgt seine Bitte, es ihm zu zeigen: Die Handlung geschieht im Spiel, nicht in der Szene.
 
 ## Wenn sich die Geschichte ändert
 
@@ -108,7 +108,7 @@ Bei Wächtern sieht das Paar dieselbe Szene. Nur einzelne Sätze unterscheiden s
 | **Schritt umbenannt oder entfernt** | `after`, `when` und `choice` der Szenen anpassen. `pruefen.mjs alle` meldet jeden unbekannten Schritt. Die `id` der Szene bleibt. |
 | **Reihenfolge geändert** | Nachbarszenen in `texte.txt` am Stück lesen: Setzt eine etwas voraus, das jetzt später kommt? Bei gleichzeitigem Auslöser ordnet `order`. |
 | **Texte, Namen oder Hintergrund geändert** | Alle Szenen nach dem Begriff durchsuchen, dazu Kapitel, `content/lore.js` und Gespräche der Bewohner. Alle erzählen dasselbe. |
-| **Antworten eines Wächters geändert** | Schlüssel in `choice.options` und `wrong` angleichen, dazu die Tabelle in [Eine Szene schreiben](szene-schreiben.md). |
+| **Antworten eines Wächters geändert** | In `GUARDIANS` (`content/creatures.js`) und `choices` des Kapitels ändern, die Szenen S14 und S22 lesen sie von dort. Die Sätze davor und danach prüfen, dazu die Tabelle in [Eine Szene schreiben](szene-schreiben.md). |
 | **Ort umgebaut oder Anker verschoben** | Szenen des Orts mit `bilder.mjs` neu ansehen. Sie ziehen mit dem Anker mit, die freie Sicht nicht. |
 | **Szene ganz neu gedacht** | Datei ändern, `id` behalten. Wer sie schon gesehen hat, sieht die neue Fassung im Tagebuch. Soll sie auch in alten Welten noch einmal spielen, ist das eine eigene Entscheidung des Nutzers. |
 | **Szene entfällt** | Datei, Zeile in `index.js` und `parts` entfernen, danach verschwindet sie auch aus dem Tagebuch. Die `id` nie für etwas anderes benutzen. |

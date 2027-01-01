@@ -94,13 +94,14 @@ async function play(mode) {
       assert.equal(await step(), 'krone');
       await page.click('#swap');
       await accept(1, 'zusammenstehen');
+      assert.equal(await step(), 'krone');
+      await page.evaluate(() => window.waechter.calm());
     } else {
-      await accept(1, 'strike');
       await refuse(1, 'strike', 'not_ready');
-      await accept(2, 'strike');
+      await page.evaluate(() => window.waechter.fight(2));
+      assert.equal(await step(), 'krone');
       await page.click('#swap');
-      await accept(1, 'strike');
-      await accept(2, 'strike');
+      await page.evaluate(() => window.waechter.fight());
     }
     assert.equal(await step(), 'vereint');
     assert.equal(await block([62, 49, -45]), 'block.air', 'Sturmwand B offen');

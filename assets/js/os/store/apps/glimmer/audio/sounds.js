@@ -76,6 +76,8 @@ export const SOUNDS = Object.freeze([
   'scene.crash', 'scene.shatter', 'scene.deepbell', 'scene.bell', 'scene.birds', 'scene.rock', 'scene.storm',
   // Donner zum Blitz (audio/weather.js, Korrektur D11)
   'thunder',
+  // Wächterkampf (W2): er holt aus, sein Schlag trifft den Boden, sein Licht liegt frei (spielt play.js kurz nach dem Einschlag)
+  'guardian.warn', 'guardian.slam', 'guardian.open',
 ]);
 export const LOOPS = Object.freeze(['rain', 'water']);
 export const MAX_VOICES = 16;
@@ -125,6 +127,7 @@ export const SYSTEM_SOUND = Object.freeze({
   'content.2': null, 'content.3': null, 'content.4': null, 'content.5': null,
   // 7A · 7K: Wesen entstehen und ziehen still; eine Berührung (combat.touch) oder ein Fall (combat.fall) klingt (soundOfDelta)
   'sys.creatures': null,
+  'sys.guardian': null,                                                                       // W2: Phasen des Kampfs (guardianSound)
   // 7A · 7M: besuchte Flächen der Karte und Morgenhilfen der Freundschaft ändern sich still (Geschenke meldet die Versandkiste)
   'sys.map': null, 'sys.friendship': null,
   'sys.wish': null,                                                                           // Korrektur G25: neue Wünsche hängen morgens still aus
@@ -142,7 +145,6 @@ export const AMBIGUOUS = Object.freeze([
   ['form.place', 'blueprint.place'],                          // mehrere gleiche Blöcke aus dem Inventar
   ['block.set', 'form.place'],                                // ein einzelner Block aus dem Inventar
   ['ghost.accept', 'form.place', 'blueprint.place'],          // Blöcke und verschwundene Bauvorschläge
-  ['story.agree', 'story.strike'],                            // Kapitelschritt rückt vor (Sieg über den Wächter)
   ['pet.adopt', 'pet.collect'],                               // 7A · 7F: Wesen und Inventar (ein ungestreicheltes Wesen mit Laune 3)
   ['story.travel', 'travel.home'],                            // Korrektur W9: nur Uhr und Figurenstände
   ['map.mark', 'map.rename'],                                 // 7A · 7M: eine Markierung mit Namen (gleicher Klang)
@@ -185,6 +187,7 @@ export function kindOfDelta(delta) {
   const by = (c) => recs.find((r) => r?.collection === c);
   const has = (c) => !!by(c), val = (c) => by(c)?.value ?? null;
   if (has('rest')) return val('rest') ? 'rest.start' : 'rest.stop';
+  if (has('story') && has('fight')) return 'story.strike';                                                      // W2: Kapitelstand und Takt der Waffe
   // 7A · 7K: Schlag schreibt Wesen und Kampfstand, Aufwachen Kampfstand und Kraft, Wiederbeleben nur den Kampfstand mit revived
   if (has('creature') && has('fight')) return 'combat.hit';
   if (has('fight')) {
@@ -234,10 +237,7 @@ export function kindOfDelta(delta) {
   if (has('purse') && has('inventory')) return 'shop.buy';
   if (has('travelAsk')) return 'story.travel';                                                                 // Korrektur W7
   if (has('storySettings')) return 'story.peaceful';
-  if (has('story')) {
-    const s = recs.filter((r) => r?.collection === 'story').map((r) => r.value);
-    return s.some((v) => isObj(v?.encounter) && !advanced(v)) ? 'story.strike' : 'story.agree';
-  }
+  if (has('story')) return 'story.agree';
   if (blocks.length) {
     const ids = blocks.map((b) => b?.blockId);
     if (!has('inventory')) {                                                  // Gaben: eine Zelle, kein Verbrauch
@@ -286,14 +286,27 @@ function creatureSound(delta) {
   return SYSTEM_SOUND['sys.creatures'];
 }
 
+/** W2 und G10: Ausholen, Einschlag, Verneigung und der Schritt danach. Ruhe, Warten und das Zählen der Handlung sind still. */
+function guardianSound(delta) {
+  const recs = delta.records || [], value = recs.find((r) => r?.collection === 'story')?.value, e = value?.encounter;
+  if (advanced(value)) return milestoneOf({ ...delta, cause: {} });
+  if (recs.some((r) => r?.collection === 'fight' && isObj(r.value?.down))) return 'combat.fall';
+  if (isObj(e?.calm)) return Number.isFinite(e.calm.at) ? 'story.agree' : null;
+  return e?.phase === 'warn' ? 'guardian.warn' : e?.phase === 'offen' ? 'guardian.slam' : null;
+}
+/** Gemeinsame falsche Antwort (G10): Die Stimmen sind geleert, der Wächter schüttelt den Kopf. */
+const wrongAnswer = (delta) => (delta.records || []).some((r) => r?.collection === 'story' && isObj(r.value?.encounter?.wrong) && !isObj(r.value.votes) && !isObj(r.value.encounter.calm) && !r.value.encounter.phase);
+
 /** Klang einer bestätigten Revision: Meilenstein aus dem Inhalt, sonst mit bekannter Art wie soundOf, ohne Art über kindOfDelta. */
 export function soundOfDelta(delta, kind) {
   if (!delta || typeof delta !== 'object') return null;
   if (delta.cause === 'sys.creatures') return creatureSound(delta);                                                  // 7A · 7K
+  if (delta.cause === 'sys.guardian') return guardianSound(delta);
   if (typeof delta.cause === 'string' && !Object.hasOwn(KIND_SOUND, delta.cause)) return soundOf(delta.cause);
   const milestone = milestoneOf(delta);
   if (milestone) return milestone;
   const k = typeof kind === 'string' ? kind : kindOfDelta(delta);
+  if (k === 'story.agree' && wrongAnswer(delta)) return 'reject';
   if (k === 'combat.hit' && (delta.records || []).some((r) => r?.collection === 'creature' && r.value === null)) return 'combat.dispel';   // 7A · 7K
   // Korrektur W7: Die Frage nach der Fahrt tippt nur, der Ballon klingt, wenn er fährt
   if (k === 'story.travel' && !(delta.records || []).some((r) => r?.collection === 'actors')) return (delta.records || []).some((r) => r?.collection === 'travelAsk') ? 'ui.tap' : null;
@@ -884,6 +897,29 @@ const RECIPES = {
     shaped(K, a, { at: 0.8, f: 520, f2: 760, dur: 1.6, type: 'sine', vib: 0.02, vibF: 4, pts: [[0, 0], [0.8, 1], [1.6, 0]], lp: 1500, gain: 0.07 });
     shaped(K, a, { at: 2.7, f: 610, f2: 480, dur: 1.9, type: 'sine', vib: 0.02, vibF: 3.4, pts: [[0, 0], [0.7, 1], [1.9, 0]], lp: 1500, gain: 0.08 });
     return K.lp(a, { f: 2400 });
+  },
+  // ---------- Wächterkampf (W2) ----------
+  'guardian.warn': (K, rnd) => {      // Er holt aus: ein tiefes Knarren steigt an, zwei leise Töne warnen
+    const a = K.buf(1.1), g = K.noise(K.buf(0.95), rnd, 'brown');
+    K.bp(g, { f: 240, q: 1.3 });
+    K.trem(g, { f: 11, depth: 0.45 });
+    K.env(g, [[0, 0.01], [0.6, 0.8], [0.85, 1], [0.95, 0.01]]);
+    K.mix(a, K.norm(g, 1), { gain: 0.4 });
+    note(K, a, { f: hz(45), f2: hz(52), dur: 0.95, attack: 0.2, tau: 0.6, gain: 0.4, type: 'triangle' });
+    for (const at of [0.1, 0.42]) note(K, a, { f: hz(69), at, dur: 0.24, attack: 0.01, tau: 0.09, gain: 0.2 });
+    return K.lp(a, { f: 1600 });
+  },
+  'guardian.slam': (K, rnd) => {      // Einschlag: ein satter, weicher Stoß in den Boden, Erde rieselt nach
+    const a = K.buf(0.9);
+    note(K, a, { f: 96, f2: 44, dur: 0.4, attack: 0.003, tau: 0.13, gain: 0.8 });
+    hush(K, a, rnd, { dur: 0.4, color: 'brown', lp: 620, lp2: 180, attack: 0.004, tau: 0.12, gain: 0.6 });
+    K.grains(a, rnd, { n: 12, t0: 0.16, t1: 0.7, f0: 500, f1: 1100, d0: 0.004, d1: 0.012, q: 3, gain: 0.12 });
+    return K.lp(a, { f: 1500 });
+  },
+  'guardian.open': (K) => {           // Sein Licht liegt frei: drei helle Töne aufwärts, klar und kurz
+    const a = K.buf(0.9);
+    [[0, 76], [0.09, 81], [0.18, 88]].forEach(([at, m]) => K.modal(a, { at, modes: [[hz(m), 340, 0.34], [hz(m) * 2.01, 110, 0.07]] }));
+    return K.lp(a, { f: 3800 });
   },
   thunder: (K, rnd) => {              // Donner: kurzer dumpfer Anschlag, dann rollt er in drei Wellen aus
     const a = K.buf(2.8);

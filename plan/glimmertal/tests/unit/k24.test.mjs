@@ -153,9 +153,17 @@ test('W1: Gastgerät rechnet im Wasser wie die Gastgeberin', async () => {
 const TOP = 16, LEDGE = lake.SPIEGELSEE_LEDGES;
 const inLedge = (p) => LEDGE.some(([from, to]) => p.every((n, i) => n >= from[i] && n <= to[i]));
 
+/** Steine mit Inschrift aus W3 (k31): je zwei Zellen, vorher war dort in jedem Ort Luft. Eigene Blöcke der Welt bleiben. */
+const stonesOf = (places, state) => {
+  const own = new Set(state.blockEdits.map(({ pos }) => pos.join()));
+  return new Set(places.flatMap(({ origin, place }) => {
+    const stone = place.palette.indexOf('block.inscription');
+    return stone < 0 ? [] : place.cells.filter((c) => c[3] === stone).flatMap((c) => [0, 1].map((down) => [c[0] + origin[0], c[1] + origin[1] - down, c[2] + origin[2]].join()));
+  }).filter((key) => !own.has(key)));
+};
 // k26, je Ort relativ zu einem Anker: Stamm des Leuchtbaums (P2), das Herz und die Kronenzelle darüber (G17), der Brunnen (G15)
 const K26 = [['himmelsinseln', 'herz', [...TRUNK, [0, 0, 0], [0, 2, 0]]], ['lindhain', 'market', WELL_CELLS.map((c) => WELL_FROM_MARKET.map((n, i) => n + c[i]))]];
-/** Fingerabdruck einer geladenen Welt, ohne die Zellen, die sich am Spiegelsee, am Leuchtbaum und am Brunnen ändern dürfen. */
+/** Fingerabdruck einer geladenen Welt, ohne die Zellen, die sich am Spiegelsee, am Leuchtbaum und am Brunnen ändern dürfen. Die Steine aus W3 zählen als Luft. */
 function print(state) {
   const { world, places } = worldOf(state);
   const at = places.find(({ place }) => place.id === 'spiegelsee');
@@ -164,6 +172,7 @@ function print(state) {
     const p = [x, y, z].map((n, i) => n - at.origin[i]);
     return inLedge(p) || (p[0] >= 0 && p[0] < 25 && p[2] >= 0 && p[2] < 29 && p[1] >= TOP && p[1] < 22);
   };
+  const stones = stonesOf(places, state);
   const k26 = new Set(K26.flatMap(([id, anchor, cells]) => {
     const spot = places.find(({ place }) => place.id === id), from = spot?.place.anchors.find((a) => a.id === anchor)?.pos;
     return from ? cells.map((c) => from.map((n, i) => n + c[i] + spot.origin[i]).join()) : [];
@@ -171,7 +180,7 @@ function print(state) {
   const { min, max } = state.bounds;
   let h = 0x811c9dc5;
   for (let y = min[1]; y < max[1]; y++) for (let z = min[2]; z < max[2]; z++) for (let x = min[0]; x < max[0]; x++) {
-    h = Math.imul(h ^ (free(x, y, z) || k26.has(`${x},${y},${z}`) ? 0xffff : world.getIndex(x, y, z)), 0x01000193);
+    h = Math.imul(h ^ (free(x, y, z) || k26.has(`${x},${y},${z}`) ? 0xffff : stones.has(`${x},${y},${z}`) ? 0 : world.getIndex(x, y, z)), 0x01000193);
   }
   return { cells: h >>> 0, places: places.map(({ origin, place }) => `${place.id}@${origin}`).join(' ') };
 }

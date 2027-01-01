@@ -124,11 +124,11 @@ export function compileScene(scene, env) {
   for (const [id, p] of Object.entries(scene.props ?? {})) seedProps[id] = { ...pick(p), at: p.at, age0: p.to === undefined ? 60 : 0, ...(p.to !== undefined ? { motion: motionOf(p) } : {}) };
   state.props = seedProps;
 
-  // Nach einer Entscheidung gilt ihr Kapitelschritt als erledigt, wie es die Regeln dann auch sehen
+  // Nach einer Entscheidung gilt sie als beantwortet, wie es die Regeln dann auch sehen: Die Handlung folgt erst nach der Szene (G10)
   let known = env.records ?? {};
   scene.beats.forEach((b, index) => {
     const holdsNow = beatHolds(b, known);
-    if (holdsNow && b.choice) { const { chapter, step } = b.choice, old = known.story?.[chapter]; known = { ...known, story: { ...known.story, [chapter]: { ...old, done: [...(old?.done ?? []), step] } } }; }
+    if (holdsNow && b.choice) { const { chapter, step } = b.choice, old = known.story?.[chapter]; known = { ...known, story: { ...known.story, [chapter]: { ...old, step, encounter: { ...old?.encounter, calm: { n: 0 } } } } }; }
     if (!holdsNow) { out.beats.push({ index, off: true, dur: 0, motion: 0, stop: false, events: [], start: state }); return; }
     const beat = { index, raw: b, start: state, off: false, events: [], choice: b.choice ?? null, stop: isStop(b, scene), tracks: {}, builds: {}, props: {}, lights: null, voice: null };
     let motion = b.time ?? 0;

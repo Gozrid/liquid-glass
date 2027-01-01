@@ -1,0 +1,66 @@
+{
+  "kampf": {
+    "altwald": {
+      "sekunden": 12,
+      "runden": 3,
+      "schlaege": [
+        49,
+        14
+      ],
+      "tiefsterMut": {
+        "B": 4,
+        "A": 4
+      }
+    },
+    "spiegelsee": {
+      "sekunden": 20,
+      "runden": 3,
+      "schlaege": [
+        50,
+        30
+      ],
+      "tiefsterMut": {
+        "B": 3,
+        "A": 3
+      }
+    },
+    "kammgebirge": {
+      "sekunden": 17,
+      "runden": 3,
+      "schlaege": [
+        59,
+        22
+      ],
+      "tiefsterMut": {
+        "B": 4,
+        "A": 4
+      }
+    },
+    "daemmermoor": {
+      "sekunden": 26,
+      "runden": 4,
+      "schlaege": [
+        60,
+        37
+      ],
+      "tiefsterMut": {
+        "B": 3,
+        "A": 3
+      }
+    },
+    "finale": {
+      "sekunden": 30,
+      "runden": 5,
+      "schlaege": [
+        85,
+        43
+      ],
+      "tiefsterMut": {
+        "B": 3,
+        "A": 3
+      }
+    }
+  },
+  "schritte": 22,
+  "wiederholt": []
+}

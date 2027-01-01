@@ -23,6 +23,7 @@ export { default as altwaldHeimkehr } from './altwald-heimkehr.js';
 export { default as spiegelseeNachricht } from './spiegelsee-nachricht.js';
 export { default as spiegelseeSchleuse } from './spiegelsee-schleuse.js';
 export { default as spiegelseeWaechter } from './spiegelsee-waechter.js';
+export { default as spiegelseeGlocke } from './spiegelsee-glocke.js';
 export { default as spiegelseeHeimkehr } from './spiegelsee-heimkehr.js';
 
 // E · Kammgebirge

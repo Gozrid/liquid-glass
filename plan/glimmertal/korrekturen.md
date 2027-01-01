@@ -1449,7 +1449,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
     1. **Verhalten (empfohlen).** Der Faden ist der rote Faden des Spiels, und S19 erzählt genau das. Es gibt eine sanfte Lösung für alle, die nicht schlagen mögen.
     2. Nur den Satz ändern: „Die Schatten sind kein Feind. Es sind Lichter, die ihren Weg verloren haben. Haltet ein Licht bereit, dann bleiben sie fern.“
 
-- [ ] <a id="g10"></a>**G10 · Friedlich gespielt reagiert der Wächter auf jede Antwort, und am Ende beruhigt ihr ihn gemeinsam**
+- [x] <a id="g10"></a>**G10 · Friedlich gespielt reagiert der Wächter auf jede Antwort, und am Ende beruhigt ihr ihn gemeinsam** · 01.01.2027 · 69cc2310
   - **Behebt:** [GESCH-09](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-09--eine-falsche-rätselantwort-bleibt-ohne-reaktion), [GES-06](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-06--wählen-beide-dieselbe-falsche-antwort-schweigt-das-spiel), [SP2-04](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-04--friedlich-gespielt-ist-jeder-wächter-eine-frage-mit-zwei-knöpfen) (hoch)
   - **Lösung:** In `agree` (`sim/story.js:711`): Haben beide dieselbe falsche Antwort gewählt, werden die Stimmen gelöscht und `encounter.wrong = { choice, n }` gespeichert, `n` zählt hoch. Beide Geräte zeigen den Satz des Wächters in der Schrittzeile und im Tagebuch, dazu `sounds.play('reject')`. Wählen beide verschieden, steht dort: „Ihr seid euch noch nicht einig: {Name} will ‚{Antwort}‘.“
     - Je Wächter eine dritte, einleuchtende Antwort. Die Wirkung steht in der Reaktion, daraus lässt sich die richtige erschließen.
@@ -1482,18 +1482,18 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Verträglichkeit:** `spiegelsee.js` behält die Kennung `wasser-ableiten`. Neue Antworten sind neue Kennungen. Offene Einzelstimmen bleiben gültig, gelöste Wächter bleiben gelöst. Wer während der Handlung „Friedlich“ ausschaltet, beginnt den Kampf aus W2. Protokoll wie G2.
   - **Hinweis aus k21:** W2 ändert dieselben `encounter`-Daten. Die Musterwelt `tal-mitte-1.1` steht am Schleusenwächter mit `hits: 1`.
 
-- [ ] <a id="w2"></a>**W2 · Jeder Wächter kämpft auf eigene Art, und nur gemeinsam öffnet ihr ihn**
+- [x] <a id="w2"></a>**W2 · Jeder Wächter kämpft auf eigene Art, und nur gemeinsam öffnet ihr ihn** · 01.01.2027 · 66d582f7
   - **Behebt:** [WELT-03](berichte/review/2026-12-22/welt/BERICHT.md#welt-03--wächterkämpfe-sind-nach-zwei-klicks-vorbei-ohne-gegenwehr), [GES-03](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-03--wächter-wehren-sich-nicht-und-fallen-nach-zwei-klicks), [GESCH-08](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-08--wächter-fallen-nach-zwei-treffern-und-wehren-sich-nicht), [SP1-08](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-08--wächterkämpfe-zwei-klicks-keine-gegenwehr-und-der-text-gehört-zum-rätsel) (hoch)
   - **Lösung:** Der Wächter nimmt immer **eine** von euch ins Visier. Sie weicht aus, die andere schlägt. Dann wechselt ihr die Rollen. So bekommt das vorhandene Abwechseln einen Sinn, und alle Schrittkennungen bleiben.
-    - [ ] **Ablauf einer Runde.** Neues System `createGuardianSystem({ chapters, anchor })` in `sim/encounters.js`, bei der Gastgeberin, in `play.js:212` **vor** `createCreatureSystem()`. Es schreibt nur bei einem Phasenwechsel eine Revision, also etwa drei je Runde.
+    - [x] **Ablauf einer Runde.** Neues System `createGuardianSystem({ chapters, anchor })` in `sim/encounters.js`, bei der Gastgeberin, in `play.js:212` **vor** `createCreatureSystem()`. Es schreibt nur bei einem Phasenwechsel eine Revision, also etwa drei je Runde.
       1. `wartet`: bis beide stehen und höchstens 10 Blöcke von der Marke entfernt sind, danach `ruhe`.
       2. `ruhe`, 1,2 s.
       3. `warn`: Er wendet sich der Zielfigur zu und hebt die Arme. Die Gefahrenfläche am Boden steht fest und läuft nicht mit.
       4. Einschlag: Wer mit der Körpermitte mehr als 0,15 Blöcke innerhalb der Fläche steht, verliert 1 Mut und Kraft nach Tabelle. Sonst passiert nichts.
       5. `offen`: Das Licht in seiner Brust liegt frei. Nur die **andere** kann ihn treffen. Hat die Zielfigur den Schlag abbekommen, bleibt er kürzer offen.
       6. Ist seine Schale bei 0, zählt die Runde (`hits + 1`). Läuft die Zeit ab, bleibt der Schaden an der Schale erhalten. In beiden Fällen wechselt das Ziel, dann wieder `ruhe`.
-    - [ ] **Datensatz.** `story[kapitel].encounter = { hits, last, phase, at, dur, target, schale, zones, wrong? }`. `hits` zählt gewonnene Runden, `encounter.hits` im Kapitel ist die nötige Rundenzahl. `strike` lehnt außerhalb von `offen` und für die Zielfigur mit `not_ready` ab.
-    - [ ] **Werte** als `GUARDIANS[id].fight` in `content/creatures.js:112`:
+    - [x] **Datensatz.** `story[kapitel].encounter = { hits, last, phase, at, dur, target, schale, zones, wrong? }`. `hits` zählt gewonnene Runden, `encounter.hits` im Kapitel ist die nötige Rundenzahl. `strike` lehnt außerhalb von `offen` und für die Zielfigur mit `not_ready` ab.
+    - [x] **Werte** als `GUARDIANS[id].fight` in `content/creatures.js:112`:
 
       | Wächter | Runden | Schale | Gefahrenfläche | Warnung | Offen (getroffen) | Kraft je Treffer |
       |---|---|---|---|---|---|---|
@@ -1504,11 +1504,11 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
       | Sturmwächter | 5 | 4 | Böen, je ein Kreis um beide, Radius 1,8 | 1,9 s | 4,0 s (2,5 s) | 4 |
 
       In der letzten Runde des Sturmwächters dürfen beide schlagen, und **beide** müssen in derselben offenen Phase treffen. Das passt zu „Zwei. Ihr seid wirklich zwei.“ (S23).
-    - [ ] **Schlagen.** `story.strike { chapterId, stepId, weapon }`. Waffe, Takt (`fight.swing`), Reichweite bis zur Oberfläche der Figur und freie Sicht wie bei `combat.hit`. Schaden an der Schale nach W5: Hand 1, Stab 2, Schwert 3, Schleuder 2. Die Glimmerlaterne schadet anderen Wesen nicht, an Wächtern zählt sie 2, an der Moorwächterin 4. Kraft kostet der Schlag wie sonst. Reicht sie nicht, zählt er als Hand und kostet nichts, damit niemand festsitzt. `attack` verlangt nicht mehr, dass beide in Reichweite der Marke stehen.
-    - [ ] **Faire Folgen.** Fällt eine, geht er in `wartet`. Die andere kann in Ruhe mit dem Faden helfen (30 s wie bisher). Wer zu Hause aufwacht, läuft zurück, gewonnene Runden bleiben. Dasselbe gilt, wenn eine von der Insel oder ins Wasser fällt (W1, W7). Gegenstände gehen nie verloren. Andere Wesen halten während des Kampfs Abstand: Der ruhige Kreis aus W10 wächst dafür von 6 auf 10 Blöcke.
-    - [ ] **Sehen und Hören.** `guardianParts` richtet ihn auf die Zielfigur statt auf die Kamera aus. Die Fläche liegt als pulsierender Rand mit schwacher Füllung am Boden, zum Einschlag hin schneller. Form und Bewegung sagen alles, nicht nur die Farbe. In `offen` leuchtet das Brustlicht groß. Die vorhandenen Lichter über seinem Kopf zählen die Runden. Drei neue Klänge: Ausholen, Einschlag, Offen. Sie hängen an `sys.guardian`.
-    - [ ] **Tablet.** In `offen` wächst der Trefferkörper in `guardianAt` von 0,8 auf 1,2 Blöcke, damit grobes Zielen genügt. Schlagen bleibt die vorhandene Fläche „Abbauen“, beschriftet „Schlagen“. Ausweichen ist nur Laufen, Springen ist nirgends nötig.
-    - [ ] **Eigener Text für den Kampf.** `encounter.fight` je Kapitel, `checkEncounter` erlaubt das Feld. `storyView` liefert ihn statt `text`, wenn „Friedlich“ aus ist:
+    - [x] **Schlagen.** `story.strike { chapterId, stepId, weapon }`. Waffe, Takt (`fight.swing`), Reichweite bis zur Oberfläche der Figur und freie Sicht wie bei `combat.hit`. Schaden an der Schale nach W5: Hand 1, Stab 2, Schwert 3, Schleuder 2. Die Glimmerlaterne schadet anderen Wesen nicht, an Wächtern zählt sie 2, an der Moorwächterin 4. Kraft kostet der Schlag wie sonst. Reicht sie nicht, zählt er als Hand und kostet nichts, damit niemand festsitzt. `attack` verlangt nicht mehr, dass beide in Reichweite der Marke stehen.
+    - [x] **Faire Folgen.** Fällt eine, geht er in `wartet`. Die andere kann in Ruhe mit dem Faden helfen (30 s wie bisher). Wer zu Hause aufwacht, läuft zurück, gewonnene Runden bleiben. Dasselbe gilt, wenn eine von der Insel oder ins Wasser fällt (W1, W7). Gegenstände gehen nie verloren. Andere Wesen halten während des Kampfs Abstand: Der ruhige Kreis aus W10 wächst dafür von 6 auf 10 Blöcke.
+    - [x] **Sehen und Hören.** `guardianParts` richtet ihn auf die Zielfigur statt auf die Kamera aus. Die Fläche liegt als pulsierender Rand mit schwacher Füllung am Boden, zum Einschlag hin schneller. Form und Bewegung sagen alles, nicht nur die Farbe. In `offen` leuchtet das Brustlicht groß. Die vorhandenen Lichter über seinem Kopf zählen die Runden. Drei neue Klänge: Ausholen, Einschlag, Offen. Sie hängen an `sys.guardian`.
+    - [x] **Tablet.** In `offen` wächst der Trefferkörper in `guardianAt` von 0,8 auf 1,2 Blöcke, damit grobes Zielen genügt. Schlagen bleibt die vorhandene Fläche „Abbauen“, beschriftet „Schlagen“. Ausweichen ist nur Laufen, Springen ist nirgends nötig.
+    - [x] **Eigener Text für den Kampf.** `encounter.fight` je Kapitel, `checkEncounter` erlaubt das Feld. `storyView` liefert ihn statt `text`, wenn „Friedlich“ aus ist:
 
       | Wächter | Text am Schritt |
       |---|---|
@@ -1519,8 +1519,8 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
       | Sturmwächter | „Er glaubt nicht, dass ihr zwei seid. Weicht den Böen aus. Zum Schluss müsst ihr ihn beide treffen.“ |
 
       Im Spielbild: für die Zielfigur „Er sieht dich an. Weg da!“, für die andere „Er sieht {Name} an. Mach dich bereit.“ In `offen`: „Jetzt! Triff das Licht.“ und „{Name} ist dran. Bleib in Bewegung.“ In `wartet`: „Er wartet, bis ihr beide wieder steht.“ oder „… bis ihr beide da seid.“
-    - [ ] **Tagebuch.** Der Knopf „Wächter treffen“ entfällt. Dort stehen der Text, „Runde 2 von 3“ und „Lieber mit Köpfchen? Stellt auf Friedlich um.“ Der friedliche Weg bleibt. Umschalten mitten im Kampf löscht `phase` und `zones`.
-    - [ ] **Zu den Szenen.** S10, S14 und S22 zeigen den Auftritt. Der Kampf beginnt von selbst danach, weil die Uhr in Szenen steht (A5). S11, S17, S19 und S23 starten wie geplant nach dem letzten Treffer. Solange es A5 nicht gibt, beginnt der Kampf mit `wartet`.
+    - [x] **Tagebuch.** Der Knopf „Wächter treffen“ entfällt. Dort stehen der Text, „Runde 2 von 3“ und „Lieber mit Köpfchen? Stellt auf Friedlich um.“ Der friedliche Weg bleibt. Umschalten mitten im Kampf löscht `phase` und `zones`.
+    - [x] **Zu den Szenen.** S10, S14 und S22 zeigen den Auftritt. Der Kampf beginnt von selbst danach, weil die Uhr in Szenen steht (A5). S11, S17, S19 und S23 starten wie geplant nach dem letzten Treffer. Solange es A5 nicht gibt, beginnt der Kampf mit `wartet`.
   - **Dateien:** `sim/encounters.js`, `sim/story.js:721-732` und `:809`, `content/creatures.js:112`, `content/chapters/{altwald,spiegelsee,kammgebirge,daemmermoor,finale}.js`, `play.js:212`, `:771-787`, `:1250-1268`, `ui/journal.js:485-497`, `ui/hud.js`, `render/actors.js:1775`, `audio/sounds.js:63,131,221,613`, `technik.md` 16.8
   - **Fertig, wenn:** Reine Prüfungen: Die Zielfigur kann nicht treffen, Ausweichen verhindert Schaden, ein Ablauf der Zeit nimmt keinen Fortschritt, Fallen und Rückkehr behalten die Runden, Laden mitten in jeder Phase geht genauso weiter, Umschalten auf „Friedlich“ führt zum Rätsel. `echt-kampf.mjs` aus P1 besiegt vier Wächter mit echter Bedienung. Anzupassen: `7k`, `4s`, `4g-regeln`, `4g-inhalt`, `5berg`, `5moor`, `6fin`, `7t` und die Läufe `4u`, `5i`, `7a`, `7k`, `7q`.
     - **Durchgerechnet** mit echten Orten und echter Bewegung, je 120 Kämpfe (`korrekturen/proben/probe-welt/waechter.mjs`). „Geübt“ heißt 0,55 s Reaktion und 90 % Treffer, „ungeübt am Tablet“ 0,95 s und 65 %. Von jedem Standplatz bleibt mindestens 1 s zum Reagieren.
@@ -1607,7 +1607,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Verträglichkeit:** Die alten Schrittkennungen bleiben. Eine Welt auf `start` oder später überspringt `auftakt`. Wer im Kapitel vor `frei` steht, bekommt `heimkehr`. Abgeschlossene Kapitel bleiben abgeschlossen. Protokoll steigt gemeinsam mit G2.
   - **Hinweis aus k21:** `fallbackAnchors` läuft ab Inhaltsstand 3 nicht mehr, wenn gespeicherte Anker da sind. Die Anker `lindhain/work.*` liegen in der Musterwelt `tal-weit-1.1` alle zwölf im gespeicherten Dorf, dort ist nichts zu ergänzen. G5 und G6 ändern ebenfalls Kapitelfolge und `nextRecord`, G15 berührt dieselbe Ankerstelle.
 
-- [ ] <a id="g5"></a>**G5 · Ein Kapitel führt durch Gegend, Hof und Dorf und braucht die neue Gabe**
+- [x] <a id="g5"></a>**G5 · Ein Kapitel führt durch Gegend, Hof und Dorf und braucht die neue Gabe** · 01.01.2027 · d2b97444
   - **Behebt:** [GES-02](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-02--die-geschichte-ist-in-etwa-einer-stunde-vorbei-und-erzählt-fast-nichts), [SP1-14](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-14--vier-kapitel-in-anderthalb-spieltagen-die-geschichte-ist-nach-zwanzig-minuten-fast-vorbei) (hoch)
   - **Lösung:** Zu Auftakt und Heimkehr aus G4 kommt je Kapitel ein Schritt `probe`, der die neue Gabe am Hof einsetzt, und einmal eine Nacht. Er steht zwischen `gabe` und `heimkehr` und nutzt die Bedingung `did` aus G4.
 
@@ -1667,7 +1667,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
     2. Alle zwölf nach dem Abspann, aber verteilt. Weniger Textarbeit, das erste Jahr bleibt still.
     3. So lassen. Wer das Finale früh schafft, bekommt alles auf einmal.
 
-- [ ] <a id="g6"></a>**G6 · Der Prolog zeigt, was er erzählt: Absturz, erstes Beet, erste Nacht**
+- [x] <a id="g6"></a>**G6 · Der Prolog zeigt, was er erzählt: Absturz, erstes Beet, erste Nacht** · 01.01.2027 · 210466cb
   - **Behebt:** [SP1-05](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-05--der-prolog-wird-weggeklickt-nicht-erlebt), [GES-14](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-14--der-prolog-erzählt-ereignisse-die-nicht-stattfinden), [GESCH-20](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-20--in-der-ersten-nacht-findet-morgens-um-sechs-statt), [SP2-16](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-16--der-prolog-erzählt-was-man-nicht-sieht) (hoch)
   - **Lösung:** S04 (Absturz), S05 (Hedda), S06 (Stein) und S07 (Lindhain) tragen die Bilder. Es bleiben drei Lücken: S06 spielt nachts, der Schritt ist aber morgens um sechs fertig. Das Beet zählt nicht. Nach S04 steht kein Ballon da.
     - **Neue Reihenfolge:** `bruchlandung` → `saat` (neu) → `ankunft` → `glimmerfaden` → `frei`. Der Faden wird erst ab dem Altwald gebraucht.
@@ -1686,7 +1686,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
     1. **Am ersten Abend (empfohlen).** So steht es im Cutscene-Plan, und der Moment bekommt Dunkelheit und Ruhe. Die Welt gibt bis dahin Hof und Dorf zu tun.
     2. Beim Absturz. S06 folgt direkt auf S04, die Reihenfolge der Schritte bleibt. Einfacher, aber drei Szenen hintereinander und kein nächtliches Bild.
 
-- [ ] <a id="h2"></a>**H2 · Das Paar weiß ab dem Kammgebirge, dass der Ballon Stoff braucht, und hat das erste Stück schon**
+- [x] <a id="h2"></a>**H2 · Das Paar weiß ab dem Kammgebirge, dass der Ballon Stoff braucht, und hat das erste Stück schon** · 01.01.2027 · a137dd2e
   - **Behebt:** [GES-04](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-04--vor-dem-finale-steht-unangekündigt-eine-hürde-aus-zwei-stoff), [SP1-19](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-19--das-finale-verlangt-zwei-stoff-und-sagt-nicht-woher), [GESCH-11](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-11--beim-ballon-reichen-zwei-stoff-nicht-wenn-jede-einen-trägt) (hoch)
   - **Lösung:**
     - **Erstes Stück geschenkt.** Neue Kapitelfolge `{ op: 'give', itemId, count }` in `sim/story.js`, gebaut wie `spend`: Die nach Kennung erste Figur bekommt die Ware über `charge(id, toBar(give(…)))`. Der Schritt `gabe` im Kammgebirge erhält sie zusätzlich zu `grant`: `{ op: 'give', itemId: 'item.cloth', count: 1 }`. Sein Text wird: „Nehmt beide den Steinruf an, er hebt und senkt Gelände. Dazu liegt ein Stück Stoff bereit: für euren Ballon.“ (108 Zeichen, erlaubt sind 120)
@@ -1738,7 +1738,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
     2. Nur Dämmermoor und Finale. Beide brauchen am wenigsten Neues, See und Gebirge bleiben „zwei Räder drehen“.
     3. Nur G1. Die Stationen sind in der Welt bedienbar, bleiben aber Knöpfe.
 
-- [ ] <a id="g3"></a>**G3 · Wer nur der Geschichte folgt, versteht Leuchtbaum, Former, Schatten und Krone**
+- [x] <a id="g3"></a>**G3 · Wer nur der Geschichte folgt, versteht Leuchtbaum, Former, Schatten und Krone** · 01.01.2027 · 0ac3962e
   - **Behebt:** [GESCH-01](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-01--die-hauptgeschichte-erzählt-ihren-eigenen-roten-faden-nicht) (hoch)
   - **Lösung:** Die Szenen tragen die Erklärung. In cutscenes.md steht bisher aber nur, was man *sieht*. Diese Sätze kommen dazu. Sie sind so verteilt, dass jede Szene genau eine neue Sache erklärt.
 
@@ -1765,11 +1765,11 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Eine Textprüfung findet „Leuchtbaum“, „Former“ und „Krone“ im Hauptweg vor dem Schritt, der sie voraussetzt. Nach dem Dämmermoor sind ohne einen Fund in der Wildnis vier Inschriften lesbar.
   - **Umfang:** mittel · **Braucht:** A1, A5, S05 bis S24 für die Szenen. Der Inschriftenteil braucht nichts.
 
-- [ ] <a id="w3"></a>**W3 · In jeder Welt lassen sich alle 14 Inschriften finden, und zwar in der richtigen Reihenfolge**
+- [x] <a id="w3"></a>**W3 · In jeder Welt lassen sich alle 14 Inschriften finden, und zwar in der richtigen Reihenfolge** · 01.01.2027 · 4080770e
   - **Behebt:** [WELT-02](berichte/review/2026-12-22/welt/BERICHT.md#welt-02--die-14-inschriften-lassen-sich-in-keiner-welt-vollständig-finden) (hoch)
   - **Lösung:** Fünf Inschriften (03, 07, 08, 10, 14) kommen nach G3 mit den Kapiteln. Für die übrigen neun stehen elf feste Steine in den Gebieten, dazu die Ruinen.
     - **Warum trotzdem.** Die Spaß-Prüfung merkt an, dass niemand eine Inschrift vermisst hat. Der Eintrag bleibt, weil das Tagebuch heute in jeder Welt Lücken zeigt, die sich nie schließen lassen, und weil G3 fünf der Inschriften in die Kapitel holt. Er darf der letzte der Stufe sein.
-    - [ ] **Steine setzen.** Je `block.former_stone` und darauf `block.inscription`. Weltkoordinaten der Standardwelt, in den Ortsdateien relativ zum Ursprung eintragen:
+    - [x] **Steine setzen.** Je `block.former_stone` und darauf `block.inscription`. Weltkoordinaten der Standardwelt, in den Ortsdateien relativ zum Ursprung eintragen:
 
       | Ort | Fuß des Steins |
       |---|---|
@@ -1779,9 +1779,9 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
       | Himmelsinseln | (22, 20, −25) im Tal · (41, 46, −40) · (49, 47, −34) · (60, 53, −52) |
 
       Die Plätze sind in 60 Welten frei und versperren keinen Weg (`korrekturen/proben/probe-welt/steine.mjs`). Spiegelsee und Kammgebirge liegen im Tal 16 Blöcke weiter südlich als in ihrer Datei (`southOfFarm`, `content/catalog.js`).
-    - [ ] **Lesereihenfolge.** Neue Funktion `stoneLore(state, pos)` in `sim/wild.js`, benutzt von `lore.read` und `wildUse`: Gehört der Stein schon zu einem Eintrag (`lore[id].pos`), zeigt er diesen. Ist er ein alter Eintrag ohne `pos` und `loreAt` nennt ihn, ebenso. Sonst zeigt er die **nächste ungelesene** der neun Inschriften. Sind alle gelesen, zeigt er die aus `loreAt`. `lore.read` speichert `{ by, tick, pos }`. So erzählt sich die Vorgeschichte in Reihenfolge, egal welcher Stein zuerst kommt.
-    - [ ] **Meldung.** `play.js:653` liest den Text nach dem Lesen aus dem Eintrag mit dieser Stelle, nicht neu aus `loreAt`.
-    - [ ] **Tagebuch.** „In Ruinen erzählen alte Steine …“ wird „An alten Orten und in Ruinen erzählen Steine, wie das Tal entstand.“ Zu Lücken steht: „Noch nicht gefunden. Es gibt Steine am See, im Berg, im Moor und über den Wolken.“
+    - [x] **Lesereihenfolge.** Neue Funktion `stoneLore(state, pos)` in `sim/wild.js`, benutzt von `lore.read` und `wildUse`: Gehört der Stein schon zu einem Eintrag (`lore[id].pos`), zeigt er diesen. Ist er ein alter Eintrag ohne `pos` und `loreAt` nennt ihn, ebenso. Sonst zeigt er die **nächste ungelesene** der neun Inschriften. Sind alle gelesen, zeigt er die aus `loreAt`. `lore.read` speichert `{ by, tick, pos }`. So erzählt sich die Vorgeschichte in Reihenfolge, egal welcher Stein zuerst kommt.
+    - [x] **Meldung.** `play.js:653` liest den Text nach dem Lesen aus dem Eintrag mit dieser Stelle, nicht neu aus `loreAt`.
+    - [x] **Tagebuch.** „In Ruinen erzählen alte Steine …“ wird „An alten Orten und in Ruinen erzählen Steine, wie das Tal entstand.“ Zu Lücken steht: „Noch nicht gefunden. Es gibt Steine am See, im Berg, im Moor und über den Wolken.“
   - **Dateien:** `content/places/{spiegelsee,kammgebirge,daemmermoor,himmelsinseln}.js`, `sim/wild.js:56-119`, `play.js:465,653,719`, `ui/journal.js:742-755`
   - **Fertig, wenn:** Reine Prüfung über 100 Startwerte und beide Generatoren: Alle neun sind lesbar, auch wenn zwei Steine verbaut sind und keine Ruine besucht wurde. Alte Einträge ohne `pos` bleiben gelesen. Alle Ortsanker bleiben erreichbar. `7w.test.mjs:367-377` erwartet heute einen Eintrag ohne `pos` und wird angepasst.
   - **Umfang:** mittel · **Braucht:** G3 (Kapitel-Inschriften, `LORE_BY_CHAPTER`). Ohne G3 zählen alle 14 zur Lesereihenfolge, dann sind drei Steine mehr nötig.
@@ -1810,7 +1810,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Reine Prüfung über ein ganzes Jahr mit 10, 14 und 20 Minuten Tageslänge. Beide Geräte zeigen den Hinweis.
   - **Umfang:** klein · **Braucht:** H19. Heddas Sätze brauchen die Auswahlregel aus G8.
 
-- [ ] <a id="g18"></a>**G18 · Der Verlauf erzählt nach, was ihr erlebt habt**
+- [x] <a id="g18"></a>**G18 · Der Verlauf erzählt nach, was ihr erlebt habt** · 01.01.2027 · 69a1fa06
   - **Behebt:** [GESCH-21](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-21--verlauf-zeigt-alte-anweisungen-statt-einer-nacherzählung) (niedrig)
   - **Lösung:** Neues Schrittfeld `memory` (höchstens 200 Zeichen, von `validateChapter` geprüft). `historyCard` zeigt `memory`, ohne Angabe wie bisher den Text. Schritte ohne eigenen Moment (`gabe`, `probe`, `nacht`, `frei`) lassen es leer und werden im Verlauf ausgeblendet, wenn `memory: null` gesetzt ist. Der letzte Schritt bleibt als Abschluss sichtbar.
     - **prolog** · bruchlandung: „Euer Ballon stürzte bei Weidenhang ab. Hedda erzählte vom Leuchtbaum, dessen Licht seit Jahren schwächer wird.“ · saat: „Hedda überließ euch den alten Hof, und ihr habt die ersten Möhren gesät.“ · ankunft: „In Lindhain habt ihr Hedda geholfen. Mira erzählte von den Formern, die das Tal gebaut haben.“ · glimmerfaden: „In der ersten Nacht zerbrach der Glimmstein. Zwischen seinen Hälften spannte sich ein Faden aus Licht.“
