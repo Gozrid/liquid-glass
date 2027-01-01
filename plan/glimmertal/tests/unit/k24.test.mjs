@@ -155,8 +155,8 @@ const inLedge = (p) => LEDGE.some(([from, to]) => p.every((n, i) => n >= from[i]
 
 // k26, je Ort relativ zu einem Anker: Stamm des Leuchtbaums (P2), das Herz und die Kronenzelle darüber (G17), der Brunnen (G15)
 const K26 = [['himmelsinseln', 'herz', [...TRUNK, [0, 0, 0], [0, 2, 0]]], ['lindhain', 'market', WELL_CELLS.map((c) => WELL_FROM_MARKET.map((n, i) => n + c[i]))]];
-// k30 (G2), Ortszellen als [von, bis]: Pegel und Räder am Spiegelsee, Räder an Winde und Gegengewicht
-const K30 = { spiegelsee: [[[3, 8, 10], [5, 11, 10]], [[19, 8, 10], [21, 11, 10]], [[7, 8, 11], [7, 11, 11]], [[17, 8, 11], [17, 11, 11]], [[5, 8, 13], [5, 8, 13]], [[19, 8, 13], [19, 8, 13]]], kammgebirge: [[[18, 5, 17], [18, 5, 17]], [[11, 5, 23], [11, 5, 23]]] };
+// k30 (G2), Ortszellen als [von, bis]: Pegel, Blenden und Räder am Spiegelsee, Räder an Winde und Gegengewicht
+const K30 = { spiegelsee: [[[3, 8, 10], [5, 11, 10]], [[19, 8, 10], [21, 11, 10]], [[7, 8, 11], [7, 11, 11]], [[17, 8, 11], [17, 11, 11]], [[4, 8, 9], [5, 11, 9]], [[19, 8, 9], [20, 11, 9]], [[5, 8, 13], [5, 8, 13]], [[19, 8, 13], [19, 8, 13]]], kammgebirge: [[[18, 5, 17], [18, 5, 17]], [[11, 5, 23], [11, 5, 23]]] };
 /** Fingerabdruck einer geladenen Welt, ohne die Zellen, die sich am Spiegelsee, am Leuchtbaum, am Brunnen und an den Rätseln ändern dürfen. */
 function print(state) {
   const { world, places } = worldOf(state);

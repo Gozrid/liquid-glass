@@ -28,7 +28,7 @@ export const SPIEGELSEE_DIALS = Object.freeze({
 });
 
 /** Pegel mit Kerbe und Blenden an beiden Ufern als [von, bis] in Ortszellen. Neu in Fassung 1.2, siehe save/content-6/g2.js. */
-export const SPIEGELSEE_BOXES = Object.freeze([[-9, -7, 26], [7, 9, 26], [-5, -5, 27], [5, 5, 27]].map(([from, to, z]) => Object.freeze([[from, FEET, z], [to, FEET + 3, z]]
+export const SPIEGELSEE_BOXES = Object.freeze([[-9, -7, 26], [7, 9, 26], [-5, -5, 27], [5, 5, 27], [-8, -7, 25], [7, 8, 25]].map(([from, to, z]) => Object.freeze([[from, FEET, z], [to, FEET + 3, z]]
   .map((pos) => Object.freeze(worldToPlace(SPIEGELSEE_ORIGIN, pos))))));
 
 const grid = new Map();
@@ -64,10 +64,12 @@ for (const z of [22, 27, 33, 39]) {
 for (const x of [-7, 7]) {
   put(x, 20, 29, 'block.former_wheel');
   put(x, 21, 29, 'block.lantern');
-  // Zwei Pegel (G2): vier Formersteine übereinander, zur Seemitte eine Blende davor und eine zweite am Wegrand, damit
-  // man vom anderen Ufer nicht einmal flach auf die Vorderseite sieht. Außen hängt eine Laterne als Kerbe an der Zielstufe.
+  // Zwei Pegel (G2): vier Formersteine übereinander, offen nach Süden zum Rad am selben Ufer. Blenden verdecken ihn zur Seemitte und nach
+  // Norden, eine weitere am Wegrand den flachen Blick vom anderen Ufer auf die Vorderseite (Sichtprüfung: k30.test.mjs). Höher dürfen sie
+  // nicht werden, dort oben fährt im Finale die Kamera vorbei (finale-tal.js). Außen hängt eine Laterne als Kerbe an der Zielstufe.
   const side = Math.sign(x), [cells, goal] = side > 0 ? [EAST_GAUGE, 2] : [WEST_GAUGE, 1];
   box([x, FEET, 26], [x, FEET + 3, 26], 'former_stone');
+  box([Math.min(x, x + side), FEET, 25], [Math.max(x, x + side), FEET + 3, 25], 'former_stone');
   box([5 * side, FEET, 27], [5 * side, FEET + 3, 27], 'former_stone');
   cells.forEach((pos, i) => put(...pos, i ? 'block.former_dark' : 'block.former_light'));
   put(x + 2 * side, FEET + goal, 26, 'block.lantern');
