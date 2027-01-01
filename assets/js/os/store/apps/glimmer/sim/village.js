@@ -14,12 +14,14 @@
 //                                                       { ...Fest, name, description, after: { marker, gift, visited } }
 //                                                       dayLength fehlt: Tageslänge aus records, sonst 14
 // festivalToday(tick, records?, dayLength?) → Fest des Tages oder null, den ganzen Tag lang: { ...Fest, finale, from } (Festschmuck, G15)
+// darkEarly(day) → boolean                                Festtag mit Beginn am Abend (Lichterabend): Das Bild dunkelt schon am Nachmittag
+//                                                       (lanternMinute in render/sky.js). Regeln und Uhr fragen nie danach
 // nextFestival(day, records?) → { id, name, short, season, dayOfSeason, day, inDays, from, to }   das nächste Fest ab diesem Spieltag, am Festtag
 //                                                       selbst inDays 0 (G11). name wie auf der Tafel, short der Name im Satz, from
 //                                                       und to volle Stunden aus FESTIVALS
 // villageDates(day, records?) → { fest, fabius }          zwei Sätze für die Dorfseite im Tagebuch
 // festivalAhead(tick, records?, dayLength?) → Name oder null  Fest, das heute noch kommt oder läuft und das ihr dieses Jahr noch
-//                                                       nicht mitgefeiert habt (Hinweis am Bett, H17)
+//                                                       nicht mitgefeiert habt (Hinweis am Bett, H17). Am Lichterabend gehört der Faden dazu
 // finaleDone(records) → boolean                          story.finale.done enthält 'abspann'
 // villageSideStory(state, personId) → SideView oder null  null, solange die Geschichte noch nicht an der Reihe ist (opens, G22), und für
 //                                                       Unbekannte. Eine begonnene Geschichte schließt sich nie wieder
@@ -168,7 +170,7 @@ export function festivalAhead(tick, records, dayLength = dayLengthOf(records)) {
   const { day, minute } = timeOf(tick, dayLength);
   const today = festivalOn(day);
   const event = today && minute < today.to * 60 ? villageFestival(tickAt(day, today.from, 0, dayLength), records, dayLength) : null;
-  const saved = records?.villageFestival?.[event?.id], done = saved?.year === calendarOf(day).year && (!saved.by || Object.keys(saved.by).length > 1);
+  const saved = records?.villageFestival?.[event?.id], done = saved?.year === calendarOf(day).year && (!saved.by || (event.season === 'winter' ? Number.isSafeInteger(saved.shared) : Object.keys(saved.by).length > 1));
   return event && !done ? event.name : null;
 }
 
@@ -282,6 +284,8 @@ function planRoutes(world, placed) {
 
 /** Ab dieser Stunde beginnt ein Fest erst am Abend: Bis zum Nachmittag geht jede ihrer Arbeit nach (G21). */
 const LATE_FEST = 15;
+
+export const darkEarly = (day) => festivalOn(day)?.from >= LATE_FEST;
 
 // Die Gäste eines Fests brechen früh genug auf, um vorher anzukommen.
 function itinerary(route, index, festival, clock) {

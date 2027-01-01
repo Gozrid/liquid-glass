@@ -62,7 +62,7 @@ import { creditsWait, fairSky, feastDay, rideOf } from './finale.js';
 import { FEST_SHARE, festGifts, festLight, momentText, MOMENT_TIME, sortsOf } from './content/people/festbeitrag.js';
 import { WELL_FROM_MARKET } from './content/places/lindhain.js';
 import { boardAt, boardText, landmarks } from './content/people/builds.js';
-import { createVillage, fabiusReturn, festivalAhead, festShare, festSystem, festivalToday, sharedCount, villageRules, villageConversation, villageFestival } from './sim/village.js';
+import { createVillage, fabiusReturn, darkEarly, festivalAhead, festShare, festSystem, festivalToday, sharedCount, villageRules, villageConversation, villageFestival } from './sim/village.js';
 import { createWater, sourcesOf } from './sim/water.js';
 import { withStory, chapterView, storyMarks, storyView, stationsAway, storyTargetAt, storyReady, bridgeBlockers, handsTo, travelEnd, travelJoin, travelUse } from './sim/story.js';
 import { PITCH_LIMIT, inWater, tempoOf, wetOf } from './sim/movement.js';
@@ -70,7 +70,7 @@ import { createForecast } from './sim/forecast.js';
 import { barOf } from './sim/inventory.js';
 import { daySystem, calendarOf, LATE_FROM, MORNING } from './sim/clock.js';
 import { animalAt, waterAt, spillOf, handUse, goalFirst, clearOf, askTwice, CONFIRM_MS, hintOf, canLevel, packedText, propsOf, troughProps, animalProps, wreckProps, shadowsAtNight, shadowPropsOf, dateOf } from './hof.js';
-import { skyAt } from './render/sky.js';
+import { lanternMinute, skyAt } from './render/sky.js';
 import { aimFrom, EYE } from './render/camera.js';
 import { mountFigure } from './render/figure.js';
 import { HEART_TIME } from './render/actors.js';
@@ -1403,7 +1403,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       },
       compile: (scene) => compileScene(scene, sceneEnv({ world, anchor, raycast: stage.raycast, records: rec, actors: figuresNow(), actorId,
         people: village?.peopleAt(lastTick) ?? [],               // ganzer Schritt: beide Geräte bilden dieselbe Szene
-        minute: worldClock().minuteAt(lastTick, 0) % 1440, reduced: !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches })),
+        minute: skyMinute(worldClock().minuteAt(lastTick, 0) % 1440), reduced: !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches })),
       real(id) {
         const mine = figureOf(id, { actors: figuresNow(), actorId });
         return mine ? poses[mine] : people.find((p) => p.id === id) ?? guardians.find((g) => g.id === id) ?? null;
@@ -1698,6 +1698,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     return minute % 1440;
   }
   let crownRest = 0;              // G9: Sekunden Ruhe im Schritt finale/abspann
+  /** Uhrzeit, deren Himmel zu sehen ist: am Lichterabend dunkelt es früher (G21), sonst die der Uhr. Nur für Bild und Musik. */
+  const skyMinute = (minute) => (village && darkEarly(worldClock().timeOf(lastTick).day) ? lanternMinute(minute) : minute);
   let part = 0;                   // Bruchteil des laufenden Schritts im Bild: Bewohner, Gesten, Tiere und Wesen gleiten damit (D6)
   /** Geste einer Figur für die Darstellung, solange sie gilt (technik.md 9.6). */
   function gestureOf(id, pos) {
@@ -1961,8 +1963,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     hud.setGuide(near && view && !screenOf(view, near, el.clientWidth, el.clientHeight) ? edgeTurn(view, near) : null);
     const mine = threads.some((t) => t.id === actorId);
     if (mine !== holding) { holding = mine; offInput?.setThread?.(holding); }
-    const minute = clockNow();
-    const sky = skyAt(scene?.sky ? turnMinute(minute, scene.sky.minute, film.k) : minute);
+    const minute = clockNow(), shownMinute = skyMinute(minute);
+    const sky = skyAt(scene?.sky ? turnMinute(shownMinute, scene.sky.minute, film.k) : shownMinute);
     // Wasser: ein Stück weiterrechnen, geänderte Teilstücke an die Darstellung
     const flow = water.step(WATER_BUDGET);
     for (const c of flow.chunks) stage.setWater(c, water.cells(c));
@@ -1995,7 +1997,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     }
     const cheerful = feastNow(!!scene);                                                     // G9: Das Dorf feiert
     if (cheerful) { props.push(...cheerful.props); lights.push(...cheerful.lights); }
-    if (village) props.push(...landmarks({ records: rec, anchor, getBlock: world.getBlock, minute, weather: shownWeather ?? 'sun' }));   // G14: Glocke, Tafel, Pims Drache
+    if (village) props.push(...landmarks({ records: rec, anchor, getBlock: world.getBlock, minute: shownMinute, weather: shownWeather ?? 'sun' }));   // G14: Glocke, Tafel, Pims Drache
     if (shadowsAtNight(rec, minute)) {
       shadowProps ??= shadowPropsOf({ records: rec, world, hof: farmPlace });
       props.push(...shadowProps);
@@ -2029,7 +2031,6 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // Regen und Donner: dasselbe Wetter und dieselbe Zeit wie im Bild, gedämpft nach dem Himmelslicht am Kopf
     const ear = frames % 20 ? null : scene ? view.eye : [me.pos[0], me.pos[1] + EYE, me.pos[2]];
     weatherSound.step({ weather: image.weather, time: image.time, quiet, sky: ear && world.lightAt(...ear.map(Math.floor)).sky });
-    const night = minute >= 1260 || minute < 360;
     if (frames % 20 === 0) {
       // Höhle: in der Wildnis außerhalb aller Orte, mit fester Decke deutlich über dem Kopf. Stollen und Mine nennt sceneOf selbst.
       const placeId = placeAt(places, me.pos);
@@ -2040,6 +2041,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     }
     // Szene: eigenes Stück, Stille oder die Musik ihres Orts, dazu ihr Wetter
     const song = !scene ? musicPlace : scene.music === 'ort' ? sceneOf({ placeId: film.scene.place, festival: false, cave: false, credits: false }) : scene.music;
+    // Nachts klingt alles leiser, wie der Himmel es zeigt. Nur die Festmusik richtet sich nach der Uhr, am Lichterabend bleibt sie voll
+    const heard = song === 'fest' ? minute : shownMinute, night = heard >= 1260 || heard < 360;
     const sound = scene?.weather?.kind ?? shownWeather ?? 'sun';
     const season = (scene && film.scene.season) || (date ? date.season : 'spring');
     const sceneKey = date || scene ? `${song}:${season}:${sound}:${night ? 1 : 0}` : song;

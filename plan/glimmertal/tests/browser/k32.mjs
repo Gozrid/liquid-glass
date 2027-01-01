@@ -1,10 +1,12 @@
 // k32.mjs — Glimmertal, Korrekturen G22, G21 und G23 in einer echten Partie zu zweit (A Computer und Gastgeberin, B Tablet und Gast).
 //
-//   GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8132 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k32.mjs [feste] [danach] [linden] [woche]
+//   GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8132 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k32.mjs [feste] [danach] [himmel] [lichter] [linden] [woche]
 //
 // feste: vor dem Finale alle vier Feste mit echter Bedienung. A bringt etwas mit, B kommt mit leeren Händen. Der erste Beitrag ruft die andere,
-//        eine Person nennt, was fehlt, der zweite bringt den gemeinsamen Moment und das Andenken, noch einmal gibt es nichts. Lichterabend im Dunkeln mit Faden
+//        eine Person nennt, was fehlt, der zweite bringt den gemeinsamen Moment und das Andenken, noch einmal gibt es nichts. Der Lichterabend läuft ab 17 Uhr von selbst und ist dabei dunkel
 // danach: Blütenfest nach dem Finale, die Szene S26 beginnt erst mit dem gemeinsamen Moment
+// himmel: Festtag im Winter um 16, 17, 19 und 22 Uhr, A auf dem Platz und B auf dem Hof sehen denselben Himmel, die Uhr bleibt, wie sie ist
+// lichter: Lichterabend nach dem Finale, S29 beginnt im Dunkeln und führt ins Dunkle zurück
 // woche: ein Geschenk je Person und Woche, die Karte sagt es vorher; drei Stufen im Tagebuch, Selmas dritte zeigt den Fund genau (G23)
 // linden: Jorins Frage, erst verschiedene, dann dieselbe Antwort
 import fs from 'node:fs';
@@ -20,7 +22,6 @@ import { open, playedWorld } from '../szenen/welt.mjs';
 const { tickAt } = await import(mod('glimmer/sim/clock.js'));
 const { FESTIVALS, personDef, sideStoryOf } = await import(mod('glimmer/content/people/index.js'));
 const { FEST_SHARE } = await import(mod('glimmer/content/people/festbeitrag.js'));
-const { skyAt } = await import(mod('glimmer/render/sky.js'));
 const MOMENT = { spring: /^Eure Blüten leuchten auf/, summer: /^Ihr tauscht die Teller\. Für dich gibt es Möhrensuppe von Tom/, autumn: /^Hedda: „Zwei Sorten in zwei Körben!/, winter: /^Die große Laterne brennt/ };
 await assertServer();
 const only = process.argv.slice(2), run = runDir('k32', new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date()));
@@ -34,7 +35,9 @@ const bags = (p) => H.dbg(p, (d) => { const r = d.records().inventory; return Ob
 const closeVillage = async (p) => { await H.node(p, `${village} [data-act="close"]`).click(); await H.node(p, village).waitFor({ state: 'hidden' }); };
 const says = async (p, re) => { for (let i = 0; i < 120; i++) { const s = await statusText(p); if (re.test(s ?? '')) return s; await sleep(100); } return null; };
 /** Punkte im Bild: Laternen und ihr Licht. */
-const lamps = (p) => H.dbg(p, (d) => { const x = d.scene().props.filter((q) => q.kind === 'laterne'); return { n: x.length, bright: x.filter((q) => q.glow > 1).length, minute: d.time() }; });
+const lamps = (p) => H.dbg(p, (d) => { const x = d.scene().props.filter((q) => q.kind === 'laterne'); return { n: x.length, bright: x.filter((q) => q.glow > 1).length, minute: d.time().minute, sky: d.scene().sky }; });
+/** Gezeichneter Himmel: Nacht mit Sternen, ohne Sonne. */
+const isDark = ({ sky }) => sky.stars > 0.95 && sky.light < 0.45 && !sky.sun;
 
 async function part(name, build, fn) {
   if (only.length && !only.includes(name)) return;
@@ -67,7 +70,7 @@ await part('feste', () => fest(playedWorld('prolog', 'gabe', { names: NAMES }), 
   metrics.feste = [];
   for (const [i, f] of FESTIVALS.entries()) {
     const day = i * 14 + 12, share = FEST_SHARE[f.season], winter = f.season === 'winter', name = f.name;
-    if (i) await clockTo(pair, A, day, winter ? 20 : f.from + 1, winter ? 45 : 0);     // der Lichterabend im Dunkeln: Sonnenuntergang 20:30
+    if (i) await clockTo(pair, A, day, winter ? f.from - 1 : f.from + 1, winter ? 56 : 0);     // zum Lichterabend läuft die Uhr selbst über 17:00
     await H.until(B, (d) => d.people().filter((e) => e.activity === 'festival').length === 12, null, 20000);
     // B steht abseits und erfährt von A
     const m = await anchorCell(A, 'lindhain', 'market');
@@ -87,7 +90,7 @@ await part('feste', () => fest(playedWorld('prolog', 'gabe', { names: NAMES }), 
     await shot(B, `${f.season}-2-was-fehlt`);
     t.check(`G21 · ${name}: Die Tafel von ${guest} sagt, was noch fehlt`, missing === `Lena hat schon etwas gebracht. Es ${share.count > 1 ? 'fehlen' : 'fehlt'} noch ${share.own}.`, missing);
     await closeVillage(B);
-    if (winter) { const dark = await H.both(pair, lamps); metrics.dunkel = dark; t.check('G21 · Lichterabend: vor dem Moment brennt keine Laterne hell', dark.every((x) => x.n > 6 && x.bright === 0), J(dark)); await H.dbg(A, (d) => d.look(-0.9, 0)); }
+    if (winter) { const dark = await H.both(pair, lamps); metrics.dunkel = dark; t.check('G21 · Lichterabend: kurz nach 17 Uhr ist es dunkel, und keine Laterne brennt hell', dark.every((x) => x.minute >= f.from * 60 && x.minute < 19 * 60 && isDark(x) && x.n > 6 && x.bright === 0), J(dark)); await H.dbg(A, (d) => d.look(-0.9, 0)); }
     // B hat nichts dabei und bekommt etwas geschenkt
     const lent = await contribute(B, { before: () => shot(B, `${f.season}-3-leihgabe`) });
     t.check(`G21 · ${name}: Mit leeren Händen steht „${share.lend.act}“`, lent.verb === share.lend.act && lent.itemId === share.lend.itemId, J(lent));
@@ -111,7 +114,7 @@ await part('feste', () => fest(playedWorld('prolog', 'gabe', { names: NAMES }), 
     const spent = itemId === OWN[f.season] ? share.count : 0;
     t.check(`G21 · ${name}: jede bekommt ${count} × ${itemId}, die Leihgabe bleibt draußen`, had(after, a, itemId) === had(before, a, itemId) - spent + count && had(after, b, itemId) === had(before, b, itemId) + count
       && (share.lend.itemId === itemId || had(after, b, share.lend.itemId) === had(before, b, share.lend.itemId)), J({ vorher: before, nachher: after }));
-    if (winter) { await sleep(6000); const lit = await H.both(pair, lamps); metrics.hell = lit; await shot(A, 'winter-7-alle-lichter'); t.check('G21 · Lichterabend: danach brennen alle Laternen, der Himmel ist dunkel', lit.every((x) => x.bright > 6 && skyAt(x.minute.minute).stars > 0.5), J(lit)); }
+    if (winter) { await sleep(6000); const lit = await H.both(pair, lamps); metrics.hell = lit; await shot(A, 'winter-7-alle-lichter'); t.check('G21 · Lichterabend: danach brennen alle Laternen vor dunklem Himmel, lange vor Sonnenuntergang', lit.every((x) => x.bright > 6 && isDark(x) && x.minute < 20 * 60), J(lit)); }
     // Noch einmal: nur noch ansehen
     const again = await festAim(A, { keep: true });
     await A.page.keyboard.press('KeyQ');
@@ -132,6 +135,46 @@ await part('danach', () => fest(playedWorld('finale', 'abspann', { names: NAMES 
   await H.both(pair, (p) => H.over(p, 60000));
   const done = await H.both(pair, (p) => H.dbg(p, (d) => d.records().story.folgejahr.done));
   t.check('S26 · Vermerk und Gabe stehen', done.every((x) => x.includes('fest.spring')), J(done));
+});
+
+/** Festtag im Winter, kurz vor der Stunde hour. */
+function winterDay(state, hour, minute, bagsOf = [{}, {}]) {
+  const s = fest(state, 54, bagsOf);
+  s.clock.tick = tickAt(54, hour, minute);
+  return s;
+}
+await part('himmel', () => {
+  const s = winterDay(playedWorld('prolog', 'gabe', { names: NAMES }), 13, 0), w = open(s);
+  s.actors[w.ids[1]].pos = w.anchor('weidenhang', 'spawn.1').map((v, i) => v + (i === 1 ? 0 : 0.5));
+  return s;
+}, async () => {
+  metrics.himmel = [];
+  await H.dbg(A, (d) => d.look(0, 0.12)); await H.dbg(B, (d) => d.look(0.6, 0.05));
+  for (const [hour, want] of [[13, 'Tag'], [16, 'Abend'], [17, 'Nacht'], [19, 'Nacht'], [22, 'Nacht']]) {
+    await clockTo(pair, A, 54, hour);
+    await sleep(700);
+    const seen = await H.both(pair, (p) => H.dbg(p, (d) => ({ label: d.time().label, sky: d.scene().sky, weather: d.scene().weather, music: d.audio().music.scene, clock: document.querySelector('.glim-hud-clock')?.textContent })));
+    metrics.himmel.push({ hour, seen });
+    for (const p of pair) await shot(p, `himmel-${hour}-${p.tag}`);
+    const fits = { Tag: (x) => x.sky.light === 1 && x.sky.stars === 0, Abend: (x) => x.sky.light < 0.9 && x.sky.light > 0.6 && !!x.sky.sun, Nacht: isDark }[want];
+    t.check(`G21 · Festtag im Winter, ${hour} Uhr: Himmel zeigt ${want}, auf dem Platz wie auf dem Hof`, seen.every(fits) && Math.abs(seen[0].sky.light - seen[1].sky.light) < 0.03, J(seen.map((x) => [x.label, x.sky.light, x.sky.stars])));
+    t.check(`G21 · ${hour} Uhr: Die Uhr im Bild geht normal, die Musik auf dem Hof passt zum Himmel`, seen.every((x) => x.label.startsWith(`${hour}:`) && x.clock.includes(x.label)) && seen[1].music?.night === (want === 'Nacht'), J(seen.map((x) => [x.clock, x.music])));
+  }
+});
+
+await part('lichter', () => winterDay(playedWorld('finale', 'abspann', { names: NAMES }), 16, 56, [{ 'block.lantern': 1 }, { 'block.lantern': 1 }]), async () => {
+  await H.until(A, (d) => d.time().hour >= 17, null, 15000);
+  await contribute(A, { itemId: 'block.lantern' }); await contribute(B, { itemId: 'block.lantern' });
+  // Jedes gezeichnete Bild vom Faden bis nach der Szene: der Himmel wird nie hell
+  for (const p of pair) await H.dbg(p, (d) => { const s = window.himmelSpur = { n: 0, light: 0, stars: 1, live: 0 }; (function look() { const x = d.scene()?.sky; if (x) { s.n += 1; s.light = Math.max(s.light, x.light); s.stars = Math.min(s.stars, x.stars); s.live += d.film().live ? 1 : 0; } s.raf = requestAnimationFrame(look); })(); });
+  const [, seen] = await Promise.all([lightLamp(B), H.both(pair, (p) => H.plays(p, 'fest.winter'))]);
+  t.check('S29 · der gemeinsame Moment eröffnet die Szene auf beiden Geräten', seen.every(Boolean));
+  await H.both(pair, (p) => H.over(p, 90000));
+  await sleep(1500);
+  const trail = await H.both(pair, (p) => H.dbg(p, (d) => { const { raf, ...s } = window.himmelSpur; cancelAnimationFrame(raf); return { ...s, label: d.time().label }; }));
+  metrics.s29 = trail;
+  t.check('S29 · vor, in und nach der Szene bleibt es dunkel, ohne Sprung in den Tag', trail.every((x) => x.n > 100 && x.live > 50 && x.light < 0.45 && x.stars > 0.95), J(trail));
+  await shot(A, 'lichter-nach-s29');
 });
 
 await part('linden', () => {
