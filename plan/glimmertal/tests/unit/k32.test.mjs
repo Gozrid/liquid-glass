@@ -539,3 +539,14 @@ test('G23: Gespeicherte Welten behalten ihren Ruf und jede Freischaltung', () =>
     assert.ok(ALL.every((p) => rep(p) >= was[p] && rep(p) <= was[p] + 1));
   }
 });
+
+test('H19 · An vollen Tagen fällt nichts Einmaliges von der Morgenkarte: Fest, Geschichte und Fund gehen vor „In drei Tagen …“', () => {
+  for (const day of [26, 54]) {
+    const records = { find: { main: { n: (day + 2) / 4, pos: [0, 20, 0] } }, villagePace: { news: { day, fresh: ['jorin'], known: [] } }, story: { prolog: { step: 'frei', done: ['hof'] } } };
+    const quiet = dayNotes(day, { ...records, villagePace: {} }, { village: true });
+    assert.deepEqual(quiet.map((n) => n.split(' ')[0]), ['Heute', 'In', 'In'], `Tag ${day}: alle drei passen`);
+    const full = dayNotes(day, records, { village: true, shadows: true });
+    assert.equal(full.length, 3);
+    for (const sign of [/^Heute ist/, /^Jorin hat etwas mit euch vor/, /gefunkelt/]) assert.ok(full.some((n) => sign.test(n)), `Tag ${day}: ${sign} in ${full.join(' | ')}`);
+  }
+});

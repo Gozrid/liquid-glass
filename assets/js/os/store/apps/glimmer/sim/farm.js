@@ -876,7 +876,7 @@ function festivalNote(day, records) {
 /** Nach der ersten Nacht mit Schatten, sobald es den Glimmerfaden gibt (G16). */
 export const SHADOW_NOTE = 'Mira meint, die Schatten folgen dem Faden. Probiert es aus.';
 
-/** Sätze für die Morgenkarte des Tags. Neue Anlässe hängen sich in ihre Zeile: Fest, Jahreszeit, Dorf, Hof, Fund. */
+/** Sätze für die Morgenkarte des Tags. Sind es zu viele, warten zuerst die, die wiederkommen: „In drei Tagen …“, dann Faden und Beeren. Neue Anlässe hängen sich in ihre Zeile: Fest, Jahreszeit, Dorf, Hof, Fund. */
 export function dayNotes(day, records = {}, { actorId = null, berries = false, village = false, shadows = false } = {}) {
   const fest = [], dorf = [], hof = [], fund = [];
   if (village) fest.push(festivalNote(day, records), festGiftNote(day, records));
@@ -885,7 +885,10 @@ export function dayNotes(day, records = {}, { actorId = null, berries = false, v
   if (village) dorf.push(paceNote(day, records));                        // G22
   if (shadows) dorf.push(SHADOW_NOTE);
   fund.push(findNote(day, records));
-  return [...fest, seasonNote(day, records), ...dorf, ...hof, ...fund].filter(Boolean).slice(0, NOTES_MAX);
+  const season = seasonNote(day, records);
+  let notes = [...fest, season, ...dorf, ...hof, ...fund].filter(Boolean);
+  for (const again of [turnOf(day).left === TURN_DAYS ? season : '', SHADOW_NOTE, berryNote(records, actorId)]) if (notes.length > NOTES_MAX) notes = notes.filter((n) => n !== again);
+  return notes.slice(0, NOTES_MAX);
 }
 
 /** Meldung, die jetzt fällig ist. Sie bleibt es bis zur nächsten, die Partie zeigt jede je Tag und Gerät einmal. */
