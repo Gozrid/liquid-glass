@@ -249,6 +249,8 @@ export const ACTION_REASONS = Object.freeze({
   'village.talk': Object.freeze({ not_needed: 'Ihr habt heute schon geredet.' }),
   'village.gift': Object.freeze({ not_needed: 'Diese Woche gab es hier schon ein Geschenk.' }),
   'village.quest.complete': Object.freeze({ not_ready: 'Nehmt den Auftrag zuerst an.' }),
+  'village.wish': Object.freeze({ not_needed: 'Dieser Wunsch ist schon erfüllt.', no_material: 'Dafür habt ihr zusammen noch zu wenig.' }),
+  'village.fund': Object.freeze({ locked: 'Hedda sammelt erst, wenn am Rathaus Wünsche hängen.', not_needed: 'Dafür ist das Geld schon beisammen.' }),
   'village.festival': Object.freeze({ not_ready: 'Gerade ist kein Fest.', not_needed: 'Du hast schon etwas beigetragen.', invalid: 'Das passt nicht zu diesem Fest.', no_material: 'Davon hast du zu wenig dabei.' }),
   'gift.stone': Object.freeze({
     not_tillable: 'Der Steinruf wirkt nur auf Gras, Erde, Stein, Sand und Kies.',

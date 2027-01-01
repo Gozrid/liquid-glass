@@ -1462,9 +1462,27 @@ Während des Festes grüßt `villageConversation` mit dem Festsatz, bis die Figu
 
 Was die Bewohner nach einem Auftrag oder einer Nebengeschichte ankündigen, steht am nächsten Morgen in der Welt. `VILLAGE_BUILDS` in `content/people/builds.js` nennt je Bau Auslöser (`when`), Anker und Zellen. Das System `sys.village` der Gastgeberin (`createBuildSystem` in `sim/village.js`) vergleicht den Spieltag des Auslösers mit `calendar.main.day`. Es setzt höchstens einen Bau je Schritt, nur in Zellen aus Luft mit Boden darunter, und wartet, solange eine Figur dort steht oder der Ort noch fehlt. Mit den Blöcken entsteht der Vermerk `villageBuild[id] = { day, cells }`. Er entsteht einmal, auch wenn nichts Platz hatte: Abgebautes kommt nicht wieder. Welten von früher holen ihre Bauten nach dem Laden nach. Neue Bauten kommen hinten in die Tabelle, ihre `id` bleibt für immer.
 
+Eine Zelle mit einem fünften Wert darf auch diesen Block ersetzen: Der Pavillon öffnet so den Dorfzaun. Kein Bau darf einer Szene, einem Fest oder einem Tagesweg im Weg stehen. `pruefen.mjs` spielt dafür jede Szene zusätzlich mit allen Bauten (`szenen/bauten.mjs`) und meldet verdeckte Köpfe, Figuren in Bauten und Bauten, die dicht vor der Kamera mehr als 15 % des Bilds füllen. Muss ein Bau in einer Szene fehlen, blendet sie ihn über `blocks` aus, wie `LINDEN` in S07 und S41.
+
 Wohin Jorins Linden kommen, liest `sideChoice(records, 'jorin')` aus `sideStory.jorin.choice` (`'dorf'` oder `'hof'`). Die Wahl treffen beide im Schritt `wahl` (G22, 15.4). Ohne Wahl gilt „Dorf“: So endeten alle Geschichten vor G22. Der Schlusssatz folgt der Wahl über `doneBy`, die Szene über `when: { chosen }` und `{ unchosen }` (S39 im Dorf, S55 am Hofweg).
 
 `landmarks(…)` liefert die Gegenstände, die nur im Bild sind: die Glocke unter dem Vordach des Rathauses, die Schrift auf der Tafel und Pims Drachen (nach seiner Geschichte, 7 bis 19 Uhr bei Sonne). Ihre Kennungen beginnen mit `dorf.`. Zeigt eine Szene einen Gegenstand derselben Art, blendet `picture().hides(kind, id)` das Gegenstück des Dorfs aus. Wer die Tafel ansieht, liest am Fadenkreuz `boardText`, mit den Namen beider Figuren in der Reihenfolge ihrer Plätze. [Prüfungen](tests/unit/k26.test.mjs)
+
+### Wünsche, Vorhaben und Einzelstücke (Korrektur G25)
+
+Sobald acht der zwölf ersten Aufträge erledigt sind, legt `sys.wish` (`wishSystem` in `sim/village.js`, einmal je neuem Tag vor `sys.trade`) den Datensatz an. Ab dem nächsten Morgen hängen immer zwei Wünsche aus, mit Heddas dritter Stufe drei (`friendHelps(records, 'wishes')`). `WISHES` in `content/people/wishes.js` nennt drei je Person. Ausgehängt wird nur, was heute gesät noch reif wird und wessen Saat es bei eurem Ruf gibt, nie zwei von derselben Person, und einer der offenen geht das ganze Jahr. Eine Frist gibt es nicht. Erst wenn die Jahreszeit einer Ernte vorbei ist, geht ihr Zettel ab, außer ihr habt sie schon beisammen. Wie lange er hängt, steht dabei (`until`: „Gilt, solange Sommer ist.“). Der Lohn ist das 1,25-Fache des Verkaufswerts, höchstens der Ladenpreis: Sonst wäre gekaufter Stoff eine Gewinnkette (`preise.test.mjs`). Stämme haben keinen Verkaufswert, für sie gilt Jorins Preis.
+
+`FUNDS` nennt die vier Vorhaben der Reihe nach. Das Geld gilt dem ersten offenen, die Wünsche zählen insgesamt. Ist beides beisammen, steht der Tag in `villageFund.main.done`, der Bau am nächsten Morgen (`VILLAGE_BUILDS` mit `when: { fund }`). Mehrere Vorhaben können am selben Tag beisammen sein, dann stehen alle am nächsten Morgen. Das letzte kostet nichts und schließt zugleich mit dem Pavillon, wenn die zwanzig Wünsche schon erfüllt sind. Der Pavillon steht am Ende des Marktwegs (`PAVILION_FROM_MARKET`), hinter dem freien Streifen, auf dem die Kameras der Feste laufen. Das letzte hängt ein `block.painting` über die Rathaustür, `landmarks` legt das Bild der beiden in ihren aktuellen Farben davor (`portraet`), und am Abend beginnt S75.
+
+Fabius' Einzelstücke sind Angebote mit `rare: true` in `SHOPS.fabius`. `rareToday(records, day)` in `sim/trade.js` wählt je Besuch das nächste unverkaufte. Verkauft wird einzeln.
+
+| Datensatz | Inhalt |
+| --- | --- |
+| `villageWish.main` | `{ n, open: [{ n, id }…], done, day, last }`: laufende Nummer, Aushang, erfüllte Wünsche, letzter Morgen, je Wunsch seine letzte Nummer |
+| `villageFund.main` | `{ coins, done: { [id]: Spieltag } }`: Geld fürs laufende Vorhaben, fertige Vorhaben |
+| `rareSold[itemId]` | `{ day, by }`: verkauftes Einzelstück |
+
+Aktionen: `village.wish { n }` bei Hedda oder der Person selbst, bezahlt aus beiden Taschen in die gemeinsame Kasse, und `village.fund { amount }` bei Hedda, nimmt höchstens den Rest. Ablehnungen stehen im Kopf von `sim/village.js`. Alle Datensätze dürfen fehlen, ältere Welten brauchen keinen Schritt in `save/content-6/`. [Prüfungen](tests/unit/k34.test.mjs), [Tor](tests/browser/k34.mjs)
 
 ### 3UI · Pixeloberfläche (03.12.2026)
 
@@ -2015,6 +2033,7 @@ Teilchen: `funken`, `staub`, `splitter`, `wolken`, `blueten`, `blasen`, `blaette
 | `{ hug: true }` | nach der gemeinsamen Umarmung |
 | `{ festival: 'spring' }` | beim Fest der Jahreszeit im Jahr danach, mit dem gemeinsamen Moment (G21), solange jemand am Marktplatz steht |
 | `{ side: 'hedda' }` | wenn die Nebengeschichte der Person fertig ist |
+| `{ build: 'bild' }` | wenn dieser Bau aus `VILLAGE_BUILDS` steht, ab 18 Uhr, sobald jemand am Ort der Szene ist (G25) |
 
 **Datensätze.** `scene.meta = { run, known }`, `scene.main = { id, run, beat, who, far, moved, open, dark, there, next, skip }` nur während einer Szene, `sceneSeen[id] = { day, how }` mit `how` aus `gespielt`, `uebersprungen`, `alt`, `aus`, `fehler`. Beide Sammlungen sind gespiegelt. Bestehende Welten kennen sie nicht: `scene.sync` vermerkt beim ersten Öffnen jede Szene, deren Auslöser schon gilt, als `alt`. Sie steht im Tagebuch und spielt nie von selbst. Dasselbe gilt für Szenen, die eine spätere Fassung mitbringt.
 
@@ -2034,9 +2053,9 @@ Die Seite „Szenen“ zeigt alle gesehenen Szenen, auch die als `alt` vermerkte
 
 | Werkzeug | Aufruf | Zweck |
 | --- | --- | --- |
-| Reine Prüfung | `node plan/glimmertal/tests/szenen/pruefen.mjs <id>… \| alle \| probe` | Format, Anker, Wege, Auslöser und Bild in vier Formaten, wenige Sekunden je Szene |
+| Reine Prüfung | `node plan/glimmertal/tests/szenen/pruefen.mjs <id>… \| alle \| probe` | Format, Anker, Wege, Auslöser und Bild in allen Formaten, dazu dieselbe Szene mit allen Dorfbauten, wenige Sekunden je Szene |
 | Werkstatt | `/plan/glimmertal/werkstatt/index.html` am Server der Arbeitskopie | ansehen, spulen, Kamera übernehmen |
-| Szenentor | `sperre.py node plan/glimmertal/tests/browser/szene.mjs <id>… \| alle \| probe [--bericht <ordner>] [--kurz] [--gefahren]` | echte Partie mit zwei Profilen, Bilderbögen in vier Formaten |
+| Szenentor | `sperre.py node plan/glimmertal/tests/browser/szene.mjs <id>… \| alle \| probe [--bericht <ordner>] [--kurz] [--gefahren] [--bauten]` | echte Partie mit zwei Profilen, Bilderbögen in vier Formaten |
 | Systemtor | `browser/cs-system.mjs` | Blende, Uhr, Abbruch, Gastgeberwechsel, alte Welten, Bildrate |
 | Werkstatttor | `browser/cs-werkstatt.mjs` | Bedienung der Werkstatt |
 | Prologtor | `browser/cs-prolog.mjs` | neue Welt über das Startmenü, ganzer Prolog mit allen Szenen, Umarmung stört nicht |

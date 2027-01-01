@@ -121,7 +121,7 @@ try {
     const own = add(w.anchor('altwald', 'eingang'), [0, 0, 2]);
     state.blockEdits = [...state.blockEdits, { pos: own, blockId: 'block.glass' }].sort((x, y) => x.pos[1] - y.pos[1] || x.pos[2] - y.pos[2] || x.pos[0] - y.pos[0]);
     await begin(pair, state.worldId, encodeWorld(state));
-    const want = VILLAGE_BUILDS.filter((x) => x.id !== 'linden.hof');
+    const want = VILLAGE_BUILDS.filter((x) => x.id !== 'linden.hof' && !x.when.fund);
     const all = await both(pair, (p) => until(p, (d, n) => Object.keys(d.records().villageBuild).length === n, want.length, 15000));
     const cells = want.flatMap((x) => x.cells.map((c) => [add(w.anchor(x.place, x.anchor), c), c[3]])).map(([pos, id]) => [pos, String(pos) === String(own) ? 'block.glass' : id]);
     const got = await both(pair, (p) => blocksOf(p, cells.map(([pos]) => pos)));

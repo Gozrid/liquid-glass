@@ -5,6 +5,10 @@
 // FORMATE = { hoch, quer, vollquer, tablet, computer } Seitenverhältnisse · bildHinweise(fertig, { formate?, schritte? }) → [{ beat, format, k, text }…]
 //   fertig = compileScene(…) (scene/timeline.js) mit raycast in env. Hinweise sind keine Fehler: Manche Bilder verdecken mit Absicht.
 
+//
+// bautenHinweise(ohne, mit, zellen) → [Text…]   dieselbe Szene ohne und mit Dorfbauten (welt.mjs, builds: true): Was kommt durch die Bauten dazu?
+//   neue Bildhinweise, Figuren auf einer Bauzelle, verdeckte Köpfe und Bauten, die dicht vor der Kamera mehr als BAU_ANTEIL des Bilds füllen
+
 import { blockOverlay, sceneAt } from '../../../../assets/js/os/store/apps/glimmer/scene/timeline.js';
 import { inFrame, roomOf } from '../../../../assets/js/os/store/apps/glimmer/scene/shots.js';
 import { sceneParts } from '../../../../assets/js/os/store/apps/glimmer/render/props/scene.js';
@@ -81,4 +85,46 @@ export function bildHinweise(c, { formate = FORMATE, schritte = [0.1, 0.35, 0.65
     }
   }
   return out;
+}
+
+/** So viel des Bilds dürfen Bauten füllen, die näher als BAU_NAH Blöcke vor der Kamera stehen. Weiter hinten gehören sie ins Bild. */
+export const BAU_ANTEIL = 0.15, BAU_NAH = 9;
+export function bautenHinweise(ohne, mit, zellen, { formate = FORMATE, schritte = [0.05, 0.35, 0.65, 1], motiv = [] } = {}) {
+  const bau = new Map(zellen.map(({ id, pos }) => [pos.join(), id])), out = new Set(), world = mit.env.world, voll = new Map();
+  if (!bau.size) return [];
+  const alt = new Set(bildHinweise(ohne, { formate }).map((h) => `${h.beat}|${h.format}|${h.text}`));
+  for (const h of bildHinweise(mit, { formate })) if (!alt.has(`${h.beat}|${h.format}|${h.text}`)) out.add(`Abschnitt ${h.beat} · ${h.format}: ${h.text}`);
+  const nah = (eye) => zellen.some(({ pos }) => Math.hypot(eye[0] - pos[0], eye[2] - pos[2]) < 30);
+  for (const [i, beat] of mit.beats.entries()) {
+    if (beat.off) continue;
+    // Wer läuft, tritt nirgends auf einen Bau. Zellen, die die Szene selbst zeigt, zählen als ihre eigenen
+    for (let k = 0; k <= 1; k += 0.05) {
+      const s = sceneAt(mit, i, beat.dur * k, { aspect: 1.6 }), own = new Set(blockOverlay(s).map(([pos]) => pos.join()));
+      for (const f of s.figures) if (f.visible) for (const dx of [-0.25, 0.25]) for (const dz of [-0.25, 0.25]) for (const dy of [0.1, 1.1]) {
+        const at = [f.pos[0] + dx, f.pos[1] + dy, f.pos[2] + dz].map(Math.floor), id = bau.get(at.join());
+        if (id && !own.has(at.join()) && world.getBlock(...at) !== 'block.air') out.add(`Abschnitt ${i}: „${f.id}“ steht im Bau „${id}“`);
+      }
+    }
+    for (const [format, aspect] of Object.entries(formate)) for (const k of schritte) {
+      const s = sceneAt(mit, i, beat.dur * k, { aspect }), cam = s.camera;
+      if (s.fade.black > 0.9 || !nah(cam.eye)) continue;
+      const own = new Set(blockOverlay(s).map(([pos]) => pos.join()));
+      const trifft = (d, far) => { const hit = mit.env.raycast(cam.eye, d, far), key = hit?.hit.join(); return hit && !own.has(key) ? bau.get(key) : undefined; };
+      for (const f of s.figures) {
+        if (!f.visible) continue;
+        const head = [f.pos[0], f.pos[1] + f.height * 0.86, f.pos[2]], p = inFrame(cam, aspect, head), d = head.map((v, a) => v - cam.eye[a]), l = Math.hypot(...d);
+        const id = l < 30 && p.depth > 0.3 && Math.abs(p.x) < 0.95 && Math.abs(p.y) < 0.95 && trifft(d, l - 0.4);
+        if (id) out.add(`Abschnitt ${i} · ${format}: Bau „${id}“ verdeckt „${f.id}“`);
+      }
+      const h = Math.tan(cam.fovY / 2), sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw), sp = Math.sin(cam.pitch), cp = Math.cos(cam.pitch), N = 16, near = new Map();
+      for (let a = 0; a < N; a += 1) for (let b = 0; b < N; b += 1) {
+        const x = ((a + 0.5) / N * 2 - 1) * h * aspect, y = ((b + 0.5) / N * 2 - 1) * h;
+        const id = trifft([-sy * cp + cy * x + sp * sy * y, sp + cp * y, -cy * cp - sy * x + sp * cy * y], BAU_NAH);
+        if (id && !motiv.includes(id)) near.set(id, (near.get(id) ?? 0) + 1 / N / N);
+      }
+      for (const [id, share] of near) { const key = `Abschnitt ${i} · ${format}: Bau „${id}“`; voll.set(key, Math.max(voll.get(key) ?? 0, share)); }
+    }
+  }
+  for (const [key, share] of voll) if (share > BAU_ANTEIL) out.add(`${key} füllt dicht vor der Kamera ${Math.round(share * 100)} % des Bilds`);
+  return [...out];
 }

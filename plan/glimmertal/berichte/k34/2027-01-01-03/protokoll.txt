@@ -1,0 +1,30 @@
+     --- wuensche
+OK   Bestehende Welt mit acht Aufträgen: heute noch kein Wunsch — {"day":2,"done":0,"last":{},"n":0,"open":[]}
+OK   Am nächsten Morgen hängen zwei Wünsche aus — {"day":3,"done":0,"last":{"fabius.1":1,"hedda.1":2},"n":2,"open":[{"id":"fabius.1","n":1},{"id":"hedda.1","n":2}]}
+OK   Die Morgenkarte sagt es beiden — ["Am Rathaus hängen die ersten Wünsche aus. Hedda weiß mehr.","Am Rathaus hängen die ersten Wünsche aus. Hedda weiß mehr."]
+OK   Die Dorfseite zeigt Wünsche, Lohn und Dorfkasse
+OK   Ein Wunsch nimmt die Sachen und zahlt den Lohn in die gemeinsame Kasse — ["fabius.1",600,768]
+OK   Der Zettel ist auf dem anderen Gerät weg
+OK   Einzahlen in Schritten, von beiden Geräten — {"coins":110,"done":{}}
+OK   Über den Betrag hinaus nimmt Hedda nur den Rest — ["390 Münzen · der ganze Rest",808,{"purse":418,"wish":{"day":3,"done":2,"last":{"fabius.1":1,"hedda.1":2},"n":2,"open":[]},"fund":{"coins":500,"done":{}},"built":["bank","bretter"],"rare":{},"bags":{"p-1w0a280r1h3g48":{"block.log":15,"item.crop.aster":3,"item.crop.blueberry":9,"item.crop.brussels":6,"item.crop.carrot":6,"item.crop.chamomile":6,"item.crop.kale":3,"item.crop.lavender":3,"item.crop.marigold":6,"item.crop.onion":6,"item.crop.pepper":3,"item.crop.pumpkin":3,"item.crop.radish":6,"item.crop.snowdrop":6,"item.crop.spinach":6,"item.crop.sunflower":3,"item.crop.thyme":6,"item.crop.tulip":2,"item.food.lambs_lettuce_egg":3,"item.food.omelette":3,"item.honey":3,"item.ingot.iron":3},"p-343n0561244e63":{"block.log":15,"item.cloth":3,"item.crop.aster":6,"item.crop.blueberry":9,"item.crop.brussels":6,"item.crop.carrot":6,"item.crop.chamomile":9,"item.crop.kale":6,"item.crop.lavender":6,"item.crop.marigold":6,"item.crop.melon":3,"item.crop.onion":6,"item.crop.pepper":6,"item.crop.pumpkin":3,"item.crop.radish":9,"item.crop.snowdrop":6,"item.crop.spinach":6,"item.crop.sunflower":6,"item.crop.thyme":9,"item.crop.tulip":6,"item.food.goat_cheese":3,"item.food.golden_tea":3,"item.food.lambs_lettuce_egg":3,"item.food.melon_bowl":3,"item.food.mountain_cheese":3,"item.food.omelette":3,"item.food.parsnip_soup":3,"item.food.sauerkraut":3,"item.food.sunflower_bread":3,"item.honey":3,"item.ingot.iron":3}}},{"actionId":10,"accepted":true,"reason":null,"rev":25}]
+OK   Danach fehlen nur noch Wünsche — Licht für den Heimweg: 500 von 500 Münzen, noch 1 Wunsch
+OK   Erfüllte Wünsche sind am Morgen ersetzt — [{"id":"ole.1","n":3},{"id":"pim.1","n":4}]
+OK   Mit dem dritten Wunsch ist das erste Vorhaben beisammen, gebaut ist es noch nicht — [{"coins":0,"done":{"heimweg":4}},"Es reicht für alle sechs! Brannik hängt sie heute Nacht auf. Morgen geht ihr im Hellen heim."]
+OK   Am Morgen danach stehen die sechs Laternen auf beiden Geräten — ["Am Weg zwischen Hof und Dorf brennen seit heute sechs Laternen.","Am Weg zwischen Hof und Dorf brennen seit heute sechs Laternen."]
+OK   wuensche: beide Welten sind danach gleich
+     --- vorhaben
+OK   Die drei Bauten stehen auf beiden Geräten
+OK   mit allen Zellen — {"bank":3,"marken":2,"bretter":3,"heimweg":12,"bluehen":16,"pavillon":45}
+OK   Zwanzig Wünsche und der Pavillon: Das Bild ist am nächsten Morgen beschlossen — {"coins":0,"done":{"bild":20,"bluehen":15,"heimweg":12,"pavillon":19}}
+OK   Das Bild von euch hängt über der Rathaustür — [1,1]
+OK   Am Tag beginnt die Szene noch nicht
+OK   S75 · Am Abend beginnt die Szene im Pavillon auf beiden Geräten
+OK   vorhaben: beide Welten sind danach gleich
+     --- einzelstueck
+OK   Im Wagen liegt ein Einzelstück mit Fabius’ Satz — Spieluhr
+900 Münzen
+„Davon gibt es genau eins. Also bis heute Abend.“
+OK   Verkauft ist verkauft, auf beiden Geräten — [1100,{"block.music_box":{"by":"p-1n230b660q2m5b","day":8}}]
+OK   einzelstueck: beide Welten sind danach gleich
+Konsole: nichts Unerwartetes
+== 23 bestanden, 0 fehlgeschlagen

@@ -1,4 +1,5 @@
-// pruefen.mjs — prüft Szenen in Sekunden ohne Browser: Format, Anker, Laufwege, Bild in vier Formaten, Auslöser und Ablauf der Regeln.
+// pruefen.mjs — prüft Szenen in Sekunden ohne Browser: Format, Anker, Laufwege, Bild in vier Formaten, Auslöser und Ablauf der Regeln,
+// dazu dieselbe Szene mit allen Dorfbauten (bauten.mjs).
 //
 //   node plan/glimmertal/tests/szenen/pruefen.mjs <szene>… | alle | probe
 //
@@ -7,6 +8,7 @@ import { mod } from '../lib.mjs';
 import { sceneWorld, open } from './welt.mjs';
 import { PROBE } from './probe.js';
 import { bildHinweise } from './sicht.js';
+import { bautenProbleme } from './bauten.mjs';
 
 const { allScenes, sceneRefs } = await import(mod('glimmer/scene/list.js'));
 const { validateScene, isStop } = await import(mod('glimmer/scene/format.js'));
@@ -48,6 +50,7 @@ for (const id of wanted) {
       if (peaceful && !slot) { const on = c.beats.filter((b) => !b.off), sum = on.reduce((a, b) => a + b.dur, 0); line = `${on.length} Abschnitte, ${on.filter((b) => isStop(b.raw, s)).length} mit Tippen, etwa ${Math.round(sum)} s`; }
       for (const h of bildHinweise(c)) { const text = `Abschnitt ${h.beat} · ${h.format}: ${h.text}`; if (!hints.includes(text)) hints.push(text); }
     }
+    for (const text of bautenProbleme(s, scenes)) fail(id, `Dorfbauten im Weg: ${text}`);      // alles gebaut, was das Dorf bauen kann (G14, G25)
     console.log(`ok     ${id} · ${s.name} · ${line}`);
     for (const h of hints) console.log(`Bild   ${id} · ${h}`);
   } catch (err) { fail(id, err.stack.split('\n').slice(0, 3).join(' | ')); }

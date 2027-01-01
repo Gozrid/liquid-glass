@@ -87,7 +87,7 @@
 //   Ändert keine Blöcke und nie die Uhr.
 
 import { AIR, isCell, checkTarget, hasFields } from './actions.js';
-import { festGiftNote, nextFestival, paceNote } from './village.js';
+import { festGiftNote, nextFestival, paceNote, wishNote } from './village.js';
 import { inventoryOf, countOf, take, give, toBar, inventoryRecord } from './inventory.js';
 import { spend, dayOf, calendarOf, timeOf, dayLengthOf, SEASON_DAYS } from './clock.js';
 import { eyeOf } from './movement.js';
@@ -882,7 +882,7 @@ export function dayNotes(day, records = {}, { actorId = null, berries = false, v
   if (village) fest.push(festivalNote(day, records), festGiftNote(day, records));
   hof.push(hungerNote(day, records));
   if (berries) hof.push(berryNote(records, actorId));
-  if (village) dorf.push(paceNote(day, records));                        // G22
+  if (village) dorf.push(wishNote(day, records), paceNote(day, records));   // G25, G22
   if (shadows) dorf.push(SHADOW_NOTE);
   fund.push(findNote(day, records));
   return [...fest, seasonNote(day, records), ...dorf, ...hof, ...fund].filter(Boolean).slice(0, NOTES_MAX);

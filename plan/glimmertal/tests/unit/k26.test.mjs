@@ -257,7 +257,7 @@ function hostOf(state) {
   const sim = createSimulation({ world: w.world, state, rules: baseRules, config: WORLD.config, physics: { BODY, moveBody, raycast }, blocks: w.blocks, systems: [createBuildSystem({ anchor: w.anchor })] });
   return { ...w, sim, run: (n = 12) => Array.from({ length: n }, () => sim.step(1 / 20, {}).deltas).flat().map(({ delta }) => delta) };
 }
-const fixed = VILLAGE_BUILDS.filter((b) => b.id !== 'linden.hof');
+const fixed = VILLAGE_BUILDS.filter((b) => b.id !== 'linden.hof' && !b.when.fund);
 const absolute = (w, b) => b.cells.map((c) => [add(w.anchor(b.place, b.anchor), c), c[3]]);
 
 test('G14 · Alle Zellen der Bauten sind in einer frischen Welt frei, keine zwei teilen sich eine', () => {

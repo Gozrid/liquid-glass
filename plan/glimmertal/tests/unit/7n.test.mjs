@@ -331,8 +331,8 @@ test('Anrede im Gespräch: villageConversation füllt mit Namen, Datensätze beh
 // ---------------------------------------------------------------------------
 test('Kleiderschrank: Tabellen nur angehängt, jedes Stück mit Herkunft, Gegenstand, Rezept oder Laden', () => {
   assert.deepEqual(LOOKS.top.slice(0, 5).map((f) => f.id), ['hemd', 'latzhose', 'pulli', 'kleid', 'jacke']);
-  assert.equal(LOOKS.topColor.length, 17);
-  assert.equal(LOOKS.bottomColor.length, 17);
+  assert.equal(LOOKS.topColor.length, 21);
+  assert.equal(LOOKS.bottomColor.length, 21);
   for (const slot of [1, 2]) assert.deepEqual(lockedKeys(DEFAULT_LOOKS[slot], {}), []);
   for (const p of PEOPLE) assert.deepEqual(lockedKeys(p.look, {}), [], p.id);
   const keys = new Set();
