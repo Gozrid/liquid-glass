@@ -290,7 +290,7 @@ Je der letzte Schritt eines Kapitels, bei der Person, die euch losgeschickt hat:
 
 ## L · Vorhaben des Dorfs (Korrektur G25)
 
-- [ ] **S75 · Ein Bild von euch** (`dorf.bild`, nach dem letzten der vier Vorhaben, am Abend im Pavillon): Alle zwölf warten unter dem Lampion, über der Rathaustür hängt das Bild der beiden.
+- [x] **S75 · Ein Bild von euch** (`dorf.bild`, nach dem letzten der vier Vorhaben, am Abend im Pavillon): Alle zwölf warten unter dem Lampion, über der Rathaustür hängt das Bild der beiden.
 
 ## J · Gesamtabnahme
 
