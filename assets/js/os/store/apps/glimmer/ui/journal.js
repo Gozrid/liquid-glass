@@ -3,7 +3,7 @@
 // mountJournal(root, { onAct, onClose, onForm, onGift, onFreeform?, onCredits?, blocks?, items?, helpers? })
 //   → { open(data), update(data), close(), isOpen(), dispose() }
 //   data = { view, chapters, records, actorId, actors, yaw? (Blickrichtung in Grad ab Norden im Uhrzeigersinn, turnOf aus ui/compass.js), target, anchors, feedback, formActive, gift, peaceful, recap?,
-//            away? ({ [actorId]: true }, stationsAway), names? (playerNames),
+//            names? (playerNames),
 //            page? ('chapter' | 'map' | 'history' | 'blueprints'), freeform? (Hand aus ui/hud.js), balloon? ([{ pos, placeId? }]) }
 //   Seiten: Kapitel, Karte, Verlauf und ab ability.freiform „Blaupausen“ (15.5): zwei Ecken benennen und speichern
 //   (onAct('blueprint.copy', { from, to, name })), Liste mit Größe, Blockzahl und Bedarf gegen records.inventory[actorId],
@@ -517,15 +517,8 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
         purpose === 'start' ? 'Kapitel beginnen' : 'Zustimmen', 'agree', 'story.agree', { ...payload, purpose },
         { class: 'main', 'aria-pressed': String(values?.[data.actorId] === true) })));
     }
-    if (purpose === 'stations') {
-      const current = view.votes?.stations ?? {};
-      const titles = { mark: 'Erste Station', partnerMark: 'Zweite Station' };
-      common.append(votes(figures, Object.fromEntries(Object.entries(current).map(([id, station]) =>
-          [id, data.away?.[id] ? `${titles[station]} · bestätigt, aber nicht mehr am Platz` : titles[station]]))),
-        h('div.glim-journal-actions', {}, Object.entries(titles).map(([station, name]) =>
-          act(`${name} bedienen · ${coords(view[station])}`, station, 'story.agree', { ...payload, purpose, station },
-            { 'aria-pressed': String(current[data.actorId] === station) }))));
-    }
+    // Rätsel löst ihr in der Welt, hier steht nur der Stand (Korrekturen G2)
+    if (view.puzzle) common.append(h('p.glim-journal-small', { dataset: { puzzle: view.puzzle.kind } }, view.puzzle.status));
     if (purpose === 'encounter' && view.encounter) {
       const fight = view.encounter;
       if (view.peaceful) {

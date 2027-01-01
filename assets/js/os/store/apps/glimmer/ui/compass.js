@@ -5,9 +5,9 @@
 // windOf(from, to)  → 'Nordosten', unter 3 Blöcken und ohne Ort ''
 // turnOf(yaw, step) → Blickrichtung in Grad im Uhrzeigersinn ab Norden (0…359), gerundet auf step
 // lookOf(yaw)       → { turn, short, name }   turn auf TURN_STEP Grad gerundet · 'NO' · 'Nordosten'
-// wayTo(view, pos, actorId) → Zeile der Schrittanzeige: compass zur Marke des Schritts, ab WAY_NEAR Blöcken Nähe und ohne Marke ''.
+// wayTo(view, pos) → Zeile der Schrittanzeige: compass zur Marke des Schritts, ab WAY_NEAR Blöcken Nähe und ohne Marke ''.
 //                     Liegt die Marke gleich hier, aber 5 oder mehr Blöcke höher oder tiefer, steht das da (Minen, Inseln).
-//                     Zwei Stationen: die selbst gewählte, sonst die nähere, die die andere noch nicht gewählt hat.
+//                     Rätsel mit zwei Stationen: die nähere von denen, zu denen diese Figur jetzt soll (view.puzzle.goals).
 
 import { forwardOf } from '../sim/movement.js';
 
@@ -42,16 +42,10 @@ export function lookOf(yaw) {
   return { turn, short: SHORT[sector(turn)], name: WINDS[sector(turn)] };
 }
 
-export function wayTo(view, pos, actorId) {
+export function wayTo(view, pos) {
   if (!hasPos(view?.mark) || !hasPos(pos)) return '';
   const from = pos.map(Math.floor);                           // ganze Blöcke wie auf der Karte
-  let goals = ['mark'];
-  if (hasPos(view.partnerMark)) {
-    const taken = view.votes?.stations ?? {};
-    const others = Object.keys(taken).filter((id) => id !== actorId).map((id) => taken[id]);
-    goals = taken[actorId] ? [taken[actorId]] : ['mark', 'partnerMark'].filter((s) => !others.includes(s));
-  }
-  const goal = goals.map((s) => view[s]).filter(hasPos).sort((a, b) => gap(from, a) - gap(from, b))[0];
+  const goal = (view.puzzle?.goals ?? ['mark']).map((s) => view[s]).filter(hasPos).sort((a, b) => gap(from, a) - gap(from, b))[0];
   if (!goal) return '';
   if (gap(from, goal) >= WAY_NEAR) return compass(from, goal);
   const up = goal[1] - from[1];

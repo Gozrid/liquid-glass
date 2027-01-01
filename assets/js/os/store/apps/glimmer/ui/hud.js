@@ -330,9 +330,9 @@ export function storyReason(reason, { kind, payload = {}, step = null, view = nu
       return lockedText(step?.when, view.chapterId, thread);
     case 'not_ready':
       if (strike) return 'Noch nicht. Weicht aus, bis das Licht frei liegt. Dann trifft die von euch, die nicht angesehen wird.';
+      if (purpose === 'hold') return `Erst muss ${P === 'Die andere' ? 'die andere' : P} die Winde halten. Dann gibt das Gegengewicht nach.`;
       return purpose === 'relocate' ? 'Dort fehlt fester Boden. Wähle eine freie Stelle auf dem Boden.' : null;
     case 'partner_away':
-      if (purpose === 'stations') return `${P} hat bestätigt, steht aber nicht mehr am Platz. Es geht weiter, wenn ihr beide an eurer Station seid.`;
       if (purpose === 'relocate') return `${P} erreicht diese Stelle nicht. Stellt euch beide in die Nähe.`;
       return `${P} ist noch zu weit weg. Kommt beide zum Leuchtpunkt.`;
     case 'not_needed': return strike ? null : 'Eure Antwort steht. Jetzt zeigt es gemeinsam.';

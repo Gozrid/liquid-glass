@@ -18,6 +18,19 @@ export const SPIEGELSEE_GATE_BLOCK = 'block.fence';
 export const SPIEGELSEE_GATE_OFFSETS = Object.freeze(gate.map((pos) =>
   Object.freeze(worldToPlace(WEST_STATION, pos))));
 
+const WEST_GAUGE = [0, 1, 2, 3].map((n) => [-8, FEET + n, 26]), EAST_GAUGE = [0, 1, 2, 3].map((n) => [8, FEET + n, 26]);
+const fromWest = (pos) => Object.freeze(worldToPlace(WEST_STATION, pos));
+/** Rätsel „Zwei Pegel“ (sim/puzzles.js · dials), Versätze zur Weststation: Das Westrad (mark) hebt den Pegel im Osten und umgekehrt. */
+export const SPIEGELSEE_DIALS = Object.freeze({
+  gauges: Object.freeze({ mark: Object.freeze(EAST_GAUGE.map(fromWest)), partnerMark: Object.freeze(WEST_GAUGE.map(fromWest)) }),
+  goals: Object.freeze({ mark: 2, partnerMark: 1 }),
+  wheel: Object.freeze({ mark: fromWest([-7, FEET, 29]), partnerMark: fromWest([7, FEET, 29]) }),
+});
+
+/** Pegel mit Blende und Kerbe an beiden Ufern als [von, bis] in Ortszellen. Neu in Fassung 1.2, siehe save/content-6/g2.js. */
+export const SPIEGELSEE_BOXES = Object.freeze([[-9, -7], [7, 9]].map(([from, to]) => Object.freeze([[from, FEET, 26], [to, FEET + 3, 26]]
+  .map((pos) => Object.freeze(worldToPlace(SPIEGELSEE_ORIGIN, pos))))));
+
 const grid = new Map();
 function put(x, y, z, blockId) {
   const pos = worldToPlace(SPIEGELSEE_ORIGIN, [x, y, z]);
@@ -49,8 +62,13 @@ for (const z of [22, 27, 33, 39]) {
 }
 
 for (const x of [-7, 7]) {
-  put(x, 20, 29, 'block.barrel');
+  put(x, 20, 29, 'block.former_wheel');
   put(x, 21, 29, 'block.lantern');
+  // Zwei Pegel (G2): vier Formersteine übereinander, zur Seemitte eine Blende davor. Außen hängt eine Laterne als Kerbe an der Zielstufe.
+  const side = Math.sign(x), [cells, goal] = side > 0 ? [EAST_GAUGE, 2] : [WEST_GAUGE, 1];
+  box([x, FEET, 26], [x, FEET + 3, 26], 'former_stone');
+  cells.forEach((pos, i) => put(...pos, i ? 'block.former_dark' : 'block.former_light'));
+  put(x + 2 * side, FEET + goal, 26, 'block.lantern');
 }
 for (const x of [-2, 2]) box([x, 20, GATE_Z], [x, 23, GATE_Z], 'cobble');
 box([-2, 22, GATE_Z], [2, 23, GATE_Z], 'cobble');

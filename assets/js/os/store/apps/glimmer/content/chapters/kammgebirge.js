@@ -1,5 +1,5 @@
 // Herz aus Stein: Glimmererz, Förderwinde und der Steinwächter.
-import { KAMMGEBIRGE_GATE } from '../places/kammgebirge.js';
+import { KAMMGEBIRGE_GATE, KAMMGEBIRGE_WHEELS } from '../places/kammgebirge.js';
 import { visit, workOf } from './besuch.js';
 
 const mark = (anchorId) => ({ placeId: 'kammgebirge', anchorId });
@@ -43,10 +43,17 @@ export default freeze({
     {
       id: 'winde',
       title: 'Winde und Gegengewicht',
-      text: { both: 'Eine bedient die Winde am Gatter, die andere löst das Gegengewicht am Gangknick. Stimmt an euren Stationen zu.' },
+      text: { both: 'Eine hält die Winde fest, solange die andere durchs Gatter geht und dahinter das Gegengewicht löst.' },
       mark: mark('winde'),
       partnerMark: mark('gegengewicht'),
-      agree: 'stations',
+      agree: 'hold',
+      puzzle: {
+        wheel: KAMMGEBIRGE_WHEELS,
+        text: {
+          self: 'Du hältst das Gatter offen. Bleib stehen, bis {P} dahinter das Gegengewicht löst.',
+          other: '{P} hält das Gatter offen. Geh hindurch und löse dahinter das Gegengewicht.',
+        },
+      },
       use: { verb: 'Halten', what: 'Winde', partner: { verb: 'Lösen', what: 'Gegengewicht' } },
       when: null,
       then: [{ op: 'openPassage', blockId: 'block.log', offsets: KAMMGEBIRGE_GATE }],

@@ -61,7 +61,7 @@ import { festDecor } from './content/people/festschmuck.js';
 import { boardAt, boardText, landmarks } from './content/people/builds.js';
 import { createVillage, festivalAhead, festivalToday, villageRules, villageConversation, villageFestival } from './sim/village.js';
 import { createWater, sourcesOf } from './sim/water.js';
-import { withStory, chapterView, storyMarks, storyView, stationsAway, storyTargetAt, storyReady, bridgeBlockers, handsTo, travelEnd, travelJoin, travelUse } from './sim/story.js';
+import { withStory, chapterView, storyMarks, storyView, storyTargetAt, storyReady, bridgeBlockers, handsTo, travelEnd, travelJoin, travelUse } from './sim/story.js';
 import { PITCH_LIMIT, inWater, tempoOf, wetOf } from './sim/movement.js';
 import { createForecast } from './sim/forecast.js';
 import { barOf } from './sim/inventory.js';
@@ -98,6 +98,7 @@ import { savePhoto } from './ui/photo.js';
 // 7K · Gefahr und Kampf (technik.md 16.8)
 import { combatRules, createCreatureSystem, creatureConfig, creatureProps, creatureAt, fightOf, isDown, mutOf, combatActive } from './sim/creatures.js';
 import { reviveRules } from './sim/thread.js';
+import { createPuzzleSystem } from './sim/puzzles.js';
 import { canStrike, createGuardianSystem, guardianAt, guardianFocus, guardianLine, guardianProps, inReach, strikeOf } from './sim/encounters.js';
 import { COMBAT, CARRY_LIGHT, GUARDIANS, creatureDef, weaponDef } from './content/creatures.js';
 // 7F · Pflanzen und Glimmerwesen (technik.md 16.4)
@@ -237,7 +238,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const wet = wetOf(water);
   const sim = createSimulation({
     world, state: checkpoint, rules: withStory({ ...RULES, ...sceneRules.rules }, { ...CHAPTERS, ...STORY_CHAPTERS }, { anchor }), config, physics: { moveBody, BODY, raycast }, blocks,
-    systems: host ? [daySystem, createGuardianSystem({ chapters: STORY_CHAPTERS, anchor }), createCreatureSystem({ marks: (records) => storyMarks(STORY_CHAPTERS, records, anchor) }), farmSystem, createFindSystem({ places }), tradeSystem, createMapSystem({ places }), friendshipSystem, createBuildSystem({ anchor })] : [], water,
+    systems: host ? [daySystem, createGuardianSystem({ chapters: STORY_CHAPTERS, anchor }), createPuzzleSystem({ chapters: STORY_CHAPTERS, anchor }), createCreatureSystem({ marks: (records) => storyMarks(STORY_CHAPTERS, records, anchor) }), farmSystem, createFindSystem({ places }), tradeSystem, createMapSystem({ places }), friendshipSystem, createBuildSystem({ anchor })] : [], water,
   });
   const TICK = 1 / config.tickRate;
   const otherId = Object.keys(checkpoint.actors).find((id) => id !== actorId);
@@ -558,7 +559,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   function journalData() {
     const view = storyView(STORY_CHAPTERS, { records: rec, actors: cur }, actorId, { anchor, partner: nameOf(rec.look[otherId]) });
     return {
-      view, names: playerNames({ records: rec }, actorId), away: stationsAway(view, cur, { eye: BODY.eye, reach: config.reach }),
+      view, names: playerNames({ records: rec }, actorId),
       chapters: STORY_CHAPTERS, records: rec, actorId, actors: cur, yaw: turnOf(look.yaw, 15), day: today(), target: journalTarget, anchors,
       feedback: journalFeedback, formActive, gift, peaceful: !!rec.storySettings.main?.peaceful, freeform,
       balloon: valleyBasket ? [{ pos: valleyBasket, placeId: 'himmelsinseln' }] : null,
@@ -1582,6 +1583,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   function storyControl(story) {
     const op = STORY_CHAPTERS[story.chapterId]?.steps.find((s) => s.id === story.id)?.when?.op;
     if (story.encounter?.calm && ['faden', 'faeden'].includes(GUARDIANS[story.encounter.id]?.riddle.calm.kind)) return 'thread';
+    if (story.agree === 'guide') return story.role === 'light' ? null : 'thread';           // G2: Das Irrlicht braucht beide Fäden
     return (op === 'threadAtMark' || op === 'threadOn') && story.role === null ? 'thread' : null;
   }
   /** Womit „Benutzen“ am Leuchtpunkt beschriftet ist. Heißen die beiden Stationen verschieden, stehen beide Wörter da. */
@@ -1800,9 +1802,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     }
     // Schritt der Hofprobe: Text ans HUD, Leuchtpunkt über dem Ziel, Zustand des eigenen Fadens an die Touch-Fläche
     const story = hasStory ? storyView(STORY_CHAPTERS, { records: rec, actors: poses }, actorId, { anchor, partner: nameOf(rec.look[otherId]) }) : storyDone ? null : viewFor(poses);
+    const wisp = story?.puzzle?.kind === 'guide' && story.mark;                                // G2: Das Irrlicht sieht nur diese Figur, es schwebt in seiner Zelle
     const stall = animalOfItem(mineHeld) ? stallFor(me.pos) : null;                          // H15: Das Tier in der Hand geht der Geschichte vor
     if (stall) marks.push({ pos: stall.map((v, i) => v + GOAL_LIFT[i]), kind: 'goal' });
-    else if (story?.mark) marks.push({ pos: story.mark.map((v, i) => v + GOAL_LIFT[i]), kind: 'goal' });
+    else if (story?.mark) marks.push({ pos: story.mark.map((v, i) => v + (wisp ? 0.5 : GOAL_LIFT[i])), kind: 'goal' });
     else if (story && !story.final && goals[story.id]) marks.push({ pos: goals[story.id], kind: 'goal' });
     if (story?.partnerMark && !stall) marks.push({ pos: story.partnerMark.map((v, i) => v + GOAL_LIFT[i]), kind: 'goal' });
     if (formActive && formStart) marks.push({ pos: formStart, kind: 'adjacent' });
@@ -1817,7 +1820,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // Abspann: öffnet sich einmal je Partie, sobald der Schritt finale/abspann die eigene Zustimmung erwartet (ui/credits.js),
     // nach einer Szene schon unter ihrer Blende. Ein offenes Spielmenü schließt er dann, unter einer Tafel über allem wartet er.
     if (hasStory && (!viewOpen() || (player.closing() && !covered())) && !(rec.scene.meta && sceneAhead())) credits.offer(story, actorId, creditsFor);
-    const ready = hasStory && !isCreditsStep(story) ? storyReady(story, actorId) : null;
+    const ready = hasStory && !isCreditsStep(story) ? storyReady(story, actorId, { actors: poses, eye: BODY.eye, reach: config.reach }) : null;
     const partner = ready ? playerNames({ records: rec }, actorId).other : '';
     const stuck = ready ? stuckOf(story, poses, partner) : '';
     const key = story ? JSON.stringify([story, partner, stuck]) : '';
@@ -1827,14 +1830,13 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       hud.setStep?.(stepView);
       hud.setJournalDot(ready === 'other');
     }
-    // Die andere ist bereit: einmal als Meldung, sobald keine Szene mehr davor liegt
-    if (ready !== 'other') readyTold = '';
-    else if (running && !player.busy() && readyTold !== `${story.chapterId}/${story.id}`) {
+    // Die andere ist bereit: einmal je Schritt als Meldung, sobald keine Szene mehr davor liegt. Geht sie weg und kommt wieder, bleibt es dabei
+    if (ready === 'other' && running && !player.busy() && readyTold !== `${story.chapterId}/${story.id}`) {
       readyTold = `${story.chapterId}/${story.id}`;
       hud.setStatus(readyText('other', { partner })[0]);
     }
     hud.setCompass(look.yaw);
-    if (now - wayAt >= 500) { wayAt = now; hud.setWay(hasStory ? wayTo(story, me.pos, actorId) : ''); }
+    if (now - wayAt >= 500) { wayAt = now; hud.setWay(hasStory ? wayTo(story, me.pos) : ''); }
     if (journal.isOpen() && frames % 10 === 0) refreshJournal();
     if (hof || hasStory) combatFrame();                       // 7K: Licht, Aufwachen, Mut und Fallen im HUD
     if (cardAfter && running && !viewOpen()) showMorning(cardAfter);
@@ -1875,6 +1877,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const props = [...fixedProps, ...feedProps, ...animalProps({ records: rec, tick: lastTick + part })];
     props.push(...creatureProps({ records: rec, tick: lastTick + part }), ...guardians);   // 7K: Wesen und Wächter
     props.push(...pets);                                                                    // 7F: Glimmerwesen
+    if (wisp) props.push({ kind: 'teilchen', mode: 'funken', pos: story.mark.map((v) => v + 0.5), age: (lastTick + part) * TICK, radius: 0.5, count: 18, size: 1.4, color: [170, 255, 196] });
     const festive = decorNow(!!scene);                                                      // G15: Festschmuck, in Szenen ruht er
     if (festive) { props.push(...festive.props); lights.push(...festive.lights); }
     if (village) props.push(...landmarks({ records: rec, anchor, getBlock: world.getBlock, minute, weather: date?.weather ?? 'sun' }));   // G14: Glocke, Tafel, Pims Drache

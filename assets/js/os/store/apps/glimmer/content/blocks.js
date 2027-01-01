@@ -154,6 +154,10 @@ export const BLOCKS = Object.freeze([
   decor('block.lamp_post', 'Laternenpfahl', [60, 62, 66], 'light', 'cut', 15),
   // Korrektur G17 · Ziel des Fadens an der Krone, steht nur dort (content/places/himmelsinseln.js)
   { id: 'block.crown_heart', name: 'Herz der Krone', solid: true, transparent: false, lightThrough: false, breakable: false, light: 12, color: [240, 176, 64], style: 'crown_heart' },
+  // Korrektur G2 · Former-Räder und Pegelsteine der Rätsel, stehen nur an den Orten der Geschichte (sim/puzzles.js)
+  { id: 'block.former_wheel', name: 'Former-Rad', solid: true, transparent: false, lightThrough: false, breakable: false, light: 0, color: [168, 160, 138], style: 'former_wheel' },
+  { id: 'block.former_dark', name: 'Dunkler Formerstein', solid: true, transparent: false, lightThrough: false, breakable: false, light: 0, color: [92, 96, 104], style: 'former_dark' },
+  { id: 'block.former_light', name: 'Leuchtender Formerstein', solid: true, transparent: false, lightThrough: false, breakable: false, light: 10, color: [150, 226, 214], style: 'former_light' },
 ].map((def) => Object.freeze({ ...def, color: def.color && Object.freeze(def.color) })));
 
 const FLAGS = ['solid', 'transparent', 'lightThrough', 'breakable'];
@@ -248,7 +252,7 @@ const BASE_GROUP = Object.freeze({
   'block.bed': 'furniture', 'block.crate': 'furniture', 'block.trough': 'furniture', 'block.hive': 'furniture',
   'block.table': 'furniture', 'block.workbench': 'furniture', 'block.oven': 'furniture', 'block.stove': 'furniture',
   'block.forge': 'furniture', 'block.loom': 'furniture', 'block.barrel': 'furniture', 'block.chest': 'furniture',
-  'block.ore_glimmer': 'nature', 'block.lichtsaat': 'nature', 'block.crown_glow': 'nature', 'block.crown_heart': 'nature',
+  'block.ore_glimmer': 'nature', 'block.lichtsaat': 'nature', 'block.crown_glow': 'nature', 'block.crown_heart': 'nature', 'block.former_light': 'nature',
 });
 const DEF_BY_ID = new Map(BLOCKS.map((def) => [def.id, def]));
 

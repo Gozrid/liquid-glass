@@ -251,11 +251,11 @@ export function kindOfDelta(delta) {
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 /**
- * Kapiteldatensatz eines vorgerückten Schritts: ohne Wahl (votes) und ohne Treffer (encounter), mindestens ein erledigter Schritt,
+ * Kapiteldatensatz eines vorgerückten Schritts: ohne Wahl (votes), ohne Treffer (encounter) und ohne Rätselstand (puzzle), mindestens ein erledigter Schritt,
  * der aktuelle nicht darunter. Wahl, Treffer und das Versetzen des Startsteins (done noch leer) rücken nicht vor.
  */
 function advanced(v) {
-  return isObj(v) && !isObj(v.votes) && !isObj(v.encounter) && typeof v.step === 'string'
+  return isObj(v) && !isObj(v.votes) && !isObj(v.encounter) && !isObj(v.puzzle) && typeof v.step === 'string'
     && Array.isArray(v.done) && v.done.length > 0 && !v.done.includes(v.step);
 }
 
@@ -290,6 +290,12 @@ function guardianSound(delta) {
   if (isObj(e?.calm)) return Number.isFinite(e.calm.at) ? 'story.agree' : null;
   return e?.phase === 'warn' ? 'guardian.warn' : e?.phase === 'offen' ? 'guardian.slam' : null;
 }
+/** G2: Ein Gatter geht auf oder eine Reihe Sturm löst sich (Blöcke werden Luft), das Irrlicht zieht weiter. Sonst null. */
+function puzzleSound(delta) {
+  const value = (delta.records || []).find((r) => r?.collection === 'story')?.value;
+  if (!isObj(value?.puzzle)) return null;
+  return (delta.blocks || []).some((b) => b?.blockId === AIR) ? 'story.solve' : (delta.records || []).some((r) => r?.collection === 'thread') ? 'story.step' : null;
+}
 /** Gemeinsame falsche Antwort (G10): Die Stimmen sind geleert, der Wächter schüttelt den Kopf. */
 const wrongAnswer = (delta) => (delta.records || []).some((r) => r?.collection === 'story' && isObj(r.value?.encounter?.wrong) && !isObj(r.value.votes) && !isObj(r.value.encounter.calm) && !r.value.encounter.phase);
 
@@ -298,10 +304,13 @@ export function soundOfDelta(delta, kind) {
   if (!delta || typeof delta !== 'object') return null;
   if (delta.cause === 'sys.creatures') return creatureSound(delta);                                                  // 7A · 7K
   if (delta.cause === 'sys.guardian') return guardianSound(delta);
+  if (delta.cause === 'sys.puzzle') return milestoneOf({ ...delta, cause: {} }) ?? ((delta.records || []).some((r) => r?.collection === 'story') ? 'block.set' : null);   // G2: das Gatter fällt zu
   if (typeof delta.cause === 'string' && !Object.hasOwn(KIND_SOUND, delta.cause)) return soundOf(delta.cause);
   const milestone = milestoneOf(delta);
   if (milestone) return milestone;
   const k = typeof kind === 'string' ? kind : kindOfDelta(delta);
+  const puzzle = puzzleSound(delta);
+  if (puzzle) return puzzle;
   if (k === 'story.agree' && wrongAnswer(delta)) return 'reject';
   if (k === 'combat.hit' && (delta.records || []).some((r) => r?.collection === 'creature' && r.value === null)) return 'combat.dispel';   // 7A · 7K
   // Korrektur W7: Die Frage nach der Fahrt tippt nur, der Ballon klingt, wenn er fährt

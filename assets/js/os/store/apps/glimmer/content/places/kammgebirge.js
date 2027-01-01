@@ -4,9 +4,15 @@ import { comparePos, posKey } from '../../place-format.js';
 export const KAMMGEBIRGE_ORIGIN = Object.freeze([13, 8, 16]);
 const SIZE = Object.freeze([26, 29, 28]);
 const WINDE = [16, 5, 17];
+const WHEELS = { mark: [18, 5, 17], partnerMark: [11, 5, 23] };   // an der Winde und, hinter dem Gatter, am Gegengewicht (G2)
 
 export const KAMMGEBIRGE_GATE = Object.freeze([0, 1].flatMap((y) =>
   [-1, 0, 1].map((x) => Object.freeze([x, y, 2]))));
+
+/** Dieselben Räder relativ zur Winde, für sim/puzzles.js. */
+export const KAMMGEBIRGE_WHEELS = Object.freeze(Object.fromEntries(Object.entries(WHEELS).map(([key, pos]) => [key, Object.freeze(pos.map((v, i) => v - WINDE[i]))])));
+/** Zellen der Räder als [von, bis]. Neu in Fassung 1.2, siehe save/content-6/g2.js. */
+export const KAMMGEBIRGE_BOXES = Object.freeze(Object.values(WHEELS).map((pos) => Object.freeze([Object.freeze([...pos]), Object.freeze([...pos])])));
 
 const grid = new Map();
 function put(x, y, z, material) {
@@ -75,12 +81,13 @@ box([15, 5, 26], [17, 8, 26], 'cobble');
 box([14, 7, 26], [18, 7, 26], 'brick');
 put(16, 9, 26, 'stone');
 put(16, 8, 25, 'lantern');
+for (const pos of Object.values(WHEELS)) put(...pos, 'former_wheel');
 
 const anchors = [
   ['eingang', 'door', [0, 12, 7]],
   ['erzader', 'path', [8, 5, 16]],
   ['formerhalle', 'door', [16, 5, 21]],
-  ['gegengewicht', 'path', [9, 5, 16]],
+  ['gegengewicht', 'path', [12, 5, 23]],
   ['story-stein', 'path', [4, 12, 6]],
   ['waechter', 'path', [16, 5, 24]],
   ['winde', 'path', WINDE],

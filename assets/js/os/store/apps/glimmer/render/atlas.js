@@ -54,7 +54,7 @@ const DIRT = [134, 96, 67];
 export const STYLES = new Set(['lantern', 'grass', 'stone', 'wood', 'glass', 'water', 'dirt', 'sand', 'leaves', 'soil', 'sown', 'seeds', 'plain',
   'gravel', 'log', 'cobble', 'brick', 'roof', 'thatch', 'hay', 'fence', 'ore_copper', 'ore_iron', 'ore_glimmer', 'lichtsaat', 'bed', 'crate', 'trough', 'hive', 'table',
   'workbench', 'oven', 'stove', 'forge', 'loom', 'barrel', 'chest',
-  'cloud', 'skystone', 'storm', 'basket', 'envelope', 'crown_dim', 'crown_glow', 'crown_heart']);
+  'cloud', 'skystone', 'storm', 'basket', 'envelope', 'crown_dim', 'crown_glow', 'crown_heart', 'former_wheel', 'former_dark', 'former_light']);
 
 /** Stil einer Blockdefinition: def.style, sonst aus der Kennung (block.grass → grass); unbekannte Kennungen zeichnen schlicht. */
 export function styleOf(def) {
@@ -977,6 +977,8 @@ export function buildAtlas(blocks, { size = TILE } = {}) {
 
 // ---------- 7W · Wildnis (technik.md 16.1): Ruinen der Former und Wiesenpflanzen ----------
 //   former_stone       seitlich versetzte helle Quader mit eingeritzten Glimmerrillen, oben Platte mit Kreisglyphe
+//   former_wheel       Rad aus hellem Stein mit acht Speichen und goldener Nabe, oben und unten Platte mit Kreisglyphe (G2)
+//   former_dark        dunkle Steinplatte mit erloschener Raute · former_light dieselbe Platte, die Raute leuchtet (G2)
 //   former_cache       Steintruhe: seitlich Deckelfuge, Glimmerband und goldenes Schloss, oben Deckel mit Sternglyphe
 //   former_cache_open  dieselbe Truhe geöffnet: Band erloschen, oben dunkles, leeres Inneres
 //   inscription        seitlich Sandsteintafel mit vier Zeilen Formerzeichen, oben schlichte Platte
@@ -1126,6 +1128,27 @@ Object.assign(painters, {
     g.rect(7, 7, 8, 8, (x, y) => g.set(x, y, GLYPH, 1.1));
     return g.out(size);
   },
+  wheelSide(size, c, r) {
+    const g = grid16();
+    g.each((x, y) => {
+      const dx = x - 7.5, dy = y - 7.5, d = Math.hypot(dx, dy);
+      const spoke = Math.abs(dx) < 1 || Math.abs(dy) < 1 || Math.abs(Math.abs(dx) - Math.abs(dy)) < 0.9;
+      if (d < 2.2) g.set(x, y, GOLD, d < 1.2 ? 1.2 : 0.9);
+      else if (d > 5.4 && d < 7.6) g.set(x, y, c, (dy < 0 ? 1.14 : 0.92) + (r() - 0.5) * 0.06);
+      else if (d <= 5.4 && spoke) g.set(x, y, c, 0.98);
+      else g.set(x, y, [58, 60, 66], 0.84 + r() * 0.2);
+    });
+    return g.out(size);
+  },
+  gaugeStone(size, c, r, style) {
+    const g = grid16(), lit = style === 'former_light';
+    g.each((x, y) => {
+      const d = Math.abs(x - 7.5) + Math.abs(y - 7.5), rim = x === 0 || y === 0 || x === 15 || y === 15;
+      if (d < 6) g.set(x, y, lit ? (d < 3 ? [244, 255, 250] : [176, 246, 232]) : [60, 66, 74], lit ? 1 : d < 3 ? 1.1 : 0.9);
+      else g.set(x, y, c, rim ? 0.66 : 0.92 + r() * 0.12);
+    });
+    return g.out(size);
+  },
   cacheSide(size, c, r, style) {
     const g = grid16();
     const open = style === 'former_cache_open';
@@ -1179,6 +1202,9 @@ for (const [style, plan] of Object.entries(PLANTS)) {
 }
 Object.assign(FACES, {
   former_stone: { top: 'formerTop', side: 'formerSide', bottom: 'formerTop' },
+  former_wheel: { top: 'formerTop', side: 'wheelSide', bottom: 'formerTop' },
+  former_dark: { top: 'gaugeStone', side: 'gaugeStone', bottom: 'gaugeStone' },
+  former_light: { top: 'gaugeStone', side: 'gaugeStone', bottom: 'gaugeStone' },
   former_cache: { top: 'cacheTop', side: 'cacheSide', bottom: 'stoneBase' },
   former_cache_open: { top: 'cacheTop', side: 'cacheSide', bottom: 'stoneBase' },
   inscription: { top: 'inscriptionTop', side: 'inscriptionSide', bottom: 'inscriptionTop' },
