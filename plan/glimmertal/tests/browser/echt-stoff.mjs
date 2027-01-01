@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { assertServer, closeAll, launch, mod, runDir, tally } from '../lib.mjs';
 import { sameLive } from './1i-licht-mess.mjs';
-import { WIN, aim, button, choose, finish, free, fromStore, goal, hit, key$, player, read, scenes, seen, sleepTillMorning, together, tries, turn, use, view, visit, walk } from './echt.mjs';
+import { WIN, aim, button, choose, finish, free, fromStore, goal, player, read, scenes, seen, sleepTillMorning, together, trade, tries, turn, use, view, visit, walk } from './echt.mjs';
 
 const { weatherOf } = await import(mod('glimmer/content/farm.js'));
 const { FABIUS_DAYS } = await import(mod('glimmer/content/people/index.js'));
@@ -85,17 +85,6 @@ async function harvest(p) {
 }
 
 // ---------- Dorf ----------
-/** Kauft oder verkauft im offenen Laden. count null: alles, was geht. */
-async function trade(p, how, id, count = null) {
-  const have = () => read(p, (d, id) => d.items()[id] ?? 0, id), before = await have(), want = how === 'buy' ? before + count : before - (count ?? before);
-  await hit(p, key$(how));
-  await hit(p, key$(`shop.${how}:${id}`));
-  const box = `${WIN} [data-view="village"] .glim-village-pick`;
-  if (count === null && before > 1) await hit(p, `${box} [data-act="max"]`);
-  for (let i = 1; i < (count ?? 1); i++) await hit(p, `${box} [data-act="more"]`);
-  await hit(p, `${box} [data-act="trade"]`);
-  if (!await seen(p, (d, [id, want]) => (d.items()[id] ?? 0) === want && !d.pending(), [id, want], 6000)) throw new Error(`${p.name}: Handel mit ${id} gelingt nicht: ${await have()} statt ${want}`);
-}
 /** Verkauft die ganze Ernte bei Rosweth. keep behält je Ware so viele. */
 async function sell(p, keep = {}) {
   const goods = Object.entries(await read(p, (d) => d.items())).filter(([id, n]) => id.startsWith('item.crop.') && n > (keep[id] ?? 0));

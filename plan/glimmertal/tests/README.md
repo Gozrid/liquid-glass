@@ -205,9 +205,10 @@ Das Tor bildet eine verdeckte Seite nach: `visibilityState`, `visibilitychange` 
 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/echt-maus.mjs      # zwei Computer
 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/echt-touch.mjs     # Computer und Tablet, mit Drehen
 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/echt-kampf.mjs     # fünf Wächter und eine Nebengeschichte, einzeln: altwald … finale, nebengeschichte
+python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/echt-dorf.mjs      # Wunsch, Vorhaben und Einzelstück, mit einer Nacht
 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/echt-stoff.mjs     # Langlauf, etwa eine Stunde, nur auf eigenen Aufruf
 GLIMMER_GEGENPROBE=ohne python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/echt-maus.mjs   # muss rot enden
-python3 plan/glimmertal/tests/phase2-pruefen.py --phase 8 JJJJ-MM-TT-01 vollbild echt-maus echt-touch echt-router echt-kampf
+python3 plan/glimmertal/tests/phase2-pruefen.py --phase 8 JJJJ-MM-TT-01 vollbild echt-maus echt-touch echt-router echt-kampf echt-dorf
 ```
 
 Die Tore `echt-*.mjs` spielen zu zweit wie am Gerät: Maus, Tasten und Klicks am Computer, Finger am Tablet. Grundlage ist `browser/echt.mjs`, die Funktionen stehen dort im Kopf. Ein neues Tor sieht so aus:
@@ -235,6 +236,7 @@ process.exit(await finish(t, run, metrics, logs, 'node …') ? 1 : 0);
 - **Texte ändern sich.** Knöpfe und Tafeln über `data-act`, `data-key` und `data-view` ansprechen, nicht über den Wortlaut.
 - `echt-maus` zählt 40 Klicks in Tafeln, während die andere läuft, und wiederholt keinen. Die Pausen dazwischen wechseln, damit die Klicks nicht im Takt des Neuzeichnens liegen, und das Tor ist rot, wenn zu wenige Klicks in ein Neuzeichnen fielen. Es sichert [B2](../korrekturen.md#b2), `echt-touch` mit dem Drehen [B3](../korrekturen.md#b3).
 - `echt-kampf` besiegt die Wächter (W2) mit Maus und Fingern: ausweichen über `steer()`, ohne sich umzudrehen, dann „Abbauen“. Wohin die Figuren laufen, entscheidet `moveOf` aus `tests/waechter.mjs`. Es ist rot, wenn jemand fällt, eine der beiden nie trifft, ein Gegenstand fehlt, die Kraft nicht zu Schlägen und Treffern passt oder das Kapitel am Leuchtpunkt danach nicht weitergeht. Die letzte Station führt Heddas Nebengeschichte bis zur Belohnung.
+- `echt-dorf` erfüllt einen Wunsch aus beiden Taschen, zahlt den Rest für ein Vorhaben ein, kauft Fabius' Einzelstück und sieht nach einer Nacht im Bett, ob die Laternen stehen (G25).
 - `echt-stoff` verdient in der Musterwelt `lindhain-drei-gaben-0.9` zwei Stoff für den Ballon (H2): Saat kaufen, hacken, gießen, ernten, bei Rosweth verkaufen, bei Fabius einkaufen, dazu Jorins Auftrag und ein Geschenk. Die Tage vergehen in echter Zeit und enden im Bett, ab 12 Uhr wie im Spiel (H17). Tag, Münzen und Stoff jedes Abends stehen in `messwerte.json`. Es läuft in keiner Stufe von `phase2-pruefen.py` mit.
 
 Die übrigen Tore kommen über `browser/waechter-hilfen.mjs` an einem Wächter vorbei (`fight`, `vote`, `calmDown`), Paketseiten ohne laufende Uhr über `pages/waechter-seite.mjs`. `browser/k27.mjs` zeigt Kampf, Kopfschütteln und Verneigung auf beiden Geräten.

@@ -19,6 +19,7 @@
 //   use(p, art, fertig) · goal(beide, kapitel, schritt)  „Benutzen“, sobald die Taste das Richtige täte · zu zweit am Leuchtpunkt zustimmen
 //   sleepTillMorning(beide)                              beide ins Bett auf dem Hof, sobald es sie nimmt (ab 12 Uhr), danach die Morgenkarte schließen
 //   scenes(beide, ms) · visit(p, person) · button(p, knopf, fertig)   Szene überspringen · jemanden ansprechen · Knopf im Dorffenster
+//   trade(p, 'buy' | 'sell', ware, anzahl)               im offenen Laden handeln, ohne Anzahl alles
 //   finish(t, run, werte, logs, aufruf)                  Messwerte und Protokoll schreiben, Zahl der Fehler
 
 import fs from 'node:fs';
@@ -554,8 +555,8 @@ export async function goal(both, chapter, step) {
 }
 
 const BEDS = [[-5, 20, -11], [-5, 20, -9]], BED_FROM = 720;
-/** Beide gehen ins Bett, sobald es sie nimmt, und lesen am Morgen die Karte. → Kam sie? je Gerät */
-export async function sleepTillMorning(both) {
+/** Beide gehen ins Bett, sobald es sie nimmt, und lesen am Morgen die Karte. morning(p) sieht sie sich vor dem Schließen an. → Kam sie? je Gerät */
+export async function sleepTillMorning(both, morning = null) {
   const today = await read(both[0], (d) => d.day());
   await Promise.all(both.map((p, i) => walk(p, [BEDS[i][0] + 1, BEDS[i][1], BEDS[i][2]])));
   await until(() => read(both[0], (d, from) => d.time().minute > from, BED_FROM), 900000);
@@ -568,6 +569,7 @@ export async function sleepTillMorning(both) {
   })));
   if (!(await Promise.all(both.map((p) => until(() => woke(p), 20000)))).every(Boolean)) throw new Error(`Nach Tag ${today} wird es nicht Morgen`);
   const cards = await Promise.all(both.map((p) => view(p, 'summary', 8000)));
+  if (morning) for (const [i, p] of both.entries()) if (cards[i]) await morning(p);
   await Promise.all(both.map(free));
   for (const p of both) if (await view(p, 'summary')) throw new Error(`${p.name}: Die Morgenkarte bleibt offen`);
   return cards;
@@ -593,6 +595,17 @@ export async function button(p, k, done) {
     await hit(p, key$(k));
     if (!await until(done)) throw new Error(`ohne Wirkung: ${J(await read(p, (d) => d.lastResult()))}`);
   });
+}
+/** Kauft oder verkauft im offenen Laden. count null: alles, was geht. */
+export async function trade(p, how, id, count = null) {
+  const have = () => read(p, (d, id) => d.items()[id] ?? 0, id), before = await have(), want = how === 'buy' ? before + count : before - (count ?? before);
+  await hit(p, key$(how));
+  await hit(p, key$(`shop.${how}:${id}`));
+  const box = `${WIN} [data-view="village"] .glim-village-pick`;
+  if (count === null && before > 1) await hit(p, `${box} [data-act="max"]`);
+  for (let i = 1; i < (count ?? 1); i++) await hit(p, `${box} [data-act="more"]`);
+  await hit(p, `${box} [data-act="trade"]`);
+  if (!await seen(p, (d, [id, want]) => (d.items()[id] ?? 0) === want && !d.pending(), [id, want], 6000)) throw new Error(`${p.name}: Handel mit ${id} gelingt nicht: ${await have()} statt ${want}`);
 }
 
 // ---------- Bericht ----------
