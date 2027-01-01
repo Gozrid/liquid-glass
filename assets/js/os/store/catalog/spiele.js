@@ -99,7 +99,7 @@ export default [
     // Jede ausgelieferte Datei unter store/apps/glimmer/ steht hier (auch Worker und später geladene Inhalte).
     parts: ['glimmer/versions.js', 'glimmer/session.js', 'glimmer/state.js', 'glimmer/stage.js', 'glimmer/play.js', 'glimmer/poses.js', 'glimmer/hof.js', 'glimmer/ui/start.js', 'glimmer/ui/fullscreen.js', 'glimmer/ui/input.js', 'glimmer/ui/hud.js', 'glimmer/ui/item-icons.js', 'glimmer/ui/item-info.js', 'glimmer/ui/pixels.js', 'glimmer/ui/theme.js', 'glimmer/ui/valley.js', 'glimmer/ui/lobby.js', 'glimmer/ui/avatar.js', 'glimmer/ui/photo.js', 'glimmer/ui/patch.js', 'glimmer/ui/compass.js', 'glimmer/ui/invite.js', 'glimmer/ui/panels.js', 'glimmer/ui/village.js', 'glimmer/ui/journal.js', 'glimmer/ui/credits.js', 'glimmer/ui/controls.js', 'glimmer/ui/chapter-card.js',
       'glimmer/net/protocol.js', 'glimmer/net/invite.js', 'glimmer/net/peer.js', 'glimmer/net/sync.js',
-      'glimmer/save/db.js', 'glimmer/save/drafts.js', 'glimmer/save/codec.js', 'glimmer/save/migrations.js', 'glimmer/save/lift.js', 'glimmer/save/content-6/index.js', 'glimmer/save/content-6/p2.js', 'glimmer/save/content-6/g15.js', 'glimmer/save/content-6/g6.js', 'glimmer/save/content-6/w1.js', 'glimmer/save/world-store.js', 'glimmer/save/backup.js',
+      'glimmer/save/db.js', 'glimmer/save/drafts.js', 'glimmer/save/codec.js', 'glimmer/save/migrations.js', 'glimmer/save/lift.js', 'glimmer/save/content-6/index.js', 'glimmer/save/content-6/p2.js', 'glimmer/save/content-6/g15.js', 'glimmer/save/content-6/g6.js', 'glimmer/save/content-6/w1.js', 'glimmer/save/content-6/w3.js', 'glimmer/save/world-store.js', 'glimmer/save/backup.js',
       'glimmer/place-format.js', 'glimmer/builder/draft.js', 'glimmer/builder/editor.js', 'glimmer/content/places/weidenhang.js', 'glimmer/content/places/stollen.js', 'glimmer/content/places/lindhain.js', 'glimmer/content/people/index.js', 'glimmer/content/people/folgejahr.js', 'glimmer/content/people/lines.js',
       'glimmer/content/blocks.js', 'glimmer/content/catalog.js', 'glimmer/content/looks.js', 'glimmer/content/gestures.js', 'glimmer/content/items.js', 'glimmer/content/thread.js', 'glimmer/content/farm.js', 'glimmer/content/recipes.js', 'glimmer/content/chapters/fadenprobe.js',
       'glimmer/content/chapters/besuch.js', 'glimmer/content/chapters/prolog.js', 'glimmer/content/chapters/altwald.js', 'glimmer/content/places/altwald.js', 'glimmer/sim/encounters.js',
@@ -121,7 +121,7 @@ export default [
       'glimmer/content/scenes/altwald-stille.js', 'glimmer/content/scenes/altwald-bruecke.js', 'glimmer/content/scenes/altwald-erwachen.js', 'glimmer/content/scenes/altwald-vogelrufe.js', 'glimmer/content/scenes/altwald-heimkehr.js',
 
       // Szenen D · Spiegelsee
-      'glimmer/content/scenes/spiegelsee-nachricht.js', 'glimmer/content/scenes/spiegelsee-schleuse.js', 'glimmer/content/scenes/spiegelsee-waechter.js', 'glimmer/content/scenes/spiegelsee-heimkehr.js',
+      'glimmer/content/scenes/spiegelsee-nachricht.js', 'glimmer/content/scenes/spiegelsee-schleuse.js', 'glimmer/content/scenes/spiegelsee-waechter.js', 'glimmer/content/scenes/spiegelsee-glocke.js', 'glimmer/content/scenes/spiegelsee-heimkehr.js',
 
       // Szenen E · Kammgebirge
       'glimmer/content/scenes/kammgebirge-tiefmine.js', 'glimmer/content/scenes/kammgebirge-gatter.js', 'glimmer/content/scenes/kammgebirge-herz.js', 'glimmer/content/scenes/kammgebirge-heimkehr.js',

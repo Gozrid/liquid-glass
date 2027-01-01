@@ -25,6 +25,7 @@ import { WIN, connect, dbg, handFree, newWorld, sameLive, ses, stateIs, way } fr
 import { openSaved, panel, records } from './2i-hof-hilfen.mjs';
 import { agreeHere, aimCell, approach, chooseGift, closeJournal, command, confirmed, creditsSeen, journal, journalAction, lookAt, node, openJournal,
   statusText, stride, useAt, wait, watchCredits } from './6i-hilfen.mjs';
+import { calmDown, fight as winFight } from './waechter-hilfen.mjs';
 import { contribute, visit } from './dorf-hilfen.mjs';
 
 await assertServer();
@@ -234,16 +235,14 @@ async function finale(pair, mode) {
   const guard = await anchorCell(a, 'himmelsinseln', 'waechter');
   await Promise.all([stride(a, center(guard), { log: metrics.walked }), stride(b, [guard[0] - 0.5, guard[1], guard[2] + 1.5], { log: metrics.walked })]);
   if (mode === 'kampf') {
-    for (const p of [a, b, a]) {
-      await journalAction(p, 'strike');
-      await step(pair, 'finale', 'krone');
-    }
-    await journalAction(b, 'strike');
+    metrics.sturmwaechter = await winFight(pair, 'finale');
   } else {
     await journalAction(a, 'riddle-vorauseilen');
     await journalAction(b, 'riddle-zusammenstehen');
     await step(pair, 'finale', 'krone', ' (verschiedene Antworten)');
     await journalAction(a, 'riddle-zusammenstehen');
+    await step(pair, 'finale', 'krone', ' (vor der Handlung)');
+    await calmDown(pair, 'finale');
   }
   await step(pair, 'finale', 'vereint');
   await blocksAre(pair, offset(guard, STORM_WALL_B), 'block.air', 'Sturmwand B offen');

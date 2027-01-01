@@ -1,12 +1,13 @@
 // k29.mjs — Glimmertal, Korrekturen G6, G5 und H2 in einer echten Partie zu zweit (A Computer und Gastgeberin, B Tablet und Gast).
 //
-//   env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8129 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k29.mjs [prolog] [abend] [probe] [loch] [boden] [nacht] [stoff] [flicken] [karte]
+//   env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8129 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k29.mjs [prolog] [abend] [probe] [loch] [boden] [teich] [nacht] [stoff] [flicken] [karte]
 //
 // prolog: das Wrack liegt am Landeplatz, mit Hacke und Saat vom Schritt saat ins Dorf, dann ist es fort
 // abend: am Hofweg lehnt „Benutzen“ vor 18 Uhr ab und nennt die Uhrzeit, danach geben beide den Glimmerfaden frei
 // probe: die Schrittanzeige nennt die Bedienung der neuen Gabe, A setzt mit dem Formstab einen Boden
 // loch: am Spiegelsee dem Text folgen, A mit Maus und Tasten, B hochkant mit den Flächen: neben dem Beet graben, Quelle hinein, das Beet bleibt trocken
 // boden: die Quelle auf dem Boden flutet das Beet. Auf beiden Geräten steht, wie man sie fortnimmt, bis B sie hochkant mit „Abbauen“ fortnimmt
+// teich: ein Teich 7 × 7 mit Quelle bleibt ohne Hinweis. Eine Quelle, die beim Laden schon auf dem Hof steht, auch, neu gesetzt meldet sie sich
 // nacht: Lichtsaat pflanzen, der Schritt wartet auf den Morgen
 // stoff: Hedda kündigt den Stoff an, die Kapitelkarte und die Ablehnung nennen Fabius
 // flicken: 1 + 1 Stoff in getrennten Taschen genügen
@@ -236,6 +237,40 @@ await part('boden', lake, async (A, B) => {
   await sleep(400);
   t.check('G5 · danach ist der Hinweis fort', (await both(A, B, warning)).every((w) => w === null));
   await shot(A, 'boden-danach');
+});
+
+/** Ebene Wiese am Hof ohne Beet: links eine alte Quelle auf dem Boden, rechts eine Mulde 7 × 7, beide Figuren dazwischen in Reichweite. */
+let pool = null;
+const pools = () => {
+  const s = lake(), w = open(s), b = (...c) => w.world.getBlock(...c), { origin, place } = w.setting.places.find((p) => p.place.id === 'weidenhang');
+  const flat = (x, z) => { for (let i = 0; i < 12; i++) for (let k = 0; k < 7; k++) if (b(x + i, 19, z + k) !== 'block.grass' || b(x + i, 20, z + k) !== 'block.air' || b(x + i, 21, z + k) !== 'block.air') return false; return true; };
+  let at = null;
+  for (let x = origin[0]; !at && x < origin[0] + place.size[0] - 12; x++) for (let z = origin[2]; !at && z < origin[2] + place.size[2] - 7; z++) if (flat(x, z)) at = [x, z];
+  const [x, z] = at;
+  pool = { old: [x + 1, 20, z + 3], middle: [x + 8, 19, z + 3] };
+  for (let i = 5; i < 12; i++) for (let k = 0; k < 7; k++) s.blockEdits.push({ pos: [x + i, 19, z + k], blockId: 'block.air' });
+  s.blockEdits.push({ pos: pool.old, blockId: 'block.water' });
+  s.blockEdits.sort((p, q) => p.pos[1] - q.pos[1] || p.pos[2] - q.pos[2] || p.pos[0] - q.pos[0]);
+  Object.keys(s.actors).forEach((id, i) => { s.actors[id].pos = [x + 4.5, 20, z + 2.5 + i * 2]; });
+  return s;
+};
+await part('teich', pools, async (A, B) => {
+  const spring = (pos, mode) => confirmed(A, () => dbg(A, (d, x) => d.request('gift.water', x), { pos, mode })).then(() => sleep(1500));
+  const cells = () => dbg(B, (d) => { d.settleWater(); return d.water().cells; });
+  const quiet = async () => (await both(A, B, async (p) => [await warning(p), /läuft über/.test(await statusText(p) ?? '')])).every(([w, said]) => w === null && !said);
+  const flood = await cells();
+  await sleep(1500);
+  t.check('G5 · eine Quelle, die beim Laden schon auf dem Hof steht, mahnt nicht', await quiet());
+  await spring(pool.old, 'stop');
+  const dry = await cells();
+  await spring(pool.middle, 'source');
+  const pond = await cells();
+  t.check('G5 · im Teich 7 × 7 stehen 49 Zellen, auf beiden Geräten kein Hinweis', flood > dry + 30 && pond === dry + 49 && await quiet(), J({ flood, dry, pond }));
+  await shot(A, 'teich-computer');
+  await spring(pool.old, 'source');
+  t.check('G5 · neu auf den Boden gesetzt meldet sie sich auf beiden Geräten', (await both(A, B, warning)).every((w) => /läuft über/.test(w?.text)));
+  await spring(pool.old, 'stop');
+  t.check('G5 · ist sie fort, bleibt der Teich ohne Hinweis', (await both(A, B, warning)).every((w) => w === null) && await cells() === pond);
 });
 
 await part('nacht', () => { const s = playedWorld('daemmermoor', 'gabe', { day: 6, hour: 20, names: NAMES }); near(s, 'weidenhang', 'path.start'); return s; }, async (A, B) => {

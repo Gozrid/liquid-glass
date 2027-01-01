@@ -7,7 +7,7 @@
 //
 // Szene 7K (Gefahr und Kampf), Musterwelt lindhain-drei-gaben-inhalt5 mit einer Prüfhilfe: das Kapitel Altwald steht vor dem
 // Import wieder am Wächterschritt (alle anderen Datensätze unverändert). Tag: „Friedlich“ aus, Werkbank von Hand, Wanderstab an
-// der Werkbank, zum Wurzelwächter, ein Treffer mit „Abbauen“ (story.strike), bei „Friedlich“ kein Treffer. Nacht (Uhr der
+// der Werkbank, zum Wurzelwächter, eine Runde mit Ausweichen und Treffern über „Abbauen“ (story.strike), bei „Friedlich“ kein Treffer. Nacht (Uhr der
 // Gastgeberin vorgestellt, Prüfhilfe): auf der dunklen Wiese südlich des Hofs erscheint ein Schatten auf beiden Geräten, die
 // Mut-Anzeige sinkt, Schläge mit dem Stab vertreiben ihn, eine Figur fällt, die andere holt sie mit dem Faden (T), eine
 // weitere fällt und wacht nach der Frist zu Hause auf, „Friedlich“ lässt alle Wesen vergehen. Zu jeder Aktion genau ein Klang
@@ -19,6 +19,7 @@ import path from 'node:path';
 import { BASE, PLAN, WHERE, assertServer, desktop, inRegistry, mod, openProfile, runDir, sleep, storeInstall, tally } from '../lib.mjs';
 import { WIN, connect, dbg, frames, sameLive, until, walkTo, way } from './1i-licht-mess.mjs';
 import { board, click, face, hud, openSaved, select } from './2i-hof-hilfen.mjs';
+import { fight } from './waechter-hilfen.mjs';
 const { VERSIONS } = await import(mod('glimmer/versions.js'));
 
 await assertServer();
@@ -255,9 +256,13 @@ async function scene7k(A, B) {
   assert.ok(await until(A, (d) => d.sight().guardian === 'wurzelwaechter'), 'Wächter im Blick');
   const gHint = (await hud(A, 'hint'))?.text;
   await shot(A, 'waechter');
-  await oneSound(pair, 'story.strike', () => confirmed(A, () => canvas(A).click()), 'Treffer am Wächter');
+  let struck = null;
+  await fight(pair, 'altwald', { rounds: 1, hit: async (p) => {
+    if (p === A && !struck) { struck = await oneSound(pair, 'story.strike', () => confirmed(A, () => canvas(A).click()), 'Treffer am Wächter'); return; }
+    await dbg(p, (d) => d.act('break'));
+  } });
   const hits = await Promise.all(pair.map((p) => until(p, (d) => d.records().story?.altwald?.encounter?.hits ?? null)));
-  checks.check(`Wächter mit „Abbauen“ getroffen (strikeOf → story.strike), Hinweis „${gHint}“, Treffer auf beiden Geräten`, hits.every((h) => h === 1), JSON.stringify(hits));
+  checks.check(`Eine Runde gegen den Wächter mit „Abbauen“ gewonnen (strikeOf → story.strike), Hinweis „${gHint}“, Stand auf beiden Geräten`, hits.every((h) => h === 1), JSON.stringify([hits, struck?.accepted ?? null]));
   await peaceful(pair, B, true);
   await face(A, gCenter);
   assert.ok(await until(A, (d) => d.sight().guardian === 'wurzelwaechter' && d.fight().guardians[0]?.peaceful === true), 'friedlicher Wächter im Blick');
@@ -909,7 +914,7 @@ async function scene7m(A, B) {
   const ready = await A.page.waitForFunction((w) => document.querySelector(`${w} .glim-journal-frame`) && !document.querySelector(`${w} [data-view="map-pending"]`), WIN, { timeout: 20000 }).then(() => true, () => false);
   checks.check('Karte im Tagebuch mit Geländebild (Maler fertig)', ready);
   const lore = await command(A, 'tab-lore').isVisible();
-  checks.check('Welt ohne Wildnis (Generator 1): kein Reiter „Inschriften“', lore === false, String(lore));
+  checks.check('Welt ohne Wildnis (Generator 1): Reiter „Inschriften“ für die aus den Kapiteln (G3)', lore === true, String(lore));
   await shot(A, 'karte');
   const frame = A.page.locator(`${WIN} .glim-journal-frame`);
   const box = await frame.boundingBox();

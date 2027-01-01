@@ -95,8 +95,10 @@ export function whenHolds(when, records) {
   if (when.unchosen !== undefined && listOf(when.unchosen).some((ref) => chose(records, ref))) return false;
   return true;
 }
-/** Eine Entscheidung, deren Kapitelschritt schon erledigt ist (Wiedersehen), entfällt samt ihrem Abschnitt. */
-export const beatHolds = (beat, records) => whenHolds(beat.when, records) && !(beat.choice && stepDone(records, `${beat.choice.chapter}/${beat.choice.step}`));
+/** Beantwortet: richtig gewählt, die Handlung danach (G10) steht vielleicht noch aus, oder der Schritt ist schon erledigt (Wiedersehen). */
+const answered = (records, { chapter, step }) => stepDone(records, `${chapter}/${step}`) || (records?.story?.[chapter]?.step === step && !!records.story[chapter].encounter?.calm);
+/** Eine beantwortete Entscheidung entfällt samt ihrem Abschnitt. */
+export const beatHolds = (beat, records) => whenHolds(beat.when, records) && !(beat.choice && answered(records, beat.choice));
 const WRONG = 'Das war es nicht. Überlegt noch einmal gemeinsam.';
 export const wrongReply = ({ wrong }, answer) => (typeof wrong === 'string' ? wrong : isObj(wrong) && Object.hasOwn(wrong, answer) ? wrong[answer] : WRONG);
 export function nextBeat(scene, from, records) {

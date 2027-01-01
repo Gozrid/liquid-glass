@@ -15,6 +15,7 @@ import { WIN, connect, sameLive, stateIs, way } from './1i-licht-mess.mjs';
 import { aimCell, confirmed, creditsSeen, journalAction, node, openJournal, command, useAt } from './6i-hilfen.mjs';
 import { anchorCell, center, go, musicOf, records, step, watchCredits } from './7q-hilfen.mjs';
 import * as H from './szene-hilfen.mjs';
+import { calmDown, fight } from './waechter-hilfen.mjs';
 import { playedWorld } from '../szenen/welt.mjs';
 
 await assertServer();
@@ -150,6 +151,8 @@ await section('ansehen', async () => {
   await harps();
   await watch('finale.windharfen');
   await watch('finale.sturmwaechter', { off: byId.get('finale.sturmwaechter').beats.map((b, i) => (b.when?.peaceful === false ? i : -1)).filter((i) => i >= 0) });
+  await free('Nach der Antwort');
+  await calmDown(pair, 'finale');
   await watch('finale.versoehnung');
   await step(pair, 'finale', 'vereint');
   await free('Nach der Versöhnung');
@@ -190,9 +193,7 @@ await section('springen', async () => {
   await free('Nach dem Sturmwächter');
   const g = await at('waechter');
   await Promise.all([go(A, center(g), { near: 1.5, log: metrics.walked }), go(B, center(g), { near: 2.4, log: metrics.walked })]);
-  for (const p of [A, B, A]) { await journalAction(p, 'strike'); await step(pair, 'finale', 'krone'); }
-  await openJournal(B);
-  await command(B, 'strike').click();
+  await fight(pair, 'finale');
   await jump('finale.versoehnung');
   await free('Nach dem Kampf');
   await crown();

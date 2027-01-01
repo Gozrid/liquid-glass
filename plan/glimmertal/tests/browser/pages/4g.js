@@ -11,6 +11,8 @@ import { newWorld } from '../../../../../assets/js/os/store/apps/glimmer/state.j
 import * as physics from '../../../../../assets/js/os/store/apps/glimmer/world/collision.js';
 import { createWorld } from '../../../../../assets/js/os/store/apps/glimmer/world/chunks.js';
 
+import { guardian } from './waechter-seite.mjs';
+
 const { prolog, altwald } = STORY_CHAPTERS;
 const chapters = [prolog, altwald];
 const blocks = blockTable();
@@ -47,6 +49,9 @@ function fresh() {
     test: true,
   }));
 }
+
+guardian({ chapters, anchor, blocks, world: () => world, state: () => sim.readState(), edit(state) { setup(state); render(); },
+  strike(slot) { submit(roles(sim.readState())[slot - 1], 'story.strike', { chapterId: altwald.id, stepId: 'waechter', weapon: null }); return $('result').dataset.accepted === 'true'; } });
 
 function roles(state) {
   return Object.values(state.actors).sort((a, b) => a.slot - b.slot);
@@ -260,10 +265,9 @@ function render() {
         }
       } else {
         const progress = document.createElement('p');
-        progress.textContent = 'Treffer ' + own.encounter.hits + ' / ' + own.encounter.requiredHits
-          + (own.encounter.last === actor.id ? ' · Die andere Figur ist am Zug.' : '');
+        progress.textContent = 'Runde ' + own.encounter.round + ' / ' + own.encounter.requiredHits;
         actions.append(progress);
-        button(actions, 'strike', 'Wächter treffen', () => story('strike'));
+        button(actions, 'strike', 'Wächter treffen', () => story('strike', { weapon: null }));
       }
     }
     if (abilities.thread && own?.mark) {

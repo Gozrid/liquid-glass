@@ -262,6 +262,9 @@ export const TRUNK = fromHeart(STEM);
 export const TRUNK_VEINS = fromHeart(VEINS);
 export const CROWN_LEAVES = fromHeart([...LEAVES, ...VEINS]);
 
+// ---------- Steine der Former mit Inschrift (W3): einer auf der Ballonwiese, drei über den Wolken. Welche Inschrift, bestimmt sim/wild.js. ----------
+for (const [x, y, z] of [[22, 20, -25], [41, 46, -40], [49, 47, -34], [60, 53, -52]]) { put(x, y, z, 'former_stone'); put(x, y + 1, z, 'inscription'); }
+
 // ---------- Anker (Fußzellen) ----------
 const anchors = [
   ['eingang', 'door', [23, 20, -17]],

@@ -6,6 +6,7 @@ import path from 'node:path';
 import { BASE, ROOT, WHERE, assertServer, desktop, inRegistry, mod, openProfile, runDir, storeInstall, tally } from '../lib.mjs';
 import { WIN, connect, dbg, frames, handFree, sameLive, ses, stateIs, until, walkTo, way } from './1i-licht-mess.mjs';
 import { face, openSaved, panel, records, slot } from './2i-hof-hilfen.mjs';
+import { calmDown } from './waechter-hilfen.mjs';
 import { deed, evening, visit } from './dorf-hilfen.mjs';
 import { go } from './7q-hilfen.mjs';
 const { VERSIONS } = await import(mod('glimmer/versions.js'));
@@ -368,6 +369,8 @@ try {
   await vote(b, 'riddle-trennen');
   await chapterStep(a, 'altwald', 'waechter');
   await vote(b, 'riddle-verbinden');
+  await chapterStep(a, 'altwald', 'waechter');
+  await calmDown([a, b], 'altwald');
   await chapterStep(a, 'altwald', 'gabe');
   await vote(a);
   check('Erste Wahl allein vergibt die Gabe nicht', !!(await records(a)).ability.formstab, false);
