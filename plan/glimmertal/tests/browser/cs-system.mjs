@@ -127,8 +127,6 @@ await section('Dorfgespräch und offene Eingaben', async () => {
   // Beide stehen bei Hedda. Wer spricht, hört ihre Stimme, die andere aus der Richtung das kurze „hm-hm“.
   const near = sceneWorld({ id: 'probe.hedda', name: 'Bei Hedda', place: 'lindhain', after: { side: 'hedda' }, cast: {}, beats: [] }, { scenes });
   near.worldId = 'w-eingaben';
-  // Sonst erledigt das Gespräch mit Hedda den Schritt „jahr“ des Folgejahrs (G22), und dessen Klang geht dem „hm-hm“ vor
-  near.records.story.folgejahr = { step: 'geschichten', done: ['jahr'] };
   await H.play(A, B, near);
   await H.until(A, (d) => d.film().known, null, 15000);
   const heard = (p) => H.dbg(p, (d) => ({ hm: d.audio().sounds.played['village.talk'] ?? 0, said: d.audio().voice.said }));
