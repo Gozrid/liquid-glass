@@ -27,6 +27,8 @@
 //   lockKey(field, value)    → 'top.weste' · 'topColor.12' · 'extra.strohhut' oder null (frei von Anfang an)
 //   WARDROBE                 [Piece…]  Piece = { id, name, kind: 'top' | 'extra' | 'color', unlocks: [Schlüssel…], item?, source, hint }
 //     source                 { kind: 'shop', personId } · { kind: 'loom', recipeId } · { kind: 'chapter', chapter, step }
+//                            · { kind: 'side', personId }: Lohn einer Nebengeschichte (G22). War sie schon mit einem anderen Lohn zu Ende,
+//                            ist das Stück offen, damit es keiner Welt fehlt
 //     item                   Gegenstand 'item.wear.<id>' für Laden und Webstuhl (GOODS in content/recipes.js, Block 7N)
 //     hint                   kurzer Hinweis für den Editor, woher das Stück kommt
 //   pieceOf(key) · pieceOfItem(itemId) → Piece oder null
@@ -44,7 +46,8 @@
 const rgb = (hex) => Object.freeze([(hex >> 16) & 255, (hex >> 8) & 255, hex & 255]);
 const forms = (...pairs) => Object.freeze(pairs.map(([id, name]) => Object.freeze({ id, name })));
 // 7N: vier Farben, die in beiden Kleiderlisten an derselben Stelle (12 bis 15) angehängt sind
-const NEW_COLORS = [0xe8a317, 0x9e2a4a, 0x35574a, 0x5fd0e8];
+// G22: Farbe 16, Abendrot
+const NEW_COLORS = [0xe8a317, 0x9e2a4a, 0x35574a, 0x5fd0e8, 0xe0603f];
 
 export const LOOKS = Object.freeze({
   body: forms(['schmal', 'Schmal'], ['mittel', 'Mittel'], ['kraeftig', 'Kräftig']),
@@ -149,6 +152,7 @@ const piece = (id, name, kind, unlocks, source, hint) => Object.freeze({
 });
 const shop = (personId) => ({ kind: 'shop', personId });
 const loom = (id) => ({ kind: 'loom', recipeId: `recipe.wear.${id}` });
+const side = (personId) => ({ kind: 'side', personId });
 const chapter = (id, step = 'frei') => ({ kind: 'chapter', chapter: id, step });
 const both = (n) => [`topColor.${n}`, `bottomColor.${n}`];
 
@@ -170,6 +174,7 @@ export const WARDROBE = Object.freeze([
   piece('moorlicht', 'Moorlicht', 'extra', ['extra.moorlicht'], chapter('daemmermoor'), 'Andenken an „Nebel über dem Moor“'),
   piece('umhang', 'Glimmerumhang', 'top', ['top.umhang'], chapter('finale', 'abspann'), 'Andenken an das Finale'),
   piece('tracht', 'Festtracht', 'top', ['top.tracht'], chapter('folgejahr'), 'Andenken an „Ein Jahr danach“'),
+  piece('abendrot', 'Abendrot', 'color', both(16), side('fabius'), 'Farbe von Fabius, am Ende seiner Geschichte'),
 ]);
 
 const BY_KEY = new Map(WARDROBE.flatMap((p) => p.unlocks.map((key) => [key, p])));
@@ -183,7 +188,10 @@ const reached = (records, { chapter: id, step }) => {
   return isObj(rec) && (rec.step === step || (Array.isArray(rec.done) && rec.done.includes(step)));
 };
 
-export const keepsakesOf = (records) => WARDROBE.filter((p) => p.source.kind === 'chapter' && reached(records, p.source));
+/** Die Nebengeschichte endete, bevor es dieses Stück als Lohn gab. */
+const missed = (records, p) => { const reward = records?.sideStory?.[p.source.personId]?.reward; return isObj(reward) && reward.itemId !== p.item; };
+
+export const keepsakesOf = (records) => WARDROBE.filter((p) => (p.source.kind === 'chapter' && reached(records, p.source)) || (p.source.kind === 'side' && missed(records, p)));
 
 const savedOpen = (records) => {
   const open = records?.wardrobe?.main?.open;

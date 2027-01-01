@@ -102,6 +102,7 @@ import { AIR, actorInCell, blockDef, checkTarget, hasFields, isCell } from './bu
 import { bodyOverlapsCell, eyeOf } from './movement.js';
 import { countOf, give, inventoryOf, inventoryRecord, take, toBar } from './inventory.js';
 import { answered, checkEncounter, encounterText, encounterView, strikeRule, switched } from './encounters.js';
+import { storyThanks } from './village.js';
 
 export const STORY_OPS = Object.freeze(['threadOn', 'hasItem', 'count']);
 const STORY_OPS_V2 = [...STORY_OPS, 'questDone', 'threadAtMark', 'bothAtMark', 'did', 'evening', 'newDay'];
@@ -923,7 +924,7 @@ export function withStory(rules, chapters, { anchor = () => null } = {}) {
 
   return Object.freeze(Object.fromEntries(
     Object.entries({ ...legacy, 'story.agree': agree, 'story.strike': attack, 'story.peaceful': setPeaceful, 'story.travel': travel }).map(([kind, rule]) => [
-      kind, typeof rule === 'function' ? (ctx, action) => advance(ctx, rule(ctx, action) ?? {}, action) : rule,
+      kind, typeof rule === 'function' ? (ctx, action) => storyThanks(ctx.state, advance(ctx, rule(ctx, action) ?? {}, action)) : rule,
     ]),
   ));
 }

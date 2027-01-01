@@ -7,11 +7,12 @@
 // sceneList(defs)  → [Szene…]          alle Dateien auflösen, nach order und id sortiert, Kennungen eindeutig (sonst Fehler)
 // validateScene(szene, refs) → [{ path, code, message }…]     leer: in Ordnung. Prüft alles und nennt jede Stelle mit Grund
 //   refs = { anchors: Set('ort/anker'), places: Set, people: Set, guardians: Set, gestures: Set, poses: Set (nur Wächter), sounds: Set,
-//            music: Set, blocks: Set, items: Set, props: Set, particles: Set, chapters: { [id]: Set(Schritte) }, scenes: Set }
+//            music: Set, blocks: Set, items: Set, props: Set, particles: Set, chapters: { [id]: Set(Schritte) }, scenes: Set, choices: Set('person/antwort') }
 //   Fehlt eine Liste in refs, entfällt die zugehörige Prüfung.
 // castKind(id, refs?)                  'ich' | 'spiel' | 'waechter' | 'person'
 // isStop(beat, szene)                  true: der Abschnitt wartet auf Zustimmung (Text oder Entscheidung)
-// whenHolds(when, records)             gilt die Bedingung { peaceful?, done?, open? } im Spielstand?
+// whenHolds(when, records)             gilt die Bedingung { peaceful?, done?, open?, chosen?, unchosen? } im Spielstand?
+//                                      chosen, unchosen: Wahl in einer Nebengeschichte, 'jorin/hof' (sideStory.jorin.choice)
 // wrongReply(choice, antwort)          Satz zu einer gemeinsamen falschen Antwort: choice.wrong als Text gilt für alle, als { antwort: Satz } je
 //                                      Antwort; sonst eine Vorgabe
 // nextBeat(szene, i, records)          erster Abschnitt ab i, dessen Bedingung gilt; beats.length: Ende
@@ -84,11 +85,14 @@ export const castKind = (id, refs = null) => (id === 'ich' || id === 'du' ? 'ich
 export const isStop = (beat, scene) => !!beat && scene?.agree !== false && (typeof beat.text === 'string' || !!beat.choice);
 
 const stepDone = (records, ref) => { const [chapter, step] = String(ref).split('/'); return !!records?.story?.[chapter]?.done?.includes(step); };
+const chose = (records, ref) => { const [person, choice] = String(ref).split('/'); return records?.sideStory?.[person]?.choice === choice; };
 export function whenHolds(when, records) {
   if (!when) return true;
   if (when.peaceful !== undefined && (records?.storySettings?.main?.peaceful === true) !== when.peaceful) return false;
   if (when.done !== undefined && !listOf(when.done).every((ref) => stepDone(records, ref))) return false;
   if (when.open !== undefined && listOf(when.open).some((ref) => stepDone(records, ref))) return false;
+  if (when.chosen !== undefined && !listOf(when.chosen).every((ref) => chose(records, ref))) return false;
+  if (when.unchosen !== undefined && listOf(when.unchosen).some((ref) => chose(records, ref))) return false;
   return true;
 }
 /** Beantwortet: richtig gewählt, die Handlung danach (G10) steht vielleicht noch aus, oder der Schritt ist schon erledigt (Wiedersehen). */
@@ -158,10 +162,11 @@ export function validateScene(scene, refs = {}) {
   const cells = (v, path) => { if (!Array.isArray(v) || !v.length || v.length > 4096 || !v.every((c) => isVec(c) || (Array.isArray(c) && c.length === 4 && isVec(c.slice(0, 3)) && typeof c[3] === 'string'))) bad(path, 'bad_cells', 'Liste von [x, y, z] relativ zum Anker, wahlweise [x, y, z, Block]'); else for (const c of v) if (c[3] !== undefined && !known(refs.blocks, c[3])) { bad(path, 'unknown_block', `Block „${c[3]}“ gibt es nicht`); break; } };
   const when = (v, path) => {
     if (v === undefined) return;
-    if (!isObj(v)) { bad(path, 'bad_when', '{ peaceful }, { done } oder { open } erwartet'); return; }
-    fields(v, ['peaceful', 'done', 'open'], path);
+    if (!isObj(v)) { bad(path, 'bad_when', '{ peaceful }, { done }, { open }, { chosen } oder { unchosen } erwartet'); return; }
+    fields(v, ['peaceful', 'done', 'open', 'chosen', 'unchosen'], path);
     if (v.peaceful !== undefined && typeof v.peaceful !== 'boolean') bad(`${path}.peaceful`, 'bad_when', 'true oder false');
     for (const key of ['done', 'open']) for (const ref of listOf(v[key])) stepRef(ref, `${path}.${key}`);
+    for (const key of ['chosen', 'unchosen']) for (const ref of listOf(v[key])) if (!known(refs.choices, ref)) bad(`${path}.${key}`, 'unknown_choice', `Wahl „${ref}“ gibt es nicht (person/antwort)`);
   };
   const stepRef = (ref, path) => { const [c, s] = String(ref).split('/'); if (refs.chapters && !refs.chapters[c]) bad(path, 'unknown_chapter', `Kapitel „${c}“ gibt es nicht`); else if (refs.chapters && !refs.chapters[c].has(s)) bad(path, 'unknown_step', `Schritt „${s}“ gibt es in „${c}“ nicht`); };
   const prop = (o, path, fresh) => {

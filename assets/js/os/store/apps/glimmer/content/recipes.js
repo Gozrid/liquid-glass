@@ -426,6 +426,7 @@ function wearGoods() {
     wear('sonnengelb', 'Farbe Sonnengelb', [232, 163, 23]),
     wear('ruebenrot', 'Farbe Rübenrot', [158, 42, 74]),
     wear('kohlgruen', 'Farbe Kohlgrün', [53, 87, 74]),
+    wear('abendrot', 'Farbe Abendrot', [224, 96, 63]),                                  // G22: Lohn von Fabius' Nebengeschichte
   ];
 }
 

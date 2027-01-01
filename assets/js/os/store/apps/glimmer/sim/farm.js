@@ -87,7 +87,7 @@
 //   Ändert keine Blöcke und nie die Uhr.
 
 import { AIR, isCell, checkTarget, hasFields } from './actions.js';
-import { nextFestival } from './village.js';
+import { festGiftNote, nextFestival, paceNote } from './village.js';
 import { inventoryOf, countOf, take, give, toBar, inventoryRecord } from './inventory.js';
 import { spend, dayOf, calendarOf, timeOf, dayLengthOf, SEASON_DAYS } from './clock.js';
 import { eyeOf } from './movement.js';
@@ -879,9 +879,10 @@ export const SHADOW_NOTE = 'Mira meint, die Schatten folgen dem Faden. Probiert 
 /** Sätze für die Morgenkarte des Tags. Neue Anlässe hängen sich in ihre Zeile: Fest, Jahreszeit, Dorf, Hof, Fund. */
 export function dayNotes(day, records = {}, { actorId = null, berries = false, village = false, shadows = false } = {}) {
   const fest = [], dorf = [], hof = [], fund = [];
-  if (village) fest.push(festivalNote(day, records));
+  if (village) fest.push(festivalNote(day, records), festGiftNote(day, records));
   hof.push(hungerNote(day, records));
   if (berries) hof.push(berryNote(records, actorId));
+  if (village) dorf.push(paceNote(day, records));                        // G22
   if (shadows) dorf.push(SHADOW_NOTE);
   fund.push(findNote(day, records));
   return [...fest, seasonNote(day, records), ...dorf, ...hof, ...fund].filter(Boolean).slice(0, NOTES_MAX);

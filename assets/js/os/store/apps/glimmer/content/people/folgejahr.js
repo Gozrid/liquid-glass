@@ -4,14 +4,17 @@
 // Texte dürfen Anredestellen {mit Namen|ohne Namen} tragen (7N, addressText in index.js).
 //
 // SIDE_STORIES             [SideStory × 12] in der Reihenfolge von PEOPLE
-// SideStory                { id: 'side.<personId>', personId, title, reputation, steps: [Step × 2…3], reward, done }
-//   reputation             gemeinsamer Ruf bei dieser Person, ab dem die Geschichte nach dem Finale beginnt
+// SideStory                { id: 'side.<personId>', personId, title, reputation, opens, steps: [Step × 2…3], reward, done, doneBy? }
+//   opens                  wann sie beginnen kann (G22): { chapter } sobald dieses Kapitel auf frei steht, { after: n } n Tage nach dem Abspann
+//   reputation             gemeinsamer Ruf bei dieser Person, ab dem sie dann beginnt
 //   reward                 { itemId, count }: Gegenstand, Werkzeug, Block oder Saat aus dem vorhandenen Bestand
-//   done                   Schlusssatz, sobald die Belohnung vergeben ist
-// Step                     { id, kind: 'talk' | 'bring' | 'together', text, reply, label?, request? }
+//   done                   Schlusssatz, sobald die Belohnung vergeben ist · doneBy { [Wahl]: Satz } ersetzt ihn nach einer Wahl
+// Step                     { id, kind: 'talk' | 'bring' | 'together' | 'choose', text, reply, label?, request?, choices?, until? }
 //   talk                   Gespräch: die handelnde Figur hört zu
 //   bring                  Bitte: request = { itemId, count } aus dem Inventar der handelnden Figur
 //   together               gemeinsamer Gang: beide Figuren stehen in Reichweite der Person
+//   choose                 Wahl zu zweit: choices [{ id, label }]. Jede wählt für sich, erst dieselbe Antwort zählt (sideStory[personId].choice)
+//   until                  { chapter, step, text }: Satz, der dazukommt, solange dieser Kapitelschritt noch nicht getan ist
 //   text                   Was die Person zu diesem Schritt sagt · reply: ihre Antwort, wenn er erledigt ist
 //   label                  Beschriftung der Schaltfläche (wahlfrei)
 // sideStoryOf(personId)    → SideStory oder null
@@ -38,12 +41,14 @@ export const SIDE_END = 'frei';
 const talk = (id, text, reply, label) => ({ id, kind: 'talk', text, reply, ...(label ? { label } : {}) });
 const bring = (id, itemId, count, text, reply) => ({ id, kind: 'bring', text, reply, request: { itemId, count } });
 const together = (id, text, reply, label) => ({ id, kind: 'together', text, reply, ...(label ? { label } : {}) });
-const story = (personId, title, reputation, steps, [itemId, count], done) => ({
-  id: `side.${personId}`, personId, title, reputation, steps, reward: { itemId, count }, done,
+const choose = (id, text, reply, choices) => ({ id, kind: 'choose', text, reply, choices });
+const story = (personId, title, reputation, opens, steps, [itemId, count], done, more = {}) => ({
+  id: `side.${personId}`, personId, title, reputation, opens, steps, reward: { itemId, count }, done, ...more,
 });
+const nach = (chapter) => ({ chapter }), tage = (after) => ({ after });
 
 export const SIDE_STORIES = freeze([
-  story('hedda', 'Eine Tafel am Rathaus', 3, [
+  story('hedda', 'Eine Tafel am Rathaus', 3, tage(0), [
     talk('chronik',
       'Seit der Baum wieder leuchtet, fragen Leute aus dem Nachbartal nach euch. Lindhain soll davon erzählen, ohne zu prahlen.',
       'Eine schlichte Tafel am Rathaus, {@ und & ganz klein unten|eure Namen ganz klein unten}. Dafür brauche ich gutes, gerades Holz.'),
@@ -55,9 +60,9 @@ export const SIDE_STORIES = freeze([
       'Zweimal geläutet, kein drittes Mal, keine Leiter. Nehmt drei Laternen für euren Hofweg.', 'Zur Glocke'),
   ], ['block.lantern', 3], 'Die Tafel hängt gerade, seit Brannik sie nachgemessen hat. {„@ und &“|Eure Namen} kann man trotzdem kaum lesen. Gut so.'),
 
-  story('brannik', 'Eine Klinge, die leuchtet', 4, [
+  story('brannik', 'Eine Klinge, die leuchtet', 4, nach('kammgebirge'), [
     talk('klang',
-      'Seit dem Leuchten singt das Glimmererz anders. Ich höre es schon, wenn ihr es in der Tasche tragt.',
+      'Seit der Steinwächter ruht, singt das Glimmererz anders. Ich höre es schon, wenn ihr es in der Tasche tragt.',
       'Ich will ein Werkzeug schmieden, das den Glimmer nicht einsperrt. Dafür brauche ich Erz aus dem Kammgebirge.'),
     bring('erz', 'block.ore_glimmer', 1,
       'Euer erstes Stück hält die Esse am Brennen. Für die Klinge brauche ich noch eins aus der Tiefmine.',
@@ -67,7 +72,7 @@ export const SIDE_STORIES = freeze([
       'Hört ihr das? So klingt eine Klinge, die gehärtet ist und trotzdem leuchtet. Die Glimmerhacke gehört euch.'),
   ], ['item.tool.hoe.glimmer', 1], 'Bringt mir die Hacke nur, wenn sie stumpf klingt. Bis dahin will ich sie nicht wiedersehen.'),
 
-  story('lotte', 'Ein Brot für alle', 3, [
+  story('lotte', 'Ein Brot für alle', 3, tage(5), [
     talk('teig',
       'Am Morgen nach dem Leuchten ging mein Teig doppelt so hoch. Ich glaube nicht an Zufall, ich glaube an warme Wurzeln.',
       'Zum Dank backe ich ein Brot, das für das ganze Dorf reicht. Dafür fehlt mir Mehl von eurem Hof.'),
@@ -79,9 +84,9 @@ export const SIDE_STORIES = freeze([
       'Das ganze Dorf hat ein Stück. Eures ist das mit der rissigsten Kruste, und dazu gibt es Kuchen.', 'Mit anpacken'),
   ], ['item.food.strawberry_cake', 2], 'Vom großen Brot ist nur der Rand übrig. Den teile ich am liebsten, das wisst ihr ja.'),
 
-  story('ole', 'Ein Licht am Steg', 4, [
+  story('ole', 'Ein Licht am Steg', 4, nach('spiegelsee'), [
     talk('nebel',
-      'Seit das Tal leuchtet, läutet die Glocke unter dem See nur noch bei Nebel. Als wollte sie mir den Heimweg zeigen.',
+      'Seit ihr am See wart, läutet die Glocke nur noch bei Nebel. Als wollte sie mir den Heimweg zeigen.',
       'Ich will am Stegende ein Licht setzen, damit niemand bei Nebel meiner Leine folgt. Habt ihr Glas?'),
     bring('glas', 'block.glass', 2,
       'Zwei Blöcke Glas für eine Laterne am Steg. Lieber leuchte ich einmal umsonst als einmal zu wenig.',
@@ -91,21 +96,22 @@ export const SIDE_STORIES = freeze([
       'Habt ihr das gehört? Ganz leise, unter dem Nebel. Nehmt Grünkohlsaat aus meinem Ufergarten.', 'Mitlauschen'),
   ], ['item.seed.kale', 4], 'Das Licht am Steg brennt jede Nacht. Die Glocke läutet seitdem nur noch, wenn ihr am Ufer seid.'),
 
-  story('mira', 'Schrift im Licht', 4, [
+  story('mira', 'Schrift im Licht', 4, nach('daemmermoor'), [
     talk('zeichen',
-      'Seit der Baum leuchtet, glimmen die Kratzer auf den Former-Steinen. Es sind keine Kratzer. Es ist Schrift.',
+      'Seit die Wächterin heimgefunden hat, glimmen die Kratzer auf den Former-Steinen. Es sind keine Kratzer. Es ist Schrift.',
       'Ich brauche Abreibungen davon, auf Stoff statt Papier. Die Zeichen sind zu zart für meine Kohle.'),
-    bring('stoff', 'item.cloth', 1,
+    { ...bring('stoff', 'item.cloth', 1,
       'Ein Stück Stoff für die Abreibungen. Mein letztes hat sich Selma geliehen, und Selma gibt nichts zurück.',
       'Eine Abreibung allein ergibt keinen Sinn. Lest ihr mir die zweite Hälfte vor, während ich schreibe?'),
+    until: { chapter: 'finale', step: 'ballon', text: 'Erst euer Ballon, dann meine Zettel. Die warten schon länger als ihr alt seid.' } },
     together('lesen',
       'Stellt euch beide zu mir. Die Former schrieben für zwei Leser: eine Zeile hell, die nächste dunkel.',
       '„Wer teilt, was leuchtet, verliert nichts davon.“ Für euer eigenes Tagebuch bekommt ihr meinen alten Tisch.', 'Vorlesen'),
   ], ['block.table', 1], 'Der Satz steht jetzt in sauberer Tinte im Archiv. Ich habe beim Abschreiben fast nicht gekleckst.'),
 
-  story('pim', 'Glimmer Zwei', 3, [
+  story('pim', 'Glimmer Zwei', 3, nach('prolog'), [
     talk('ballon',
-      'Ich habe euren Ballon gesehen, ganz oben über den Wolken! Nehmt ihr mich mal mit? Nicht heute. Aber irgendwann?',
+      'Ich habe euren Ballon fallen sehen, von ganz oben! Nehmt ihr mich mal mit, wenn er wieder fliegt? Nicht heute. Aber irgendwann?',
       'Bis dahin baue ich einen Drachen. Der fliegt fast so hoch. Für die Schnur brauche ich ganz viel Wolle.'),
     bring('wolle', 'item.wool', 2,
       'Zwei Knäuel Wolle, bitte. Eins für die Schnur und eins, falls der Drache in einem Baum hängen bleibt.',
@@ -115,10 +121,10 @@ export const SIDE_STORIES = freeze([
       'Er fliegt! Fast bis zu den Wolken! Hier ist Maissaat. Der wächst auch fast bis zu den Wolken.', 'Drachen steigen lassen'),
   ], ['item.seed.corn', 4], 'Nachts hängt Glimmer Zwei über meinem Bett. Am Tag fliegt er.'),
 
-  story('rosweth', 'Mutige Ringelblumen', 4, [
+  story('rosweth', 'Mutige Ringelblumen', 4, nach('daemmermoor'), [
     talk('keim',
       'In meinen Beeten keimt etwas, das ich nicht gesät habe. Es leuchtet ein bisschen am Stängel.',
-      'Vielleicht hat der Baum Samen über das Tal geweht. Mit Grassoden von eurem Hof wachsen sie bestimmt besser.'),
+      'Vielleicht hat eure Lichtsaat sich ausgesät. Mit Grassoden von eurem Hof wachsen sie bestimmt besser.'),
     bring('erde', 'block.grass', 3,
       'Bringt mir drei Grassoden von eurem Hof, mit der Erde daran. Wo eure Lichtsaat stand, sind sie besonders gut.',
       'Die Keimlinge strecken sich schon. Kommt beide und schaut sie euch an. Vier Augen sehen mehr als meine zwei.'),
@@ -127,7 +133,7 @@ export const SIDE_STORIES = freeze([
       'Es sind Ringelblumen, nur mutiger. Nehmt diese Kanne. Sie gießt wie ein langer Sommerregen.', 'Beete ansehen'),
   ], ['item.tool.can.glimmer', 1], 'Die mutigen Ringelblumen tausche ich mit allen, die fragen. Ihr bekommt die ersten Samen.'),
 
-  story('anselm', 'Ein neuer Schwarm', 3, [
+  story('anselm', 'Ein neuer Schwarm', 3, tage(10), [
     talk('honig',
       'Meine Bienen fliegen jetzt bis zu Rosweths Beeten. Dort blüht etwas, das sie verrückt macht. Der Honig schmeckt nach Licht.',
       'Am Apfelast hängt ein neuer Schwarm. Ich bräuchte einen zweiten Stock, aber mein Stroh ist nass geworden.'),
@@ -139,7 +145,7 @@ export const SIDE_STORIES = freeze([
       'Sie ziehen ein! Ich habe gleich noch einen Stock gezimmert, für euren Hof.', 'Ganz ruhig bleiben'),
   ], ['block.hive', 1], 'Der Schwarm hat sich eingelebt. Im Frühjahr summt es bei euch hoffentlich genauso früh wie bei mir.'),
 
-  story('gerda', 'Die Geschichte am Herd', 3, [
+  story('gerda', 'Die Geschichte am Herd', 3, tage(0), [
     talk('abend',
       'Seit dem Leuchten erzählen alle am Abend dieselbe Geschichte. Eure. Die Leute bleiben länger, als die Suppe reicht.',
       'Ich brauche einen Eintopf, den man rühren kann, ohne zuzuhören. Bringt ihr mir Rüben?'),
@@ -151,16 +157,21 @@ export const SIDE_STORIES = freeze([
       'Jetzt weiß ich, wer von euch beim Wächter gezögert hat. Ich verrate es keinem. Nehmt das Fass für euren Vorrat.', 'Erzählen'),
   ], ['block.barrel', 1], 'Wenn jemand die Geschichte falsch erzählt, schicke ich ihn zu euch. Die Suppe geht dann aufs Haus.'),
 
-  story('jorin', 'Linden am Hofweg', 3, [
+  story('jorin', 'Linden am Hofweg', 3, nach('altwald'), [
     talk('linden',
       'Im Altwald singen die Vögel wieder, und unter jeder alten Linde stehen zehn junge. So viele kann ich nicht allein pflegen.',
       'Ein paar davon will ich an einen Weg setzen. An welchen, sagt ihr mir nachher. Gegen hungrige Ziegen brauchen sie einen Zaun.'),
     bring('zaun', 'block.fence', 4,
       'Bringt mir vier Zaunstücke, damit niemand die jungen Linden anknabbert.',
-      'Die Linden stehen. In zwanzig Jahren geht ihr im Schatten ins Dorf. Hier ist Holz vom Sturmbruch, schön trocken.'),
-  ], ['block.log', 10], 'Pim misst die Linden jeden Morgen. Er sagt, sie wachsen. Ich sage, er wächst.'),
+      'Feste Stücke. Zaun und Linden habe ich beisammen, der Spaten steht bereit. Fehlt nur noch der Platz.'),
+    choose('wahl',
+      'Wohin mit den Linden? An euren Hofweg oder an den Weg im Dorf? Einigt euch, ich grabe nur einmal.',
+      'Die Linden stehen. In zwanzig Jahren geht ihr im Schatten ins Dorf. Hier ist Holz vom Sturmbruch, schön trocken.',
+      [{ id: 'hof', label: 'An unseren Hofweg' }, { id: 'dorf', label: 'An den Weg im Dorf' }]),
+  ], ['block.log', 10], 'Pim misst die Linden jeden Morgen. Er sagt, sie wachsen. Ich sage, er wächst.',
+  { doneBy: { hof: 'Ich gehe den Hofweg jetzt jede Woche ab. Bisher hat keine Linde ein Blatt verloren.' } }),
 
-  story('selma', 'Das Tal hat ein Oben', 4, [
+  story('selma', 'Das Tal hat ein Oben', 4, tage(15), [
     talk('karte',
       'Auf meiner Karte fehlt etwas. Ganz oben. Ihr wart dort. Wie viele Schritte hat eine Himmelsinsel?',
       'Ich zeichne die Inseln nach eurer Beschreibung. Zeigt mir dann beide, wo der Ballon landet.'),
@@ -169,14 +180,14 @@ export const SIDE_STORIES = freeze([
       'Jetzt hat das Tal auch ein Oben. Nehmt mein Pausglas. Daraus werden Fenster, die nach Norden schauen.', 'Auf die Karte zeigen'),
   ], ['block.glass', 4], 'Die Himmelsinseln sind auf der großen Karte. Pim hat sie natürlich gleich ausgemessen, bergauf.'),
 
-  story('fabius', 'Ein Licht für den Wagen', 3, [
+  story('fabius', 'Ein Licht für den Wagen', 3, tage(20), [
     talk('pass',
       'Jenseits der Berge hat man das Leuchten gesehen. Jetzt fragen alle nach {@ und &|euch} statt nach Honig. Schlecht fürs Geschäft.',
       'Ich brauche etwas, das ich zeigen kann, statt alles zu erzählen. Ein Stück vom Tal, das leuchtet.'),
     bring('laterne', 'block.lantern', 1,
       'Bringt mir eine Laterne aus Lindhain. Die hänge ich vorn an den Wagen, dann muss ich weniger reden.',
-      'Mit der Laterne finde ich den Pass auch bei Regen. Dafür nehmt Tomatensaat, die habe ich im Süden getauscht.'),
-  ], ['item.seed.tomato', 4], 'Die Laterne am Wagen sieht man schon vom Pass aus. Jetzt fragen alle, wo man so eine bekommt.'),
+      'Mit der Laterne finde ich den Pass auch bei Regen. Dafür bekommt ihr Abendrot, eine Farbe, die es nur jenseits der Berge gibt.'),
+  ], ['item.wear.abendrot', 1], 'Die Laterne am Wagen sieht man schon vom Pass aus. Jetzt fragen alle, wo man so eine bekommt.'),
 ]);
 
 const STORY_BY_PERSON = new Map(SIDE_STORIES.map((entry) => [entry.personId, entry]));

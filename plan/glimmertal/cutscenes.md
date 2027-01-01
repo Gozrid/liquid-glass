@@ -253,7 +253,7 @@ Der Haken kommt erst, wenn alle Punkte stimmen:
 
 ## H · Feste im Jahr danach
 
-Je eine kurze Eröffnung beim ersten Besuch auf dem Marktplatz:
+Je eine kurze Szene beim ersten Fest nach dem Finale. Seit G21 beginnt sie mit dem gemeinsamen Moment, nicht mehr beim Betreten des Marktplatzes:
 
 - [x] **S26 · Blütenfest im Glimmerlicht** (Frühling): Die Blüten am Brunnen leuchten auf. · 23.12.2026 · 5422d9a0
 - [x] **S27 · Lange Sommertafel** (Sommer): Fahrt entlang der Tafel, alle sitzen beisammen. · 23.12.2026 · 0e03e79c
@@ -276,6 +276,9 @@ Je der letzte Schritt der Geschichte:
 - [x] **S39 · Jorin, „Linden am Hofweg“:** Die jungen Linden stehen geschützt am Weg. · 24.12.2026 · 19dafa03
 - [x] **S40 · Selma, „Das Tal hat ein Oben“:** Zwei Finger zeigen auf dieselbe Stelle der Karte. · 24.12.2026 · 19dafa03
 - [x] **S41 · Fabius, „Ein Licht für den Wagen“:** Sein Wagen fährt mit Laterne in die Nacht. · 24.12.2026 · 19dafa03
+- [x] **S55 · Jorin, „Linden am Hofweg“ am Hof** (`neben.jorin.hof`, wenn beide den Hofweg gewählt haben, sonst S39): Links und rechts vom Hofweg wächst das Dach zu, und ihr kommt darunter nach Hause. · 31.12.2026 · 252c286d
+
+Seit G22 spielen S31, S33, S34, S35, S36 und S39/S55 schon vor dem Finale, je nach Kapitel. S35 hat dafür einen eigenen Satz: Von den Inseln weiß Pim erst nach dem Abspann.
 
 ## K · Heimkehr nach Lindhain (Korrekturen G4)
 

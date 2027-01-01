@@ -1,4 +1,4 @@
-// fest-fruehling.js — Glimmertal: Blütenfest im Glimmerlicht (S26), erster Besuch am Festtag im Frühling nach dem Finale. Format: technik.md 17.2.
+// fest-fruehling.js — Glimmertal: Blütenfest im Glimmerlicht (S26), erster gemeinsamer Moment auf dem Fest im Frühling nach dem Finale (G21). Format: technik.md 17.2.
 //
 // Noch vor der Sonne steht Lindhain um den Festbaum. Die Knospen gehen von selbst auf und leuchten, das Licht läuft bis in die Girlanden.
 // Baum, Beete und Girlanden gibt es nur im Bild. Das zweite Beet liegt um den Brunnen (G15). Alte Dörfer ohne ihn haben dort nur Blumen.
@@ -24,7 +24,7 @@ export default {
   },
   beats: [
     { camera: { shot: 'fahrt', from: at(4, 9.5, 15), to: at(1.2, 5, 9.6), look: at(0, 1.5, 0), time: 5.5 }, title: { text: 'Blütenfest', sub: 'Der erste Frühling nach dem Leuchten', start: 1.2, time: 3.8, low: true }, sound: [{ name: 'scene.bell', start: 0.4, gain: 0.6 }, { name: 'scene.bell', start: 1.9, gain: 0.6 }] },
-    { say: 'rosweth', text: 'Gesteckt habe ich hier keine einzige. Seid mal still, gleich gehen sie auf.', camera: { shot: 'nah', on: 'rosweth' }, light: { at: ['rosweth', [0.5, 1.7, 0.9]], radius: 4, strength: 0.9 } },
+    { say: 'rosweth', text: 'Zwei habt ihr gesteckt, die anderen kamen von selbst. Seid mal still, gleich gehen sie auf.', camera: { shot: 'nah', on: 'rosweth' }, light: { at: ['rosweth', [0.5, 1.7, 0.9]], radius: 4, strength: 0.9 } },
     // Zwischen den beiden hindurch auf das Beet: Eine Blüte nach der anderen leuchtet auf, dann der Baum
     { camera: { shot: 'fahrt', from: at(0, 1, 4.5), to: at(0, 2, 6.6), look: at(0, 0.6, 0.5), lookTo: at(0, 2.2, 0.3), time: 6 }, props: { beet: { mode: 'leuchten' }, brunnen: { mode: 'leuchten' } }, sky: { hour: 6.5, time: 5 }, light: { at: at(0, 0.8, 0.5), radius: 7, strength: 0.7, time: 1.8 }, sound: { name: 'gift.light', start: 0.2 }, time: 1.9 },
     { props: { baum: { glow: 1 }, nord: { glow: 1 }, west: { glow: 1 }, ost: { glow: 1 } }, particles: [{ kind: 'blueten', at: at(0, 0, 0.5), radius: 5, count: 60 }, { kind: 'funken', at: at(0, 0.3, 0.5), radius: 2.6, count: 30 }],

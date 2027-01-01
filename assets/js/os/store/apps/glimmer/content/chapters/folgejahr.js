@@ -1,5 +1,6 @@
 // Ein Jahr danach: Lindhain nach dem Finale. Beginnt, sobald story.finale.done den Schritt abspann enthält (technik.md 15.4).
-// Die Schritte rücken über abgeschlossene Nebengeschichten vor (sideStory[personId].reward, sim/village.js). Besuchte Feste
+// jahr endet mit dem ersten Gespräch im Dorf (G22: Geschichten zählen schon vorher), geschichten mit der zwölften Nebengeschichte
+// (sideStory[personId].reward, sim/village.js). Besuchte Feste
 // stehen zusätzlich als fest.<jahreszeit> in story.folgejahr.done.
 
 const market = { placeId: 'lindhain', anchorId: 'market' };
@@ -24,7 +25,7 @@ export default freeze({
       text: { both: 'Lindhain feiert euch. Sprecht mit den Leuten im Dorf: Manche haben noch etwas mit euch vor.' },
       memory: 'Lindhain feierte euch, und die Ersten kamen mit einer Bitte.',
       mark: market,
-      when: { op: 'count', collection: 'sideStory', has: 'reward', min: 1 },
+      when: { op: 'did', kind: 'village.talk' },
       next: 'geschichten',
     },
     {

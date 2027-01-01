@@ -59,6 +59,7 @@ export { default as nebenRosweth } from './neben-rosweth.js';
 export { default as nebenMira } from './neben-mira.js';
 export { default as nebenFabius } from './neben-fabius.js';
 export { default as nebenJorin } from './neben-jorin.js';
+export { default as nebenJorinHof } from './neben-jorin-hof.js';
 export { default as nebenBrannik } from './neben-brannik.js';
 export { default as nebenLotte } from './neben-lotte.js';
 export { default as nebenAnselm } from './neben-anselm.js';

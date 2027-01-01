@@ -25,12 +25,12 @@ import { PEOPLE } from '${G}/content/people/index.js';
 import folgejahr from '${G}/content/chapters/folgejahr.js';
 import { createWorld } from '${G}/world/chunks.js';
 import { BODY, moveBody, raycast } from '${G}/world/collision.js';
-import { createVillage, villageRules, villageConversation, villageFestival } from '${G}/sim/village.js';
+import { createVillage, villageRules, villageConversation, villageFestival, festShare } from '${G}/sim/village.js';
 import { withStory } from '${G}/sim/story.js';
 import { shopView } from '${G}/sim/trade.js';
 import { createSimulation, baseRules } from '${G}/sim/actions.js';
 import { newWorld } from '${G}/state.js';
-import { tickAt, timeOf, calendarOf } from '${G}/sim/clock.js';
+import { tickAt } from '${G}/sim/clock.js';
 
 const params = new URLSearchParams(location.search);
 const after = params.get('finale') !== 'offen';
@@ -65,8 +65,7 @@ function data() {
   const festival = villageFestival(tick, s.records);
   const conversation = panelPerson ? villageConversation(st, panelPerson, ids[0]) : null;
   return {
-    conversation, festival,
-    festivalParticipated: !!festival && s.records.villageFestival?.[festival.id]?.year === calendarOf(timeOf(tick).day).year,
+    conversation, festival: festival && { ...festival, here: true, share: festShare(s, ids[0]) },
     shop: panelPerson ? shopView({ state: st, world, actor: s.actors[ids[0]], config: { ...WORLD.config, village } }, panelPerson) : null,
     items: s.records.inventory[ids[0]].items, coins: s.records.purse?.main?.coins ?? 0, notice,
   };
@@ -101,6 +100,8 @@ window.game = {
     panel.open(data());
   },
   tickAt,
+  /** Die zweite Figur trägt etwas bei, wie am anderen Gerät. */
+  second() { const { result } = sim.submitAction({ actorId: ids[1], actionId: ++n, kind: 'village.festival', payload: {} }); panel.update(data()); return result.accepted; },
 };
 window.ready = true;
 </script></body></html>`;
@@ -124,6 +125,9 @@ try {
   await early.evaluate(() => { window.game.stand('lotte'); window.game.open('lotte'); });
   await early.getByRole('dialog', { name: 'Lotte' }).waitFor();
   t.check('vor dem Finale: keine Nebengeschichte im Gespräch', await early.locator('.glim-village-side').count() === 0);
+  // Seit G22 beginnt Pims Geschichte schon nach dem Prolog
+  await early.evaluate(() => { window.game.stand('pim'); window.game.open('pim'); });
+  t.check('vor dem Finale: Pims Nebengeschichte ist schon offen', await early.locator('.glim-village-side').getByText('Glimmer Zwei').isVisible());
   await early.evaluate(() => { window.game.stand(null, { tick: window.game.tickAt(12, 12) }); window.game.open(null); });
   t.check('vor dem Finale: Blütenfest in der bisherigen Fassung', await early.getByText('Blütenfest', { exact: true }).isVisible()
     && await early.locator('[data-after="true"]').count() === 0);
@@ -147,6 +151,10 @@ try {
   await desk.getByRole('button', { name: 'Übergeben' }).click();
   await desk.waitForFunction(() => window.game.state().records.sideStory?.lotte?.step === 'tragen');
   t.check('Maus: drei Mehl übergeben', !(await items(desk))['item.flour']);
+  // „Das Tal leuchtet“ endet mit dem ersten Gespräch (G22)
+  t.check('ohne Gespräch bleibt das Folgejahr am Anfang', await desk.evaluate(() => window.game.state().records.story.folgejahr.step) === 'jahr');
+  await desk.getByRole('button', { name: 'Reden', exact: true }).click();
+  await desk.waitForFunction(() => window.game.state().records.story.folgejahr.step === 'geschichten');
   await desk.evaluate(() => window.game.stand('lotte', { far: true }));
   await desk.getByRole('button', { name: 'Mit anpacken' }).click();
   await desk.getByRole('status').filter({ hasText: 'Zu weit weg.' }).waitFor();
@@ -166,13 +174,17 @@ try {
   await desk.getByRole('dialog', { name: 'Blütenfest im Glimmerlicht' }).waitFor();
   t.check('Folgejahr-Fest mit gemeinsamer Gabe angeboten', await desk.getByText('Gemeinsame Gabe: je 3 × Erdbeersaat für euch beide').isVisible());
   await shot(desk, 'desktop-4-fest');
-  await desk.getByRole('button', { name: 'Mitfeiern' }).click();
+  await desk.getByRole('button', { name: 'Rosweths Blume an den Brunnen stecken' }).click();
+  await desk.getByText('fehlt noch: eine Blume.').waitFor();
+  t.check('G21: mit einem Beitrag gibt es die Gabe noch nicht', await desk.getByText('Gemeinsame Gabe: je 3 × Erdbeersaat für euch beide').isVisible());
+  await shot(desk, 'desktop-4-fest-eine-fehlt');
+  t.check('G21: die andere trägt etwas bei', await desk.evaluate(() => window.game.second()));
   await desk.getByText('Gemeinsame Gabe erhalten: je 3 × Erdbeersaat').waitFor();
   const [mine, theirs] = [await items(desk, 0), await items(desk, 1)];
   t.check('beide Figuren haben die Gabe einmal', mine['item.seed.strawberry'] === 3 && theirs['item.seed.strawberry'] === 3);
   t.check('Vermerk fest.spring steht einmal', (await desk.evaluate(() => window.game.state().records.story.folgejahr.done)).join() === 'jahr,fest.spring');
-  t.check('danach kein zweites Mitfeiern', await desk.getByText('Ihr habt bereits mitgefeiert.').isVisible()
-    && await desk.getByRole('button', { name: 'Mitfeiern' }).count() === 0);
+  t.check('danach kein zweites Mitfeiern', await desk.getByText('Ihr habt zusammen gefeiert.').isVisible()
+    && await desk.locator('[data-key^="village.festival:"]').count() === 0);
   await shot(desk, 'desktop-5-fest-gefeiert');
   await desk.keyboard.press('Escape');
   t.check('Escape schließt den Dialog', await desk.getByRole('dialog').count() === 0 && await desk.evaluate(() => window.closes) === 1);
@@ -186,6 +198,7 @@ try {
   t.check('Dialog passt auf 390 × 720', box.x >= 0 && box.x + box.width <= 390 && box.y + box.height <= 720);
   await touch.locator('.glim-village-side').scrollIntoViewIfNeeded();
   await shot(touch, 'touch-1-gespraech');
+  await touch.getByRole('button', { name: 'Reden', exact: true }).tap();
   await touch.getByRole('button', { name: 'Zuhören' }).tap();
   await touch.waitForFunction(() => window.game.state().records.sideStory?.selma?.step === 'zeigen');
   await touch.locator('.glim-village-side').scrollIntoViewIfNeeded();
@@ -199,7 +212,7 @@ try {
   await touch.getByRole('button', { name: 'Dorf-Dialog schließen' }).tap();
   t.check('Touch: Schließen', await touch.getByRole('dialog').count() === 0);
   const results = await touch.evaluate(() => window.results);
-  t.check('Touch: genau zwei angenommene Aktionen', results.length === 2 && results.every((r) => r.accepted), JSON.stringify(results));
+  t.check('Touch: genau drei angenommene Aktionen', results.length === 3 && results.every((r) => r.accepted), JSON.stringify(results));
   await touch.close();
 } catch (err) {
   t.check('Ablauf ohne Ausnahme', false, err.stack?.split('\n').slice(0, 3).join(' | '));

@@ -334,7 +334,7 @@ for (const [host, name] of [[0, 'einladen-a'], [1, 'einladen-b']]) {
     await settle(() => statusText(you), (x) => texts.includes(x));
     t.check(`B26 · ${name} · der Satz liegt auf keiner Anzeige`, !(await touching(you, '.glim-hud-status')).length, J(await touching(you, '.glim-hud-status')));
     await shot(you, `${name}-freundschaft`);
-    await sleep(17500);
+    await sleep(28000);                       // bei der Ersten steht davor, was zum Fest noch fehlt (G21)
     for (const p of pair) {
       const says = (await p.page.evaluate(() => window.__says));
       const shown = says.map((x, i) => ({ ...x, ms: (says[i + 1]?.at ?? Infinity) - x.at })).filter((x) => texts.includes(x.text));

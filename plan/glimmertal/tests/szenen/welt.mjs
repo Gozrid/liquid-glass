@@ -7,8 +7,9 @@
 //     world          frische Welt, Uhr auf dem ersten Schritt
 //     region         beide stehen am ersten Anker des Gebiets (eingang, spawn.1 …), das Kapitel davor ist fertig
 //     scene          Auslöser der Vorgängerin erledigt, die Vorgängerin selbst schon gesehen
-//     festival       Festtag nach dem Finale, beide auf dem Marktplatz
-//     side           Nebengeschichte abgeschlossen, beide bei der Person
+//     festival       Festtag nach dem Finale, beide auf dem Marktplatz und nach ihrem gemeinsamen Moment
+//     side           Nebengeschichte abgeschlossen, beide bei der Person, das Kapitel gerade geschafft, nach dem sie beginnt (G22),
+//                    mit der Wahl aus when.chosen
 //     hug            zwei Schritte vor der Umarmung: Die Prüfung sendet sie selbst (gesture.show)
 // playedWorld(chapterId, stepId, opts) → Checkpoint   Stand direkt nach diesem Schritt, ohne Szenen
 // open(checkpoint) → { blocks, world, setting, anchors, anchor, village, sim, ids }   Welt zum Rechnen in Node
@@ -128,7 +129,8 @@ export function sceneWorld(scene, { scenes = allScenes(SCENES.some((s) => s.id =
     const cell = (list.find((x) => x.id === 'eingang') ?? list.find((x) => x.id === 'spawn.1') ?? list.find((x) => x.id === 'story-stein') ?? list[0]).pos;
     stand(w, a.region === 'himmelsinseln' ? at('himmelsinseln', 'korb-inseln') ?? cell : cell);
   }
-  if (a.festival || a.side) finishAll(w);
+  if (a.festival) finishAll(w);
+  if (a.side) finishAll(w, sideStoryOf(a.side).opens.chapter ?? 'finale');
   if (a.festival) {
     // erster Festtag dieser Jahreszeit, zur Festzeit
     let tick = null;
@@ -139,10 +141,18 @@ export function sceneWorld(scene, { scenes = allScenes(SCENES.some((s) => s.id =
     for (const key of ['calendar', 'farmday', 'tradeday']) next.records[key] = { main: { day } };
     w = open(next, { scenes });
     stand(w, w.village.marketAt());
+    // Beide tragen etwas bei, danach gilt der gemeinsame Moment (G21). Ohne Faden im Bestand kommt er auch am Lichterabend sofort
+    const { thread } = w.sim.readState().records.ability;
+    if (thread) put(w, { records: [{ collection: 'ability', id: 'thread', value: null }] });
+    for (const actorId of w.ids) {
+      const { result } = w.sim.submitAction({ actorId, actionId: ++counter, kind: 'village.festival', payload: {} });
+      if (!result.accepted) throw new Error(`Prüfwelt, Fest: ${result.reason}`);
+    }
+    if (thread) put(w, { records: [{ collection: 'ability', id: 'thread', value: thread }] });
   }
   if (a.side) {
-    const story = sideStoryOf(a.side);
-    put(w, { records: [{ collection: 'sideStory', id: a.side, value: { step: SIDE_END, done: story.steps.map((s) => s.id), reward: { ...story.reward, by: w.ids[0], day } } }] });
+    const story = sideStoryOf(a.side), chosen = [scene.when?.chosen].flat().filter(Boolean).map((ref) => ref.split('/')).find(([id]) => id === a.side)?.[1];
+    put(w, { records: [{ collection: 'sideStory', id: a.side, value: { step: SIDE_END, done: story.steps.map((s) => s.id), ...(chosen ? { choice: chosen } : {}), reward: { ...story.reward, by: w.ids[0], day } } }] });
     const person = w.village.personAt(a.side, w.sim.readState().clock.tick, w.sim.readState().records);
     stand(w, person ? person.pos.map(Math.floor) : at('lindhain', 'market'));
   }

@@ -1412,7 +1412,7 @@ Neue Welten speichern die drei mitgelieferten Orte als PlaceV1. Ältere Höfe be
 
 `createVillage({ world, places })` bestimmt die begehbaren Verbindungen von `door.<personId>` über `work.<personId>` zum `market` aus dem tatsächlichen Bauplan. `peopleAt(tick)` und `personAt(id, tick)` liefern zeitabhängige Weltpositionen. Nur fürs Bild nehmen beide als letztes Argument den Bruchteil `part` des laufenden Schritts (Korrektur D6), Regeln rechnen mit dem ganzen Schritt. Beide Geräte leiten sie aus denselben Blockdaten und derselben Spieluhr ab. Bei Änderungen an einem begehbaren Standort werden die gespeicherten Wege neu berechnet. Fabius besucht das Dorf am 3., 8. und 12. Tag jeder Jahreszeit. Das Fest der jeweiligen Saison findet am 12. Tag zwischen 11 und 17 Uhr statt. [Bewohnerprüfung](tests/unit/3d.test.mjs)
 
-Die Gastgeberin wertet Gespräche, Geschenke, Aufträge, Festteilnahme und Handel als reguläre Aktionen aus. `villageReputation`, `villageDaily` und `villageQuest` sind nach Person indiziert. `villageTalk` hält die letzte Antwort pro Spielerfigur, `villageFestival` die letzte gemeinsame Teilnahme nach Festkennung. Beide dürfen denselben Auftrag bearbeiten. Jede Person hat zwei Lieblingsgeschenke, `gift` und `alsoLikes` (Korrektur H4), `giftOf(person, itemId)` findet das passende. Für ein Gespräch und ein Geschenk pro Person und Tag lässt sich jeweils einmal Ruf verdienen. Beim Fest wird die Teilnahme einmal pro Jahr für das Paar verbucht. [Koop-Prüfung](berichte/3i-dorf/README.md)
+Die Gastgeberin wertet Gespräche, Geschenke, Aufträge, Festteilnahme und Handel als reguläre Aktionen aus. `villageReputation`, `villageDaily` und `villageQuest` sind nach Person indiziert. `villageTalk` hält die letzte Antwort pro Spielerfigur, `villageFestival` die letzte gemeinsame Teilnahme nach Festkennung. Beide dürfen denselben Auftrag bearbeiten. Jede Person hat zwei Lieblingsgeschenke, `gift` und `alsoLikes` (Korrektur H4), `giftOf(person, itemId)` findet das passende. Ruf bringt je Person ein Gespräch und ein Geschenk in der Woche (Tage 1 bis 7 und 8 bis 14 jeder Jahreszeit, Korrektur G23): 1 und 2. `talkDay` und `giftDay` genügen dafür. Reden geht weiter jeden Tag. Beim Fest bringt der erste Beitrag im Jahr bei allen Gästen einen Ruf. [Koop-Prüfung](berichte/3i-dorf/README.md)
 
 Im Spiel öffnet „Benutzen“ die Tafel der Person im Fadenkreuz. Der Strahl endet am nächsten Block. Die Tafel zeigt Gespräch, Geschenk und Auftrag sowie das Sortiment für die neun Personen mit einem Laden. `shop.buy` und `shop.sell` übernehmen Person, Warenkennung und Menge. Die Gastgeberin bestimmt Preis, Freischaltung, Reichweite, Kassen- und Inventarstand. Neue Tiere werden im Dorf gekauft. Frühere Bestellungen werden noch ausgeliefert. Die App verwendet Store-Version 0.7 mit Protokoll 5, Weltformat 1 und dem bestehenden Hof-Inhaltsstand 2. [Handelsvertrag und Nachweis](berichte/3k/uebergabe.md)
 
@@ -1424,7 +1424,7 @@ Am Festtag bleiben die Mitte des Marktplatzes und ein Ring von einer Zelle für 
 | --- | --- |
 | `villageDaily[personId]` | `{ talkDay, giftDay, n, told, line, last, during }`: Tag des letzten Gesprächs, Zähler, erzählter Geschichtsschritt, letzter Satz, wann welcher Vorratssatz zuletzt kam |
 | `villageHeard[personId]` | `{ chapter, day }`: bis zu welchem beendeten Kapitel die Person sich geäußert hat |
-| `villageFestival[festId]` | `{ year, day, first }`: `first` ist das Jahr des ersten Fests nach dem Finale (G19) |
+| `villageFestival[festId]` | `{ year, day, first?, by?, sorts?, shared?, given? }`: `first` ist das Jahr des ersten Fests nach dem Finale (G19), die übrigen gehören zu den Festen zu zweit (G21) |
 
 Alle neuen Felder dürfen fehlen. Ältere Welten brauchen keinen Schritt in `save/content-6/`.
 
@@ -1433,6 +1433,18 @@ Alle neuen Felder dürfen fehlen. Ältere Welten brauchen keinen Schritt in `sav
 **Beide Taschen (H2).** `village.quest.complete` und der Schritt `bring` in `village.side` nehmen über `takeShared(state, actorId, itemId, count)` zuerst aus der eigenen Tasche, den Rest aus der anderen. Reicht es zusammen nicht: `no_material`, nichts ändert sich. Die Belohnung bekommt, wer abgibt. Die Tafel liest `data.shared` und zeigt „Benötigt Holzplanke ×6 · ihr habt zusammen 5“. Geschenke kommen weiter nur aus der eigenen Tasche.
 
 **Feste (Korrekturen G11, G19).** Jedes Fest in `FESTIVALS` trägt seine Zeiten `from` und `to`, danach richten sich Fahrpläne, Regeln und Texte. `nextFestival(day, records)` nennt das nächste Fest mit Abstand in Tagen, `villageDates(day, records)` die beiden Zeilen der Dorfseite (`data-id="fest"`, `data-id="fabius"`). `dayNotes(day, records, { village: true })` stellt zwei Tage vorher und am Festtag eine Zeile auf die Morgenkarte. Ab dem zweiten Fest nach dem Finale gelten `again.description` und `again.lines` aus `FESTIVALS_AFTER`; fehlt dort ein Satz, bleibt der aus dem ersten Jahr.
+
+**Feste zu zweit (Korrektur G21).** `village.festival { itemId? }` legt einen Beitrag ab, ein eigenes Stück oder ohne `itemId` die Leihgabe der zuständigen Person. Was passt, wie viel es braucht, wer aushilft und welches Andenken es gibt, steht in `FEST_SHARE` (`content/people/festbeitrag.js`).
+
+- `by[actorId]` merkt den Beitrag, beim Erntefest `sorts[actorId]` die drei Ernten. Der erste bringt allen Gästen einen Ruf, mit dem zweiten kommt der gemeinsame Moment: `shared` ist sein Schritt, `given` der Tag, an dem es das Andenken gab. Nach dem Finale kommt dann statt des Andenkens die Gabe mit dem Vermerk `fest.<jahreszeit>`.
+- Der Lichterabend geht von 17 bis 22 Uhr. Dort wartet der Moment, bis `festSystem` (Gastgeberin, nach `paceSystem`) einen aktiven Faden an der großen Laterne findet (`festLight`, `litByThread`). Die Laterne steht nur im Bild, deshalb gibt `play.js` dem Faden ihren Punkt auf dem Blickstrahl.
+- Damit es dabei dunkel ist, dunkelt der Himmel an diesem Tag früher, nur im Bild: `darkEarly(day)` nennt den Tag, `lanternMinute(minute)` in `render/sky.js` die Uhrzeit, deren Himmel zu sehen ist. Ab 14 Uhr dämmert es, um 17 Uhr ist Nacht, bis 2 Uhr holt die Uhr den Himmel ein. Die Musik außerhalb des Fests, Pims Drache und der Übergang in Szenen folgen diesem Himmel. Uhr, Schlafregel, Wesen und Schatten fragen nie danach.
+- Kommt nur eine, zählt das Fest trotzdem. `festSystem` legt am nächsten Morgen das Andenken oder die Gabe in beide Taschen, die Morgenkarte sagt es (`festGiftNote`).
+- `festShare(state, actorId)` sagt Fadenkreuz und Tafel, was die Figur beitragen kann und was fehlt. Eindeutiges geht ohne Tafel.
+- `festGifts(…)` stellt die Beiträge an den Brunnen und zeigt zehn Sekunden den Moment, nur im Bild. Währenddessen klatschen die Gäste, am Erntefest tanzen alle.
+- Ein Vermerk ohne `by` stammt aus Fassung 1.1 und gilt als besucht.
+
+[Reine Prüfungen](tests/unit/k32.test.mjs) · [Partie zu zweit](tests/browser/k32.mjs)
 
 ### Gemeinschaftstruhe
 
@@ -1450,7 +1462,7 @@ Während des Festes grüßt `villageConversation` mit dem Festsatz, bis die Figu
 
 Was die Bewohner nach einem Auftrag oder einer Nebengeschichte ankündigen, steht am nächsten Morgen in der Welt. `VILLAGE_BUILDS` in `content/people/builds.js` nennt je Bau Auslöser (`when`), Anker und Zellen. Das System `sys.village` der Gastgeberin (`createBuildSystem` in `sim/village.js`) vergleicht den Spieltag des Auslösers mit `calendar.main.day`. Es setzt höchstens einen Bau je Schritt, nur in Zellen aus Luft mit Boden darunter, und wartet, solange eine Figur dort steht oder der Ort noch fehlt. Mit den Blöcken entsteht der Vermerk `villageBuild[id] = { day, cells }`. Er entsteht einmal, auch wenn nichts Platz hatte: Abgebautes kommt nicht wieder. Welten von früher holen ihre Bauten nach dem Laden nach. Neue Bauten kommen hinten in die Tabelle, ihre `id` bleibt für immer.
 
-Wohin Jorins Linden kommen, liest `sideChoice(records, 'jorin')` aus `sideStory.jorin.choice` (`'dorf'` oder `'hof'`). Solange G22 die Frage nicht stellt, gilt „Dorf“, auch in seinem Schlusssatz und in S39.
+Wohin Jorins Linden kommen, liest `sideChoice(records, 'jorin')` aus `sideStory.jorin.choice` (`'dorf'` oder `'hof'`). Die Wahl treffen beide im Schritt `wahl` (G22, 15.4). Ohne Wahl gilt „Dorf“: So endeten alle Geschichten vor G22. Der Schlusssatz folgt der Wahl über `doneBy`, die Szene über `when: { chosen }` und `{ unchosen }` (S39 im Dorf, S55 am Hofweg).
 
 `landmarks(…)` liefert die Gegenstände, die nur im Bild sind: die Glocke unter dem Vordach des Rathauses, die Schrift auf der Tafel und Pims Drachen (nach seiner Geschichte, 7 bis 19 Uhr bei Sonne). Ihre Kennungen beginnen mit `dorf.`. Zeigt eine Szene einen Gegenstand derselben Art, blendet `picture().hides(kind, id)` das Gegenstück des Dorfs aus. Wer die Tafel ansieht, liest am Fadenkreuz `boardText`, mit den Namen beider Figuren in der Reihenfolge ihrer Plätze. [Prüfungen](tests/unit/k26.test.mjs)
 
@@ -1603,7 +1615,11 @@ Reine Hilfe `blueprintCells(blueprint, { turn, mirror }) → { size, cells }` f�
 Nach dem Abspann beginnt `folgejahr`. `story.folgejahr` hält wie jedes Kapitel `step` und `done`.
 
 - **Feste.** Die vier Feste erhalten nach dem Finale eine eigene Fassung mit neuen Gesprächen und einer gemeinsamen Gabe. Ein besuchtes Fest steht einmalig als `fest.<jahreszeit>` in `story.folgejahr.done`.
-- **Nebengeschichten.** Jede der zwölf Personen erhält eine Nebengeschichte in zwei bis drei Schritten, freigeschaltet durch den gemeinsamen Ruf und das beendete Finale. Stand unter `sideStory[personId] = { step, done }`. Der Abschluss gibt eine Belohnung genau einmal.
+- **Nebengeschichten.** Jede der zwölf Personen erhält eine Nebengeschichte in zwei bis drei Schritten, freigeschaltet durch den gemeinsamen Ruf und das Feld `opens` (nächster Punkt). Stand unter `sideStory[personId] = { step, done }`. Der Abschluss gibt eine Belohnung genau einmal.
+- **Beginn der Nebengeschichten (Korrektur G22).** `opens: { chapter }` öffnet, sobald dieses Kapitel auf `frei` steht (Pim nach dem Prolog, Jorin, Ole, Brannik nach Altwald, Spiegelsee, Kammgebirge, Rosweth und Mira nach dem Dämmermoor). `opens: { after: n }` öffnet n Tage nach dem Abspann (Hedda und Gerda 0, Lotte 5, Anselm 10, Selma 15, Fabius 20). Den Tag merkt sich `villagePace.main = { day }`. Fehlt er nach dem Finale, stammt die Welt aus 1.1 und alles ist offen. Eine begonnene Geschichte schließt sich nie. Vorher liefert `villageSideStory` `null`, `sideWait` nennt den Grund für die Dorfseite.
+- **Ruf aus der Geschichte (G22).** `storyThanks` läuft in `withStory` hinter jeder Regel: `heimkehr` bringt der Person, die dankt, 3 Ruf, `abspann` hebt alle zwölf auf mindestens 4. Beides steht in derselben Revision wie der Kapitelschritt.
+- **Wahl zu zweit (G22).** Schrittart `choose` mit `choices: [{ id, label }]`. `village.side` trägt dann zusätzlich `choice`. Stimmen liegen in `sideStory[personId].votes[actorId]`, Umentscheiden geht. Erst dieselbe Antwort beider schließt den Schritt, sie bleibt als `sideStory[personId].choice`.
+- **Ankündigung (G22).** `paceSystem` der Gastgeberin schreibt je Morgen `villagePace.news = { day, fresh, known }`, die Morgenkarte liest daraus „Jorin hat etwas mit euch vor.“ Welten ohne `news` beginnen still.
 - **Tagesabläufe.** Nach dem Finale dürfen Tagesziele einzelner Personen wechseln. Die Wege bleiben mit dem ausgelieferten Ort begehbar.
 - D ergänzt die Gesprächsauswahl in `ui/village.js` um Nebengeschichte und Folgejahr-Fest.
 
@@ -1700,6 +1716,8 @@ Schatten und Wesen entstehen auf der Gastgeberseite bestimmt aus Spieluhr und We
 ### 16.9 · Karte und Geschichte (7M)
 
 Die Karte zeigt ein Geländebild der besuchten Flächen. Eigene Markierungen sind gemeinsamer Zustand mit Obergrenze (Regeln in `sim/map.js`). Die Steinhälften leuchten nach Abstand und Ort. Gelesene Inschriften stehen im Tagebuch. Freundschaftsstufen schalten je Person Rezept, Ware oder Hofhilfe frei.
+
+- **Dritte Stufe (Korrektur G23).** `FRIEND_UNLOCKS` hat 36 Zeilen, die dritte Stufe beginnt bei allen mit Ruf 20 (`STAGE3`). Eine höhere Stufe derselben Hilfeart ersetzt die niedrigere. Neu sind `find` (die Karte zeigt den wandernden Fund genau, `findCircle(records, seed, exact)`), `wishes` (`limit`: Wünsche zugleich, für G25) und `visit: 'all'` (Fabius nach jedem Besuch).
 
 - **Verdiente Rezepte (Korrektur H5).** `RECIPE_GIFTS` in `content/people/unlocks.js` nennt je Zeile Rezepte, einen Hinweis und genau eine Bedingung: `quest` (Auftrag erledigt), `side` (Nebengeschichte zu Ende) oder `chapter: { id, step }` (Schritt in `done`). `storyOnly` lässt das Rezept in Welten ohne `story.kammgebirge` offen. `friendRecipeLock(recipeId, records)` wertet diese Tabelle und die Stufen aus, `craft.make` und `craft.start` lehnen mit `recipe_locked` ab. Gespeichert wird nichts, die Sperre folgt aus vorhandenen Datensätzen. Gesperrt sind nur neue Gerichte und die fünf Glimmerrezepte, bekannte Rezepte kommen nicht dazu.
 - **Meldung.** `recipeNews(before, after)` nennt neu offene Rezepte zwischen zwei Ständen. `play.js` vergleicht dafür die Sammlungen aus `EARNING` vor und nach jedem Delta und reiht den Satz hinter die Freundschaftsstufen ein. Beide Geräte melden ihn.
@@ -1820,7 +1838,7 @@ Als **Blickziel** (`look`, `target`, `thread`, `beacon`) zählt bei Personen die
 | `place` | Ort, dessen Anker ohne Ortsnamen gelten | Pflicht |
 | `after` | Auslöser, siehe 17.8 | Pflicht |
 | `order` | Reihenfolge, wenn mehrere fällig sind, kleinste zuerst, dann nach `id` | 0 |
-| `when` | Bedingung `{ peaceful?: true/false, done?: 'kapitel/schritt' oder Liste, open?: … }` | gilt immer |
+| `when` | Bedingung `{ peaceful?: true/false, done?: 'kapitel/schritt' oder Liste, open?: …, chosen?: 'person/antwort' oder Liste, unchosen?: … }`. `chosen` und `unchosen` fragen die Wahl einer Nebengeschichte ab (`'jorin/hof'`) | gilt immer |
 | `cast` | Beteiligte: `{ ich: { at, face, hidden, gesture, hold, free }, … }`. Bewohner brauchen `at`: Wer gerade nicht unterwegs ist, hat im Spiel keinen Platz, und die Szene bräche ab. | Pflicht |
 | `sky` | `{ hour }` Uhrzeit nur für die Szene | Uhr des Spiels |
 | `weather` | `'sun'`, `'rain'`, `'storm'`, `'snow'`, `'fog'` oder `{ kind, strength }`. Stärke 0 bis 1, Nebel bis 2: Dann stehen Figuren und Blöcke als dunkle Umrisse vor einer hellen Wand, auch Laternen werfen kaum noch Schein. | Wetter des Spiels |
@@ -1911,7 +1929,7 @@ Dazu bei jeder: `time`, `zoom` (Zahl oder `[von, bis]`), `shake` (Zahl oder `{ s
 ### 17.5 · Figuren und Haltungen
 
 - Gesten des Spiels: `wave`, `heart`, `thumbs`, `come`, `look` (mit `target`), `laugh`, `sit`, `dance`, `hug` (beide gleichzeitig, höchstens 2,5 Blöcke auseinander).
-- Nur in Szenen: `talk`, `nod`, `no`, `startle`, `kneel`, `carry` (zu zweit tragen), `lift` (hochhalten), `prost` (im Sitzen den Becher heben, danach sitzt die Figur weiter), `reigen` (beim Gehen Hand in Hand hintereinander). `sit`, `dance`, `kneel`, `carry`, `lift`, `prost` und `reigen` halten bis zur nächsten Geste. Gehen beendet alle außer `carry`, `lift` und `reigen`.
+- Nur in Szenen: `talk`, `nod`, `no`, `startle`, `kneel`, `carry` (zu zweit tragen), `lift` (hochhalten), `prost` (im Sitzen den Becher heben, danach sitzt die Figur weiter), `reigen` (beim Gehen Hand in Hand hintereinander). `sit`, `dance`, `kneel`, `carry`, `lift`, `prost` und `reigen` halten bis zur nächsten Geste. Gehen beendet alle außer `carry`, `lift` und `reigen`. `clap` (klatschen, zehn Sekunden) nutzen auch die Gäste eines Fests im Spiel (G21).
 - Wächter: `schlafen`, `erwachen`, `aufrichten`, `beruhigen`, `sprechen`. Jede hält ihre Endhaltung.
 - Laufwege führen über den Boden um Hindernisse (`findPath`). Gibt es keinen Weg, geht die Figur geradeaus und die Prüfung meldet es. Schritte klingen von selbst. Tempo 2,6 Blöcke je Sekunde. Zu einer Person hin endet der Weg 1,4 Blöcke vor ihr, mit `near` in jedem gewünschten Abstand, auch vor einer Stelle.
 - Bewohner, die nicht mitspielen, gehen im Hintergrund ihrem Tag nach. Wer im Weg stünde, fehlt im Bild. Wesen, Schatten und Glimmerwesen des Spiels sind ausgeblendet. Ein Wächter, dessen Schritt gerade ansteht, steht dagegen im Bild an seiner Marke. Soll er noch fehlen, gehört er mit `hidden: true` in `cast` (Beispiel: `spiegelsee-schleuse.js`).
@@ -1969,7 +1987,7 @@ Teilchen: `funken`, `staub`, `splitter`, `wolken`, `blueten`, `blasen`, `blaette
 | `{ region: 'altwald' }` | wenn eine Figur das Gebiet zum ersten Mal betritt |
 | `{ scene: 'altwald.erwachen' }` | nach einer anderen Szene, auch wenn diese übersprungen wurde |
 | `{ hug: true }` | nach der gemeinsamen Umarmung |
-| `{ festival: 'spring' }` | beim Fest der Jahreszeit im Jahr danach, wenn jemand am Marktplatz steht |
+| `{ festival: 'spring' }` | beim Fest der Jahreszeit im Jahr danach, mit dem gemeinsamen Moment (G21), solange jemand am Marktplatz steht |
 | `{ side: 'hedda' }` | wenn die Nebengeschichte der Person fertig ist |
 
 **Datensätze.** `scene.meta = { run, known }`, `scene.main = { id, run, beat, who, far, moved, open, dark, there, next, skip }` nur während einer Szene, `sceneSeen[id] = { day, how }` mit `how` aus `gespielt`, `uebersprungen`, `alt`, `aus`, `fehler`. Beide Sammlungen sind gespiegelt. Bestehende Welten kennen sie nicht: `scene.sync` vermerkt beim ersten Öffnen jede Szene, deren Auslöser schon gilt, als `alt`. Sie steht im Tagebuch und spielt nie von selbst. Dasselbe gilt für Szenen, die eine spätere Fassung mitbringt.
@@ -2091,4 +2109,4 @@ Einzelheiten stehen in [korrekturen.md](korrekturen.md) am jeweiligen Eintrag un
 | G15, G4 | neue Anker in gespeicherten Orten: `fallbackAnchors` greift dort nicht |
 | W2, G10 | dieselben `encounter`-Daten. Gelöst in k27: Ein Stand aus 1.1 mit `hits` oder zwei gleichen falschen Stimmen läuft ohne Umstellungsschritt weiter (16.8) |
 | G4, G5, G6 | dieselbe Kapitelfolge und `openNext` in `sim/story.js` (vorher `nextRecord`, Abschnitt 14) |
-| G22 | Bedingung des Schritts `jahr` gegenüber gespeicherten Ständen |
+| G22 | Bedingung des Schritts `jahr` gegenüber gespeicherten Ständen: erledigt, `jahr` endet mit dem ersten `village.talk`. Wer auf `jahr` steht, rückt beim nächsten Gespräch vor, auch wenn schon alle zwölf erzählt sind |
