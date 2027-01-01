@@ -10,6 +10,8 @@
 //   zenith  [r,g,b] Farbe oben am Himmel (Verlauf vom Horizont dorthin)
 //   tint    [r,g,b] Farbe des Himmelslichts auf Flächen: tagsüber weiß, morgens und abends warm, nachts kühl (Mondlicht)
 // NIGHT_LIGHT   kleinster Wert von light: der unbeleuchtete Hofweg bleibt im Mondlicht erkennbar
+// lanternMinute(minute) → Minute für skyAt am Tag des Lichterabends (G21): bis 14:00 wie immer, dann dämmert es in drei Stunden, und um 17:00 steht
+//   der Nachthimmel. Danach holt die Uhr ihn bis 02:00 (Ende des Spieltags) ein. Stetig und nie rückwärts, 00:00 bis 06:00 zählen zum Vortag.
 // SUNRISE, SUNSET   Minuten, zu denen die Sonne den Horizont kreuzt (05:30 und 20:30)
 //
 // Wetter (11.9): weatherLook, weatherColor, flashAt, WEATHER_KINDS – siehe Abschnitt am Ende der Datei.
@@ -40,6 +42,15 @@ const smooth = (t) => t * t * (3 - 2 * t);
 const lerp = (a, b, t) => a + (b - a) * t;
 const mix3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 const norm = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+
+// Lichterabend: Beginn der Dämmerung, erster Nachthimmel (17:00 zeigt den von 21:40), Ende des Spieltags
+const LANTERN = { from: 840, dark: 1020, to: 1560, shift: 280 };
+/** Uhrzeit, deren Himmel am Tag des Lichterabends zu sehen ist. Nur fürs Bild, die Spieluhr bleibt. */
+export function lanternMinute(minute) {
+  const m = minute < 360 ? minute + DAY : minute, { from, dark, to, shift } = LANTERN;
+  if (m <= from || m >= to) return minute;
+  return (m + shift * (m < dark ? smooth((m - from) / (dark - from)) : 1 - smooth((m - dark) / (to - dark)))) % DAY;
+}
 
 /** Richtung auf einer Bahn von Osten (a = 0) über den höchsten Punkt (a = π/2) nach Westen (a = π). */
 const arc = (a, height, tilt) => norm([Math.cos(a), Math.sin(a) * height, tilt]);

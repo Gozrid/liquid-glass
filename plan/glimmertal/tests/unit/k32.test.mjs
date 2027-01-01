@@ -393,6 +393,39 @@ test('G21: Bild der Beiträge: beide am Brunnen, am Lichterabend erst dunkel, da
   assert.ok(glow(null) < 0.2 && glow(3) > 1);
 });
 
+// Himmel am Lichterabend: was play.js zeigt, aus Spieltag und Uhr
+const { lanternMinute, skyAt, NIGHT_LIGHT } = await im('render/sky.js');
+const skyOn = (day, m) => skyAt(V.darkEarly(day) ? lanternMinute(m % 1440) : m % 1440);
+test('G21: Nur am Tag des Lichterabends dunkelt der Himmel früher, um 17 Uhr ist Nacht', () => {
+  const dark = [];
+  for (let day = 1; day <= 112; day += 1) {
+    if (V.darkEarly(day)) { dark.push(day); continue; }
+    for (let m = 360; m < 1560; m += 20) assert.deepEqual(skyOn(day, m), skyAt(m), `Tag ${day}, Minute ${m}`);
+  }
+  assert.deepEqual(dark, [54, 110], 'Tag 12 im Winter, in jedem Jahr');
+  for (const day of [53, 55]) assert.ok(skyOn(day, 1020).light === 1 && skyOn(day, 1020).stars === 0, 'Tag davor und danach: um 17 Uhr heller Tag');
+  for (let m = 360; m <= 840; m += 5) assert.deepEqual(skyOn(54, m), skyAt(m), 'bis 14 Uhr wie immer');
+  const four = skyOn(54, 960);
+  assert.ok(four.sun && four.light > 0.6 && four.light < 0.9 && four.tint[0] > four.tint[2], '16 Uhr: warmes Abendlicht');
+  for (let m = 1020; m < 1560; m += 1) {
+    const s = skyOn(54, m);
+    assert.ok(s.light === NIGHT_LIGHT && s.stars === 1 && s.sun === null && s.moon, `Minute ${m}: Nacht mit Sternen und Mond, ohne Sonne`);
+  }
+});
+
+test('G21: Der Himmel am Lichterabend läuft stetig und nie rückwärts, auch um 17 und 22 Uhr und am Ende des Tags', () => {
+  let last = 359.5, prev = skyOn(54, 359.99);
+  for (let m = 360; m < 1560; m += 0.25) {
+    const shown = lanternMinute(m % 1440), abs = shown < 360 ? shown + 1440 : shown, s = skyOn(54, m);
+    assert.ok(abs > last && abs - last < 1, `Minute ${m}: ${last} → ${abs}`);
+    assert.ok(Math.abs(s.light - prev.light) < 0.012 && Math.abs(s.stars - prev.stars) < 0.03, `Minute ${m}`);
+    for (const k of ['color', 'zenith', 'tint']) assert.ok(s[k].every((v, i) => Math.abs(v - prev[k][i]) < 0.015), `${k}, Minute ${m}`);
+    for (const k of ['sun', 'moon']) if (s[k] && prev[k]) assert.ok(Math.hypot(...s[k].map((v, i) => v - prev[k][i])) < 0.01, `${k}, Minute ${m}`);
+    last = abs; prev = s;
+  }
+  assert.ok(Math.abs(lanternMinute(119.99) - 119.99) < 0.01, 'um 02:00 zeigt er wieder die Uhrzeit');
+});
+
 // ---------- G23 ----------
 const { FRIEND_UNLOCKS } = await im('content/people/unlocks.js');
 const { findCircle } = await im('sim/finds.js');

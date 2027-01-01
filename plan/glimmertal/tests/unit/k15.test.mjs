@@ -298,8 +298,10 @@ test('H17 · Hinweis am Bett: vor 18 Uhr „Bis morgen ausruhen“, dazu, was he
   assert.deepEqual([at(winter, 22, 0), at(winter, 1, 0), at(winter - 1, 12, 0)], [null, null, null]);
   const been = (year) => ({ villageFestival: { lanterns: { year, day: winter } } });
   assert.deepEqual([at(winter, 12, 0, been(1)), at(winter + 56, 12, 0, been(1))], [null, 'Lichterabend'], 'schon mitgefeiert · im nächsten Jahr wieder');
-  const one = (by) => ({ villageFestival: { lanterns: { year: 1, day: winter, by } } });
-  assert.deepEqual([at(winter, 18, 0, one({ a: 'block.lantern' })), at(winter, 18, 0, one({ a: 'block.lantern', b: 'block.lantern' }))], ['Lichterabend', null], 'G21: erst beide Beiträge erledigen es');
+  const one = (by, more) => ({ villageFestival: { lanterns: { year: 1, day: winter, by, ...more } } }), two = { a: 'block.lantern', b: 'block.lantern' };
+  assert.deepEqual([at(winter, 18, 0, one({ a: 'block.lantern' })), at(winter, 18, 0, one(two)), at(winter, 18, 0, one(two, { shared: 1 }))], ['Lichterabend', 'Lichterabend', null], 'G21: erst der Faden auf die große Laterne erledigt es');
+  const spring = (by) => at(12, 12, 0, { villageFestival: { blossom: { year: 1, day: 12, by } } });
+  assert.deepEqual([spring({ a: 'x' }), spring({ a: 'x', b: 'x' })], ['Blütenfest', null], 'sonst genügen beide Beiträge');
 });
 
 // ---------- H22 ----------
