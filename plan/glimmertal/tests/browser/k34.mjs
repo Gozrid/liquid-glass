@@ -12,7 +12,7 @@ import { assertServer, closeAll, launch, mod, runDir, sleep, tally } from '../li
 import { sameLive } from './1i-licht-mess.mjs';
 import { face } from './2i-hof-hilfen.mjs';
 import * as H from './szene-hilfen.mjs';
-import { anchorCell, clockTo, go } from './7q-hilfen.mjs';
+import { anchorCell, go, standNear } from './7q-hilfen.mjs';
 import { closeJournal, confirmed } from './6i-hilfen.mjs';
 import { talkTo, village } from './dorf-hilfen.mjs';
 import { open, playedWorld } from '../szenen/welt.mjs';
@@ -31,16 +31,23 @@ const shot = (p, name) => p.page.screenshot({ path: path.join(run.dir, `${name}.
 const rec = (p) => H.dbg(p, (d) => { const r = d.records(); return { purse: r.purse.main?.coins ?? 0, wish: r.villageWish.main ?? null, fund: r.villageFund.main ?? null, built: Object.keys(r.villageBuild), rare: r.rareSold, bags: Object.fromEntries(Object.entries(r.inventory).map(([k, v]) => [k, v.items])) }; });
 const closeVillage = async (p) => { await H.node(p, `${village} [data-act="close"]`).click(); await H.node(p, village).waitFor({ state: 'hidden' }); };
 const add = (a, b) => a.map((v, i) => v + b[i]);
-/** Morgenkarte lesen und schließen. */
-async function card(p) {
-  const el = H.node(p, '[data-glim-summary]');
-  await el.waitFor({ timeout: 8000 }).catch(() => {});
-  if (!await el.isVisible()) return '';
-  const text = await el.innerText();
-  await el.locator('[data-act="close"]').click();
-  await el.waitFor({ state: 'hidden' });
-  return text;
+/** Uhr beider Geräte stellen. clockTo aus 7q-hilfen schlösse die Morgenkarten selbst, hier werden sie gelesen. */
+async function clock(day, hour) {
+  const tick = tickAt(day, hour);
+  await H.dbg(A, (d, tick) => d.setClock(tick), tick);
+  if (!await H.until(B, (d, tick) => d.tick() >= tick, tick, 15000)) throw new Error(`Tag ${day} ${hour} Uhr fehlt auf B`);
 }
+/** Zeilen der Morgenkarte dieses Tages auf beiden Geräten, danach sind die Karten zu. */
+const cards = (day, name = null) => H.both(pair, async (p) => {
+  const el = H.node(p, `[data-glim-summary][data-day="${day}"]`);
+  await el.waitFor({ timeout: 20000 });
+  const lines = await el.locator('[data-part="notes"] p').allTextContents();
+  if (name && p === A) { await sleep(600); await shot(p, name); }
+  await el.locator('[data-act="close"]').click();
+  await el.waitFor({ state: 'detached' });
+  return lines.join(' | ');
+});
+const dawn = async (day, name) => { await clock(day, 8); return cards(day, name); };
 async function part(name, build, fn) {
   if (only.length && !only.includes(name)) return;
   t.note(`--- ${name}`);
@@ -70,7 +77,10 @@ const HALL = ['lindhain', 'door.hedda', [[-1, 0, -4], [1, 0, -4]]];
 /** Blick von einer Stelle, ohne Figur und Anzeige im Weg. */
 async function view(p, from, at, name) {
   await H.dbg(p, (d) => d.stage.camera.setMode('first'));
-  await go(p, from, { near: 0.8 });
+  // Steht dort ein Baum oder ein Stand, dann auf der nächsten freien Zelle
+  let way = null;
+  for (const spot of [from, ...(await standNear(p, from.map(Math.floor), { min: 1, max: 2 })).slice(0, 5)]) if ((way = await go(p, spot, { near: 0.8 }).catch(() => null))) break;
+  if (!way) throw new Error(`kein Blickpunkt bei ${from}`);
   await face(p, at);
   await H.until(p, (d) => { const s = d.stats(); return s.queued === 0 && s.pendingJobs === 0; }, null, 20000);
   await sleep(600);
@@ -88,8 +98,7 @@ await part('wuensche', () => {
 }, async () => {
   const first = await H.until(A, (d) => d.records().villageWish.main ?? null, null, 8000);
   t.check('Bestehende Welt mit acht Aufträgen: heute noch kein Wunsch', first?.open.length === 0, J(first));
-  await clockTo(pair, A, 3, 8);
-  const texts = await H.both(pair, card), r1 = await rec(A);
+  const texts = await dawn(3, 'morgenkarte'), r1 = await rec(A);
   t.check('Am nächsten Morgen hängen zwei Wünsche aus', r1.wish.open.length === 2, J(r1.wish));
   t.check('Die Morgenkarte sagt es beiden', texts.every((x) => /Am Rathaus hängen die ersten Wünsche aus/.test(x)), J(texts));
   await H.openJournal(B, 'village');
@@ -119,8 +128,7 @@ await part('wuensche', () => {
   const line = await H.node(A, `${village} [data-fund="line"]`).textContent();
   t.check('Danach fehlen nur noch Wünsche', line === 'Licht für den Heimweg: 500 von 500 Münzen, noch 1 Wunsch', line);
   await closeVillage(A); await closeVillage(B);
-  await clockTo(pair, A, 4, 8);
-  await H.both(pair, card);
+  await dawn(4);
   const r5 = await rec(A);
   t.check('Erfüllte Wünsche sind am Morgen ersetzt', r5.wish.open.length === 2 && r5.wish.open.every(({ n }) => n > two.n), J(r5.wish.open));
   await talkTo(B, 'hedda');
@@ -129,14 +137,12 @@ await part('wuensche', () => {
   t.check('Mit dem dritten Wunsch ist das erste Vorhaben beisammen, gebaut ist es noch nicht', r6.fund.done.heimweg === 4 && r6.fund.coins === 0 && !r6.built.includes('heimweg') && said === FUNDS[0].ready, J([r6.fund, said]));
   await shot(B, 'vorhaben-beisammen');
   await closeVillage(B);
-  await clockTo(pair, A, 5, 8);
-  const morning = await H.both(pair, card), lamps = VILLAGE_BUILDS.find((b) => b.id === 'heimweg'), spawn = await anchorCell(A, 'lindhain', 'spawn.1');
+  const morning = await dawn(5), lamps = VILLAGE_BUILDS.find((b) => b.id === 'heimweg'), spawn = await anchorCell(A, 'lindhain', 'spawn.1');
   await H.until(A, (d) => !!d.records().villageBuild.heimweg, null, 8000);
   const cells = lamps.cells.map((c) => [add(spawn, c), c[3]]), stand = await H.both(pair, (p) => H.until(p, (d, list) => list.every(([pos, id]) => d.block(...pos) === id), cells, 8000));
   t.check('Am Morgen danach stehen die sechs Laternen auf beiden Geräten', stand.every(Boolean) && morning.every((x) => x.includes(FUNDS[0].note)), J(morning));
-  await clockTo(pair, A, 5, 21);
-  await H.both(pair, card);
-  await view(A, [6.5, 20, -11.5], [6.5, 21, -22], 'heimweg-abends');
+  await clock(5, 21);
+  await view(A, [6.5, 20, -14.5], [6.5, 21, -22], 'heimweg-abends');
 });
 
 await part('vorhaben', () => {
@@ -151,14 +157,13 @@ await part('vorhaben', () => {
   t.check('Die drei Bauten stehen auf beiden Geräten', (await H.both(pair, (p) => H.until(p, (d, ids) => ids.every((id) => d.records().villageBuild[id]), ids, 15000))).every(Boolean));
   const built = await H.dbg(A, (d) => Object.fromEntries(Object.entries(d.records().villageBuild).map(([k, v]) => [k, v.cells.length])));
   t.check('mit allen Zellen', ids.every((id) => built[id] === VILLAGE_BUILDS.find((b) => b.id === id).cells.length), J(built));
-  await H.both(pair, card);
   const m = [-1, 20, -33];
   await view(A, [m[0] + 1.5, 20, m[2] - 1.5], [m[0] + 0.5, 21.6, m[2] + 7], 'pavillon-tag');
-  await view(B, [m[0] + 5.5, 20, m[2] + 2.5], [m[0] - 7, 20.4, m[2] + 4.6], 'beete');
-  await clockTo(pair, A, 21, 8); await H.both(pair, card);
+  await view(B, [m[0] - 2.5, 20, m[2] + 2.5], [m[0] - 8, 20.4, m[2] + 4.6], 'beete');
+  await dawn(21);
   const closed = await rec(A);
   t.check('Zwanzig Wünsche und der Pavillon: Das Bild ist am nächsten Morgen beschlossen', closed.fund.done.bild === 20 || closed.fund.done.bild === 21, J(closed.fund));
-  if (!closed.built.includes('bild')) { await clockTo(pair, A, 22, 8); const txt = await H.both(pair, card); t.check('Die Morgenkarte lädt zum Abend ein', txt.every((x) => x.includes(FUNDS[3].note) || /im Pavillon auf euch/.test(x)), J(txt)); }
+  if (!closed.built.includes('bild')) { const txt = await dawn(22, 'morgenkarte-bild'); t.check('Die Morgenkarte lädt zum Abend ein', txt.every((x) => x.includes(FUNDS[3].note) || /im Pavillon auf euch/.test(x)), J(txt)); }
   await H.until(A, (d) => !!d.records().villageBuild.bild, null, 8000);
   await view(A, [-15.5, 20, -33.5], [-15.5, 24.5, -28.5], 'gemaelde');
   const kinds = await H.both(pair, (p) => H.dbg(p, (d) => d.scene().props.filter((x) => x.kind === 'portraet').length));
@@ -167,7 +172,7 @@ await part('vorhaben', () => {
   for (const [i, p] of pair.entries()) await go(p, [m[0] + i + 0.5, 20, m[2] + 3.5], { near: 1 });
   const { day } = await H.dbg(A, (d) => d.time());
   const seen = H.both(pair, (p) => H.plays(p, 'dorf.bild', 60000));
-  await clockTo(pair, A, day, 18).catch((err) => t.note(`Uhr: ${err.message}`));
+  await clock(day, 18);
   t.check('S75 · Am Abend beginnt die Szene im Pavillon auf beiden Geräten', (await seen).every(Boolean));
 });
 
