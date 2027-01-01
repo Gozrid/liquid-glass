@@ -13,6 +13,9 @@
 // litByThread(target, light) → boolean     liegt der Zielpunkt eines Fadens an der großen Laterne?
 // festGifts({ season, saved, order, market, well, age }) → { props, lights }   Beiträge am Brunnen und der Moment, nur im Bild
 //   order = Figuren nach Platz · well: Es gibt einen Brunnen · age  Sekunden seit dem Moment oder null
+// festShow({ festive, cheerful, event, saved, day, age }) → { props, lights }   Festschmuck und Schmuck nach dem Abspann (G9), wie sie gerade leuchten:
+//   Am Lichterabend glimmt alles nur, bis die große Laterne brennt, dann geht es nacheinander an. festive, cheerful aus festDecor oder null,
+//   event = Fest des Tages oder null, saved sein Vermerk, age wie oben. Ein Vermerk von heute ohne by (alte Welt) gilt als gefeiert
 
 import { itemDef } from '../items.js';
 
@@ -52,6 +55,16 @@ const COLOR = { 'block.wild_poppy': [222, 60, 48], 'block.wild_bluebell': [112, 
 /** Freie Plätze am Rand des Brunnens, von der Mitte des Marktplatzes aus. Ohne Brunnen neben der Platzmitte. */
 const SPOTS = { well: [[WELL - 0.85, 1, -0.32], [WELL - 0.85, 1, 0.32]], ground: [[1.2, 0, -0.5], [1.2, 0, 0.5]] };
 export const MOMENT_TIME = 10;                                              // Sekunden
+
+export function festShow({ festive = null, cheerful = null, event = null, saved = null, day, age = null }) {
+  const dark = event?.season === 'winter' && !(saved?.day === day && !saved.by);
+  const lit = (i) => (!dark ? 1 : age === null ? 0.2 : Math.max(0.2, Math.min(1, (age - 0.8 - i * 0.35) / 0.5)));
+  const both = [festive, cheerful].filter(Boolean);
+  return {
+    props: both.flatMap((x) => x.props.map((p, i) => (p.glow && dark ? { ...p, glow: p.glow * lit(i) } : p))),
+    lights: both.flatMap((x) => x.lights.map(({ of = 0, ...l }) => (dark ? { ...l, strength: l.strength * lit(of) } : l))),
+  };
+}
 
 export function festGifts({ season, saved, order = [], market, well, age = null }) {
   const props = [], lights = [], by = saved?.by ?? {}, [mx, my, mz] = market, lit = age !== null;

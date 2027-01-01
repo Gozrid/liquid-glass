@@ -58,7 +58,8 @@ import { farmRules, farmSystem, hiveSites, hivesFed, troughSites, troughsOf } fr
 import { SHARED_BONUS, craftRules, sharedMeal } from './sim/crafting.js';
 import { MAX_COUNT as STORAGE_MAX, tradeRules, tradeSystem, chestRules, shopRules, shopView, orderCatalog } from './sim/trade.js';
 import { festDecor } from './content/people/festschmuck.js';
-import { FEST_SHARE, festGifts, festLight, momentText, MOMENT_TIME, sortsOf } from './content/people/festbeitrag.js';
+import { creditsWait, fairSky, feastDay, rideOf } from './finale.js';
+import { FEST_SHARE, festGifts, festLight, festShow, momentText, MOMENT_TIME, sortsOf } from './content/people/festbeitrag.js';
 import { WELL_FROM_MARKET } from './content/places/lindhain.js';
 import { boardAt, boardText, landmarks } from './content/people/builds.js';
 import { createVillage, fabiusReturn, darkEarly, festivalAhead, festShare, festSystem, festivalToday, sharedCount, villageRules, villageConversation, villageFestival } from './sim/village.js';
@@ -79,6 +80,7 @@ import { attachInput } from './ui/input.js';
 import { mountHud, targetMarks, mountInventory, reasonText, storyReason, readyText, stuckText, freeformNext, freeformHand, freeformMarks, freeformView, placePayload,
   copyCheck, COPY_PROBLEMS, touchOn, controlText } from './ui/hud.js';
 import { mountCredits, creditsData } from './ui/credits.js';
+import { createRide } from './ui/ride.js';
 import { GIFTS, HELP_KEY, createTeacher, giftText, giftUse, giftView, spillText } from './ui/controls.js';
 import { createInvites, edgeTurn, nearestGhost } from './ui/invite.js';
 import { chapterCard, chapterEnds } from './ui/chapter-card.js';
@@ -306,6 +308,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let fixedProps = null;          // Felder, Pflanzen und Aufträge für die Darstellung (null = neu bilden)
   let propsDay = -1;
   let festEvent = null;                      // G21: heutiges Fest, solange der Schmuck steht
+  let feast = null, feastKey = null;         // G9: Laternen und Wimpel nach dem Abspann
   let decorKey = null;                       // G15: Festschmuck, gilt für diesen Tag und Stand
   let decor = null;
   let shadowProps = null;
@@ -368,7 +371,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (touched.has('rest') && rec.rest[actorId]) dropGift();             // B24: am nächsten Morgen ist die Hand frei
     if (touched.has('inventory') || touched.has('can')) paintSlots();
     if (delta.blocks?.length || touched.has('thread')) litKey = '';
-    if (delta.blocks?.length) { water.changed(delta.blocks); village?.changed(delta.blocks); decorKey = null; }
+    if (delta.blocks?.length) { water.changed(delta.blocks); village?.changed(delta.blocks); decorKey = feastKey = null; }
     if (touched.has('field') || touched.has('station')) fixedProps = null;
     if (touched.has('field') || delta.blocks?.length) shadowProps = null;
     if (touched.has('story') || delta.blocks?.length) wreck = null;
@@ -451,7 +454,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     while (closeTop()) any = true;
     return any;
   }
-  const viewOpen = () => blocked() || !!avatar || hud.summaryOpen() || !!hud.chapterOpen() || credits.isOpen() || player.busy() || journal.isOpen() || panels.isOpen() || villagePanel.isOpen() || views.wheel.isOpen() || views.inventory.isOpen();
+  const viewOpen = () => blocked() || !!avatar || hud.summaryOpen() || !!hud.chapterOpen() || credits.isOpen() || player.busy() || ride.busy() || journal.isOpen() || panels.isOpen() || villagePanel.isOpen() || views.wheel.isOpen() || views.inventory.isOpen();
   function openInventory() {
     if (!active() || views.inventory.isOpen()) { views.inventory.close(); return; }
     closeViews();
@@ -536,6 +539,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     view: storyView(STORY_CHAPTERS, { records: rec, actors: cur }, actorId, { anchor }), chapters: STORY_CHAPTERS, records: rec, actorId, actors: cur,
     names: Object.fromEntries(Object.keys(rec.look).map((id) => [id, nameOf(rec.look[id])])),   // 7N: Namen aus dem bestätigten Datensatz
   });
+  const ride = createRide(el, { stage });                     // G9: Blende der Ballonfahrt
   const valleyBasket = anchor('himmelsinseln', 'korb-tal');
   const valley = createValleyMap({ world, blocks, places });   // 7M: Geländebild der besuchten Flächen für die Karte
   valley.update(rec);
@@ -851,7 +855,12 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // H7: Was beim Abbauen aus Trog, Stock oder Fass mitkommt
     const mine = kind === 'block.remove' && delta.cause?.actorId === actorId ? delta.records?.find((r) => r.collection === 'inventory' && r.id === actorId) : null;
     const packed = mine ? packedText({ before: inventory().items, after: mine.value.items, pos: delta.blocks[0].pos, animals: rec.animal }) : '';
+    // G9: Fährt die eigene Figur mit dem Ballon, ist die Sicht frei. Hinter der Blende steht sie schon am anderen Ende
+    const trip = rideOf(STORY_CHAPTERS, delta, kind, cur, { actorId, anchor }), stepBefore = rec.story.finale?.step;
+    if (trip) { stashMorning(); closeViews(); calm(); }
     absorb(delta);
+    if (trip) ride.start({ ...trip, scene: !!rec.scene.meta && sceneAhead() });
+    if (rec.story.finale?.step === 'abspann' && stepBefore !== 'abspann') closeViews();
     if (packed) hud.setStatus(packed);
     if (fed) hud.setStatus(`${fed.value.feed - had} Futter eingefüllt, ${inventory().items?.[FEED] || 'keins'} übrig.`);
     // Beginnt eine Szene gleich nach einem Ortswechsel (Ballonfahrt), kennt kein Schritt mehr den neuen Platz: alle Figuren aus dem Stand
@@ -951,6 +960,14 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     decor = event && festDecor({ season: event.season, after: event.finale, market: village.marketAt(), getBlock: world.getBlock, isSolid: (id) => blocks.list[blocks.index[id]]?.solid === true, ways: village.festivalWays() });
     stage.overlay(decor?.cells ?? null, 'fest');
     return decor;
+  }
+  /** G9: Am Tag des Abspanns und zwei Tage danach feiert Lindhain. Ein Fest am selben Tag schmückt zusätzlich. */
+  function feastNow(inScene) {
+    const key = village && !inScene && feastDay(rec, today()) ? 'an' : '';
+    if (key === feastKey) return feast;
+    feastKey = key;
+    feast = key ? festDecor({ season: 'finale', name: 'feier', market: village.marketAt(), getBlock: world.getBlock, isSolid: (id) => blocks.list[blocks.index[id]]?.solid === true }) : null;
+    return feast;
   }
   const othersGhosts = () => Object.values(rec.ghost).filter((g) => g.by !== actorId).length;
   /** Eigener Faden, solange die Figur noch an seinem Fußpunkt steht. */
@@ -1081,7 +1098,13 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (u.panel === 'clock') { readClock(); return; }        // 7B
     if (u.panel === 'chapter') { openJournal('chapter'); return; }
     if (u.kind === 'story.agree' && [pending, ...waiting].some((w) => w?.kind === u.kind)) return;    // zweimal gedrückt, die erste Antwort steht noch aus
+    if (u.kind === 'story.agree' && isCreditsStep({ chapterId: u.payload.chapterId, id: u.payload.stepId })) { openCredits(); return; }    // G9: Zusehen
     request(u.kind, u.payload);
+  }
+  /** G9: „Zusehen“ am Herz der Krone. Steht S25 noch aus, kommt zuerst sie. */
+  function openCredits() {
+    if (rec.scene.meta && sceneAhead()) return;
+    if (!credits.offer(stepView, actorId, creditsFor)) credits.play(creditsFor());
   }
   // ---------- 7K · Gefahr und Kampf (technik.md 16.8) ----------
   // Wesen und Wächter im Blick, Schlagen mit „Abbauen“, gehaltenes Licht, Fallen, Wiederbeleben mit dem Faden, Aufwachen zu
@@ -1445,13 +1468,13 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
 
   // ---------- Eingabe ----------
   offInput = attachInput(el, {
-    onMove(m) { if (player.busy() || blocked()) return; axes.right = m.right; axes.forward = m.forward; axes.jump = !!m.jump; if (m.jump && !viewOpen()) teacher.did('springen'); },
+    onMove(m) { if (player.busy() || ride.busy() || blocked()) return; axes.right = m.right; axes.forward = m.forward; axes.jump = !!m.jump; if (m.jump && !viewOpen()) teacher.did('springen'); },
     onLook(d) { if (active() && !viewOpen()) { look.yaw += d.dyaw; look.pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, look.pitch + d.dpitch)); } },
     onAction(name, detail, face) {
       wake();
       // Esc schließt erst, was offen ist, legt dann die Gabe ab und öffnet zuletzt das Menü. Die Fläche „Menü“ und ein Fensterwechsel öffnen es gleich (B24)
       if (name === 'menu') { if (blocked() || !(closeTop() || (!face && !player.busy() && dropGift()))) onMenu(); return; }
-      if (player.busy() || blocked()) return;
+      if (player.busy() || ride.busy() || blocked()) return;
       if (name === 'journal') { if (journal.isOpen()) journal.close(); else openJournal(); return; }
       if (name === 'slot') pickSlot(detail);
       else if (name === 'camera') { camera.setMode(camera.mode === 'shoulder' ? 'first' : 'shoulder'); roomView.choose(); }
@@ -1592,8 +1615,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const limit = hit ? Math.min(hit.distance, config.reach) : config.reach;
     sight = {
       person: personInSight(people, eye, dir, limit),
-      // Leuchtpunkt der Geschichte: bis 5 Blöcke, höchstens einen Block hinter der ersten Wand. Der Abspann öffnet sich von selbst
-      goal: hasStory && !isCreditsStep(stepView) ? storyTargetAt({ eye, dir, limit: hit ? Math.min(5, hit.distance + 1) : 5, view: stepView, actorId }) : null,
+      // Leuchtpunkt der Geschichte: bis 5 Blöcke, höchstens einen Block hinter der ersten Wand
+      goal: hasStory ? storyTargetAt({ eye, dir, limit: hit ? Math.min(5, hit.distance + 1) : 5, view: stepView, actorId }) : null,
       animal: animalAt({ eye, dir, limit, animals: rec.animal, tick: lastTick, reach: config.reach }),
       waterCell: waterAt({ eye, dir, limit, world, water }),
       ...combatSight(eye, dir),                                // 7K: Wesen und Wächter
@@ -1694,6 +1717,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     }
     return minute % 1440;
   }
+  let crownRest = 0;              // G9: Sekunden Ruhe im Schritt finale/abspann
   /** Uhrzeit, deren Himmel zu sehen ist: am Lichterabend dunkelt es früher (G21), sonst die der Uhr. Nur für Bild und Musik. */
   const skyMinute = (minute) => (village && darkEarly(worldClock().timeOf(lastTick).day) ? lanternMinute(minute) : minute);
   let part = 0;                   // Bruchteil des laufenden Schritts im Bild: Bewohner, Gesten, Tiere und Wesen gleiten damit (D6)
@@ -1752,6 +1776,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const pose = { pos: me.pos, yaw: look.yaw, pitch: look.pitch };
     const film = player.frame(dt, { running: active() });             // Szene: Bild der Zeitleiste statt des Spiels
     const scene = film?.state ?? null;
+    if (ride.frame(dt, player.debug)) return;                // G9: Das letzte Bild vor der Abfahrt wird schwarz
     applyView();
     const view = stage.look(pose, dt, film?.camera ?? null);
     // Eigene Figur nicht zeichnen: in der Ich-Sicht und wenn die Schulterkamera vor einer Wand dicht an den Kopf rückt – sonst
@@ -1903,8 +1928,14 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     }
     // Abspann: öffnet sich einmal je Partie, sobald der Schritt finale/abspann die eigene Zustimmung erwartet (ui/credits.js),
     // nach einer Szene schon unter ihrer Blende. Ein offenes Spielmenü schließt er dann, unter einer Tafel über allem wartet er.
-    if (hasStory && (!viewOpen() || (player.closing() && !covered())) && !(rec.scene.meta && sceneAhead())) credits.offer(story, actorId, creditsFor);
-    const ready = hasStory && !isCreditsStep(story) ? storyReady(story, actorId) : null;
+    // Lief S25 nicht, steht die Figur erst still unter der Krone (G9) oder drückt am Herz „Zusehen“.
+    if (hasStory && isCreditsStep(story)) {
+      const open = (!viewOpen() || (player.closing() && !covered())) && !(rec.scene.meta && sceneAhead());
+      crownRest = open && running && !axes.right && !axes.forward && !axes.jump ? crownRest + dt : 0;
+      if (open && crownRest >= creditsWait(rec)) credits.offer(story, actorId, creditsFor);
+    }
+    const voted = hasStory ? storyReady(story, actorId) : null;
+    const ready = voted === 'none' && isCreditsStep(story) ? null : voted;      // G9: Beim Abspann zählt die Zeile erst, wenn eine fertig ist
     const partner = ready ? playerNames({ records: rec }, actorId).other : '';
     const waits = ready === 'me' || ready === 'other';       // wer schon zugestimmt hat, geht der Quelle vor
     const stuck = (ready ? stuckOf(story, poses, partner) : '') || (spill && !waits ? spillText(touchOn(el)) : '');
@@ -1921,6 +1952,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       readyTold = `${story.chapterId}/${story.id}`;
       hud.setStatus(readyText('other', { partner })[0]);
     }
+    // G9: Über den Wolken und am Tag des Finales zeigt das Bild Sonne. Regeln, Felder und die Anzeige oben bleiben beim echten Wetter
+    const sunny = !!date && fairSky({ records: rec, day, placeId: placeAt(places, me.pos), pos: me.pos }), shownWeather = sunny ? 'sun' : date?.weather;
     hud.setCompass(look.yaw);
     if (now - wayAt >= 500) { wayAt = now; hud.setWay(hasStory ? wayTo(story, me.pos, actorId) : ''); }
     if (journal.isOpen() && frames % 10 === 0) refreshJournal();
@@ -1974,25 +2007,26 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     wreck ??= wreckProps({ records: rec, anchor, world });                                  // G6: In Szenen mit eigenem Ballon fehlt es
     if (!scene?.props?.some((p) => p.kind === 'ballon')) props.push(...wreck);
     const festive = decorNow(!!scene);                                                      // G15: Festschmuck, in Szenen ruht er
+    const cheerful = feastNow(!!scene);                                                     // G9: Das Dorf feiert
+    const festSaved = festive ? festNote(festEvent) : null, festOld = festAge(festSaved);
+    // G21: Am Lichterabend glimmen alle Laternen nur, bis die große brennt. Dann gehen sie nacheinander an, auch die vom Abspann (G9)
+    const show = festShow({ festive, cheerful, event: festEvent, saved: rec.villageFestival[festEvent?.id], day, age: festOld });
+    props.push(...show.props);
+    lights.push(...show.lights);
     if (festive) {
-      const note = festNote(festEvent), order = Object.keys(slots).sort((a, b) => slots[a] - slots[b]), market = village.marketAt();
-      const old = rec.villageFestival[festEvent.id], dark = festEvent.season === 'winter' && !(old?.day === day && !old.by), age = festAge(note);
-      // G21: Am Lichterabend glimmen die Laternen nur, bis die große brennt. Dann gehen sie nacheinander an
-      const lit = (i) => (!dark ? 1 : age === null ? 0.2 : Math.max(0.2, Math.min(1, (age - 0.8 - i * 0.35) / 0.5)));
-      props.push(...festive.props.map((p, i) => (p.glow && dark ? { ...p, glow: p.glow * lit(i) } : p)));
-      lights.push(...festive.lights.map((l) => (dark ? { ...l, strength: l.strength * lit(0) } : l)));
-      const own = festGifts({ season: festEvent.season, saved: note, order, market, well: wellAt(market), age });
+      const order = Object.keys(slots).sort((a, b) => slots[a] - slots[b]), market = village.marketAt();
+      const own = festGifts({ season: festEvent.season, saved: festSaved, order, market, well: wellAt(market), age: festOld });
       props.push(...own.props);
       lights.push(...own.lights);
     }
-    if (village) props.push(...landmarks({ records: rec, anchor, getBlock: world.getBlock, minute: shownMinute, weather: date?.weather ?? 'sun' }));   // G14: Glocke, Tafel, Pims Drache
+    if (village) props.push(...landmarks({ records: rec, anchor, getBlock: world.getBlock, minute: shownMinute, weather: shownWeather ?? 'sun' }));   // G14: Glocke, Tafel, Pims Drache
     if (shadowsAtNight(rec, minute)) {
       shadowProps ??= shadowPropsOf({ records: rec, world, hof: farmPlace });
       props.push(...shadowProps);
     }
     const moorFog = moor && !rec.story.daemmermoor?.done?.includes('moorlichter')
       && me.pos.every((n, i) => n >= moor.origin[i] && n < moor.origin[i] + moor.place.size[i]);
-    const weather = moorFog ? { kind: 'fog', strength: 1 } : date ? { kind: date.weather, strength: date.weather === 'sun' ? 0 : 1 } : null;
+    const weather = moorFog ? { kind: 'fog', strength: 1 } : date ? { kind: shownWeather, strength: shownWeather === 'sun' ? 0 : 1 } : null;
     const image = { actors, marks, sky, lights, time: now / 1000, props, weather, season: date ? date.season : null };
     if (scene) {
       const p = picture({ state: scene, k: film.k, scene: film.scene, actorId, actors: figuresNow(), records: rec, people, guardians, glowOf });
@@ -2031,7 +2065,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const song = !scene ? musicPlace : scene.music === 'ort' ? sceneOf({ placeId: film.scene.place, festival: false, cave: false, credits: false }) : scene.music;
     // Nachts klingt alles leiser, wie der Himmel es zeigt. Nur die Festmusik richtet sich nach der Uhr, am Lichterabend bleibt sie voll
     const heard = song === 'fest' ? minute : shownMinute, night = heard >= 1260 || heard < 360;
-    const sound = scene?.weather?.kind ?? date?.weather ?? 'sun';
+    const sound = scene?.weather?.kind ?? shownWeather ?? 'sun';
     const season = (scene && film.scene.season) || (date ? date.season : 'spring');
     const sceneKey = date || scene ? `${song}:${season}:${sound}:${night ? 1 : 0}` : song;
     if (frames % 20 === 0) music.setNear(musicPlace === 'fest' && village.marketAt() && Math.hypot(...[0, 2].map((i) => me.pos[i] - village.marketAt()[i])) > FEST_LOUD ? 0.55 : 1);
@@ -2126,7 +2160,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       hudKey = { energy: '', coins: '', date: '', hint: '', rest: '', scene: '' };
       water.changed(null);
       village?.changed();
-      decorKey = null;
+      decorKey = feastKey = null;
       refreshPanel();
     },
     setSave(kind, text) { if (!disposed) hud.setSave(kind, text); },
@@ -2212,6 +2246,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       audio: () => ({ volume: { ...volume }, ...gate.stats(), sounds: sounds.stats(), music: music.stats(), voice: voice.stats(), tones: tones.stats(), weather: weatherSound.stats() }),
       /** Szenen: laufende Szene dieses Geräts, Datensätze, Liste; view und start für Prüfungen (start ohne Auslöser, nur Gastgeberin). */
       film: () => ({ live: player.debug(), main: plain(rec.scene.main ?? null), seen: plain(rec.sceneSeen), known: rec.scene.meta?.known?.length ?? null }),
+      ride: () => ride.state(),                                // G9
       scenes: () => scenes.map((s) => s.id),
       viewScene: (id) => player.view(id),
       startScene: (id) => host && request('scene.start', { sceneId: id, who: solo ? [actorId] : [actorId, otherId], probe: true }),
@@ -2254,7 +2289,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       try { offInput?.(); } catch (err) { console.error('[glimmer] Eingabe', err); }
       offInput = null;
       offGate();
-      try { panels.dispose(); villagePanel.dispose(); journal.dispose(); valley.dispose(); credits.dispose(); nameTag.dispose(); } catch (err) { console.error('[glimmer] Tafeln', err); }
+      try { panels.dispose(); villagePanel.dispose(); journal.dispose(); valley.dispose(); credits.dispose(); ride.dispose(); nameTag.dispose(); } catch (err) { console.error('[glimmer] Tafeln', err); }
       try { sounds.dispose(); music.dispose(); voice.dispose(); tones.dispose(); gate.dispose(); } catch (err) { console.error('[glimmer] Klang', err); }
       try { hud.dispose(); } catch (err) { console.error('[glimmer] HUD', err); }
       stage.dispose();

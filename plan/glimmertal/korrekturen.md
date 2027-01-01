@@ -1787,7 +1787,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** mittel · **Braucht:** G3 (Kapitel-Inschriften, `LORE_BY_CHAPTER`). Ohne G3 zählen alle 14 zur Lesereihenfolge, dann sind drei Steine mehr nötig.
   - **Verträglichkeit:** Kein neuer Generator nötig. Die vier Orte kommen aus dem Code, die Steine erscheinen deshalb auch in bestehenden Welten, sogar in solchen ohne Wildnis. Hat dort jemand gebaut, bleibt der eigene Block stehen. Dafür gibt es zwei Steine Reserve. Protokoll 9 → 10, gemeinsam.
 
-- [ ] <a id="g9"></a>**G9 · Ballonfahrt und Lichtstrom sind zu sehen, bevor der Abspann kommt**
+- [x] <a id="g9"></a>**G9 · Ballonfahrt und Lichtstrom sind zu sehen, bevor der Abspann kommt** · 01.01.2027 · 69ae524b
   - **Behebt:** [SP1-22](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-22--ballonfahrt-und-lichtstrom-die-beiden-höhepunkte-des-finales-sieht-man-nicht), [SP2-06](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-06--ballonfahrt-und-lichtstrom-die-versprochenen-höhepunkte-sind-nicht-zu-sehen) (hoch)
   - **Lösung:** S20 zeigt die Fahrt mit Blick nach unten, S25 den Lichtstrom. Diese Lücken bleiben:
     - **Abspann erst nach dem Bild.** `credits.offer` (`play.js:1346`) wartet, bis keine Szene mehr läuft. S25 steht in cutscenes.md „nach `gabe`, vor dem Abspann“, das passt dann. Bis es S25 gibt: Der Abspann öffnet sich erst, wenn jemand am Herz „Benutzen“ drückt („Zusehen · Herz der Krone“) oder nach 12 Sekunden Ruhe.
