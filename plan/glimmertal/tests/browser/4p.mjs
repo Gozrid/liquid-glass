@@ -10,6 +10,9 @@ import { go as walk } from './7q-hilfen.mjs';
 import { deed } from './dorf-hilfen.mjs';
 import { lindhain07, load, legacyFarm } from '../fixtures/saves/4p-hof.mjs';
 const { CONTENT } = await import(mod('glimmer/save/migrations.js'));
+const { liftOf } = await import(mod('glimmer/save/lift.js'));
+const { applyDelta } = await import(mod('glimmer/state.js'));
+const { WELL_CELLS } = await import(mod('glimmer/content/places/lindhain.js'));
 
 await assertServer();
 const { encodeWorld } = await import(mod('glimmer/save/codec.js'));
@@ -20,8 +23,9 @@ const checks = tally();
 const logs = [];
 const metrics = {};
 const fixtures = [
-  { id: 'lindhain', text: lindhain07 },
-  { id: 'stall', text: encodeWorld(legacyFarm()) },
+  // added: was die Schritte von Inhaltsstand 6 (save/content-6) dazustellen. Den Brunnen (G15) bekommt nur, wer das Dorf schon gespeichert hat.
+  { id: 'lindhain', text: lindhain07, added: WELL_CELLS.map((cell) => cell[3]) },
+  { id: 'stall', text: encodeWorld(legacyFarm()), added: [] },
 ];
 
 async function toMenu(profile) {
@@ -85,8 +89,13 @@ async function finishProlog(host, guest, source) {
   return { story: result.state.records.story, quest: result.state.records.villageQuest.hedda, revision: result.state.rev };
 }
 
-async function play({ id, text }, host, guest) {
+async function play({ id, text, added }, host, guest) {
   const source = load(text);
+  // Erwartet sind die eigenen Änderungen und genau die Zellen der Umstellung, keine davon auf einer eigenen
+  const lift = liftOf(source), own = new Set(source.blockEdits.map(({ pos }) => pos.join()));
+  assert.deepEqual(lift.blocks.map(({ blockId }) => blockId).sort(), [...added].sort(), id + ' · die Umstellung stellt nur den Brunnen dazu');
+  assert.ok(lift.blocks.every(({ pos }) => !own.has(pos.join())), id + ' · die Umstellung lässt eigene Änderungen stehen');
+  const wanted = applyDelta(source, lift);
   await host.page.locator(`${WIN} [data-field="world-file"]`).setInputFiles({
     name: id + '.glimmertal.world', mimeType: 'application/json', buffer: Buffer.from(text),
   });
@@ -110,11 +119,11 @@ async function play({ id, text }, host, guest) {
     }));
     const head = await sameLive(host, guest);
     assert.ok(head, id + ' · gleicher bestätigter Fingerabdruck');
-    const [a, b] = await Promise.all([host, guest].map((p) => sample(p, source)));
+    const [a, b] = await Promise.all([host, guest].map((p) => sample(p, wanted)));
     for (const { state, anchors, blocks } of [a, b]) {
       assert.deepEqual(state.places, source.places, id + ' · gespeicherte Baupläne erhalten');
-      assert.deepEqual(state.blockEdits, source.blockEdits, id + ' · Spieleränderungen und Luft erhalten');
-      assert.deepEqual(blocks, source.blockEdits.map(({ blockId }) => blockId), id + ' · gerenderte Blockwelt enthält Spieleränderungen');
+      assert.deepEqual(state.blockEdits, wanted.blockEdits, id + ' · Spieleränderungen und Luft erhalten, dazu nur die Umstellung');
+      assert.deepEqual(blocks, wanted.blockEdits.map(({ blockId }) => blockId), id + ' · gerenderte Blockwelt enthält Spieleränderungen und Umstellung');
       for (const [collection, values] of Object.entries(source.records)) {
         if (collection !== 'world') assert.deepEqual(state.records[collection], values, id + ' · ' + collection);
       }

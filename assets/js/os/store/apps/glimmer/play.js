@@ -295,6 +295,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let stepView = null;            // Schritt der Hofprobe, wie ihn das HUD zuletzt erhielt
   let stepKey = '';
   let spill = null, spillDue = true;             // selbst gesetzte Quelle, die überläuft (G5), und ob nach dem Fließen neu zu suchen ist
+  const oldSprings = new Set(sourcesOf({ world, edits: checkpoint.blockEdits }).map(String));   // standen schon beim Laden da: kein Hinweis, außer über einem Beet
   let wayAt = -Infinity;         // letzte Prüfung der Richtungszeile, höchstens zweimal je Sekunde
   let holding = false;            // die eigene Figur hält einen aktiven Faden
   let use = null;                 // was „Benutzen“ jetzt täte (hof.js useOf), je Bild neu
@@ -1867,7 +1868,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (spillDue && flow.done) {
       const before = spill;
       spillDue = false;
-      spill = spillOf({ world, water });
+      for (const k of oldSprings) if (world.getBlock(...k.split(',').map(Number)) !== 'block.water') oldSprings.delete(k);   // fortgenommen: Hier zählt die nächste wieder
+      spill = spillOf({ world, water, old: oldSprings });
       if (spill && !before) hud.setStatus(spillText(touchOn(el)));       // auch ohne Schrittanzeige und am Handy quer, wo sie unten abgeschnitten ist
     }
     // Hof im Bild: Felder, Pflanzen und Aufträge (nur bei Änderung neu), Tiere an ihrem Ort zur laufenden Uhr
