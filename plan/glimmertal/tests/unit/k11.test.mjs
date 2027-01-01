@@ -142,17 +142,18 @@ test('B1: Zustimmen – die andere fehlt, an der Station, beim Rufen des Steins'
   run.away(0);
   assert.deepEqual(run.say(0, 'story.agree', run.agree('gabe')), ['out_of_reach', 'Geh näher an den Leuchtpunkt.']);
 
+  // Rätsel (G2): Zu weit weg sagt die Station selbst, das Weggehen der anderen hält niemanden auf
   const harp = world('finale', 'aufstieg');
   const { mark: north, partnerMark: south } = harp.view();
   harp.beside(0, north); harp.beside(1, south);
-  harp.ok(1, 'story.agree', harp.agree('inseln', 'stations', { station: 'partnerMark' }));
-  const reach = { eye: BODY.eye, reach: 5 };
-  assert.deepEqual(story.stationsAway(harp.view(), harp.state().actors, reach), {});
+  harp.ok(1, 'story.agree', harp.agree('inseln', 'together', { station: 'partnerMark' }));
   harp.away(1);
-  assert.deepEqual(story.stationsAway(harp.view(), harp.state().actors, reach), { [harp.ids[1]]: true });
-  assert.deepEqual(harp.say(0, 'story.agree', harp.agree('inseln', 'stations', { station: 'mark' })),
-    ['partner_away', 'Bo hat bestätigt, steht aber nicht mehr am Platz. Es geht weiter, wenn ihr beide an eurer Station seid.']);
-  assert.deepEqual(Object.keys(harp.view().votes.stations), [harp.ids[1]], 'die Zustimmung der anderen verfällt nicht');
+  harp.ok(0, 'story.agree', harp.agree('inseln', 'together', { station: 'mark' }));
+  assert.equal(harp.say(1, 'story.agree', harp.agree('inseln', 'together', { station: 'partnerMark' }))[0], 'out_of_reach');
+  const crank = world('kammgebirge', 'erzader'), hold = crank.view();
+  assert.equal(hold.agree, 'hold');
+  crank.beside(1, hold.partnerMark);
+  assert.deepEqual(crank.say(1, 'story.agree', crank.agree('winde', 'hold', { station: 'partnerMark' })), ['not_ready', 'Erst muss Ada die Winde halten. Dann gibt das Gegengewicht nach.']);
 
   const stone = world('altwald', 'auftakt');
   stone.put({ records: [] });
@@ -217,11 +218,10 @@ test('B1: feste Sätze je Aktion, an den echten Regeln', () => {
   for (const kind of ['craft.collect', 'animal.collect']) assert.equal(hud.reasonText('not_ready', kind), later);
 });
 
-test('B1: Das Tagebuch zeigt, wer seine Station verlassen hat, und play.js bildet genau einen Satz', () => {
+test('B1: Das Tagebuch zeigt den Stand des Rätsels, und play.js bildet genau einen Satz', () => {
   const src = (file) => fs.readFileSync(new URL(`../../../../assets/js/os/store/apps/glimmer/${file}`, import.meta.url), 'utf8');
   const [play, journal] = [src('play.js'), src('ui/journal.js')];
-  assert.match(journal, /bestätigt, aber nicht mehr am Platz/);
-  assert.match(journal, /\[view, target, peaceful, data\.away,/, 'gehört in die Signatur');
+  assert.match(journal, /dataset: { puzzle: view.puzzle.kind } }, view.puzzle.status/);
   assert.match(play, /journalFeedback = why;/);
   assert.match(play, /hud\.setStatus\(why\)/);
   assert.doesNotMatch(play, /noch gesperrt|ist am Zug/);
@@ -265,6 +265,10 @@ test('G1: Jede Marke aller Kapitel ist vom Standplatz aus zu treffen, mit der Ak
     const w = world(before[0] ?? null, before[1], { peaceful: true });
     const view = w.view();
     assert.deepEqual([view.chapterId, view.id], [chapter.id, step.id]);
+    if (step.agree === 'guide') {          // G2: Das Irrlicht braucht beide Fäden, „Benutzen“ hat hier nichts zu tun
+      for (const i of [0, 1]) { const cell = w.view(i).mark ?? w.at(step.mark.anchorId); w.beside(i, w.at(step.mark.anchorId)); assert.equal(look(w, i, cell.map((v) => v + 0.5)), null, step.id); }
+      continue;
+    }
     for (const key of step.partnerMark ? ['mark', 'partnerMark'] : ['mark']) {
       const cell = view[key], centre = cell.map((v) => v + 0.5);
       w.beside(0, cell);
@@ -277,11 +281,12 @@ test('G1: Jede Marke aller Kapitel ist vom Standplatz aus zu treffen, mit der Ak
       assert.deepEqual(use.payload, { chapterId: chapter.id, stepId: step.id, purpose: step.agree, ...(step.partnerMark ? { station: key } : {}) }, name);
       // Dieselbe Stelle erfüllt auch die Regel: Reichweite und Sicht reichen, höchstens die Bedingung des Schritts fehlt noch
       const r = w.act(0, use.kind, use.payload);
-      assert.ok(r.accepted || r.reason === 'locked', `${name}: ${r.reason}`);
+      assert.ok(r.accepted || r.reason === 'locked' || (step.agree === 'hold' && key === 'partnerMark' && r.reason === 'not_ready'), `${name}: ${r.reason}`);
+      if (step.partnerMark) { assert.equal(look(w, 0, centre).none, step.agree === 'hold' && r.accepted ? true : undefined, `${name}: nur die Halterin hat nichts mehr zu tun`); continue; }
       if (r.accepted) assert.deepEqual([look(w, 0, centre).none, story.storyReady(w.view(0), w.ids[0]), story.storyReady(w.view(1), w.ids[1])], [true, 'me', 'other'], name);
     }
   }
-  assert.equal(Object.keys(texts).length, 34);
+  assert.equal(Object.keys(texts).length, 32);
   assert.equal(texts['kammgebirge/heimkehr/mark'], 'Geben · Glimmererz');
   assert.equal(texts['prolog/bruchlandung/mark'], 'Umsehen · Landeplatz');
   assert.equal(texts['altwald/start/mark'], 'Bereit melden · Story-Stein');
@@ -328,11 +333,11 @@ test('G1: Ein Ding mit eigener Bedienung geht vor, wenn es direkt im Blick und a
   const goal = look(start, 0, landing.mark.map((v) => v + 0.5));
   assert.equal(goal.kind, 'story.agree');
   assert.equal(goalFirst({ goal }), true);
-  // Schleuse: Das Fass steht im Kasten, dort dreht die Taste das Rad
+  // Schleuse: Auch mit Blick auf das Former-Rad dreht die Taste es
   const lock = world('spiegelsee', 'start'), wheels = lock.view();
   for (const key of ['mark', 'partnerMark']) {
-    const barrels = near(lock, wheels[key], 'block.barrel').filter((c) => Math.abs(c[0] - wheels[key][0]) <= 1 && Math.abs(c[2] - wheels[key][2]) <= 1);
-    const uses = barrels.flatMap((c) => looks(lock, c, wheels));
+    const turning = near(lock, wheels[key], 'block.former_wheel').filter((c) => Math.abs(c[0] - wheels[key][0]) <= 1 && Math.abs(c[2] - wheels[key][2]) <= 1);
+    const uses = turning.flatMap((c) => looks(lock, c, wheels));
     assert.ok(uses.length > 0 && uses.every((u) => u.kind === 'story.agree' && u.payload.station === key), `${key}: ${JSON.stringify(uses.map(hintOf))}`);
   }
   // Selbst Gebautes: neben dem Kasten geht es vor, im Kasten nicht. Boden und Beet gehen mit leerer Hand nie vor

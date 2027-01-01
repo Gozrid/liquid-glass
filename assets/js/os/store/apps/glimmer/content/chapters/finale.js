@@ -75,11 +75,11 @@ export default freeze({
     {
       id: 'inseln',
       title: 'Zwei Windharfen',
-      text: { both: 'Auf den Nebeninseln stehen Windharfen. Spielt beide zugleich, dann treibt der Wind die Sturmwand vom Steg.' },
+      text: { both: 'Zählt laut bis drei und spielt beide Harfen im selben Moment. Drei Akkorde vertreiben den Sturm.' },
       memory: 'Drei Akkorde auf zwei Harfen vertrieben den Sturm vom Steg.',
       mark: mark('harfe-nord'),
       partnerMark: mark('harfe-sued'),
-      agree: 'stations',
+      agree: 'together',
       use: { verb: 'Spielen', what: 'Windharfe' },
       when: null,
       then: [{ op: 'openPassage', blockId: 'block.storm', offsets: STORM_WALL_A }],

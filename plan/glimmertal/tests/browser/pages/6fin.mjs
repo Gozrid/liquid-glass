@@ -101,9 +101,9 @@ function render() {
     for (const [id, label] of PLACES) button(row, 'goto-' + id, 'Zu: ' + label, () => stand(slot, id));
     button(row, 'use', 'Benutzen am Korb', () => use(slot));
     if (step.agree === 'start' || step.agree === 'step') button(row, 'agree', 'Zustimmen', () => submit(slot, 'story.agree', { ...payload, purpose: step.agree }));
-    if (step.agree === 'stations') {
-      button(row, 'mark', 'Nordharfe spielen', () => submit(slot, 'story.agree', { ...payload, purpose: 'stations', station: 'mark' }));
-      button(row, 'partnerMark', 'Südharfe spielen', () => submit(slot, 'story.agree', { ...payload, purpose: 'stations', station: 'partnerMark' }));
+    if (step.agree === 'together') {
+      button(row, 'mark', 'Nordharfe spielen', () => submit(slot, 'story.agree', { ...payload, purpose: 'together', station: 'mark' }));
+      button(row, 'partnerMark', 'Südharfe spielen', () => submit(slot, 'story.agree', { ...payload, purpose: 'together', station: 'partnerMark' }));
     }
     if (step.encounter) {
       if (state.records.storySettings.main.peaceful) {

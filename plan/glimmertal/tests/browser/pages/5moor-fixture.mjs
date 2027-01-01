@@ -29,10 +29,11 @@ export function sceneState(file, peaceful, unlocked = true) {
   state.records.story[previous.id] = { step: unlocked ? 'frei' : 'start', done: [] };
   state.records.story[chapter.id] = { step: 'start', done: [] };   // ohne Dorf: nach dem Auftakt (Korrekturen G4)
   state.records.storySettings = { main: { peaceful } };
+  delete state.records.thread;
   return state;
 }
 
-export const gateCells = chapter.steps.find((step) => step.agree === 'stations').then[0].offsets.map(
+export const gateCells = chapter.steps.find((step) => step.id === 'moorlichter').then[0].offsets.map(
   (offset) => stations['moorlicht-west'].map((value, i) => value + offset[i]),
 );
 
@@ -40,5 +41,9 @@ export function scene(state) {
   const world = createWorld({ meta: state, places: state.places, edits: state.blockEdits, blocks });
   return { world, sim: createSimulation({ world, state, rules, physics, config: WORLD.config }) };
 }
+
+/** Zelle, in der das Irrlicht an seiner n-ten Stelle schwebt (G2). */
+export const wispCell = (n) => chapter.steps.find((step) => step.id === 'moorlichter').puzzle.stations[n].map((v, i) => stations['moorlicht-west'][i] + v);
+export const wisps = chapter.steps.find((step) => step.id === 'moorlichter').puzzle.stations.length;
 
 export const bySlot = (state) => Object.values(state.actors).sort((a, b) => a.slot - b.slot);

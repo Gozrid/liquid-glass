@@ -35,5 +35,6 @@ import g15 from './g15.js';
 import g6 from './g6.js';
 import w1 from './w1.js';
 import w3 from './w3.js';
+import g2 from './g2.js';
 
-export const CONTENT_6 = Object.freeze([p2, g15, g6, w1, w3]);
+export const CONTENT_6 = Object.freeze([p2, g15, g6, w1, w3, g2]);

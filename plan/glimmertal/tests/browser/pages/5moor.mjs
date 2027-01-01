@@ -2,7 +2,7 @@ import { createStage } from '../../../../../assets/js/os/store/apps/glimmer/stag
 import { GUARDIANS } from '../../../../../assets/js/os/store/apps/glimmer/content/creatures.js';
 import chapter from '../../../../../assets/js/os/store/apps/glimmer/content/chapters/daemmermoor.js';
 import { guardian } from './waechter-seite.mjs';
-import { anchor, blocks, bySlot, chapters, read, sample, save, scene, sceneState, stations } from './5moor-fixture.mjs';
+import { anchor, blocks, bySlot, chapters, read, sample, save, scene, sceneState, stations, wispCell } from './5moor-fixture.mjs';
 
 const $ = (id) => document.getElementById(id);
 const file = await (await fetch(sample)).text();
@@ -18,7 +18,7 @@ function setup(state) {
 
 function stand(actor, station) {
   const state = model.sim.readState();
-  const [x, y, z] = stations[station];
+  const [x, y, z] = station === 'steg' ? stations['moorlicht-west'].map((n, i) => n - (i === 2 ? 2 : 0)) : stations[station];      // Bohlenweg mit Blick über das Moor
   const offset = station === 'waechterin' ? (actor.slot === 1 ? -.65 : .65) : 0;
   state.actors[actor.id].pos = [x + .5 + offset, y, z + .5];
   state.actors[actor.id].yaw = Math.PI;
@@ -29,11 +29,11 @@ function stand(actor, station) {
 
 function submit(actor, step, purpose, payload = {}) {
   const state = model.sim.readState();
-  const kind = purpose === 'strike' ? 'story.strike' : 'story.agree';
+  const kind = { strike: 'story.strike', thread: 'thread.hold' }[purpose] ?? 'story.agree';
   const base = { chapterId: chapter.id, stepId: step.id };
   const { chunks, result } = model.sim.submitAction({
     actorId: actor.id, actionId: (state.lastActions[actor.id]?.actionId ?? 0) + 1, kind,
-    payload: purpose === 'strike' ? { ...base, weapon: null } : { ...base, purpose, ...payload },
+    payload: purpose === 'thread' ? { target: payload } : purpose === 'strike' ? { ...base, weapon: null } : { ...base, purpose, ...payload },
   });
   if (chunks?.length) stage.dirty(chunks);
   $('result').dataset.accepted = String(result.accepted);
@@ -66,11 +66,9 @@ function render() {
     row.append('Figur ' + actor.slot + ' ');
     $('actors').append(row);
     if (!step.mark) continue;
-    button(row, 'arrive', step.partnerMark ? 'Zum Westlicht' : 'Zum Ziel gehen', () => stand(actor, step.mark.anchorId));
-    if (step.partnerMark) {
-      button(row, 'arrive-east', 'Zum Ostlicht', () => stand(actor, step.partnerMark.anchorId));
-      button(row, 'mark', 'Westlicht bestätigen', () => submit(actor, step, 'stations', { station: 'mark' }));
-      button(row, 'partnerMark', 'Ostlicht bestätigen', () => submit(actor, step, 'stations', { station: 'partnerMark' }));
+    button(row, 'arrive', step.puzzle ? 'Auf den Bohlenweg' : 'Zum Ziel gehen', () => stand(actor, step.puzzle ? 'steg' : step.mark.anchorId));
+    if (step.puzzle) {
+      button(row, 'thread', 'Faden aufs Irrlicht', () => submit(actor, step, 'thread', wispCell(record.puzzle?.n ?? 0).map((n) => n + .5)));
     } else if (step.encounter && state.records.storySettings.main.peaceful) {
       for (const choice of step.encounter.choices) {
         button(row, choice, GUARDIANS[step.encounter.id].riddle.answers[choice], () => submit(actor, step, 'riddle', { choice }));

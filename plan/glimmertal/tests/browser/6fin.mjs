@@ -83,6 +83,11 @@ async function play(mode) {
     await accept(1, 'mark');
     await refuse(2, 'mark', 'out_of_reach');
     await accept(2, 'partnerMark');
+    for (let n = 0; n < 2; n++) {                                      // drei Akkorde (G2)
+      assert.equal(await step(), 'inseln');
+      await accept(1, 'mark');
+      await accept(2, 'partnerMark');
+    }
     assert.equal(await step(), 'krone');
     assert.equal(await block([54, 47, -40]), 'block.air', 'Sturmwand A offen');
     await screenshot('raetsel', 'raetsel');

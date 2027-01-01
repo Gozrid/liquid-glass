@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { mod } from '../lib.mjs';
 import { actCalm, winFight } from '../waechter.mjs';
-import { anchor, blocks, chapters, bySlot, gateCells, read, sample, save, scene, sceneState, stations } from '../browser/pages/5moor-fixture.mjs';
+import { anchor, blocks, chapters, bySlot, gateCells, read, sample, save, scene, sceneState, stations, wispCell, wisps } from '../browser/pages/5moor-fixture.mjs';
 
 const { createGuardianSystem } = await import(mod('glimmer/sim/encounters.js'));
 const physics = await import(mod('glimmer/world/collision.js'));
@@ -11,8 +11,7 @@ const file = readFileSync(new URL(sample, new URL('../browser/pages/', import.me
 const id = 'daemmermoor';
 const done = (state) => state.records.story[id];
 const type = (world, x, y, z) => blocks.list[blocks.index[world.getBlock(x, y, z)]];
-const stationSlots = ['mark', 'partnerMark'];
-const stationLocations = ['moorlicht-west', 'moorlicht-ost'];
+const PIER = [-30.5, 20, 22.5];          // auf dem Bohlenweg, mit Sicht auf alle Stellen des Irrlichts
 
 function walkable(world, ...points) {
   for (let i = 1; i < points.length; i++) {
@@ -42,7 +41,7 @@ function party(peaceful, unlocked = true, edit = () => {}) {
     at(first, second) {
       const next = host.sim.readState();
       [first, second].forEach((station, slot) => {
-        next.actors[actors[slot]].pos = stations[station].map((n, i) => n + (i === 1 ? 0 : .5));
+        next.actors[actors[slot]].pos = Array.isArray(station) ? [...station] : stations[station].map((n, i) => n + (i === 1 ? 0 : .5));
       });
       open(next);
     },
@@ -50,10 +49,15 @@ function party(peaceful, unlocked = true, edit = () => {}) {
     strike(actorId) { return accept(this.send(actors.indexOf(actorId), { weapon: null }, 'story.strike')); },
     env: { system: createGuardianSystem({ chapters, anchor }), world: () => host.world, blocks, physics, ids: [...actors].sort(), chapterId: id, mark: stations.waechterin, kind: 'faeden' },
     reload() { open(read(save(host.sim.readState()))); },
+    /** Faden auf das Irrlicht an seiner n-ten Stelle. */
+    thread(slot, n) { return this.act(slot, 'thread.hold', { target: wispCell(n).map((v) => v + .5) }); },
     send(slot, fields, kind = 'story.agree', stepId = done(host.sim.readState()).step) {
+      return this.act(slot, kind, { chapterId: id, stepId, ...fields });
+    },
+    act(slot, kind, payload) {
       const actorId = actors[slot];
       const actionId = (host.sim.readState().lastActions[actorId]?.actionId ?? 0) + 1;
-      const out = host.sim.submitAction({ actorId, actionId, kind, payload: { chapterId: id, stepId, ...fields } });
+      const out = host.sim.submitAction({ actorId, actionId, kind, payload });
       if (out.delta) assert.equal(peer.sim.applyDelta(out.delta).applied, true);
       assert.deepEqual(peer.sim.readState(), host.sim.readState());
       return out;
@@ -90,20 +94,18 @@ function complete(peaceful) {
   accept(run.send(1, { purpose: 'start' }));
   assert.equal(done(run.state()).step, 'moorlichter');
 
-  const [west, east] = stationLocations;
-  const [mark, partnerMark] = stationSlots;
+  // Das Irrlicht führen (G2): Ein Faden allein bewegt es nicht, erst der zweite an derselben Stelle
   const [first, second] = peaceful ? [1, 0] : [0, 1];
-  run.at(west, west);
-  accept(run.send(first, { purpose: 'stations', station: mark }));
-  accept(run.send(second, { purpose: 'stations', station: mark }));
-  assert.equal(done(run.state()).step, 'moorlichter');
-  assert.equal(run.send(second, { purpose: 'stations', station: partnerMark }).result.reason, 'out_of_reach');
-
-  run.at(...(peaceful ? [east, 'eingang'] : ['eingang', east]));
-  assert.equal(run.send(second, { purpose: 'stations', station: partnerMark }).result.reason, 'partner_away', 'vorige Zusage räumlich neu prüfen');
-  run.at(...(peaceful ? [east, west] : [west, east]));
-  run.reload();
-  const gate = accept(run.send(second, { purpose: 'stations', station: partnerMark }));
+  run.at(PIER, PIER);
+  let gate;
+  for (let n = 0; n < wisps; n++) {
+    accept(run.thread(first, n));
+    accept(run.thread(first, n));
+    assert.equal(done(run.state()).puzzle?.n ?? 0, n, 'ein Faden allein');
+    if (n === 1) { run.at(PIER, 'eingang'); run.at(PIER, PIER); run.reload(); }
+    gate = accept(run.thread(second, n));
+    assert.equal(done(run.state()).step, n + 1 < wisps ? 'moorlichter' : 'waechterin');
+  }
   assert.equal(gate.blocks.length, gateCells.length);
   assert.ok(gateCells.every((pos) => run.world().getBlock(...pos) === 'block.air'));
   walkable(run.world(), [-31, 24], [-31, 26], [-25, 26], [-25, 30]);
@@ -149,9 +151,9 @@ test('Das Öffnen des Moortors erhält einen selbst gesetzten anderen Block', ()
     state.records.story[id] = { step: 'moorlichter', done: ['start'] };
     state.blockEdits.push({ pos: gateCells[0], blockId: 'block.plank' });
   });
-  run.at(...stationLocations);
-  accept(run.send(0, { purpose: 'stations', station: 'mark' }));
-  const opened = accept(run.send(1, { purpose: 'stations', station: 'partnerMark' }));
+  run.at(PIER, PIER);
+  let opened;
+  for (let n = 0; n < wisps; n++) { accept(run.thread(0, n)); opened = accept(run.thread(1, n)); }
   assert.equal(opened.blocks.length, gateCells.length - 1);
   assert.equal(run.world().getBlock(...gateCells[0]), 'block.plank');
 });
