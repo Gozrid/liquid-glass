@@ -1,0 +1,12 @@
+{
+  "schritte": 61,
+  "wiederholt": [
+    {
+      "schritt": "B: fabius ansprechen",
+      "versuche": 2,
+      "gruende": [
+        "im Blick liegt {\"panel\":\"village\",\"personId\":\"brannik\",\"verb\":\"Ansprechen\",\"what\":\"Brannik\"}"
+      ]
+    }
+  ]
+}

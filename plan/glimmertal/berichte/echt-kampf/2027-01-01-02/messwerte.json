@@ -1,0 +1,58 @@
+{
+  "kampf": {
+    "altwald": {
+      "sekunden": 12,
+      "runden": 3,
+      "schlaege": [
+        24,
+        26
+      ],
+      "tiefsterMut": {
+        "A": 4,
+        "B": 4
+      },
+      "kraft": [
+        {
+          "vorher": 97,
+          "nachher": 94,
+          "schlaege": 3,
+          "treffer": 0
+        },
+        {
+          "vorher": 97,
+          "nachher": 91,
+          "schlaege": 6,
+          "treffer": 0
+        }
+      ]
+    },
+    "finale": {
+      "sekunden": 29,
+      "runden": 5,
+      "schlaege": [
+        110,
+        29
+      ],
+      "tiefsterMut": {
+        "A": 3,
+        "B": 3
+      },
+      "kraft": [
+        {
+          "vorher": 92,
+          "nachher": 80,
+          "schlaege": 12,
+          "treffer": 0
+        },
+        {
+          "vorher": 92,
+          "nachher": 84,
+          "schlaege": 8,
+          "treffer": 0
+        }
+      ]
+    }
+  },
+  "schritte": 73,
+  "wiederholt": []
+}
