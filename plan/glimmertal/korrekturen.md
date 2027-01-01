@@ -1634,7 +1634,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
     2. Nur Auftakt und Heimkehr aus G4. Weniger Schritte, die Geschichte bleibt an einem langen Abend spielbar.
     3. Kapitel an Jahreszeiten binden. Das streckt am meisten, widerspricht aber der früheren Entscheidung „Nichts drängt, nichts läuft ab“.
 
-- [ ] <a id="g22"></a>**G22 · Sechs Nebengeschichten beginnen schon im ersten Jahr, je nach Kapitel, die anderen sechs verteilen sich nach dem Abspann**
+- [x] <a id="g22"></a>**G22 · Sechs Nebengeschichten beginnen schon im ersten Jahr, je nach Kapitel, die anderen sechs verteilen sich nach dem Abspann** · 01.01.2027 · 252c286d
   - **Behebt:** [SP2-02](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-02--das-beste-kommt-erst-nach-dem-abspann-und-ist-nach-neun-tagen-vorbei), [SP2-25](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-25--belohnungen-die-niemand-mehr-braucht) (hoch)
   - **Lösung:** Laut Spaß-Prüfung die Änderung mit dem größten Gewinn. `villageSideStory` sperrt heute alles bis zum Finale (`sim/village.js:293`). Künftig hat jede Geschichte ein Feld `opens`. Schritte, Kennungen und Ruf-Schwellen bleiben.
 
@@ -1787,7 +1787,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** mittel · **Braucht:** G3 (Kapitel-Inschriften, `LORE_BY_CHAPTER`). Ohne G3 zählen alle 14 zur Lesereihenfolge, dann sind drei Steine mehr nötig.
   - **Verträglichkeit:** Kein neuer Generator nötig. Die vier Orte kommen aus dem Code, die Steine erscheinen deshalb auch in bestehenden Welten, sogar in solchen ohne Wildnis. Hat dort jemand gebaut, bleibt der eigene Block stehen. Dafür gibt es zwei Steine Reserve. Protokoll 9 → 10, gemeinsam.
 
-- [ ] <a id="g9"></a>**G9 · Ballonfahrt und Lichtstrom sind zu sehen, bevor der Abspann kommt**
+- [x] <a id="g9"></a>**G9 · Ballonfahrt und Lichtstrom sind zu sehen, bevor der Abspann kommt** · 01.01.2027 · 69ae524b
   - **Behebt:** [SP1-22](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-22--ballonfahrt-und-lichtstrom-die-beiden-höhepunkte-des-finales-sieht-man-nicht), [SP2-06](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-06--ballonfahrt-und-lichtstrom-die-versprochenen-höhepunkte-sind-nicht-zu-sehen) (hoch)
   - **Lösung:** S20 zeigt die Fahrt mit Blick nach unten, S25 den Lichtstrom. Diese Lücken bleiben:
     - **Abspann erst nach dem Bild.** `credits.offer` (`play.js:1346`) wartet, bis keine Szene mehr läuft. S25 steht in cutscenes.md „nach `gabe`, vor dem Abspann“, das passt dann. Bis es S25 gibt: Der Abspann öffnet sich erst, wenn jemand am Herz „Benutzen“ drückt („Zusehen · Herz der Krone“) oder nach 12 Sekunden Ruhe.
@@ -1841,11 +1841,11 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** klein · **Braucht:** nichts
   - **Verträglichkeit:** Welten ohne `first`: Ist der Festvermerk in `folgejahr.done` gesetzt, gilt das gespeicherte `year` als erstes Jahr.
 
-- [ ] <a id="g21"></a>**G21 · Jedes Fest hat etwas, das ihr zusammen tut, und der Lichterabend findet im Dunkeln statt**
+- [x] <a id="g21"></a>**G21 · Jedes Fest hat etwas, das ihr zusammen tut, und der Lichterabend findet im Dunkeln statt** · 01.01.2027 · 0125da56
   - **Behebt:** [SP2-01](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-01--feste-kommen-ohne-ankündigung-und-bestehen-aus-einem-knopf) (hoch)
   - **Lösung:** Termin und Ankündigung kommen aus G11, der Schmuck aus G15, die Sätze der Folgejahre aus G19. Hier entsteht das Fest selbst.
-    - [ ] **Uhrzeit je Fest.** `FESTIVALS` bekommt `from` und `to`: 11 bis 17 Uhr, Lichterabend **17 bis 22 Uhr**. `FEST_FROM` und `FEST_TO` in `sim/village.js` entfallen, auch die Tageswege (`:191`, `:268`) lesen die neuen Felder. Alle zwölf bleiben am Lichterabend bis 22 Uhr auf dem Platz.
-    - [ ] **Mitmachen, jede für sich.** `village.festival` nimmt `{ itemId? }` und merkt sich `villageFestival[id].by[actorId] = itemId`. Beim ersten Beitrag gibt es wie bisher +1 Ruf bei allen. Machen beide mit, folgt der gemeinsame Moment. Fehlt die andere, wartet das Fest bis zum Schluss, und sie bekommt die Meldung aus B25. Macht nur eine mit, zählt das Fest trotzdem.
+    - [x] **Uhrzeit je Fest.** `FESTIVALS` bekommt `from` und `to`: 11 bis 17 Uhr, Lichterabend **17 bis 22 Uhr**. `FEST_FROM` und `FEST_TO` in `sim/village.js` entfallen, auch die Tageswege (`:191`, `:268`) lesen die neuen Felder. Alle zwölf bleiben am Lichterabend bis 22 Uhr auf dem Platz.
+    - [x] **Mitmachen, jede für sich.** `village.festival` nimmt `{ itemId? }` und merkt sich `villageFestival[id].by[actorId] = itemId`. Beim ersten Beitrag gibt es wie bisher +1 Ruf bei allen. Machen beide mit, folgt der gemeinsame Moment. Fehlt die andere, wartet das Fest bis zum Schluss, und sie bekommt die Meldung aus B25. Macht nur eine mit, zählt das Fest trotzdem.
 
       | Fest | Beitrag | Gemeinsamer Moment |
       | --- | --- | --- |
@@ -1854,16 +1854,16 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
       | Erntefest | drei Ernten in den Korb legen | Hedda zählt die Sorten: „Fünf Sorten in zwei Körben! Das schreibe ich auf.“ Danach tanzen alle zehn Sekunden |
       | Lichterabend | eine Laterne aufhängen | Eine hält den Faden auf die große Laterne am Brunnen. Alle Lichter gehen nacheinander an |
 
-    - [ ] **Niemand steht mit leeren Händen da.** Wer nichts Passendes hat, bekommt es geschenkt: Rosweth eine Blume, Gerda eine Schale Suppe, Jorin drei Äpfel, Brannik eine Laterne. Die Leihgabe gilt nur für den Beitrag und kommt nicht ins Inventar.
-    - [ ] **Andenken.** Der gemeinsame Moment gibt vor dem Finale jeder ein Stück für den Hof, in der Reihenfolge Frühling bis Winter: ein Gemälde, zwei Heuballen, zwei Kürbisse, zwei Laternen. Nach dem Finale bleibt die vorhandene Gabe, sie ist jetzt an den gemeinsamen Moment gebunden. Fehlt die andere bis zum Schluss, bekommt sie jede trotzdem am nächsten Morgen.
-    - [ ] **Bild und Ton.** Beiträge stehen für den Rest des Tages am Brunnen, nur im Bild, gelesen aus `by`. Die zwölf klatschen mit der vorhandenen Geste. Festmusik spielt lauter, solange man auf dem Platz ist.
+    - [x] **Niemand steht mit leeren Händen da.** Wer nichts Passendes hat, bekommt es geschenkt: Rosweth eine Blume, Gerda eine Schale Suppe, Jorin drei Äpfel, Brannik eine Laterne. Die Leihgabe gilt nur für den Beitrag und kommt nicht ins Inventar.
+    - [x] **Andenken.** Der gemeinsame Moment gibt vor dem Finale jeder ein Stück für den Hof, in der Reihenfolge Frühling bis Winter: ein Gemälde, zwei Heuballen, zwei Kürbisse, zwei Laternen. Nach dem Finale bleibt die vorhandene Gabe, sie ist jetzt an den gemeinsamen Moment gebunden. Fehlt die andere bis zum Schluss, bekommt sie jede trotzdem am nächsten Morgen.
+    - [x] **Bild und Ton.** Beiträge stehen für den Rest des Tages am Brunnen, nur im Bild, gelesen aus `by`. Die zwölf klatschen mit der vorhandenen Geste. Festmusik spielt lauter, solange man auf dem Platz ist.
     - **Knopf am Fadenkreuz:** „Blume an den Brunnen stecken“, „Gericht auftischen“, „Ernte in den Korb legen“, „Laterne aufhängen“ statt „Mitfeiern“. In der Tafel einer Person steht, was noch fehlt.
   - **Dateien:** `content/people/index.js:116-123`, `sim/village.js:44-74`, `:191`, `:268`, `:429-460`, `play.js:488`, `:707-737`, `ui/village.js`, `content/people/folgejahr.js` (`FESTIVALS_AFTER`), `audio/music.js`
   - **Fertig, wenn:** Reine Prüfungen: Beitrag einzeln und zu zweit, falscher Gegenstand, leere Hände, Fest endet mit nur einer, Tageswege am Lichterabend. Zwei Profile spielen alle vier Feste mit echter Bedienung, der Lichterabend zeigt Laternen vor dunklem Himmel. Zweimal mitmachen gibt nichts doppelt.
   - **Umfang:** groß · **Braucht:** G11, G15, G19, B25
   - **Verträglichkeit:** Neue Nutzdaten und das Feld `by`, Protokoll gemeinsam. Alte Festvermerke ohne `by` gelten als besucht. S26 bis S29 spielen beim ersten Fest nach dem Finale, und zwar jetzt mit dem gemeinsamen Moment statt beim Betreten des Platzes. Das vor dem Bau dieser Szenen weitergeben.
 
-- [ ] <a id="g23"></a>**G23 · Freundschaft wächst über Wochen und hat eine dritte Stufe**
+- [x] <a id="g23"></a>**G23 · Freundschaft wächst über Wochen und hat eine dritte Stufe** · 01.01.2027 · d0abf3d9
   - **Behebt:** [SP2-13](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-13--freundschaft-ist-nach-zwölf-tagen-am-ziel) (mittel)
   - **Lösung:**
     - **Langsamer, aber ohne Verlust.** Reden bringt je Person einmal **pro Woche** +1 (Tage 1 bis 7 und 8 bis 14 einer Jahreszeit), ein Geschenk einmal pro Woche +2. Weitere Geschenke in derselben Woche lehnt die Karte vorher ab: „Diese Woche habt ihr {Name} schon beschenkt.“ Auftrag +4, Nebengeschichte +3 und Fest +1 bleiben. Gerechnet ohne Geschichte: Wer jemanden jede Woche besucht und beschenkt, steht nach einer Woche bei 7, nach zwei bei 11, nach vier bei 18. Vorhandener Ruf bleibt, keine Stufe geht verloren. Das ersetzt die tägliche Grenze aus H4.

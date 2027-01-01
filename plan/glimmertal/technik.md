@@ -1590,10 +1590,19 @@ Das Kapitel führt vom Ballonplatz zur Krone des Leuchtbaums. Die Schritte trage
 | `krone` | Fünfter Wächter als Begegnung mit regulärem und friedlichem Weg |
 | `vereint` | Beide Steinhälften werden eins: Zustimmung beider bei aktivem Faden an der Marke |
 | `gabe` | `grant` der Gabe `freiform` |
-| `abspann` | Beide bestätigen den Abspann (`agree: 'step'`). Die Bedienung zeigt ihn beim Erreichen dieses Schritts |
+| `abspann` | Beide bestätigen den Abspann (`agree: 'step'`). Er öffnet sich nach S25, ohne sie nach zwölf Sekunden Ruhe oder mit „Zusehen“ am Herz (G9, unten) |
 | `frei` | Das Tal leuchtet wieder, Ballonfahrt bleibt offen |
 
 `story.finale.done` enthält nach dem Abschluss `abspann`. Daran erkennen Folgejahr, Darstellung und Bedienung das beendete Finale. Neue Blöcke des Orts hängt G an `content/blocks.js` an und ergänzt ihre Kacheln in `render/atlas.js`.
+
+**Zu sehen, bevor der Abspann kommt (Korrektur G9).** Die reinen Regeln dazu stehen in `glimmer/finale.js`, alles wirkt nur im Bild und in keinem Datensatz.
+
+- **Fahrt.** Versetzt `story.travel` oder die Zustimmung in `aufstieg` die eigene Figur an das andere Ende (`rideOf`), schließt `record` in `play.js` Tagebuch und Tafeln. `ui/ride.js` lässt das letzte Bild stehen, blendet es in einer halben Sekunde zu, wartet im Schwarzen auf die Umgebung (höchstens sechs Sekunden) und öffnet mit dem Ortsnamen aus `travel.ends`. Eingaben ruhen, solange etwas verdeckt ist (`ride.busy()`). Am Handy hochkant blendet die Schrittkarte aus, solange der Name zu sehen ist. Steht eine Szene an (S20), bleibt es ohne Ortsnamen schwarz, bis deren Blende deckt. „Zum Hof zurück“ und das Aufwachen zu Hause haben keine Blende.
+- **Wetter.** `fairSky` zeigt Sonne, wenn die eigene Figur über den Wolken steht (Ort `himmelsinseln`, ab y 40), und überall ab `vereint` bis zum Ende des Tags in `villagePace.main.day`. Das gilt für Bild, Regenklang und Musik. Regeln, Felder und die Anzeige oben bleiben beim echten Wetter. Eine Szene mit eigenem `weather` geht vor.
+- **Abspann.** Nach S25, gespielt oder übersprungen, öffnet er sich unter deren Blende. Lief S25 nicht (Szenen aus, alte Welt, Fehler), wartet `creditsWait` zwölf Sekunden, in denen die Figur steht und nichts offen ist. „Benutzen“ am Herz der Krone („Zusehen“) öffnet ihn sofort auf dem eigenen Gerät. Zugestimmt ist damit noch nicht, das geschieht wie bisher am Ende des Abspanns. Ist eine fertig, nennt die Schrittkarte beiden, auf wen gewartet wird (`readyText`).
+- **Dorf.** Am Tag des Abspanns und an den zwei Tagen danach (`feastDay`) hängt `FEST_DECOR.finale` zwischen den Dächern um den Marktplatz, zusätzlich zu einem Fest am selben Tag und wie dieses nicht in Szenen. Gegenstände mit `hooks` hängen an Blöcken: Fehlt das Dach, fehlen sie. Alte Welten ohne `villagePace.main` schmücken nicht. Fällt der Lichterabend in diese Tage, glimmen diese Laternen wie der Festschmuck nur, bis der Faden die große trifft, und gehen dann mit ihm nacheinander an (`festShow` in `content/people/festbeitrag.js`).
+
+[Reine Prüfungen](tests/unit/k33.test.mjs) · [Partie zu zweit](tests/browser/k33.mjs)
 
 **Stand nach der Lieferung 6FIN (`184eba3`).** [Bericht](berichte/6fin/2026-12-07-03/BERICHT.md)
 
