@@ -344,6 +344,24 @@ test('g2: Wer beim Update dort steht, wo jetzt Räder oder Pegel stehen, bekommt
   assert.equal(run([stands(plus(lake, origin))], () => true), null, 'selbst Gebautes bleibt');
 });
 
+test('g2 und w3: Inschriftsteine und Rätsel liegen nirgends aufeinander, und beide Schritte befreien im selben Heben je eine Figur', async () => {
+  const load = (f) => import(mod(`glimmer/${f}`)), { liftOf } = await load('save/lift.js'), { applyDelta } = await load('state.js'), { createWorld } = await load('world/chunks.js');
+  const { storyPlacement, regionPlacements } = await load('save/migrations.js'), { KAMMGEBIRGE_BOXES } = await load('content/places/kammgebirge.js'), { SPIEGELSEE_BOXES } = await load('content/places/spiegelsee.js');
+  const places = Object.values(REGIONS).map((r) => r.place), cellsOf = ([from, to]) => { const out = []; for (let x = from[0]; x <= to[0]; x++) for (let y = from[1]; y <= to[1]; y++) for (let z = from[2]; z <= to[2]; z++) out.push([x, y, z].join()); return out; };
+  const stones = (place) => place.cells.filter((c) => c[3] === place.palette.indexOf('block.inscription')).flatMap(([x, y, z]) => [[x, y, z], [x, y - 1, z], [x, y + 1, z]].map(String));
+  const boxes = { spiegelsee: SPIEGELSEE_BOXES, kammgebirge: KAMMGEBIRGE_BOXES };
+  for (const [id, list] of Object.entries(boxes)) { const own = new Set(stones(places.find((p) => p.id === id))); assert.equal(own.size, 6); assert.deepEqual(list.flatMap(cellsOf).filter((c) => own.has(c)), [], id); }
+  const moor = at('guide'), bog = places.find((p) => p.id === 'daemmermoor'), stone = new Set(stones(bog)), west = bog.anchors.find((x) => x.id === moor.step.mark.anchorId).pos;
+  for (const o of moor.step.puzzle.stations) assert.ok(!stone.has(plus(west, o).join()), `Irrlicht ${o}`);
+  const state = decodeWorld(fs.readFileSync(new URL('../fixtures/saves/tal-mitte-1.1.glimmertal.world', import.meta.url), 'utf8'), { blocks, validatePlace }), [a, b] = Object.keys(state.actors);
+  const all = (s) => [...s.places, ...regionPlacements(s, storyPlacement(s)).filter((p) => !s.places.some((q) => q.place.id === p.place.id))];
+  const mine = all(state).find((p) => p.place.id === 'kammgebirge'), foot = plus(stones(mine.place)[1].split(',').map(Number), mine.origin), wheel = plus(KAMMGEBIRGE_BOXES[0][0], mine.origin);
+  state.actors[a].pos = [foot[0] + 0.5, foot[1], foot[2] + 0.5]; state.actors[b].pos = [wheel[0] + 0.5, wheel[1], wheel[2] + 0.5];
+  const lifted = applyDelta(state, liftOf(state)), world = createWorld({ meta: lifted, places: all(lifted), blocks, edits: lifted.blockEdits });
+  for (const c of [foot, plus(foot, [0, 1, 0]), wheel]) assert.equal(world.getBlock(...c), AIR, String(c));
+  assert.ok(['w3', 'g2'].every((id) => lifted.records.world.info.patched.includes(id)));
+});
+
 test('„… ist bereit und wartet“ gilt nur, solange sie am Leuchtpunkt steht, und gilt beim Zurückkommen wieder', () => {
   const g = partie({ records: { story: atStep('altwald', 'start') } }), [a, b] = g.ids, { mark } = g.view(), body = () => ({ actors: g.st().actors, eye: BODY.eye, reach: 5 });
   g.stand({ [a]: mark, [b]: mark });

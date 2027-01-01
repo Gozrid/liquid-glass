@@ -1738,7 +1738,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
     2. Nur Dämmermoor und Finale. Beide brauchen am wenigsten Neues, See und Gebirge bleiben „zwei Räder drehen“.
     3. Nur G1. Die Stationen sind in der Welt bedienbar, bleiben aber Knöpfe.
 
-- [ ] <a id="g3"></a>**G3 · Wer nur der Geschichte folgt, versteht Leuchtbaum, Former, Schatten und Krone**
+- [x] <a id="g3"></a>**G3 · Wer nur der Geschichte folgt, versteht Leuchtbaum, Former, Schatten und Krone** · 01.01.2027 · 0ac3962e
   - **Behebt:** [GESCH-01](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-01--die-hauptgeschichte-erzählt-ihren-eigenen-roten-faden-nicht) (hoch)
   - **Lösung:** Die Szenen tragen die Erklärung. In cutscenes.md steht bisher aber nur, was man *sieht*. Diese Sätze kommen dazu. Sie sind so verteilt, dass jede Szene genau eine neue Sache erklärt.
 
@@ -1765,11 +1765,11 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Eine Textprüfung findet „Leuchtbaum“, „Former“ und „Krone“ im Hauptweg vor dem Schritt, der sie voraussetzt. Nach dem Dämmermoor sind ohne einen Fund in der Wildnis vier Inschriften lesbar.
   - **Umfang:** mittel · **Braucht:** A1, A5, S05 bis S24 für die Szenen. Der Inschriftenteil braucht nichts.
 
-- [ ] <a id="w3"></a>**W3 · In jeder Welt lassen sich alle 14 Inschriften finden, und zwar in der richtigen Reihenfolge**
+- [x] <a id="w3"></a>**W3 · In jeder Welt lassen sich alle 14 Inschriften finden, und zwar in der richtigen Reihenfolge** · 01.01.2027 · 4080770e
   - **Behebt:** [WELT-02](berichte/review/2026-12-22/welt/BERICHT.md#welt-02--die-14-inschriften-lassen-sich-in-keiner-welt-vollständig-finden) (hoch)
   - **Lösung:** Fünf Inschriften (03, 07, 08, 10, 14) kommen nach G3 mit den Kapiteln. Für die übrigen neun stehen elf feste Steine in den Gebieten, dazu die Ruinen.
     - **Warum trotzdem.** Die Spaß-Prüfung merkt an, dass niemand eine Inschrift vermisst hat. Der Eintrag bleibt, weil das Tagebuch heute in jeder Welt Lücken zeigt, die sich nie schließen lassen, und weil G3 fünf der Inschriften in die Kapitel holt. Er darf der letzte der Stufe sein.
-    - [ ] **Steine setzen.** Je `block.former_stone` und darauf `block.inscription`. Weltkoordinaten der Standardwelt, in den Ortsdateien relativ zum Ursprung eintragen:
+    - [x] **Steine setzen.** Je `block.former_stone` und darauf `block.inscription`. Weltkoordinaten der Standardwelt, in den Ortsdateien relativ zum Ursprung eintragen:
 
       | Ort | Fuß des Steins |
       |---|---|
@@ -1779,9 +1779,9 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
       | Himmelsinseln | (22, 20, −25) im Tal · (41, 46, −40) · (49, 47, −34) · (60, 53, −52) |
 
       Die Plätze sind in 60 Welten frei und versperren keinen Weg (`korrekturen/proben/probe-welt/steine.mjs`). Spiegelsee und Kammgebirge liegen im Tal 16 Blöcke weiter südlich als in ihrer Datei (`southOfFarm`, `content/catalog.js`).
-    - [ ] **Lesereihenfolge.** Neue Funktion `stoneLore(state, pos)` in `sim/wild.js`, benutzt von `lore.read` und `wildUse`: Gehört der Stein schon zu einem Eintrag (`lore[id].pos`), zeigt er diesen. Ist er ein alter Eintrag ohne `pos` und `loreAt` nennt ihn, ebenso. Sonst zeigt er die **nächste ungelesene** der neun Inschriften. Sind alle gelesen, zeigt er die aus `loreAt`. `lore.read` speichert `{ by, tick, pos }`. So erzählt sich die Vorgeschichte in Reihenfolge, egal welcher Stein zuerst kommt.
-    - [ ] **Meldung.** `play.js:653` liest den Text nach dem Lesen aus dem Eintrag mit dieser Stelle, nicht neu aus `loreAt`.
-    - [ ] **Tagebuch.** „In Ruinen erzählen alte Steine …“ wird „An alten Orten und in Ruinen erzählen Steine, wie das Tal entstand.“ Zu Lücken steht: „Noch nicht gefunden. Es gibt Steine am See, im Berg, im Moor und über den Wolken.“
+    - [x] **Lesereihenfolge.** Neue Funktion `stoneLore(state, pos)` in `sim/wild.js`, benutzt von `lore.read` und `wildUse`: Gehört der Stein schon zu einem Eintrag (`lore[id].pos`), zeigt er diesen. Ist er ein alter Eintrag ohne `pos` und `loreAt` nennt ihn, ebenso. Sonst zeigt er die **nächste ungelesene** der neun Inschriften. Sind alle gelesen, zeigt er die aus `loreAt`. `lore.read` speichert `{ by, tick, pos }`. So erzählt sich die Vorgeschichte in Reihenfolge, egal welcher Stein zuerst kommt.
+    - [x] **Meldung.** `play.js:653` liest den Text nach dem Lesen aus dem Eintrag mit dieser Stelle, nicht neu aus `loreAt`.
+    - [x] **Tagebuch.** „In Ruinen erzählen alte Steine …“ wird „An alten Orten und in Ruinen erzählen Steine, wie das Tal entstand.“ Zu Lücken steht: „Noch nicht gefunden. Es gibt Steine am See, im Berg, im Moor und über den Wolken.“
   - **Dateien:** `content/places/{spiegelsee,kammgebirge,daemmermoor,himmelsinseln}.js`, `sim/wild.js:56-119`, `play.js:465,653,719`, `ui/journal.js:742-755`
   - **Fertig, wenn:** Reine Prüfung über 100 Startwerte und beide Generatoren: Alle neun sind lesbar, auch wenn zwei Steine verbaut sind und keine Ruine besucht wurde. Alte Einträge ohne `pos` bleiben gelesen. Alle Ortsanker bleiben erreichbar. `7w.test.mjs:367-377` erwartet heute einen Eintrag ohne `pos` und wird angepasst.
   - **Umfang:** mittel · **Braucht:** G3 (Kapitel-Inschriften, `LORE_BY_CHAPTER`). Ohne G3 zählen alle 14 zur Lesereihenfolge, dann sind drei Steine mehr nötig.
@@ -1810,12 +1810,12 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Reine Prüfung über ein ganzes Jahr mit 10, 14 und 20 Minuten Tageslänge. Beide Geräte zeigen den Hinweis.
   - **Umfang:** klein · **Braucht:** H19. Heddas Sätze brauchen die Auswahlregel aus G8.
 
-- [ ] <a id="g18"></a>**G18 · Der Verlauf erzählt nach, was ihr erlebt habt**
+- [x] <a id="g18"></a>**G18 · Der Verlauf erzählt nach, was ihr erlebt habt** · 01.01.2027 · 69a1fa06
   - **Behebt:** [GESCH-21](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-21--verlauf-zeigt-alte-anweisungen-statt-einer-nacherzählung) (niedrig)
   - **Lösung:** Neues Schrittfeld `memory` (höchstens 200 Zeichen, von `validateChapter` geprüft). `historyCard` zeigt `memory`, ohne Angabe wie bisher den Text. Schritte ohne eigenen Moment (`gabe`, `probe`, `nacht`, `frei`) lassen es leer und werden im Verlauf ausgeblendet, wenn `memory: null` gesetzt ist. Der letzte Schritt bleibt als Abschluss sichtbar.
     - **prolog** · bruchlandung: „Euer Ballon stürzte bei Weidenhang ab. Hedda erzählte vom Leuchtbaum, dessen Licht seit Jahren schwächer wird.“ · saat: „Hedda überließ euch den alten Hof, und ihr habt die ersten Möhren gesät.“ · ankunft: „In Lindhain habt ihr Hedda geholfen. Mira erzählte von den Formern, die das Tal gebaut haben.“ · glimmerfaden: „In der ersten Nacht zerbrach der Glimmstein. Zwischen seinen Hälften spannte sich ein Faden aus Licht.“
     - **altwald** · auftakt: „Jorin vermisste die Vögel im Altwald.“ · start: „Ihr seid der Stille in den Wald gefolgt.“ · bruecke: „Mit zehn Planken wurde die alte Brücke wieder begehbar.“ · schrein: „Eine hielt den Faden, und der Schrein der Former öffnete sich.“ · waechter: „Der Wurzelwächter erkannte euch nicht. Als das Licht wieder floss, wurde er ruhig.“ · heimkehr: „Am nächsten Morgen weckte Jorin eine Amsel.“
-    - **spiegelsee** · auftakt: „Ole hatte unter dem See Glocken gehört.“ · start: „Sein Steg führte euch über ein versunkenes Dorf.“ · schleuse: „Jede drehte das Rad der anderen, bis beide Pegel stimmten.“ · waechter: „Der Schleusenwächter fragte, wie man ein Dorf vor dem Wasser schützt. Eure Antwort war gut.“ · heimkehr: „Seitdem klingt die Glocke für Ole wie ein Gruß.“
+    - **spiegelsee** · auftakt: „Ole hatte unter dem See Glocken gehört.“ · start: „Sein Steg führte euch über ein versunkenes Dorf.“ · schleuse: „Jede drehte für die andere, bis beide Pegel stimmten.“ · waechter: „Der Schleusenwächter fragte, wie man ein Dorf vor dem Wasser schützt. Eure Antwort war gut.“ · heimkehr: „Seitdem klingt die Glocke für Ole wie ein Gruß.“
     - **kammgebirge** · auftakt: „Branniks Feuer war blass geworden, ihm fehlte Glimmererz.“ · start: „Ihr seid in die Tiefmine hinabgestiegen.“ · erzader: „Am Fuß der Treppe glitzerte die Ader.“ · winde: „Eine hielt die Winde, die andere ging durchs Gatter.“ · waechter: „Dem Steinwächter lag ein Fels auf dem Herzen. Ihr habt ihn davon befreit.“ · heimkehr: „In Branniks Esse brennt die Flamme wieder weiß.“
     - **daemmermoor** · auftakt: „Mira fand den Namen einer Wächterin, die in den Nebel ging.“ · start: „Im Moor rief eine Stimme nach dem Baum.“ · moorlichter: „Mit beiden Fäden habt ihr ein Irrlicht bis zum Tor geführt.“ · waechterin: „Die Wächterin fand heim. Die Schatten waren nur mit ihr verirrt.“ · heimkehr: „Mira hat in ihrer Abschrift einen Satz ergänzt: Sie kam zurück.“
     - **finale** · auftakt: „Hedda zeigte euch den Ballon auf der Wiese.“ · start: „Vier Risse und ein kaputter Korb, aber er stand noch.“ · ballon: „Mit Stoff und Planken wurde er wieder heil.“ · aufstieg: „Ihr seid durch die Wolken gestiegen.“ · inseln: „Drei Akkorde auf zwei Harfen vertrieben den Sturm vom Steg.“ · krone: „Der Sturmwächter ließ niemanden allein zur Krone. Ihr wart zu zweit.“ · vereint: „Die Hälften wurden wieder ein Stein, und die Krone begann zu leuchten.“ · abspann: „Das Licht lief durch die Wurzeln ins ganze Tal.“

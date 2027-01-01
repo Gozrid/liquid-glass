@@ -24,6 +24,9 @@
 // { collection: 'story', id, value: { step, done } } an dieselbe Gruppe. Ablehnungen, Welten ohne story-Datensatz, ein
 // Schritt mit when: null oder ein unbekannter Schritt laufen unverändert durch. flush und alle anderen Felder bleiben.
 //
+// Schrittfeld memory (Korrektur G18): was der Verlauf im Tagebuch später davon erzählt, höchstens MEMORY_MAX Zeichen, in der Vergangenheit.
+//   null: kein eigener Moment, der Verlauf lässt den Schritt weg (den letzten zeigt er mit seinem Text). Ohne Angabe gilt der Text.
+//
 // View = { chapterId, chapterName, id, index (ab 1), count, title, text, role: 'light' | 'fetch' | null, final }
 //
 // Fassung 2, Ergänzungen der Phase 6 (technik.md 15.1, 15.2):
@@ -123,12 +126,14 @@ export const CALM_RADIUS = 6;
 export const CALM_FIGHT = 10;
 /** Größte Länge eines Schritttexts in Zeichen. */
 export const TEXT_MAX = 120;
+/** Größte Länge einer Erinnerung für den Verlauf. */
+export const MEMORY_MAX = 200;
 /** Größte Länge von Kapitelname und Schritttitel. */
 const TITLE_MAX = 40;
 const USE_MAX = 24;
 const USE_DEFAULT = Object.freeze({ verb: 'Bereit melden', what: 'Story-Stein' });
 const LATER = ['agree', 'then'];
-const STEP_FIELDS = ['id', 'title', 'text', 'when', 'next', 'mark'];
+const STEP_FIELDS = ['id', 'title', 'text', 'when', 'next', 'mark', 'memory'];
 const AGREEMENTS = ['start', 'step', 'encounter', 'dials', 'hold', 'guide', 'together'];
 
 /** Feste Ablehnungsgründe von validateChapter. */
@@ -405,6 +410,10 @@ export function validateChapter(chapter, { blocks, validatePlace = null, places 
     if (!('when' in step)) fail(`${field}.when`, 'bad_cond', 'when fehlt (Bedingung oder null)');
     if (step.when !== null) checkCond(step.when, `${field}.when`, blocks, extended);
     checkText(step.text, `${field}.text`, step.when !== null);
+    if (step.memory !== undefined && step.memory !== null) {
+      if (typeof step.memory !== 'string' || !step.memory.trim()) fail(`${field}.memory`, 'bad_text', 'memory muss ein Text oder null sein');
+      if (step.memory.length > MEMORY_MAX) fail(`${field}.memory`, 'text_too_long', `${step.memory.length} Zeichen, erlaubt sind ${MEMORY_MAX}`);
+    }
 
     if (!('next' in step)) fail(`${field}.next`, 'bad_next', 'next fehlt (Schritt-ID oder null)');
     const last = i === steps.length - 1;

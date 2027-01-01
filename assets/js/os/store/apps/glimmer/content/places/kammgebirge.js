@@ -83,6 +83,9 @@ put(16, 9, 26, 'stone');
 put(16, 8, 25, 'lantern');
 for (const pos of Object.values(WHEELS)) put(...pos, 'former_wheel');
 
+// Zwei Steine der Former mit Inschrift: neben der Treppe und in der Halle (W3). Welche Inschrift, bestimmt sim/wild.js.
+for (const [x, y, z] of [[7, 12, 6], [20, 5, 25]]) { put(x, y, z, 'former_stone'); put(x, y + 1, z, 'inscription'); }
+
 const anchors = [
   ['eingang', 'door', [0, 12, 7]],
   ['erzader', 'path', [8, 5, 16]],

@@ -67,6 +67,9 @@ for (const [x, z, height] of [[-34, 20, 3], [-34, 26, 4], [-34, 31, 5], [-17, 26
   put(x, FEET + height, z + 1, 'log');
 }
 
+// Drei Steine der Former mit Inschrift: zwei auf der Lichtung hinter dem Tor, einer am Westufer (W3). Welche Inschrift, bestimmt sim/wild.js.
+for (const [x, z] of [[-31, 29], [-20, 33], [-35, 25]]) { put(x, FEET, z, 'former_stone'); put(x, FEET + 1, z, 'inscription'); }
+
 const anchors = [
   ['eingang', 'door', [-18, FEET, 16]],
   ['moorlicht-ost', 'path', [-20, FEET, 24]],

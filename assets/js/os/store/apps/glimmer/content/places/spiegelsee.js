@@ -108,6 +108,9 @@ export const SPIEGELSEE_LEDGES = Object.freeze([-8, 8].map((x) => Object.freeze(
 box([-8, 14, 31], [-8, 18, 42], 'cobble');
 box([8, 14, 31], [8, 18, 42], 'cobble');
 
+// Zwei Steine der Former mit Inschrift, je Uferweg einer (W3). Welche Inschrift, bestimmt sim/wild.js.
+for (const x of [-10, 10]) { put(x, FEET, 41, 'block.former_stone'); put(x, FEET + 1, 41, 'block.inscription'); }
+
 const anchors = [
   ['eingang', 'door', [0, FEET, 16]],
   ['schleuse-ost', 'path', [6, FEET, 28]],

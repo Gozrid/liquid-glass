@@ -1,6 +1,6 @@
 # Szenen-Stil
 
-So sehen, klingen und sprechen die Cutscenes von Glimmertal. Abgeleitet aus den 49 Szenen der Fassung 1.1 (mit den Korrekturen sind es 54), verbindlich für neue und geänderte Szenen. Wie man eine Szene baut und prüft, steht in [Eine Szene schreiben](szene-schreiben.md), die Felder im [Vertrag](technik.md#17--cutscenes-23122026).
+So sehen, klingen und sprechen die Cutscenes von Glimmertal. Abgeleitet aus den 49 Szenen der Fassung 1.1 (mit den Korrekturen sind es 55), verbindlich für neue und geänderte Szenen. Wie man eine Szene baut und prüft, steht in [Eine Szene schreiben](szene-schreiben.md), die Felder im [Vertrag](technik.md#17--cutscenes-23122026).
 
 **Zum Vergleichen, bevor du anfängst:** ein Bild jeder Szene ([Prolog und Altwald](berichte/cutscenes-j/2026-12-24-cs-j-1/uebersicht-1-prolog-altwald.jpg), [See, Kamm und Moor](berichte/cutscenes-j/2026-12-24-cs-j-1/uebersicht-2-see-kamm-moor.jpg), [Finale und Feste](berichte/cutscenes-j/2026-12-24-cs-j-1/uebersicht-3-finale-feste.jpg), [Nebengeschichten](berichte/cutscenes-j/2026-12-24-cs-j-1/uebersicht-4-nebengeschichten.jpg)) und [alle Texte in Reihenfolge](berichte/cutscenes-j/2026-12-24-cs-j-1/texte.txt).
 

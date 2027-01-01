@@ -372,7 +372,7 @@ beide('Inschrift: wird einmal vermerkt, die zweite Figur ändert nichts, nach de
   assert.equal(g.act('a', 'lore.read', { pos: R.cache }).reason, 'nothing_there');
   assert.equal(g.act('a', 'lore.read', { pos: R.inscription }).accepted, true);
   let s = g.host.readState();
-  assert.deepEqual(s.records.lore, { [loreId]: { by: 'a', tick: s.clock.tick } });
+  assert.deepEqual(s.records.lore, { [loreId]: { by: 'a', tick: s.clock.tick, pos: R.inscription } });   // W3: mit Stelle
   assert.equal(g.act('b', 'lore.read', { pos: R.inscription }).accepted, true);
   assert.deepEqual(g.host.readState().records.lore, s.records.lore);
   g = make(JSON.parse(JSON.stringify(g.host.readState())));
