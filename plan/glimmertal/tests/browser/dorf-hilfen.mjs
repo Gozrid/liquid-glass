@@ -99,6 +99,8 @@ export async function lightLamp(p, { walk = go, before = async () => {} } = {}) 
   for (const [dx, dz] of [[-2, 2], [-2, -2], [-3, 0], [-1, 4], [-4, 2], [0, 5]]) {
     if (!await walk(p, [m[0] + dx + 0.5, m[1], m[2] + dz + 0.5]).then(() => true, () => false)) continue;
     await face(p, [m[0] + 3.5, m[1] + 4.4, m[2] + 0.5]);
+    // Der Blickstrahl folgt erst mit dem nächsten Bild, vorher ginge der Faden in die alte Richtung
+    await p.page.evaluate(() => new Promise((done) => { let n = 4; const next = () => (n-- ? requestAnimationFrame(next) : done()); next(); }));
     await before();
     await p.page.keyboard.press('KeyT');
     if (await until(p, (d) => Object.values(d.records().villageFestival).some((v) => v.day === d.day() && Number.isSafeInteger(v.shared)), null, 4000)) return;
