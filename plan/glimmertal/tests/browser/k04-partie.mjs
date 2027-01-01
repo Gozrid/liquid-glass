@@ -476,7 +476,8 @@ if (on('szene')) await part('Szenen', [], async (A, B) => {
   t.check('B5 · Erscheint eine Entscheidung hinter dem Menü, bleibt der Fokus im Menü, auf beiden Seiten', early.every((e) => e.menu && e.choice === 0) && shown.every(Boolean) && focus.every((f) => f === 'menu:resume'), J({ early, shown, focus }));
   t.check('B5 · Die Leertaste schließt das Menü, ohne zu antworten, danach steht der Fokus auf der ersten Antwort', !(await menuOpen(A)) && !(await menuOpen(B)) && !Object.keys(votes).length && back.every((f) => f === 'szene:verbinden'), J({ votes, back }));
   await H.both(pair, (p) => key(p, 'Space'));
-  t.check('B5 · Danach lässt sich die Entscheidung mit der Leertaste treffen', !!await until(B, (d) => d.records().story.altwald?.done?.includes('waechter'), null, 8000));
+  // Nach der richtigen Antwort beruhigen sie den Wächter noch gemeinsam (W2), deshalb zählt hier calm
+  t.check('B5 · Danach lässt sich die Entscheidung mit der Leertaste treffen', !!await until(B, (d) => !!d.records().story.altwald?.encounter?.calm, null, 8000));
 }, scenePair);
 
 // ---------- B5 · Abspann ----------
