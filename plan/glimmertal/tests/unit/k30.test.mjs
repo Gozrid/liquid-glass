@@ -252,8 +252,21 @@ test('guide: Falsche Stelle, losgelassener Faden und Weggehen schaden nicht', ()
   assert.equal(n(), 0, 'sie ist von ihrem Faden weggegangen');
   hold(r.b, cell);
   assert.equal(n(), 1);
+  assert.deepEqual(Object.values(r.g.st().records.thread ?? {}).filter(Boolean), [], 'beide Fäden sind mit dem Aufbruch erloschen');
   r.g.run(40);
   assert.equal(n(), 1);
+});
+
+test('guide: Wer nur hinschaut, trifft: Vom Bohlenweg aus zählt der Faden auch, wenn er erst weit hinter dem Irrlicht endet', () => {
+  const r = at('guide'), spot = plus(r.mark, [0, 0, -2]), eye = plus(spot, [0.5, BODY.eye, 0.5]);
+  r.at(spot, spot);
+  for (const [n, o] of r.step.puzzle.stations.entries()) for (const id of r.g.ids) {
+    assert.equal(r.rec().puzzle?.n ?? 0, n);
+    const to = mid(plus(r.mark, o)).map((v, i) => v - eye[i]), dir = to.map((v) => v / Math.hypot(...to)), hit = raycast(r.g.world(), eye, dir, 16);
+    assert.ok(!hit || hit.distance > Math.hypot(...to) - 0.5, `Stelle ${n} ist frei zu sehen`);
+    assert.equal(r.g.act(id, 'thread.hold', { target: eye.map((v, i) => v + dir[i] * (hit ? hit.distance - 0.01 : 15.9)) }), 'ok');
+  }
+  assert.ok(r.solved());
 });
 
 // ---------- Ein Akkord ----------

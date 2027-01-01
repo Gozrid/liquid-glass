@@ -185,24 +185,24 @@ await part('b1 fern', strikeWorld(true), {}, async (A) => {
   await sleep(4000);
   t.check('B1 · die andere ist nicht am Wächter: er wartet, und der Satz sagt es', says === 'Er wartet, bis ihr beide da seid.' && (await dbg(A, (d) => d.fight().guardians[0]?.phase)) === 'wartet', J(says));
 });
-await part('b1 station', () => made('spiegelsee', 'start', (w, { at, spots }) => {
-  at(0, spots(w.anchor('spiegelsee', 'schleuse-west'), 3)[2]); at(1, spots(w.anchor('spiegelsee', 'schleuse-ost'), 3)[2]);
-}), {}, async (A, B) => {
-  await agreeHere(B, 'partnerMark');
+await part('b1 station', () => made('spiegelsee', 'auftakt', beside('spiegelsee', 'story-stein')), {}, async (A, B) => {
+  await aimMark(B);
+  await confirmed(B, () => B.page.keyboard.press('KeyQ'));
+  t.check('G2 · wer am Leuchtpunkt zugestimmt hat, ist bereit', (await settle(() => readyOf(A), (x) => x.includes('Tom ist bereit'))) === 'Tom ist bereit und wartet auf dich.', J(await readyOf(A)));
   const from = await dbg(B, (d) => d.me().pos);
   // Vom Platz weg: der erste begehbare Weg, der weit genug führt
   for (const [dx, dz] of [[9, 0], [0, 9], [0, -9], [-9, 0], [7, 7], [7, -7]]) if (await stride(B, [from[0] + dx, from[1], from[2] + dz], { near: 2 }).catch(() => null)) break;
   const gone = await dbg(B, (d) => d.me().pos);
   t.note(`Tom ging ${Math.hypot(gone[0] - from[0], gone[2] - from[2]).toFixed(1)} Blöcke weg`);
-  const says = 'Tom hat bestätigt, steht aber nicht mehr am Platz. Es geht weiter, wenn ihr beide an eurer Station seid.';
-  await aimMark(A, 'mark');
+  t.check('G2 · geht sie danach weg, verschwindet „ist bereit und wartet“', !/ist bereit/.test(await settle(() => readyOf(A), (x) => !x.includes('ist bereit'))), J(await readyOf(A)));
+  await shot(A, 'b1-station-weg');
+  await aimMark(A);
   const r = await confirmed(A, () => A.page.keyboard.press('KeyQ'), { accept: false });
-  t.check('B1 · Station verlassen, Tagebuch zu: die Meldung nennt den Grund', r?.reason === 'partner_away' && (await settle(() => statusText(A), (x) => x === says)) === says, J([r, await statusText(A)]));
+  const says = 'Tom ist noch zu weit weg. Kommt beide zum Leuchtpunkt.';
+  t.check('B1 · Platz verlassen: die Meldung nennt den Grund', r?.reason === 'partner_away' && (await settle(() => statusText(A), (x) => x === says)) === says, J([r, await statusText(A)]));
   await shot(A, 'b1-station-zu');
-  await openJournal(A, 'chapter');
-  const page = await textOf(A, '[data-view="journal"][data-open="true"]');
-  t.check('B1 · im Tagebuch steht an der Station „bestätigt, aber nicht mehr am Platz“', page.includes('nicht mehr am Platz'), J(page.slice(0, 600)));
-  await shot(A, 'b1-station-offen');
+  await stride(B, from, { near: 1 });
+  t.check('G2 · kommt sie zurück, gilt ihre Zustimmung wieder', (await settle(() => readyOf(A), (x) => x.includes('Tom ist bereit'))) === 'Tom ist bereit und wartet auf dich.', J(await readyOf(A)));
 });
 
 // ---------- B16 ----------

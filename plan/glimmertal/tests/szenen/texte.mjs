@@ -12,7 +12,7 @@ export const SZENENFOLGE = Object.freeze([
   ['S02', 'altwald.ankunft'], ['S08', 'altwald.stille'], ['S09', 'altwald.bruecke'], ['S10', 'altwald.erwachen'], ['S11', 'altwald.vogelrufe'], ['S01', 'altwald.gabe'],
   ['S02', 'spiegelsee.ankunft'], ['S12', 'spiegelsee.nachricht'], ['S13', 'spiegelsee.schleuse'], ['S14', 'spiegelsee.waechter'], ['S01', 'spiegelsee.gabe'],
   ['S02', 'kammgebirge.ankunft'], ['S15', 'kammgebirge.tiefmine'], ['S16', 'kammgebirge.gatter'], ['S17', 'kammgebirge.herz'], ['S01', 'kammgebirge.gabe'],
-  ['S02', 'daemmermoor.ankunft'], ['S18', 'daemmermoor.rufe'], ['S19', 'daemmermoor.heimweg'], ['S01', 'daemmermoor.gabe'],
+  ['S02', 'daemmermoor.ankunft'], ['S18', 'daemmermoor.rufe'], ['S60', 'daemmermoor.irrlicht'], ['S19', 'daemmermoor.heimweg'], ['S01', 'daemmermoor.gabe'],
   ['S20', 'finale.ballonfahrt'], ['S02', 'himmelsinseln.ankunft'], ['S21', 'finale.windharfen'], ['S22', 'finale.sturmwaechter'], ['S23', 'finale.versoehnung'], ['S24', 'finale.stein'],
   ['S01', 'finale.gabe'], ['S25', 'finale.tal'],
   ['S26', 'fest.fruehling'], ['S27', 'fest.sommer'], ['S28', 'fest.herbst'], ['S29', 'fest.winter'],

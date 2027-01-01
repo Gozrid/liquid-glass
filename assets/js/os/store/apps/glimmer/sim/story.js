@@ -818,7 +818,7 @@ export function withStory(rules, chapters, { anchor = () => null } = {}) {
     if (!modern.length || out.reject || !wellFormed(out)) return out;
     const view = viewAfter(ctx, out);
     const changes = [];
-    const opened = [];                                   // Blöcke, die das Irrlicht freigibt
+    const opened = [], doused = [];                      // Blöcke, die das Irrlicht freigibt, und Fäden, die dabei erlöschen
     for (const chapter of modern) {
       if (!canPlay(chapter, byId, view.records)) continue;
       const { rec, step } = readStep(chapter, view.records);
@@ -837,14 +837,14 @@ export function withStory(rules, chapters, { anchor = () => null } = {}) {
       if (value !== rec) changes.push(storyRecord(chapter, value));
       const mark = value === rec && step?.agree === 'guide' ? markOf(anchor, step, rec) : null;
       const led = isCell(mark) ? guideStep(ctx, view, { chapter, step, rec, mark, anchor }) : null;
-      if (led) { changes.push(...led.records); opened.push(...(led.blocks ?? [])); }
+      if (led) { changes.push(...led.records.filter((r) => r.collection === 'story')); doused.push(...led.records.filter((r) => r.collection !== 'story')); opened.push(...(led.blocks ?? [])); }
     }
     const told = [...(out.records ?? []).filter((r) => r.collection === 'story' && r.value && !changes.some((c) => c.id === r.id)), ...changes];
     changes.push(...openNext(modern, ctx.state?.records ?? {}, told, byId));
     if (!changes.length) return out;
     const changedIds = new Set(changes.map((record) => record.id));
-    const records = (out.records ?? []).filter((r) => r.collection !== 'story' || !changedIds.has(r.id));
-    return { ...out, flush: true, records: [...records, ...changes], ...(opened.length ? { blocks: [...(out.blocks ?? []), ...opened] } : {}) };
+    const records = (out.records ?? []).filter((r) => (r.collection !== 'story' || !changedIds.has(r.id)) && !doused.some((d) => d.collection === r.collection && d.id === r.id));
+    return { ...out, flush: true, records: [...records, ...doused, ...changes], ...(opened.length ? { blocks: [...(out.blocks ?? []), ...opened] } : {}) };
   }
 
   /** Wiederholbare Ballonfahrt (technik.md 15.1): gemeinsam, wenn beide am Korb zugestimmt haben, allein zur anderen (Korrektur W7). */

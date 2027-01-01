@@ -32,6 +32,7 @@ const { WIN, dbg, frames, loaded, ses, stateIs, until, walkTo, way } = await imp
 const { face, panel } = await import('./2i-hof-hilfen.mjs');
 const H = await import('./7q-hilfen.mjs');
 const S6 = await import('./6i-hilfen.mjs');
+const { puzzleTogether } = await import('./raetsel-hilfen.mjs');
 const { calmDown } = await import('./waechter-hilfen.mjs');
 const { daytime, visit } = await import('./dorf-hilfen.mjs');
 const { agreeHere, aimCell, approach, chooseGift, confirmed, creditsSeen, journalAction, lookAt, statusText, useAt, wait } = S6;
@@ -575,7 +576,7 @@ const blocksAre = (pair, cells, wanted, what) => H.blocksAre(pair, cells, wanted
 async function region(chapterId, hooks = {}) {
   const chapter = (await import(mod(`glimmer/content/chapters/${chapterId}.js`))).default;
   const start = chapter.steps.find((s) => s.id === 'start');
-  const stations = chapter.steps.find((s) => s.agree === 'stations');
+  const stations = chapter.steps.find((s) => s.partnerMark);
   const fight = chapter.steps.find((s) => s.agree === 'encounter');
   const gift = chapter.steps.find((s) => s.then?.some(({ op }) => op === 'grant')).then[0].abilityId;
   let pair = pairOf();
@@ -586,13 +587,9 @@ async function region(chapterId, hooks = {}) {
   await step(pair, chapter.id, start.next);
   if (chapter.id === 'kammgebirge') await mineOre(pair, chapter);
   const west = await anchorCell(pair[0], stations.mark.placeId, stations.mark.anchorId);
-  const east = await anchorCell(pair[1], stations.partnerMark.placeId, stations.partnerMark.anchorId);
-  await Promise.all([go(pair[0], center(west), { log: metrics.walked }), go(pair[1], center(east), { log: metrics.walked })]);
   const gate = stations.then[0].offsets.map((offset) => offset.map((n, i) => n + west[i]));
   await blocksAre(pair, [gate[0]], stations.then[0].blockId, 'Gatter zu');
-  await agreeHere(pair[0], 'mark');
-  await step(pair, chapter.id, stations.id);
-  await agreeHere(pair[1], 'partnerMark');
+  await puzzleTogether(pair, { go: (p, to) => go(p, to, { log: metrics.walked }) });
   await step(pair, chapter.id, fight.id);
   await blocksAre(pair, gate, 'block.air', 'Gatter offen');
   await meet(pair, fight.mark.placeId, fight.mark.anchorId);
@@ -607,7 +604,7 @@ async function region(chapterId, hooks = {}) {
   await step(pair, chapter.id, 'heimkehr');
   const got = await both(pair, async (p) => { const r = await records(p); return { gift: r.ability?.[gift], gabe: r.story[chapter.id].done.filter((x) => x === 'gabe').length }; });
   await shot(pair[0], `${String(STATIONS.indexOf(chapterId === 'daemmermoor' ? 'moor' : chapterId) + 1).padStart(2, '0')}-${chapterId}`);
-  check(`${chapter.name} · Start, beide Stationen, Gatter, friedlicher Wächter, ${gift} genau einmal für beide, Musik des Orts`,
+  check(`${chapter.name} · Start, Rätsel zu zweit, Gatter, friedlicher Wächter, ${gift} genau einmal für beide, Musik des Orts`,
     got.every((g) => g.gift?.from === chapter.id && g.gabe === 1) && tune, JSON.stringify({ got, music: metrics.music[chapterId] }));
   await visit(pair, chapter.id, 'heimkehr', { by: pair[1], note: helper });
   check(`${chapter.name} · beginnt und endet bei einem Menschen aus Lindhain`, (await both(pair, records)).every((r) => r.story[chapter.id].step === 'frei'));
@@ -756,11 +753,7 @@ async function stationFinale() {
   const islands = await music('himmelsinseln', 'himmelsinseln');
   await shot(b, '12-landekorb');
   const north = await anchorCell(a, 'himmelsinseln', 'harfe-nord');
-  const south = await anchorCell(a, 'himmelsinseln', 'harfe-sued');
-  await Promise.all([go(a, center(north), { log: metrics.walked }), go(b, center(south), { log: metrics.walked })]);
-  await agreeHere(a, 'mark');
-  await step(pair, 'finale', 'inseln');
-  await agreeHere(b, 'partnerMark');
+  await puzzleTogether(pair, { go: (p, to) => go(p, to, { log: metrics.walked }) });
   await step(pair, 'finale', 'krone');
   await blocksAre(pair, offset(north, STORM_WALL_A), 'block.air', 'Sturmwand A offen');
   const guard = await anchorCell(a, 'himmelsinseln', 'waechter');

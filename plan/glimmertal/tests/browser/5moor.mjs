@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BASE, assertServer, launch, openContext, runDir, tally } from '../lib.mjs';
-import { gateCells } from './pages/5moor-fixture.mjs';
+import { gateCells, wisps } from './pages/5moor-fixture.mjs';
 
 await assertServer();
 const run = runDir('5moor');
@@ -49,12 +49,14 @@ async function play(mode) {
 
     assert.equal(await step(), 'moorlichter');
     await arrive();
-    await accept(1, 'mark');
-    await accept(2, 'mark');
-    assert.equal(await step(), 'moorlichter');
-    assert.equal(await page.evaluate((pos) => window.moor.block(pos), gateCells[0]), 'block.fence');
-    await click(2, 'arrive-east');
-    await accept(2, 'partnerMark');
+    // Das Irrlicht führen (G2): Ein Faden allein bewegt es nicht
+    for (let n = 0; n < wisps; n++) {
+      await accept(1, 'thread');
+      await accept(1, 'thread');
+      assert.equal((await state()).records.story.daemmermoor.puzzle?.n ?? 0, n);
+      assert.equal(await page.evaluate((pos) => window.moor.block(pos), gateCells[0]), 'block.fence');
+      await accept(2, 'thread');
+    }
     assert.equal(await step(), 'waechterin');
     assert.ok(await page.evaluate((cells) => cells.every((pos) => window.moor.block(pos) === 'block.air'), gateCells));
     await arrive();
@@ -85,7 +87,7 @@ async function play(mode) {
     assert.equal(await step(), 'heimkehr');       // Mira wartet in Lindhain (G4)
     await page.click('#resume');
     const { records } = await state();
-    checks.check(mode + ' · Nebelansicht, zwei Stationen, Gatter, Wächterin, Wiederaufnahme und Lichtsaat', true);
+    checks.check(mode + ' · Nebelansicht, Irrlicht mit zwei Fäden, Gatter, Wächterin, Wiederaufnahme und Lichtsaat', true);
     return { story: records.story.daemmermoor, ability: records.ability.lichtsaat };
   } finally {
     logs.push(...profile.logs);

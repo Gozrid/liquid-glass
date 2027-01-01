@@ -12,8 +12,8 @@
 //   hold       „Eine hält, eine geht“. Wer an mark „Benutzen“ drückt, hält das Gatter aus der Folge openPassage offen, solange sie dort stehen
 //              bleibt (THREAD_SLACK). Die andere löst an partnerMark. puzzle { wheel, text }
 //              Stand { by, pos, open: [Zelle…] }   open: vom Halten geöffnete Zellen, sie schließen sich wieder, nie auf eine Figur. Ohne by hält niemand
-//   guide      „Das Irrlicht führen“. Es schwebt an stations[n] und zieht weiter, sobald zwei Fäden verschiedener Figuren seine Zelle
-//              beleuchten. Sehen kann es nur eine, bei jeder Station die andere. Keine Zustimmung, keine Blöcke.
+//   guide      „Das Irrlicht führen“. Es schwebt an stations[n] und zieht weiter, sobald zwei Fäden verschiedener Figuren es treffen: Der
+//              Faden zählt auf ganzer Länge (THREAD_GLOW), denn hinter dem Licht ist oft nur Luft oder Wasser. Sehen kann es nur eine, bei jeder Station die andere. Keine Zustimmung, keine Blöcke.
 //              puzzle { stations, text }   Stand { n }
 //   together   „Ein Akkord“. Beide spielen an verschiedenen Stationen binnen CHORD_WINDOW Ticks, gemessen mit der Uhr der Gastgeberin. Jeder
 //              Akkord löst eine Reihe der Folge openPassage auf, von oben nach unten. Nach CHORD_PATIENCE vergeblichen Versuchen gilt
@@ -31,9 +31,10 @@
 //   text '' gilt: Text des Kapitels · status: Zeile im Tagebuch · goals: Stationen, zu denen diese Figur jetzt soll · ready: 'none', solange
 //   nicht an beiden Stationen jemand steht · notes[station]: zweite Zeile des Hinweises am Rad · mark (guide): die Zelle des Irrlichts oder null
 
-import { THREAD_SLACK, lightsCell } from '../content/thread.js';
+import { THREAD_GLOW, THREAD_SLACK, threadActive } from '../content/thread.js';
 import { AIR, actorInCell, isCell } from './building.js';
 import { isDown } from './creatures.js';
+import { eyeOf } from './movement.js';
 import { TEXT_MAX, canPlay, completeStep, reachGoal, resolved } from './story.js';
 
 export const PUZZLES = Object.freeze(['dials', 'hold', 'guide', 'together']);
@@ -157,12 +158,22 @@ export function playPuzzle(ctx, run, actorId, station) {
   return save(run, { n, miss: miss + (failed ? 1 : 0), at: { ...at, [actorId]: { tick, station, ...(failed ? { late: true } : {}) } } });
 }
 
+/** Läuft der aktive Faden dieser Figur nah an der Mitte der Zelle vorbei? */
+function touches(record, pos, cell, body) {
+  if (!threadActive(record, pos)) return false;
+  const eye = eyeOf(record.pos, body), way = record.target.map((v, i) => v - eye[i]), to = cell.map((v, i) => v + 0.5 - eye[i]);
+  const at = Math.min(1, Math.max(0, way.reduce((sum, v, i) => sum + v * to[i], 0) / (way.reduce((sum, v) => sum + v * v, 0) || 1)));
+  return Math.hypot(...to.map((v, i) => v - way[i] * at)) <= THREAD_GLOW;
+}
+
 export function guideStep(ctx, view, run) {
   const { step, rec, mark } = run, { stations } = step.puzzle, n = rec.puzzle?.n ?? 0;
   const ids = Object.keys(view.actors), cell = plus(mark, stations[n]);
-  if (ids.length !== 2 || !ids.every((id) => lightsCell(view.records.thread?.[id], view.actors[id]?.pos, cell))) return null;
-  const out = n + 1 >= stations.length ? finish(ctx, run) : save(run, { n: n + 1 });
-  return out.reject ? null : out;
+  if (ids.length !== 2 || !ids.every((id) => touches(view.records.thread?.[id], view.actors[id]?.pos, cell, ctx.physics?.BODY))) return null;
+  if (n + 1 >= stations.length) { const out = finish(ctx, run); return out.reject ? null : out; }
+  // Beide Fäden erlöschen mit dem Aufbruch: Sonst träfe ein alter Strahl womöglich schon die nächste Stelle
+  const out = save(run, { n: n + 1 });
+  return { ...out, records: [...out.records, ...ids.map((id) => ({ collection: 'thread', id, value: null }))] };
 }
 
 // ---------------------------------------------------------------------------

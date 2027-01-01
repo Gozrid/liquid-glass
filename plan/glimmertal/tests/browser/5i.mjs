@@ -7,6 +7,7 @@ import { BASE, PLAN, WHERE, assertServer, desktop, inRegistry, mod, openProfile,
 import { WIN, connect, dbg, handFree, sameLive, ses, stateIs, until, walkTo, way } from './1i-licht-mess.mjs';
 import { face, openSaved, panel, records } from './2i-hof-hilfen.mjs';
 import { agreeHere } from './6i-hilfen.mjs';
+import { puzzleTogether } from './raetsel-hilfen.mjs';
 import { calmDown } from './waechter-hilfen.mjs';
 import { visit } from './dorf-hilfen.mjs';
 import { go } from './7q-hilfen.mjs';
@@ -208,7 +209,7 @@ async function leaveMine(pair) {
 
 async function explore(pair, chapter) {
   const start = chapter.steps.find((s) => s.id === 'start');
-  const stations = chapter.steps.find((s) => s.agree === 'stations');
+  const stations = chapter.steps.find((s) => s.partnerMark);
   const fight = chapter.steps.find((s) => s.agree === 'encounter');
   const gift = chapter.steps.find((s) => s.then?.some(({ op }) => op === 'grant')).then[0].abilityId;
   await visit(pair, chapter.id, 'auftakt');
@@ -220,13 +221,9 @@ async function explore(pair, chapter) {
   if (chapter === mine) await mineOre(pair);
 
   const west = await point(pair[0], stations.mark.placeId, stations.mark.anchorId);
-  const east = await point(pair[1], stations.partnerMark.placeId, stations.partnerMark.anchorId);
-  await Promise.all([walk(pair[0], west), walk(pair[1], east)]);
   const gate = stations.then[0].offsets.map((offset) => offset.map((n, i) => n + Math.floor(west[i])));
   await verifyBlock(pair, gate[0], stations.then[0].blockId);
-  await agreeHere(pair[0], 'mark');
-  await step(pair, chapter.id, stations.id);
-  await agreeHere(pair[1], 'partnerMark');
+  await puzzleTogether(pair, { go });
   await step(pair, chapter.id, fight.id);
   for (const pos of gate) await verifyBlock(pair, pos, 'block.air');
   await attend(pair, fight.mark);
@@ -237,7 +234,7 @@ async function explore(pair, chapter) {
   await step(pair, chapter.id, 'heimkehr');
   for (const p of pair) assert.deepEqual((await records(p)).ability[gift], { from: chapter.id });
   await shot(pair[0], chapter.id);
-  checks.check(`${chapter.id} · beide Stationen, Gatter, friedlicher Wächter und gemeinsame Gabe`, true);
+  checks.check(`${chapter.id} · Rätsel zu zweit, Gatter, friedlicher Wächter und gemeinsame Gabe`, true);
   if (chapter === mine) await leaveMine(pair);
   await visit(pair, chapter.id, 'heimkehr', { by: pair[1] });
   checks.check(`${chapter.id} · beginnt und endet bei einem Menschen aus Lindhain`, true);

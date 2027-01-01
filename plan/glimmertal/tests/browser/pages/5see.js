@@ -80,9 +80,9 @@ function render() {
         legend.textContent += ` · Runde ${view.encounter.round}/${view.encounter.requiredHits}`;
         button(panel, 'strike', 'Wächter treffen', () => act(slot, 'strike', { weapon: null }));
       }
-    } else if (view.agree === 'stations') {
-      for (const [station, label] of [['mark', 'Westhebel bedienen'], ['partnerMark', 'Osthebel bedienen']]) {
-        button(panel, station, label, () => act(slot, 'agree', { purpose: 'stations', station }));
+    } else if (view.puzzle) {
+      for (const [station, label] of [['mark', 'Westrad drehen'], ['partnerMark', 'Ostrad drehen']]) {
+        button(panel, station, label, () => act(slot, 'agree', { purpose: view.agree, station }));
       }
     } else if (view.agree) {
       button(panel, view.agree, view.agree === 'start' ? 'Oles Nachricht lesen' : 'Gabe annehmen',

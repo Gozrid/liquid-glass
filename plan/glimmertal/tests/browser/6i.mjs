@@ -25,6 +25,7 @@ import { WIN, connect, dbg, handFree, newWorld, sameLive, ses, stateIs, way } fr
 import { openSaved, panel, records } from './2i-hof-hilfen.mjs';
 import { agreeHere, aimCell, approach, chooseGift, closeJournal, command, confirmed, creditsSeen, journal, journalAction, lookAt, node, openJournal,
   statusText, stride, useAt, wait, watchCredits } from './6i-hilfen.mjs';
+import { puzzleTogether } from './raetsel-hilfen.mjs';
 import { calmDown, fight as winFight } from './waechter-hilfen.mjs';
 import { visit } from './dorf-hilfen.mjs';
 
@@ -221,13 +222,9 @@ async function finale(pair, mode) {
       top), 'beide im Landekorb');
   }
   await shot(b, `${tag}-02-landekorb`);
-  // inseln: zwei Windharfen
+  // inseln: drei Akkorde auf zwei Windharfen (G2)
   const north = await anchorCell(a, 'himmelsinseln', 'harfe-nord');
-  const south = await anchorCell(a, 'himmelsinseln', 'harfe-sued');
-  await Promise.all([stride(a, center(north), { log: metrics.walked }), stride(b, center(south), { log: metrics.walked })]);
-  await agreeHere(a, 'mark');
-  await step(pair, 'finale', 'inseln');
-  await agreeHere(b, 'partnerMark');
+  await puzzleTogether(pair, { go: (p, to) => stride(p, to, { log: metrics.walked }) });
   await step(pair, 'finale', 'krone');
   await blocksAre(pair, offset(north, STORM_WALL_A), 'block.air', 'Sturmwand A offen');
   await shot(a, `${tag}-03-harfe`);
