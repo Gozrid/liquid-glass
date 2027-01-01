@@ -14,7 +14,7 @@ const {
   COMBAT, CREATURES, WEAPONS, HAND, KRAFT_TABLE, COMBAT_ITEMS, CARRY_LIGHT, FUNKE, GUARDIANS, weaponDef,
 } = await import(mod('glimmer/content/creatures.js'));
 const {
-  combatActive, combatRules, createCreatureSystem, creatureAt, creatureConfig, creatureProps, creatureStep, mutOf,
+  combatActive, combatRules, createCreatureSystem, creatureAt, creatureConfig, creatureProps, creatureStep, hitGap, mutOf,
 } = await import(mod('glimmer/sim/creatures.js'));
 const { reviveRules } = await import(mod('glimmer/sim/thread.js'));
 const { createGuardianSystem, guardianAt, guardianProps, strikeOf } = await import(mod('glimmer/sim/encounters.js'));
@@ -260,6 +260,9 @@ test('combat.hit: Prüfreihenfolge der Ablehnungen', () => {
   assert.equal(hit({ creatureId: 'schatten.9.9', weapon: null }), 'nothing_there');
   assert.equal(hit({ creatureId: id, weapon: null }), 'out_of_reach', 'Hand reicht 2');
   assert.equal(hit({ creatureId: id, weapon: 'item.weapon.sword.copper' }), 'out_of_reach', 'Schwert reicht 2,8');
+  // Die Anzeige am Fadenkreuz misst mit derselben Hilfe bis zur Mitte
+  assert.deepEqual([hitGap([0, 1, 0], [0, 1, 2.1], 2, () => null), hitGap([0, 1, 0], [0, 1, 1.9], 2, () => null), hitGap([0, 1, 0], [0, 1, 1.9], 2, () => ({})), hitGap([0, 1, 0], [0, 1, 0.5], 2, () => ({}))],
+    ['out_of_reach', '', 'no_sight', '']);
 
   const tired = structuredClone(base);
   tired.records.energy = { 'p-eins': { max: 100, value: 0 } };

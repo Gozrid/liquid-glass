@@ -100,9 +100,9 @@ import { generatedWater } from './world/terrain.js';
 import { mountAvatar, mountGestureWheel } from './ui/avatar.js';
 import { savePhoto } from './ui/photo.js';
 // 7K · Gefahr und Kampf (technik.md 16.8)
-import { combatRules, createCreatureSystem, creatureConfig, creatureProps, creatureAt, fightOf, isDown, mutOf, combatActive } from './sim/creatures.js';
+import { combatRules, createCreatureSystem, creatureConfig, creatureProps, creatureAt, creatureCenter, hitGap, fightOf, isDown, mutOf, combatActive } from './sim/creatures.js';
 import { reviveRules } from './sim/thread.js';
-import { canStrike, createGuardianSystem, guardianAt, guardianFocus, guardianLine, guardianProps, inReach, strikeOf } from './sim/encounters.js';
+import { canStrike, createGuardianSystem, guardianAt, guardianFocus, guardianLine, guardianProps, inReach, inView, strikeOf } from './sim/encounters.js';
 import { COMBAT, CARRY_LIGHT, GUARDIANS, creatureDef, weaponDef } from './content/creatures.js';
 // 7F · Pflanzen und Glimmerwesen (technik.md 16.4)
 import { farmExtraRules, petProps, wildPetProps, petAt, dayNotes, berryNote, eveningNote, SHADOW_NOTE } from './sim/farm.js';
@@ -1126,10 +1126,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (!guardians.length && !Object.keys(rec.creature).length) return { creature: null, guardian: null };
     const wall = stage.raycast(eye, dir, Math.max(reach, 5))?.distance ?? Infinity;
     const guardian = guardianAt({ eye, dir, limit: Math.min(Math.max(reach, 5), wall), guardians });
-    return {
-      creature: creatureAt({ eye, dir, limit: Math.min(reach, wall), records: rec, tick: lastTick }),
-      guardian, near: !!guardian && inReach(guardian, eye, weaponHeld()),
-    };
+    const creature = creatureAt({ eye, dir, limit: Math.min(reach, wall), records: rec, tick: lastTick });
+    // gap: was den Schlag noch hindert, mit denselben Maßen wie die Regeln ('' = er zählt)
+    const gap = creature ? hitGap(eye, creatureCenter(rec.creature[creature.id], lastTick, creature.id), reach, stage.raycast)
+      : guardian ? (!inReach(guardian, eye, weaponHeld()) ? 'out_of_reach' : inView(guardian, eye, stage.raycast) ? '' : 'no_sight') : '';
+    return { creature, guardian, gap };
   }
   // Was der Wächter auf diesem Gerät gerade tut: wohin er schaut (yaw, gleitet), seit wann er den Kopf schüttelt (no), welcher Augenblick schon geklungen hat
   const stance = {};
@@ -1151,15 +1152,15 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (sight.creature) {
       const weapon = weaponHeld();
       const f = fightOf(rec, actorId);
-      // im Takt der Waffe: ein zu früher Schlag bleibt still, statt als Ablehnung zu klingen
-      const early = Number.isFinite(f?.swing) && lastTick < f.swing + weaponDef(weapon).tempo;
+      // im Takt der Waffe: ein zu früher Schlag bleibt still, statt als Ablehnung zu klingen. Ebenso einer, der nicht hinkommt
+      const early = !!sight.gap || Number.isFinite(f?.swing) && lastTick < f.swing + weaponDef(weapon).tempo;
       if (!early && !fightQueued()) request('combat.hit', { creatureId: sight.creature.id, weapon });
       return true;
     }
     if (sight.guardian) {
       const weapon = weaponHeld(), s = strikeOf(sight.guardian, weapon), swing = fightOf(rec, actorId)?.swing;
       // W2: vor dem Takt der Waffe, außer Reichweite und solange das Licht nicht für mich frei liegt, bleibt der Schlag still
-      const early = !sight.near || !canStrike(sight.guardian, actorId) || (Number.isFinite(swing) && lastTick < swing + weaponDef(weapon).tempo);
+      const early = !!sight.gap || !canStrike(sight.guardian, actorId) || (Number.isFinite(swing) && lastTick < swing + weaponDef(weapon).tempo);
       if (s) { if (!early && pending?.kind !== s.kind && !waiting.some((w) => w.kind === s.kind)) request(s.kind, s.payload); } else hud.setStatus('Im friedlichen Spiel löst ihr den Wächter im Tagebuch.');
       return true;
     }
@@ -1821,8 +1822,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // 7K: ein Wesen oder Wächter im Blick geht vor (Abbauen schlägt)
     const foe = sight.creature ? creatureDef(rec.creature[sight.creature.id]?.kind)?.name
       : canStrike(sight.guardian, actorId) ? GUARDIANS[sight.guardian.id]?.name ?? 'Wächter' : '';
-    const far = !!foe && !sight.creature && !sight.near;      // angewählt, aber der Schlag reicht noch nicht hin
-    const fightHint = foe && !isDown(rec, actorId) && !suggest ? `${far ? 'Näher heran' : 'Schlagen'} · ${foe}` : '';
+    const far = foe ? { out_of_reach: 'Näher heran', no_sight: 'Etwas steht im Weg' }[sight.gap] : '';      // angewählt, aber der Schlag zählt noch nicht
+    const fightHint = foe && !isDown(rec, actorId) && !suggest ? `${far || 'Schlagen'} · ${foe}` : '';
     const useHint = use?.hint ? use.hint : use && !use.none && !(use.kind === 'farm.till' && heldKind !== 'seed' && heldKind !== 'tool') ? hintOf(use) : '';
     // Die Gabe erklärt ihre eigene Zeile (B24). Nur Freies Formen sagt hier noch, was „Setzen“ tut, solange „Benutzen“ kein Ziel hat
     const formHint = gift !== 'freiform' ? '' : freeformHand(freeform).mode === 'copy' ? 'Freies Formen · Ecke wählen / verwerfen' : 'Freies Formen · Bauwerk setzen';

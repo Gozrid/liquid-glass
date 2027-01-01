@@ -33,6 +33,7 @@
 // guardianFocus(guardian, figures) → [x,z] oder null   wohin er schaut: im Kampf zur Zielfigur, sonst zwischen beide
 // guardianAt({ eye, dir, limit, guardians }) → Eintrag oder null    erste Wächterfigur im Blickstrahl (dir normiert). In „offen“ breiter (OPEN_RADIUS)
 // inReach(guardian, eye, weapon) → boolean     ein Schlag reicht vom Auge bis zu seiner Oberfläche, wie in story.strike. Angewählt ist er schon ab 5 Blöcken
+// inView(guardian, eye, ray) → boolean           nichts steht zwischen Auge und Oberfläche, wie in story.strike. ray(eye, way, far) → Treffer oder null
 // strikeOf(guardian, weapon) → { kind: 'story.strike', payload } oder null („Friedlich“: Rätsel im Tagebuch)
 
 import { GUARDIANS, weaponDef } from '../content/creatures.js';
@@ -315,5 +316,7 @@ export function guardianAt({ eye, dir, limit = 5, guardians = [] } = {}) {
 
 /** Reicht ein Schlag mit dieser Waffe vom Auge bis zu ihm? Dieselbe Strecke, nach der strikeRule entscheidet. */
 export const inReach = (g, eye, weapon = null) => { const p = surface(eye, g.pos, guardianHeight(g.id)); return Math.hypot(...p.map((v, i) => v - eye[i])) <= weaponDef(weapon).reach; };
+
+export const inView = (g, eye, ray) => { const way = surface(eye, g.pos, guardianHeight(g.id)).map((v, i) => v - eye[i]), d = Math.hypot(...way); return !(d > 0.1 && ray(eye, way, d - 0.05)); };
 
 export const strikeOf = (g, weapon = null) => (g && !g.peaceful ? { kind: 'story.strike', payload: { chapterId: g.chapterId, stepId: g.stepId, weapon } } : null);
