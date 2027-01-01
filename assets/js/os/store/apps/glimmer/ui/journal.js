@@ -533,13 +533,11 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
       const fight = view.encounter;
       if (view.peaceful) {
         const values = view.votes?.riddle;
-        common.append(h('h4', view.chapterId === 'altwald' ? 'Wie helft ihr den Wurzeln?' : 'Welche Antwort wählt ihr?'), votes(figures, values, 'Eure Antworten'),
-          h('div.glim-journal-actions', {}, fight.choices.map((choice) => act(label(choice), `riddle-${choice}`, 'story.agree',
+        if (!fight.calm) common.append(h('h4', fight.ask), votes(figures, Object.fromEntries(Object.entries(values ?? {}).map(([id, choice]) => [id, fight.labels[choice] ?? choice])), 'Eure Antworten'),
+          h('div.glim-journal-actions', {}, fight.choices.map((choice) => act(fight.labels[choice], `riddle-${choice}`, 'story.agree',
             { ...payload, purpose: 'riddle', choice }, { 'aria-pressed': String(values?.[data.actorId] === choice) }))));
       } else {
-        const ownTurn = fight.last !== data.actorId;
-        common.append(h('p', {}, `Treffer ${fight.hits} von ${fight.requiredHits}. `, ownTurn ? 'Du bist dran.' : `${data.names?.other || 'Die andere Figur'} ist dran.`),
-          h('div.glim-journal-actions', {}, act('Wächter treffen', 'strike', 'story.strike', payload, { disabled: !ownTurn, class: 'main' })));
+        common.append(h('p', {}, `Runde ${fight.round} von ${fight.requiredHits}.`), h('p.glim-journal-small', 'Lieber mit Köpfchen? Stellt auf Friedlich um.'));
       }
     }
     return purpose === 'start' ? [common, stoneCard(view, figures, target, payload)] : common;

@@ -58,11 +58,14 @@ export default freeze({
     {
       id: 'waechter',
       title: 'Der Wurzelwächter',
-      text: { both: 'Licht fließt durch verwachsene Wurzeln und erlischt an einem Riss. Wechselt euch ab oder entscheidet gemeinsam.' },
+      text: { both: 'Licht fließt durch verwachsene Wurzeln und erlischt an einem Riss. Entscheidet gemeinsam, was ihm hilft.' },
       mark: mark('waechter'),
       agree: 'encounter',
       when: null,
-      encounter: { id: 'wurzelwaechter', hits: 2, choices: ['verbinden', 'trennen'], answer: 'verbinden' },
+      encounter: {
+        id: 'wurzelwaechter', hits: 3, choices: ['trennen', 'verbinden', 'begiessen'], answer: 'verbinden',
+        fight: 'Er erkennt euch nicht und schlägt um sich. Wen er ansieht, die weicht aus. Die andere trifft das Licht in seiner Brust.',
+      },
       next: 'gabe',
     },
     {

@@ -4,7 +4,7 @@
 // picture({ state, k = 1, scene, actorId, actors, records, people = [], guardians = [], glowOf }) → { actors, props, lights, marks, hides(kind, id) }
 //   k         Anteil des Szenenbilds: Beim Hinein- und Hinausgleiten stehen die Figuren zwischen Spielstand und Szene
 //   actors    { [actorId]: { pos, yaw, slot } } wirklicher Stand der Spielfiguren · people  Bewohner zur laufenden Uhr
-//   guardians Wächter des Spiels (sim/encounters.js): Wer in cast steht, erscheint nur in seiner Szenenfassung
+//   guardians Wächter des Spiels (sim/encounters.js): Wer in cast steht, erscheint nur in seiner Szenenfassung. Sein Kopfschütteln (no) gilt auch dort
 //   glowOf(itemId) → Lichtkreis des Gegenstands in einer Hand oder 0
 //   hides(kind, id) → true für Gegenstände des Spiels, die in Szenen nichts zu suchen haben (Schatten, Wesen, Glimmerwesen, Wächter), und für
 //             Glocke, Tafel und Drachen des Dorfs (id 'dorf.…', content/people/builds.js), sobald die Szene ihre eigenen zeigt
@@ -33,6 +33,7 @@ export function picture({ state, k = 1, scene, actorId, actors: real, records, p
     if (k < 1 && home && dist(home.pos, pos) < GLIDE) { pos = pos.map((v, i) => lerp(home.pos[i], v, k)); yaw = (home.yaw ?? 0) + turn(home.yaw ?? 0, yaw) * k; }
     if (GUARDIANS[f.id]) {
       if (f.visible) props.push({ kind: 'guardian', id: f.id, pos, yaw, look: GUARDIANS[f.id], scene: true, speaking: f.speaking, swing: f.moving ? Math.sin(state.t * 4.6) : 0,
+        no: guardians.find((g) => g.id === f.id)?.no ?? null,
         pose: f.gesture ? { kind: f.gesture.kind, age: f.gesture.age, prev: f.gesture.prev } : null });
       continue;
     }

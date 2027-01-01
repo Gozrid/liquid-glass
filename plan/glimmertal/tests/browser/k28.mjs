@@ -13,6 +13,7 @@ import { WIN, connect, dbg, loaded, sameLive, stateIs, until, way } from './1i-l
 import { face } from './2i-hof-hilfen.mjs';
 import { agreeHere, closeJournal, node, openJournal } from './6i-hilfen.mjs';
 import { anchorCell, center, go, step } from './7q-hilfen.mjs';
+import { calmDown } from './waechter-hilfen.mjs';
 import { deed, say, talkTo, village, visit } from './dorf-hilfen.mjs';
 import { open, playedWorld } from '../szenen/welt.mjs';
 
@@ -121,7 +122,9 @@ await part('ole', () => playedWorld('altwald', 'heimkehr', { day: 4, hour: 9, na
   await step(pair, 'spiegelsee', 'waechter');
   await Promise.all(pair.map(async (p, i) => go(p, await at('waechter'), { near: 1 + i * 0.7 })));
   for (const p of pair) await dbg(p, (d) => d.request('story.agree', { chapterId: 'spiegelsee', stepId: 'waechter', purpose: 'riddle', choice: 'wasser-ableiten' }));
+  await calmDown(pair, 'spiegelsee');
   await step(pair, 'spiegelsee', 'gabe');
+  await Promise.all(pair.map(async (p, i) => go(p, await at('waechter'), { near: 1 + i * 0.7 })));
   for (const p of pair) await agreeHere(p);
   await deed(pair, 'spiegelsee', 'probe', { by: B });
   t.check('G4 · nach der Gabe und dem ersten Versuch am Hof (G5) schickt das Kapitel beide zu Ole', await dbg(B, (d) => d.step()?.id) === 'heimkehr');

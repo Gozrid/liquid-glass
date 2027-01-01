@@ -1,8 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { blocks, bySlot, gateCells, read, sample, save, scene, sceneState, stations } from '../browser/pages/5moor-fixture.mjs';
+import { mod } from '../lib.mjs';
+import { actCalm, winFight } from '../waechter.mjs';
+import { anchor, blocks, chapters, bySlot, gateCells, read, sample, save, scene, sceneState, stations } from '../browser/pages/5moor-fixture.mjs';
 
+const { createGuardianSystem } = await import(mod('glimmer/sim/encounters.js'));
+const physics = await import(mod('glimmer/world/collision.js'));
 const file = readFileSync(new URL(sample, new URL('../browser/pages/', import.meta.url)), 'utf8');
 const id = 'daemmermoor';
 const done = (state) => state.records.story[id];
@@ -42,6 +46,9 @@ function party(peaceful, unlocked = true, edit = () => {}) {
       });
       open(next);
     },
+    edit(change) { const next = structuredClone(host.sim.readState()); change(next); open(next); },
+    strike(actorId) { return accept(this.send(actors.indexOf(actorId), { weapon: null }, 'story.strike')); },
+    env: { system: createGuardianSystem({ chapters, anchor }), world: () => host.world, blocks, physics, ids: [...actors].sort(), chapterId: id, mark: stations.waechterin, kind: 'faeden' },
     reload() { open(read(save(host.sim.readState()))); },
     send(slot, fields, kind = 'story.agree', stepId = done(host.sim.readState()).step) {
       const actorId = actors[slot];
@@ -109,11 +116,14 @@ function complete(peaceful) {
     assert.equal(done(run.state()).step, 'waechterin');
     run.reload();
     accept(run.send(1, { purpose: 'riddle', choice: 'heimleuchten' }));
+    assert.equal(done(run.state()).step, 'waechterin');
+    actCalm(run, run.env);
   } else {
-    accept(run.send(0, {}, 'story.strike'));
-    assert.equal(run.send(0, {}, 'story.strike').result.reason, 'not_ready');
+    assert.equal(run.send(0, { weapon: null }, 'story.strike').result.reason, 'not_ready');
+    winFight(run, run.env, { rounds: 2 });
     run.reload();
-    accept(run.send(1, {}, 'story.strike'));
+    assert.equal(done(run.state()).encounter.hits, 2);
+    winFight(run, run.env);
   }
   assert.equal(done(run.state()).step, 'gabe');
   accept(run.send(0, { purpose: 'step' }));

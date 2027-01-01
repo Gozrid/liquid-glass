@@ -1,6 +1,8 @@
 import { createStage } from '../../../../../assets/js/os/store/apps/glimmer/stage.js';
+import { GUARDIANS } from '../../../../../assets/js/os/store/apps/glimmer/content/creatures.js';
 import chapter from '../../../../../assets/js/os/store/apps/glimmer/content/chapters/daemmermoor.js';
-import { blocks, bySlot, read, sample, save, scene, sceneState, stations } from './5moor-fixture.mjs';
+import { guardian } from './waechter-seite.mjs';
+import { anchor, blocks, bySlot, chapters, read, sample, save, scene, sceneState, stations } from './5moor-fixture.mjs';
 
 const $ = (id) => document.getElementById(id);
 const file = await (await fetch(sample)).text();
@@ -31,13 +33,16 @@ function submit(actor, step, purpose, payload = {}) {
   const base = { chapterId: chapter.id, stepId: step.id };
   const { chunks, result } = model.sim.submitAction({
     actorId: actor.id, actionId: (state.lastActions[actor.id]?.actionId ?? 0) + 1, kind,
-    payload: purpose === 'strike' ? base : { ...base, purpose, ...payload },
+    payload: purpose === 'strike' ? { ...base, weapon: null } : { ...base, purpose, ...payload },
   });
   if (chunks?.length) stage.dirty(chunks);
   $('result').dataset.accepted = String(result.accepted);
   $('result').textContent = 'Figur ' + actor.slot + (result.accepted ? ' hat bestätigt.' : ' kann hier noch nicht bestätigen (' + result.reason + ').');
   render();
 }
+
+guardian({ chapters, anchor, blocks, world: () => model.world, state: () => model.sim.readState(), edit: setup,
+  strike(slot) { submit(bySlot(model.sim.readState())[slot - 1], chapter.steps.find((s) => s.encounter), 'strike'); return $('result').dataset.accepted === 'true'; } });
 
 function button(root, action, label, run) {
   const el = document.createElement('button');
@@ -68,7 +73,7 @@ function render() {
       button(row, 'partnerMark', 'Ostlicht bestätigen', () => submit(actor, step, 'stations', { station: 'partnerMark' }));
     } else if (step.encounter && state.records.storySettings.main.peaceful) {
       for (const choice of step.encounter.choices) {
-        button(row, choice, choice === 'heimleuchten' ? 'Heimleuchten' : 'Lichter verbergen', () => submit(actor, step, 'riddle', { choice }));
+        button(row, choice, GUARDIANS[step.encounter.id].riddle.answers[choice], () => submit(actor, step, 'riddle', { choice }));
       }
     } else {
       const labels = { start: 'Kapitel beginnen', step: 'Lichtsaat annehmen', encounter: 'Schatten lösen' };

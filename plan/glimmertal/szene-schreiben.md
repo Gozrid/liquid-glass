@@ -92,7 +92,7 @@ Die Gaben (S01, `gabe.js`) und die Ankünfte (S02, `gebiet.js`) sind für alle K
 | --- | --- | --- |
 | C bis F | `<ort>.ankunft` beim ersten Betreten des Gebiets, `order: -1` | Sind die Ankunft und S08, S12, S15 oder S18 zugleich fällig, spielt die Ankunft zuerst. Sie zeigt schon den Schwenk mit Ortsnamen. Die eigene Szene beginnt also gleich mit ihrem Motiv, ohne Titel. |
 | C, E, F | `altwald.gabe`, `kammgebirge.gabe`, `daemmermoor.gabe` nach dem Schritt `gabe` | S11, S17 und S19 hängen am Schritt davor (`waechter`, `waechterin`) und zeigen die Gabe nicht. Sie enden bei Wächter und Paar, die Gabe folgt nach der gemeinsamen Zustimmung am Schritt `gabe`. |
-| D | `spiegelsee.gabe` nach `gabe` | S14 endet ebenso ohne Gabe. |
+| D | `spiegelsee.gabe` nach `gabe` | S14 endet ebenso ohne Gabe, S46 nach dem Schritt `waechter` auch. |
 | G | `finale.gabe` nach `gabe` | S24 (`vereint`) endet mit dem Stein. S25 kommt nach S01: `after: { scene: 'finale.gabe' }`. Der Abspann wartet, bis keine Szene mehr fällig ist. |
 | G | `himmelsinseln.ankunft` nach `aufstieg`, `order: 1` | S20 hängt am selben Schritt und spielt mit `order: 0` (Vorgabe) davor. Sie endet am Korb auf den Inseln (`himmelsinseln/korb-inseln`), dann folgt der Schwenk. |
 
@@ -105,21 +105,21 @@ Auf der Wiese hinter dem Hof steht der Ballon als Blöcke. Wo er stört, blendet
 - **Kurz.** Ein Abschnitt zeigt eine Sache. Zwei bis vier Sekunden ohne Text, ein bis zwei Sätze je Text. Gesten und Kamera erzählen mit.
 - **Die Szene spielt nach dem Schritt.** Die Welt ist schon verändert. Was vorher anders war, zeigst du mit `blocks`.
 - **`ich` und `du` tauschen je Gerät.** Beide sollen gleich stehen können, also symmetrisch stellen. Muss eine bestimmte Figur links stehen, nimm `eins` und `zwei`. Spielfiguren sagen möglichst nichts, sie haben keine Stimme.
-- **Entscheidungen** brauchen die Antworten des Kapitelschritts und beide nah am Ziel: `cast.ich.at` höchstens zwei Blöcke von der Marke des Schritts, mit freier Sicht. `pruefen.mjs` meldet beides. Mit Gefahren statt friedlich entfällt der Abschnitt. Die Szene muss auch ohne ihn verständlich sein, und ein Text danach darf keine Antwort voraussetzen.
+- **Entscheidungen** brauchen die Antworten des Kapitelschritts und beide nah am Ziel: `cast.ich.at` höchstens zwei Blöcke von der Marke des Schritts, mit freier Sicht. `pruefen.mjs` meldet beides. Mit Gefahren statt friedlich entfällt der Abschnitt. Die Szene muss auch ohne ihn verständlich sein, und ein Text danach darf keine Antwort voraussetzen. Nach der richtigen Antwort steht der Wächter noch: Erst zeigen beide im Spiel, was sie geantwortet haben. Die Szene endet deshalb mit seiner Bitte, die Lösung zeigt die Szene nach dem Schritt.
 - **Weg vom Rand.** Kopf und Hände der Figuren nicht in Blätter und Wände stellen. Das Spiel sucht freie Sicht, aber ein guter Platz ist besser.
 - **Gegenstände** aus `props` weichen der Kamera nicht aus. Steht einer davor, meldet `pruefen.mjs` einen Bildhinweis. Trotzdem im Bogen nachsehen.
 - **Alte und bebaute Welten.** Rechne damit, dass Spielerinnen am Ort gebaut haben. Prüfe Kameras nah am Boden besonders.
 - **Texte** auf Deutsch, im Ton der Person, höchstens 140 Zeichen. Keine Insider des Paares und keine angenommenen Vorlieben.
 
-Antworten der Wächter:
+Antworten der Wächter, die Texte stehen in `GUARDIANS` (`content/creatures.js`):
 
 | Schritt | Antworten (die richtige zuerst) |
 | --- | --- |
-| `altwald/waechter` | `verbinden`, `trennen` |
-| `spiegelsee/waechter` | `wasser-ableiten`, `wasser-stauen` |
-| `kammgebirge/waechter` | `entlasten`, `belasten` |
-| `daemmermoor/waechterin` | `heimleuchten`, `verbergen` |
-| `finale/krone` | `zusammenstehen`, `vorauseilen` |
+| `altwald/waechter` | `verbinden`, `trennen`, `begiessen` |
+| `spiegelsee/waechter` | `wasser-ableiten`, `wasser-stauen`, `mauer-erhoehen` |
+| `kammgebirge/waechter` | `entlasten`, `belasten`, `festhalten` |
+| `daemmermoor/waechterin` | `heimleuchten`, `verbergen`, `rufen` |
+| `finale/krone` | `zusammenstehen`, `vorauseilen`, `warten` |
 
 ## Werkstatt
 

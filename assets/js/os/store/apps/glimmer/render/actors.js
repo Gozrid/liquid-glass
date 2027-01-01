@@ -78,8 +78,10 @@
 //   Nebelkröte, Steinkäfer, Nebelfalter, Böenspatz. hurt (Sekunden seit dem Treffer) hellt 0,4 s lang auf. Unbekannt: nichts.
 // guardianParts({ id, pos, hits, requiredHits, peaceful }, { time, eye }) → Teile   Wächterfigur aus guardianProps. In Szenen dazu
 //   { scene: true, yaw, pose: { kind, age, prev }, speaking, swing } (technik.md 17.5)
-//   (sim/encounters.js) in den Farben aus prop.look (GUARDIANS, content/creatures.js), wendet sich der Kamera zu. Über dem Kopf je nötigem
-//   Treffer eine Kugel, erreichte leuchten. peaceful: sitzt ruhig mit halb geschlossenen Augen, ohne Kugeln.
+//   (sim/encounters.js) in den Farben aus prop.look (GUARDIANS, content/creatures.js), wendet sich der Kamera zu. Über dem Kopf je nötiger
+//   Runde eine Kugel, gewonnene leuchten. peaceful: sitzt ruhig mit halb geschlossenen Augen, ohne Kugeln.
+//   Kampf (W2): { phase, age (Sekunden seit Beginn), dur (Ticks), zones } → Ausholen, freies Licht in der Brust, Flächen am Boden und ihr Einschlag.
+//   Rätsel (G10): calm { n, at } → das Licht wächst mit n, ab at verneigt er sich (age). no = Sekunden seit einer gemeinsamen falschen Antwort: Kopfschütteln
 // propParts kennt dafür die Arten 'creature' und 'guardian', drawProps zeichnet sie wie die übrigen Teile.
 // toolKind kennt zusätzlich die Waffen 'staff', 'sword', 'sling', 'lantern' (item.weapon.*), toolParts zeichnet sie in der Hand.
 // 7F (technik.md 16.4):
@@ -1845,7 +1847,8 @@ const isLook = (l) => !!l && isRgb(l.body) && isRgb(l.accent) && isRgb(l.glow) &
  */
 function guardianStand(prop, time) {
   const peaceful = !!prop.peaceful, pose = prop.pose ?? null;
-  const base = { sit: peaceful ? 0.55 : 0, open: peaceful ? 0.35 : 1, arms: 0, glow: 1, tilt: 0, shake: 0 };
+  const base = { sit: peaceful ? 0.55 : 0, open: peaceful ? 0.35 : 1, arms: 0, glow: 1, tilt: 0, shake: 0, heart: 0 };
+  if (!prop.scene) return guardianLive(prop, base, time);
   if (!pose) return prop.scene ? { ...base, sit: 0, open: 1 } : base;
   const asleep = { sit: 0.92, open: 0, arms: -0.35, glow: 0.12, tilt: 0.34, shake: 0 }, calm = { sit: 0.55, open: 0.45, arms: -0.25, glow: 0.85, tilt: 0.05, shake: 0 };
   const stand = { sit: 0, open: 1, arms: 0, glow: 1, tilt: 0, shake: 0 }, tall = { sit: -0.16, open: 1, arms: 0.85, glow: 1, tilt: -0.1, shake: 0 };
@@ -1859,11 +1862,71 @@ function guardianStand(prop, time) {
   return out;
 }
 
+/** Im Spiel: Phase des Kampfs (W2) oder Handlung im Rätsel (G10). age Sekunden seit Beginn der Phase oder der Verneigung. heart 0…1: Das Licht liegt frei. */
+function guardianLive(prop, base, time) {
+  const age = Number(prop.age) || 0, dur = Math.max(0.1, (Number(prop.dur) || 0) / 20);
+  if (prop.phase === 'warn') {
+    const down = smooth((age - dur + 0.18) / 0.18);
+    return { ...base, arms: smooth(age / 0.6) * (1 - 1.3 * down), glow: 0.3, tilt: -0.16 * smooth(age / 0.6) * (1 - down) + 0.3 * down, sit: 0.2 * down, live: true };
+  }
+  if (prop.phase === 'offen') {
+    const k = smooth(age / 0.25) * smooth((dur - age) / 0.25);
+    return { ...base, arms: -0.3, glow: 0.75 + 0.25 * Math.sin(time * 9), tilt: 0.12 * k, sit: 0.12 * k, heart: k, live: true };
+  }
+  if (prop.phase) return { ...base, glow: 0.3 };
+  if (prop.calm) {
+    const n = clamp((Number(prop.calm.n) || 0) / 6, 0, 1), bow = Number.isFinite(prop.calm.at) ? smooth(age / 0.7) : 0;
+    return { ...base, open: 0.35 + 0.5 * n * (1 - bow), glow: 0.4 + 0.6 * n, tilt: 0.75 * bow, heart: 0.5 * n };
+  }
+  return base;
+}
+
+/** Gefahrenflächen am Boden (W2): in der Warnung ein Rand, der pocht, und eine Füllung, die bis zum Einschlag wächst; danach kurz der Einschlag selbst. */
+function zoneParts(prop, look, time) {
+  const parts = [], zones = Array.isArray(prop.zones) ? prop.zones : [], age = Number(prop.age) || 0;
+  const warn = prop.phase === 'warn', k = clamp(age / Math.max(0.1, (Number(prop.dur) || 0) / 20), 0, 1), after = prop.phase === 'offen' ? age / 0.7 : -1;
+  if (!zones.length || (!warn && !(after >= 0 && after < 1))) return parts;
+  const box = (m, size, color, glow, alpha = 1) => parts.push({ m: chain(m, scale(size[0], size[1], size[2])), color, glow, ...(alpha < 1 ? { alpha } : {}) });
+  const accent = rgb01(look.accent), body = rgb01(look.body), light = rgb01(look.glow), RED = [1, 0.46, 0.34];
+  const beat = warn ? 0.6 + 0.4 * Math.sin(age * (7 + 16 * k * k)) : 0, fade = 1 - Math.max(0, after), ghost = prop.id === 'moorwaechterin', wind = prop.id === 'sturmwaechter';
+  for (const z of zones) {
+    const y = z.at[1] + 0.05;
+    if (z.kind === 'bahn') {
+      const base = chain(translate(z.at[0], y, z.at[2]), rotY(Math.atan2(-z.dir[0], -z.dir[1])));
+      if (warn) {
+        for (const sx of [-1, 1]) box(chain(base, translate(sx * z.b, 0, -z.l / 2)), [0.12, 0.05, z.l], RED, 0.5 + 0.5 * beat, 0.95);
+        box(chain(base, translate(0, 0, -z.l)), [z.b * 2 + 0.12, 0.05, 0.12], RED, 0.5 + 0.5 * beat, 0.95);
+        box(chain(base, translate(0, -0.02, -z.l / 2)), [z.b * 2, 0.03, z.l], RED, 0.35, 0.22);
+        box(chain(base, translate(0, -0.01, -z.l * k / 2)), [z.b * 2, 0.03, Math.max(0.05, z.l * k)], RED, 0.45, 0.3);
+      } else box(chain(base, translate(0, 0.62, -z.l * smooth(after)), rotX(-after * 9)), [1.5, 1.3, 1.3], body, 0.1);     // der Fels rollt durch die Bahn
+      continue;
+    }
+    const ring = (rad, n, size, color, glow, alpha, lift = 0) => { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; box(chain(translate(z.at[0] + Math.sin(a) * rad, y + lift, z.at[2] + Math.cos(a) * rad), rotY(a)), [size[0], size[1], size[2]], color, glow, alpha); } };
+    const disc = (rad, color, alpha, lift) => { const n = Math.max(3, Math.round(rad * 3)), d = rad * 2 / n; for (let i = 0; i < n; i++) { const q = -rad + d * (i + 0.5); box(translate(z.at[0], y + lift, z.at[2] + q), [2 * Math.sqrt(Math.max(0, rad * rad - q * q)), 0.03, d], color, 0.4, alpha); } };
+    if (warn) {
+      const n = Math.round(z.r * 9);
+      ring(z.r, n, [2 * Math.PI * z.r / n + 0.04, 0.05, 0.12], RED, 0.5 + 0.5 * beat, 0.95);
+      disc(z.r, RED, 0.2, -0.02);
+      if (k > 0.08) disc(z.r * k, RED, 0.28, -0.01);
+      if (ghost) for (let i = 0; i < 5; i++) { const a = time * 1.6 + i * 1.257, q = z.r * (0.35 + 0.12 * i); box(translate(z.at[0] + Math.sin(a) * q, y + 0.5 + 0.25 * Math.sin(time * 3 + i * 2), z.at[2] + Math.cos(a) * q), [0.14, 0.14, 0.14], light, 1); }
+      if (wind) for (let i = 0; i < 6; i++) { const a = time * 5 + i * 1.047; box(chain(translate(z.at[0] + Math.sin(a) * z.r * 0.8, y + 0.2 + 0.22 * i, z.at[2] + Math.cos(a) * z.r * 0.8), rotY(a)), [0.7, 0.06, 0.06], accent, 0.6, 0.7); }
+    } else if (prop.id === 'schleusenwaechter') ring(z.r * (0.35 + 0.65 * smooth(after)), 26, [z.r * 0.25, 0.7 * fade + 0.08, 0.3], accent, 0.35, 0.75 * fade + 0.1, 0.3 * fade);   // eine Welle läuft nach außen
+    else if (ghost) ring(z.r * 0.6, 8, [0.2, 0.2, 0.2], light, 1, fade * 0.9 + 0.05, after * 1.8);                                                                                // die Irrlichter steigen auf
+    else if (wind) for (let i = 0; i < 4; i++) ring(z.r * (0.9 - i * 0.15), 7, [0.8, 0.07, 0.07], accent, 0.6, fade * 0.8 + 0.05, 0.3 + i * 0.5 + after);                         // eine Böe reißt hoch
+    else for (const [rad, n] of [[z.r * 0.82, 11], [z.r * 0.4, 6]]) for (let i = 0; i < n; i++) {                                                                                 // Wurzeln stechen hoch und sinken zurück
+      const a = (i / n) * Math.PI * 2 + rad, up = Math.sin(Math.min(1, after * 1.4) * Math.PI) * (0.7 + 0.4 * ((i * 7) % 3) / 2);
+      if (up > 0.03) box(chain(translate(z.at[0] + Math.sin(a) * rad, y + up / 2, z.at[2] + Math.cos(a) * rad), rotY(a), rotX(0.25)), [0.16, up, 0.16], shade(body, 0.8), 0.05);
+    }
+  }
+  return parts;
+}
+
 export function guardianParts(prop, { time = 0, eye = null } = {}) {
   const p = prop?.pos;
   if (!point3(p)) return [];
   const look = isLook(prop.look) ? prop.look : { body: [128, 128, 136], accent: [116, 178, 169], glow: [200, 240, 230], height: 2.8 };
-  const body = rgb01(look.body), accent = rgb01(look.accent), st = guardianStand(prop, time), light = shade(rgb01(look.glow), 0.35 + 0.65 * st.glow);
+  const body = rgb01(look.body), accent = rgb01(look.accent), st = guardianStand(prop, time), no = Number.isFinite(prop.no) && prop.no >= 0 && prop.no < 1 ? 1 - prop.no : 0;      // Kopfschütteln (G10): Sekunden seit der falschen Antwort
+  const light = shade(rgb01(look.glow), (0.35 + 0.65 * st.glow) * (no ? 0.55 : 1));
   const s = look.height / 2.8;
   const { sit } = st, low = sit > 0.3, peaceful = !!prop.peaceful, talking = !!prop.speaking || prop.pose?.kind === 'sprechen';
   const yaw = Number.isFinite(prop.yaw) ? prop.yaw : point3(eye) ? Math.atan2(-(eye[0] - p[0]), -(eye[2] - p[2])) : 0;
@@ -1871,12 +1934,13 @@ export function guardianParts(prop, { time = 0, eye = null } = {}) {
   const swing = clamp(Number(prop.swing) || 0, -1, 1);
   const root = chain(translate(p[0] + st.shake, p[1], p[2]), rotY(yaw), scale(s, s, s), rotX(-st.tilt * 0.5));
   const at = (x, y, z, ...more) => chain(root, translate(x, y, z), ...more);
-  const parts = [];
+  const parts = zoneParts(prop, look, time);
   const box = (m, size, color, glow = 0, alpha = 1) => {
     const part = { m: chain(m, scale(size[0], size[1], size[2])), color, glow };
     if (alpha < 1) part.alpha = alpha;
     parts.push(part);
   };
+  const shakes = no ? rotY(Math.sin(prop.no * 19) * 0.75 * Math.min(1, no * 2)) : null, top = (x, y, z, ...more) => (shakes ? chain(root, shakes, translate(x, y, z), ...more) : at(x, y, z, ...more));
   const robe = prop.id === 'moorwaechterin';
   if (robe) {
     box(at(0, 0.55 - sit * 0.5, 0), [1.1, Math.max(0.3, 1.1 - sit), 0.9], shade(body, 0.85), 0.05);
@@ -1891,36 +1955,43 @@ export function guardianParts(prop, { time = 0, eye = null } = {}) {
   }
   box(at(0, 1.55 - sit, 0), [1.2, 1.1 * breath, 0.78], body, 0.06);
   box(at(0, 1.06 - sit, 0), [1.24, 0.14, 0.82], accent, 0.1);
-  box(at(0, 1.62 - sit, -0.395), [0.3, 0.3, 0.03], light, 0.95 * Math.max(0.15, st.glow));
+  const heart = 0.3 + 0.32 * (st.heart ?? 0);
+  box(at(0, 1.62 - sit, -0.395), [heart, heart, 0.03 + 0.1 * (st.heart ?? 0)], light, 0.95 * Math.max(0.15, st.glow));
+  if (st.heart > 0.05) {
+    box(at(0, 1.62 - sit, -0.42), [heart + 0.34, heart + 0.34, 0.02], light, 0.9, 0.35 * st.heart);
+    // Die andere steht meist hinter ihm: Das freie Licht scheint durch bis auf den Rücken
+    const back = robe ? 0.46 : 0.4;
+    if (st.live) { box(at(0, 1.62 - sit, back), [heart, heart, 0.1 * st.heart], light, 0.95 * st.glow); box(at(0, 1.62 - sit, back + 0.03), [heart + 0.34, heart + 0.34, 0.02], light, 0.9, 0.35 * st.heart); }
+  }
   for (const sx of [-1, 1]) {
     box(at(sx * 0.7, 2.06 - sit, 0), [0.42, 0.2, 0.6], accent, 0.1);
     const talk = talking ? -0.35 - 0.22 * Math.sin(time * 1.9 + sx) : 0;
     const arm = peaceful && !prop.pose ? at(sx * 0.78, 1.55 - sit, -0.2, rotX(-0.6))
-      : prop.scene ? at(sx * 0.78, 2.0 - sit, 0, rotZ(sx * Math.max(0, st.arms) * 1.5), rotX(st.arms * -0.5 + talk - sx * swing * 0.4 + Math.sin(time * 0.9 + sx) * 0.05), translate(0, -0.45, 0))
+      : prop.scene || st.live ? at(sx * 0.78, 2.0 - sit, 0, rotZ(sx * Math.max(0, st.arms) * 1.5), rotX(st.arms * -0.5 + talk - sx * swing * 0.4 + Math.sin(time * 0.9 + sx) * 0.05), translate(0, -0.45, 0))
         : at(sx * 0.78, 1.55 - sit, 0, rotX(Math.sin(time * 0.9 + sx) * 0.06));
     box(arm, [0.34, 1.0, 0.38], body, 0.06);
     box(chain(arm, translate(0, -0.6, 0)), [0.36, 0.26, 0.4], shade(body, 0.78), 0.05);
   }
   const nod = talking ? 0.05 * Math.sin(time * 3.4) : 0, eyes = Math.max(0.02, 0.1 * st.open);
-  box(at(0, 2.42 - sit + nod * 0.4, -st.tilt * 0.3), [0.78, 0.66, 0.7], body, 0.06);
-  for (const sx of [-1, 1]) box(at(sx * 0.18, 2.45 - sit + nod * 0.4, -0.356 - st.tilt * 0.3), [0.16, eyes, 0.02], st.open > 0.05 ? light : shade(body, 0.5), st.open > 0.05 ? 1 : 0);
-  if (talking && !robe) box(at(0, 2.24 - sit + nod * 0.4, -0.356 - st.tilt * 0.3), [0.3, 0.03 + 0.07 * Math.abs(Math.sin(time * 9) * Math.sin(time * 3.7)), 0.02], light, 0.7);
+  box(top(0, 2.42 - sit + nod * 0.4, -st.tilt * 0.3), [0.78, 0.66, 0.7], body, 0.06);
+  for (const sx of [-1, 1]) box(top(sx * 0.18, 2.45 - sit + nod * 0.4, -0.356 - st.tilt * 0.3), [0.16, eyes, 0.02], st.open > 0.05 ? light : shade(body, 0.5), st.open > 0.05 ? 1 : 0);
+  if (talking && !robe) box(top(0, 2.24 - sit + nod * 0.4, -0.356 - st.tilt * 0.3), [0.3, 0.03 + 0.07 * Math.abs(Math.sin(time * 9) * Math.sin(time * 3.7)), 0.02], light, 0.7);
 
   if (prop.id === 'wurzelwaechter') {
-    box(at(0, 2.79 - sit, 0), [0.62, 0.1, 0.52], accent, 0.15);
+    box(top(0, 2.79 - sit, 0), [0.62, 0.1, 0.52], accent, 0.15);
     for (const sx of [-1, 1]) box(at(sx * 0.72, 2.18 - sit, 0), [0.36, 0.08, 0.5], accent, 0.15);
     for (const [x, z, r] of [[-0.6, -0.3, 0.5], [0.6, -0.3, -0.5], [-0.55, 0.35, -0.4], [0.55, 0.35, 0.4]]) box(at(x, 0.05, z, rotY(r)), [0.55, 0.1, 0.12], shade(body, 0.7));
   } else if (prop.id === 'schleusenwaechter') {
     for (const y of [1.3, 1.5, 1.85]) box(at(0, y - sit, -0.396), [0.9, 0.05, 0.01], accent, 0.4);
-    box(at(0, 2.45 - sit + nod * 0.4, -0.352 - st.tilt * 0.3), [0.62, 0.16, 0.01], shade(accent, 0.6), 0.2);
+    box(top(0, 2.45 - sit + nod * 0.4, -0.352 - st.tilt * 0.3), [0.62, 0.16, 0.01], shade(accent, 0.6), 0.2);
   } else if (prop.id === 'steinwaechter') {
-    box(at(0.15, 2.88 - sit, 0, rotZ(0.3)), [0.16, 0.38, 0.16], accent, 0.7);
-    box(at(-0.12, 2.84 - sit, 0.1, rotZ(-0.35)), [0.12, 0.28, 0.12], accent, 0.7);
+    box(top(0.15, 2.88 - sit, 0, rotZ(0.3)), [0.16, 0.38, 0.16], accent, 0.7);
+    box(top(-0.12, 2.84 - sit, 0.1, rotZ(-0.35)), [0.12, 0.28, 0.12], accent, 0.7);
     box(at(-0.74, 2.3 - sit, 0.1, rotZ(-0.4)), [0.14, 0.32, 0.14], accent, 0.7);
   } else if (robe) {
-    box(at(0, 2.52 - sit, 0.04), [0.92, 0.84, 0.84], shade(body, 0.8), 0.04);
-    box(at(0, 2.42 - sit, -0.39), [0.6, 0.5, 0.02], [0.1, 0.08, 0.14]);
-    for (const sx of [-1, 1]) box(at(sx * 0.18, 2.45 - sit, -0.41), [0.16, eyes, 0.02], light, st.open > 0.05 ? 1 : 0);
+    box(top(0, 2.52 - sit, 0.04), [0.92, 0.84, 0.84], shade(body, 0.8), 0.04);
+    box(top(0, 2.42 - sit, -0.39), [0.6, 0.5, 0.02], [0.1, 0.08, 0.14]);
+    for (const sx of [-1, 1]) box(top(sx * 0.18, 2.45 - sit, -0.41), [0.16, eyes, 0.02], light, st.open > 0.05 ? 1 : 0);
     box(at(0.86, 0.78 - sit, -0.3), [0.26, 0.32, 0.26], light, 1);
     box(at(0.86, 0.98 - sit, -0.3), [0.3, 0.05, 0.3], shade(body, 0.6));
   } else if (prop.id === 'sturmwaechter') {

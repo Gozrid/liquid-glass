@@ -149,10 +149,24 @@ try {
   await begin('waechter');
   assert.equal((await H.evaluate(() => window.k7.guardians())).length, 1);
   await shot(H, 'waechter', 'guardian');
-  for (const slot of [1, 2]) {
-    const strike = await H.evaluate(() => window.k7.strike());
-    const r = await act(slot, strike.kind, strike.payload);
-    assert.equal(r.accepted, true, r.reason);
+  // W2: Er holt aus, danach liegt sein Licht frei, und es zählt nur der Schlag der Figur, die er nicht ansieht
+  const slotOf = async (id) => (await state(H)).actors[id].slot, look = () => H.evaluate(() => window.k7.guardians()[0] ?? null);
+  const phase = async (want) => { for (let n = 0; n < 60; n++) { const g = await look(); if (!g || g.phase === want) return g; await relay(5); } throw new Error(`Phase ${want} kommt nicht`); };
+  await phase('warn');
+  await relay(20);
+  await shot(H, 'waechter-holt-aus', 'guardian');
+  for (let n = 0, first = true; n < 12 && await phase('offen'); n++) {
+    const g = await look(), target = await slotOf(g.target), strike = await H.evaluate(() => window.k7.strike());
+    if (first) {
+      await shot(G, 'waechter-offen', 'guardian');
+      assert.equal((await act(target, strike.kind, strike.payload)).reason, 'not_ready', 'die Zielfigur kann nicht treffen');
+      first = false;
+    }
+    for (let k = 0; k < 6 && (await look())?.start === g.start; k++) {
+      const r = await act(3 - target, strike.kind, strike.payload);
+      assert.equal(r.accepted, true, r.reason);
+      await relay(17);
+    }
   }
   s = await same('Wächter');
   assert.ok(s.records.story.altwald.done.includes('waechter'));
@@ -165,9 +179,11 @@ try {
     const r = await act(slot, 'story.agree', { chapterId: 'altwald', stepId: 'waechter', purpose: 'riddle', choice: 'verbinden' });
     assert.equal(r.accepted, true, r.reason);
   }
+  await act(1, 'thread.hold', { target: (await look()).pos });
+  await relay(150);
   s = await same('Rätsel');
   assert.deepEqual(s.records.story.altwald, fought, 'Kampf und Rätsel enden gleich');
-  checks.check('Wurzelwächter steht als Figur: zwei Treffer oder das Rätsel, derselbe Fortschritt', true);
+  checks.check('Wurzelwächter steht als Figur: drei Runden oder das Rätsel mit Faden, derselbe Fortschritt', true);
   writeFileSync(join(run.dir, 'messwerte.json'), JSON.stringify(notes, null, 2) + '\n');
 } catch (error) {
   failure = error;

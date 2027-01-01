@@ -1,0 +1,29 @@
+Aufruf: GLIMMER_URL=http://127.0.0.1:8127 node plan/glimmertal/tests/browser/echt-kampf.mjs
+Arbeitskopie: ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k27
+Node v26.15.1
+
+OK   altwald: Maus und Finger besiegen den Wächter in 3 Runden, niemand fällt — {"sekunden":12,"runden":3,"schlaege":[49,14],"tiefsterMut":{"B":4,"A":4}}
+OK   altwald: beide haben getroffen — [49,14]
+OK   altwald: beide Welten sind danach gleich
+     altwald: 29 s
+OK   spiegelsee: Maus und Finger besiegen den Wächter in 3 Runden, niemand fällt — {"sekunden":20,"runden":3,"schlaege":[50,30],"tiefsterMut":{"B":3,"A":3}}
+OK   spiegelsee: beide haben getroffen — [50,30]
+OK   spiegelsee: beide Welten sind danach gleich
+     spiegelsee: 36 s
+OK   kammgebirge: Maus und Finger besiegen den Wächter in 3 Runden, niemand fällt — {"sekunden":17,"runden":3,"schlaege":[59,22],"tiefsterMut":{"B":4,"A":4}}
+OK   kammgebirge: beide haben getroffen — [59,22]
+OK   kammgebirge: beide Welten sind danach gleich
+     kammgebirge: 34 s
+OK   daemmermoor: Maus und Finger besiegen den Wächter in 4 Runden, niemand fällt — {"sekunden":26,"runden":4,"schlaege":[60,37],"tiefsterMut":{"B":3,"A":3}}
+OK   daemmermoor: beide haben getroffen — [60,37]
+OK   daemmermoor: beide Welten sind danach gleich
+     daemmermoor: 42 s
+OK   finale: Maus und Finger besiegen den Wächter in 5 Runden, niemand fällt — {"sekunden":30,"runden":5,"schlaege":[85,43],"tiefsterMut":{"B":3,"A":3}}
+OK   finale: beide haben getroffen — [85,43]
+OK   finale: beide Welten sind danach gleich
+     finale: 45 s
+     22 Schritte mit echter Bedienung, 22 beim ersten Versuch
+     A: Der Figuren-Editor kommt in dieser alten Welt nicht
+     B: Der Figuren-Editor kommt in dieser alten Welt nicht
+Konsole: nichts Unerwartetes
+== 15 bestanden, 0 fehlgeschlagen

@@ -83,11 +83,14 @@ export default freeze({
     {
       id: 'krone',
       title: 'Der Sturmwächter',
-      text: { both: 'Der letzte Wächter hält die Krone im Sturm. Löst seine Knoten abwechselnd oder zeigt ihm, dass ihr zusammensteht.' },
+      text: { both: 'Der letzte Wächter hält die Krone im Sturm. Entscheidet gemeinsam, was ihr tut, wenn der Wind kommt.' },
       mark: mark('waechter'),
       agree: 'encounter',
       when: null,
-      encounter: { id: 'sturmwaechter', hits: 4, choices: ['zusammenstehen', 'vorauseilen'], answer: 'zusammenstehen' },
+      encounter: {
+        id: 'sturmwaechter', hits: 5, choices: ['zusammenstehen', 'vorauseilen', 'warten'], answer: 'zusammenstehen',
+        fight: 'Er glaubt nicht, dass ihr zwei seid. Weicht den Böen aus. Zum Schluss müsst ihr ihn beide treffen.',
+      },
       then: [{ op: 'openPassage', blockId: 'block.storm', offsets: STORM_WALL_B }],
       next: 'vereint',
     },
