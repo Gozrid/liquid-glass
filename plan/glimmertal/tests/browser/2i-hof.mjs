@@ -363,7 +363,7 @@ try {
   const barnPass = [7.5, -17.5, 0.12];
   const gate = [6.5, -21.5, 0.18];
   const crossing = [6.5, -32.5, 0.18];
-  await go(A, farmExit, barnPass, gate, crossing, [-14.25, -32.5]);
+  await go(A, farmExit, barnPass, gate, crossing, [6.5, -35.5], [-13.5, -35.5], [-14.25, -32.5]);    // um den Brunnen herum (G17)
   await face(A, [-15.5, 21, -33.5]);
   await frames(A, 2);
   const handle = A.page.locator(WIN + ' [data-view="village"] [role="dialog"]');
