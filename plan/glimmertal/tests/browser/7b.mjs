@@ -28,7 +28,9 @@ const inFam = new Set(Object.values(FAMILIES).flat());
 const BUILD = byGroup('build');
 const NATURE_FURN = [...byGroup('nature'), ...byGroup('furniture')];
 const LIGHTS = byGroup('light');
-const ROWS = [LIGHTS, NATURE_FURN, BUILD, FAMILIES.shingle, FAMILIES.plaster, FAMILIES.wool];
+// Fabius' vier Möbel (G25) hingen in der Möbelreihe über die 18 Plätze hinaus, sie stehen hinter den Lampen
+const RARE = NATURE_FURN.splice(NATURE_FURN.indexOf('block.sky_globe'), 4);
+const ROWS = [[...LIGHTS, ...RARE], NATURE_FURN, BUILD, FAMILIES.shingle, FAMILIES.plaster, FAMILIES.wool];
 const LAMPS = NEW.filter((id) => B.BLOCKS.find((d) => d.id === id).light > 0);
 
 const run = runDir('7b');
@@ -53,7 +55,7 @@ const dE = (a, b) => { const p = lab(a), q = lab(b); return Math.hypot(p[0] - q[
 const short = (id) => id.slice(6);
 
 try {
-  t.check('Neue Arten: 73 nach dem letzten Block des Basisstands, alle mit Gruppe', NEW.length === 73 && B.BLOCKS.length - OLD >= 73, `${NEW.length} neu, ${B.BLOCKS.length} insgesamt`);
+  t.check('Neue Arten: 77 nach dem letzten Block des Basisstands, alle mit Gruppe', NEW.length === 77 && B.BLOCKS.length - OLD >= 77, `${NEW.length} neu, ${B.BLOCKS.length} insgesamt`);
   await page.goto(`${BASE}/plan/glimmertal/tests/browser/pages/7b.html`);
   await page.waitForFunction(() => window.ready === true, null, { timeout: 30000 });
 
@@ -130,9 +132,9 @@ try {
   const W = wallRun.res;
   const at = (tag, id) => W.find((r) => r.tag === tag && r.id === id);
   const unseen = NEW.filter((id) => !(at('day', id)?.changed > 0.05));
-  t.check('Musterwand: alle 73 Arten bei Tag sichtbar (über 5 % der Fläche anders als die leere Wand)', unseen.length === 0, unseen.length ? `nicht sichtbar: ${unseen.map(short).join(', ')}` : `kleinster Anteil ${Math.min(...NEW.map((id) => at('day', id).changed)).toFixed(2)} (${short(NEW.reduce((a, b) => (at('day', a).changed < at('day', b).changed ? a : b)))})`);
+  t.check('Musterwand: alle 77 Arten bei Tag sichtbar (über 5 % der Fläche anders als die leere Wand)', unseen.length === 0, unseen.length ? `nicht sichtbar: ${unseen.map(short).join(', ')}` : `kleinster Anteil ${Math.min(...NEW.map((id) => at('day', id).changed)).toFixed(2)} (${short(NEW.reduce((a, b) => (at('day', a).changed < at('day', b).changed ? a : b)))})`);
   const unseenN = NEW.filter((id) => !(at('night', id)?.changed > 0.05));
-  t.check('Musterwand: alle 73 Arten nachts sichtbar', unseenN.length === 0, unseenN.map(short).join(', '));
+  t.check('Musterwand: alle 77 Arten nachts sichtbar', unseenN.length === 0, unseenN.map(short).join(', '));
   metrics.families = {};
   for (const [f, ids] of Object.entries(FAMILIES)) {
     const res = {};

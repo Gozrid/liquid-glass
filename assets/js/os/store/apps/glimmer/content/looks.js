@@ -46,8 +46,8 @@
 const rgb = (hex) => Object.freeze([(hex >> 16) & 255, (hex >> 8) & 255, hex & 255]);
 const forms = (...pairs) => Object.freeze(pairs.map(([id, name]) => Object.freeze({ id, name })));
 // 7N: vier Farben, die in beiden Kleiderlisten an derselben Stelle (12 bis 15) angehängt sind
-// G22: Farbe 16, Abendrot
-const NEW_COLORS = [0xe8a317, 0x9e2a4a, 0x35574a, 0x5fd0e8, 0xe0603f];
+// G22: Farbe 16, Abendrot · G25: 17 Mitternachtsblau, 18 Pfirsich, 19 Mondsilber, 20 Brombeer
+const NEW_COLORS = [0xe8a317, 0x9e2a4a, 0x35574a, 0x5fd0e8, 0xe0603f, 0x232f6b, 0xffb389, 0xc3ccdb, 0x5a2450];
 
 export const LOOKS = Object.freeze({
   body: forms(['schmal', 'Schmal'], ['mittel', 'Mittel'], ['kraeftig', 'Kräftig']),
@@ -175,6 +175,8 @@ export const WARDROBE = Object.freeze([
   piece('umhang', 'Glimmerumhang', 'top', ['top.umhang'], chapter('finale', 'abspann'), 'Andenken an das Finale'),
   piece('tracht', 'Festtracht', 'top', ['top.tracht'], chapter('folgejahr'), 'Andenken an „Ein Jahr danach“'),
   piece('abendrot', 'Abendrot', 'color', both(16), side('fabius'), 'Farbe von Fabius, am Ende seiner Geschichte'),
+  ...[['mitternachtsblau', 'Mitternachtsblau', 17], ['pfirsich', 'Pfirsich', 18], ['mondsilber', 'Mondsilber', 19], ['brombeer', 'Brombeer', 20]]   // G25
+    .map(([id, name, n]) => piece(id, name, 'color', both(n), shop('fabius'), 'Einzelstück aus Fabius’ Wagen')),
 ]);
 
 const BY_KEY = new Map(WARDROBE.flatMap((p) => p.unlocks.map((key) => [key, p])));

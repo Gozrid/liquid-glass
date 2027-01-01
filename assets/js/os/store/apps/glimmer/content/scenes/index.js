@@ -65,3 +65,6 @@ export { default as nebenLotte } from './neben-lotte.js';
 export { default as nebenAnselm } from './neben-anselm.js';
 export { default as nebenGerda } from './neben-gerda.js';
 export { default as nebenSelma } from './neben-selma.js';
+
+// Korrektur G25 · Vorhaben des Dorfs
+export { default as dorfBild } from './dorf-bild.js';
