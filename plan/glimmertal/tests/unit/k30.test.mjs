@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { APPS, mod } from '../lib.mjs';
+import { APPS, PLAN, mod } from '../lib.mjs';
 import { atStep, partie } from '../fixtures/geschichte.mjs';
 import { solvePuzzle } from '../raetsel.mjs';
 
@@ -13,9 +13,15 @@ const ST = await import(mod('glimmer/sim/story.js'));
 const { REGIONS, STORY_CHAPTERS, blockTable, storyWorld } = await import(mod('glimmer/content/catalog.js'));
 const { decodeWorld, encodeWorld } = await import(mod('glimmer/save/codec.js'));
 const { validatePlace } = await import(mod('glimmer/place-format.js'));
-const { BODY, raycast } = await import(mod('glimmer/world/collision.js'));
+const { BODY, raycast, solidAt } = await import(mod('glimmer/world/collision.js'));
 const { soundOfDelta } = await import(mod('glimmer/audio/sounds.js'));
 const { KAMMGEBIRGE_GATE } = await import(mod('glimmer/content/places/kammgebirge.js'));
+const { SPIEGELSEE_BOXES } = await import(mod('glimmer/content/places/spiegelsee.js'));
+const { createCamera } = await import(mod('glimmer/render/camera.js'));
+const { settingOf } = await import(mod('glimmer/scene/setting.js'));
+const { createWorld } = await import(mod('glimmer/world/chunks.js'));
+const { validateWorld } = await import(mod('glimmer/save/codec.js'));
+const { rehearseLift } = await import(mod('glimmer/save/lift.js'));
 const { default: g2 } = await import(mod('glimmer/save/content-6/g2.js'));
 
 const blocks = blockTable(), AIR = 'block.air';
@@ -86,23 +92,80 @@ for (const kind of P.PUZZLES) {
 // ---------- Zwei Pegel ----------
 const gauge = (r, key) => r.step.puzzle.gauges[key].map((o) => r.block(o)).map((id) => ({ [P.LIGHT]: 1, [P.DARK]: 0 }[id] ?? id)).join('');
 
-test('dials: Jedes Rad bewegt den Pegel am anderen Ufer, und nur dort ist er zu sehen', () => {
+test('dials: Jedes Rad bewegt den Pegel am anderen Ufer, das Schild liest den eigenen vor', () => {
   const r = at('dials');
   r.at(r.mark, r.partnerMark);
   assert.deepEqual([gauge(r, 'mark'), gauge(r, 'partnerMark')], ['1000', '1000']);
   turn(r, r.a, 'mark');
   assert.deepEqual([gauge(r, 'mark'), gauge(r, 'partnerMark')], ['0100', '1000']);
-  // Strahl vom Auge am Rad zur Vorderseite jeder Stufe
-  const sees = (station, offset) => { const c = plus(r.mark, offset), eye = plus(station, [0.5, BODY.eye, 0.5]), to = [c[0] + 0.5, c[1] + 0.5, c[2] + 0.98], d = to.map((v, i) => v - eye[i]);
-    return raycast(r.g.world(), eye, d.map((v) => v / Math.hypot(...d)), Math.hypot(...d) + 1)?.hit.join() === c.join(); };
-  for (const [key, own, other] of [['mark', r.partnerMark, r.mark], ['partnerMark', r.mark, r.partnerMark]]) for (const o of r.step.puzzle.gauges[key]) {
-    assert.ok(sees(own, o), `${key} ${o}: am eigenen Ufer zu sehen`);
-    for (const [x, z] of [[0, 0], [0, -1], [0, 1], [0, 2], [-1, 0], [1, 0], [1, 1]]) assert.ok(!sees(plus(other, [x, 0, z]), o), `${key} ${o}: vom anderen Ufer aus verdeckt (${x}, ${z})`);
-  }
   // Das Schild am Rad liest den Pegel vor, der hier steht, nicht den, den das Rad bewegt
   const notes = r.g.view(r.a).puzzle.notes;
   assert.match(notes.mark, /auf 1 von 4, die Kerbe ist bei 2/);
   assert.match(notes.partnerMark, /auf 2 von 4, die Kerbe ist bei 3/);
+});
+
+// Sicht auf die Pegel. Beide Figuren sind gleich groß (BODY), jede kann an jedem Rad stehen
+const RASTER = [0.03, 0.27, 0.5, 0.73, 0.97];
+/** Passt eine Figur mit den Füßen an diesen Punkt? */
+const fits = (w, [x, y, z]) => [-0.299, 0.299].every((dx) => [-0.299, 0.299].every((dz) => [0, 0.9, 1.799].every((dy) => !solidAt(w, Math.floor(x + dx), Math.floor(y + dy), Math.floor(z + dz)))));
+/** Anteil der Punkte auf den offenen, zugewandten Seiten einer Zelle, die das Auge frei sieht. */
+function seen(w, eye, cell) {
+  let all = 0, free = 0;
+  for (const axis of [0, 1, 2]) {
+    const side = eye[axis] > cell[axis] + 1 ? 1 : eye[axis] < cell[axis] ? 0 : null, next = cell.map((v, i) => v + (i === axis ? (side ? 1 : -1) : 0));
+    if (side === null || solidAt(w, ...next)) continue;
+    for (const u of RASTER) for (const v of RASTER) {
+      const to = [...cell];
+      to[axis] += side; to[(axis + 1) % 3] += u; to[(axis + 2) % 3] += v;
+      const d = to.map((n, i) => n - eye[i]), far = Math.hypot(...d);
+      all += 1;
+      if (!raycast(w, eye, d, far - 1e-3)) free += 1;
+    }
+  }
+  return all ? free / all : 0;
+}
+/** Alle Fußpunkte, von denen aus das Rad dieser Station zu bedienen ist (reachGoal), im Raster step: am Boden, im Sprung, auf Blöcken, Rad und Mauer, im Wasser. */
+function spots(r, station, step, heights = null) {
+  const out = [], w = r.g.world(), ctx = { world: w, config: { reach: 5 }, physics: { BODY, raycast } };
+  for (let y = station[1] - 5; y <= station[1] + 5; y += step) for (let x = station[0] - 5; x <= station[0] + 6; x += step) for (let z = station[2] - 5; z <= station[2] + 6; z += step) {
+    const pos = [x, y, z];
+    if ((!heights || heights(pos)) && fits(w, pos) && ST.reachGoal(ctx, { pos }, station, false) === null) out.push(pos);
+  }
+  return out;
+}
+const SIDES = (r) => [['mark', r.mark, r.partnerMark], ['partnerMark', r.partnerMark, r.mark]];
+const local = (r, pos) => pos.map((v, i) => Number((v - r.mark[i]).toFixed(2))).join('/');
+
+test('dials: Wer das Rad erreicht, sieht den Pegel am anderen Ufer von keiner Seite: am Boden, im Sprung und auf einem gesetzten Block', () => {
+  const r = at('dials'), w = r.g.world();
+  r.at(r.mark, r.partnerMark);
+  for (const [key, own] of SIDES(r)) {
+    const cells = r.step.puzzle.gauges[key].map((o) => plus(r.mark, o)), all = spots(r, own, 0.25, (p) => p[1] <= own[1] + 2.25);
+    assert.ok(all.length > 4000 && [0, 1.25, 1, 2.25].every((h) => all.some((p) => p[1] === own[1] + h)), `${all.length} Standorte, auch im Sprung und auf einem Block`);
+    const leaks = all.filter((p) => cells.some((c) => seen(w, [p[0], p[1] + BODY.eye, p[2]], c) > 0));
+    assert.equal(leaks.length, 0, `${key}: ${leaks.length} von ${all.length} Standorten sehen den Pegel, zum Beispiel (von der Weststation aus) ${leaks.slice(0, 4).map((p) => local(r, p)).join(' ')}`);
+  }
+});
+
+test('dials: Auch die Schulterkamera zeigt den anderen Pegel nicht, solange man am Ufer steht', () => {
+  const r = at('dials'), w = r.g.world(), ray = (o, d, m) => raycast(w, o, d, m);
+  for (const [key, own] of SIDES(r)) {
+    const cells = r.step.puzzle.gauges[key].map((o) => plus(r.mark, o)), ground = (p) => p[1] === own[1] && solidAt(w, Math.floor(p[0]), p[1] - 1, Math.floor(p[2])), all = spots(r, own, 0.25, ground), leaks = [];
+    assert.ok(all.length > 250, `${all.length}`);
+    for (const pos of all) {
+      const to = Math.atan2(-(cells[0][0] + 0.5 - pos[0]), -(cells[0][2] + 0.5 - pos[2]));
+      if ([-0.9, -0.6, -0.3, 0, 0.3, 0.6, 0.9].some((turned) => [-0.5, -0.2, 0, 0.3].some((pitch) => { const { eye } = createCamera().update({ pos, yaw: to + turned, pitch }, ray); return cells.some((c) => seen(w, eye, c) > 0); }))) leaks.push(pos);
+    }
+    assert.equal(leaks.length, 0, `${key}: ${leaks.length} von ${all.length}, zum Beispiel ${leaks.slice(0, 4).map((p) => local(r, p)).join(' ')}`);
+  }
+});
+
+test('dials: Am eigenen Ufer sieht man den ganzen Pegel bequem, am Rad und einen Schritt daneben', () => {
+  const r = at('dials'), w = r.g.world();
+  for (const [key, , other] of SIDES(r)) for (const o of r.step.puzzle.gauges[key]) for (const [x, z, least] of [[0, 0, 0.9], [0, 1, 0.9], [Math.sign(o[0]), 0, 0.9], [Math.sign(o[0]), -1, 0.9]]) {
+    const share = seen(w, plus(other, [x + 0.5, BODY.eye, z + 0.5]), plus(r.mark, o));
+    assert.ok(share >= least, `${key} ${o} von (${x}, ${z}): ${share}`);
+  }
 });
 
 test('dials: Eine allein stellt beide Pegel richtig und kommt trotzdem nicht weiter; kommt die andere, löst es sich', () => {
@@ -208,7 +271,10 @@ test('hold: Wer fällt, hält nicht mehr; was jemand in die Lücke gebaut hat, b
 test('hold: Text, Ziel und „Benutzen“ richten sich danach, wer hält', () => {
   const r = at('hold');
   r.at(r.mark, r.partnerMark);
-  assert.deepEqual([r.a, r.b].map((id) => r.g.view(id).puzzle.goals), [['mark'], ['mark']]);
+  r.at(r.mark, plus(r.mark, [0, 0, 1]));
+  assert.deepEqual([r.a, r.b].map((id) => r.g.view(id).puzzle.goals), [['mark'], ['mark']], 'davor gehen beide zur Winde');
+  r.at(r.mark, r.partnerMark);
+  assert.deepEqual([r.a, r.b].map((id) => r.g.view(id).puzzle.goals), [['mark'], ['partnerMark']], 'hinter dem geschlossenen Gatter ist die Winde kein Ziel');
   turn(r, r.a, 'mark');
   const [self, other] = [r.a, r.b].map((id) => r.g.view(id));
   assert.match(self.text, /^Du hältst/);
@@ -345,8 +411,8 @@ test('g2: Wer beim Update dort steht, wo jetzt Räder oder Pegel stehen, bekommt
 });
 
 test('g2 und w3: Inschriftsteine und Rätsel liegen nirgends aufeinander, und beide Schritte befreien im selben Heben je eine Figur', async () => {
-  const load = (f) => import(mod(`glimmer/${f}`)), { liftOf } = await load('save/lift.js'), { applyDelta } = await load('state.js'), { createWorld } = await load('world/chunks.js');
-  const { storyPlacement, regionPlacements } = await load('save/migrations.js'), { KAMMGEBIRGE_BOXES } = await load('content/places/kammgebirge.js'), { SPIEGELSEE_BOXES } = await load('content/places/spiegelsee.js');
+  const load = (f) => import(mod(`glimmer/${f}`)), { liftOf } = await load('save/lift.js'), { applyDelta } = await load('state.js');
+  const { storyPlacement, regionPlacements } = await load('save/migrations.js'), { KAMMGEBIRGE_BOXES } = await load('content/places/kammgebirge.js');
   const places = Object.values(REGIONS).map((r) => r.place), cellsOf = ([from, to]) => { const out = []; for (let x = from[0]; x <= to[0]; x++) for (let y = from[1]; y <= to[1]; y++) for (let z = from[2]; z <= to[2]; z++) out.push([x, y, z].join()); return out; };
   const stones = (place) => place.cells.filter((c) => c[3] === place.palette.indexOf('block.inscription')).flatMap(([x, y, z]) => [[x, y, z], [x, y - 1, z], [x, y + 1, z]].map(String));
   const boxes = { spiegelsee: SPIEGELSEE_BOXES, kammgebirge: KAMMGEBIRGE_BOXES };
@@ -360,6 +426,50 @@ test('g2 und w3: Inschriftsteine und Rätsel liegen nirgends aufeinander, und be
   const lifted = applyDelta(state, liftOf(state)), world = createWorld({ meta: lifted, places: all(lifted), blocks, edits: lifted.blockEdits });
   for (const c of [foot, plus(foot, [0, 1, 0]), wheel]) assert.equal(world.getBlock(...c), AIR, String(c));
   assert.ok(['w3', 'g2'].every((id) => lifted.records.world.info.patched.includes(id)));
+});
+
+test('g2: Aus jeder Zelle der Pegel und Blenden kommt eine Figur nach dem Update heraus, zu Fuß bis zum Eingang; Gebautes bleibt', () => {
+  const start = decodeWorld(fs.readFileSync(`${PLAN}/tests/fixtures/saves/tal-mitte-1.1.glimmertal.world`, 'utf8'), { blocks, validatePlace }), [a, b] = Object.keys(start.actors).sort();
+  const { origin } = settingOf(start).regions.find(({ place }) => place.id === 'spiegelsee'), door = plus(origin, [12, 8, 0]);
+  const worldOf = (state) => createWorld({ meta: state, places: settingOf(state).places, blocks, edits: state.blockEdits });
+  const feet = [...new Set(SPIEGELSEE_BOXES.flatMap(([from, to]) => { const out = []; for (let y = from[1]; y <= to[1]; y++) for (let x = from[0]; x <= to[0]; x++) out.push([x, y, from[2]].join()); return out; }))].map((c) => plus(c.split(',').map(Number), origin));
+  const walk = (w, from) => {                          // Schritte über Zellen: eine Stufe hinauf, beliebig hinunter
+    const open = (x, y, z) => !solidAt(w, x, y, z) && !solidAt(w, x, y + 1, z), seenCells = new Set([from.join()]), todo = [from];
+    while (todo.length) {
+      const [x, y, z] = todo.pop();
+      if (Math.abs(x - door[0]) <= 1 && z === door[2] && y === door[1]) return true;
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const up of [0, 1]) {
+        let to = [x + dx, y + up, z + dz];
+        if (!open(...to) || (up && solidAt(w, x, y + 2, z))) continue;
+        while (!solidAt(w, to[0], to[1] - 1, to[2]) && to[1] > y - 12) to = [to[0], to[1] - 1, to[2]];
+        if (to[0] < origin[0] || to[0] >= origin[0] + 25 || to[2] < origin[2] || to[2] >= origin[2] + 29 || seenCells.has(to.join())) continue;
+        seenCells.add(to.join()); todo.push(to);
+      }
+    }
+    return false;
+  };
+  const before = worldOf(start);
+  let freed = 0;
+  for (const [i, cell] of feet.entries()) {
+    const off = [[0.5, 0.5], [0.1, 0.1], [0.9, 0.9]][i % 3];          // mitten darin oder über zwei Zellen hinweg
+    const state = structuredClone(start), pos = [cell[0] + off[0], cell[1], cell[2] + off[1]], built = plus(cell, [0, 3, 0]);
+    state.actors[a].pos = pos; state.actors[b].pos = [door[0] + 0.5, door[1], door[2] + 0.5];
+    const mine = !fits(before, pos);
+    state.blockEdits.push({ pos: built, blockId: 'block.plank' });
+    state.blockEdits.sort((p, q) => p.pos[1] - q.pos[1] || p.pos[2] - q.pos[2] || p.pos[0] - q.pos[0]);
+    const out = rehearseLift(state, { validate: (s) => validateWorld(s, { blocks, validatePlace }), steps: [g2] }), after = out?.state ?? state, w = worldOf(after);
+    if (mine) { freed += 1; assert.ok(out?.delta.blocks.length); }
+    assert.ok(fits(w, pos), `${cell} ${off}: frei`);
+    assert.ok(walk(w, pos.map(Math.floor)), `${cell} ${off}: findet hinaus`);
+    assert.equal(w.getBlock(...built), 'block.plank');
+    assert.ok((out?.delta.blocks ?? []).every((e) => e.blockId === AIR));
+  }
+  assert.ok(freed > feet.length * 0.8, `${freed} Stellen wären ohne den Schritt im Stein`);
+  // Und niemand sitzt in einer Nische zwischen Blenden, Pegel und Rad fest
+  for (let z = 22; z <= 29; z++) for (const x of [-12, -11, -10, -9, -8, -7, -6, -5, 5, 6, 7, 8, 9, 10, 11, 12]) {
+    const cell = plus(origin, [x + 12, 8, z - 16]);
+    if (fits(before, [cell[0] + 0.5, cell[1], cell[2] + 0.5])) assert.ok(walk(before, cell), `Nische bei ${x}, ${z}`);
+  }
 });
 
 test('„… ist bereit und wartet“ gilt nur, solange sie am Leuchtpunkt steht, und gilt beim Zurückkommen wieder', () => {

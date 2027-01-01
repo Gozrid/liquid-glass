@@ -46,6 +46,7 @@ export const CHORD_PATIENCE = 8;
 export const WHEEL = 'block.former_wheel', DARK = 'block.former_dark', LIGHT = 'block.former_light';
 const KEYS = ['mark', 'partnerMark'];
 const NEAR = 4;                          // so nah steht jemand für die Anzeige „an der Station“
+const HALL = 12;                         // so weit reicht der Raum hinter dem Gatter, gemessen vom Gegengewicht
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isPos = (p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite);
@@ -235,7 +236,10 @@ export function puzzleView(step, rec, { mark, partnerMark = null, records = {}, 
   }
   if (kind === 'hold') {
     const by = holderOf(puzzle, { records, actors });
-    if (!by) return { ...out, goals: ['mark'], status: 'Niemand hält die Winde, das Gatter ist zu.' };
+    // Hinter dem geschlossenen Gatter ist die Winde nicht zu erreichen: Dort wartet das Gegengewicht, bis die andere wieder hält
+    const me = actors[actorId]?.pos, gate = isCell(mark) ? mark[2] + passageOf(step).offsets[0][2] + 0.5 : 0;
+    const inside = isPos(me) && isCell(mark) && isCell(partnerMark) && (me[2] - gate) * (partnerMark[2] - gate) > 0 && apart(me, partnerMark) <= HALL;
+    if (!by) return { ...out, goals: [inside ? 'partnerMark' : 'mark'], status: 'Niemand hält die Winde, das Gatter ist zu.' };
     const holding = by === actorId;
     return { ...out, holding, ready: null, goals: [holding ? 'mark' : 'partnerMark'], text: named(step.puzzle.text[holding ? 'self' : 'other'], partner),
       status: holding ? 'Du hältst die Winde, das Gatter ist offen.' : named('{P} hält die Winde, das Gatter ist offen.', partner) };

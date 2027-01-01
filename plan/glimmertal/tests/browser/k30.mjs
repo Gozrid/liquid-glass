@@ -1,9 +1,10 @@
 // k30.mjs — Glimmertal, Korrekturen G2: zwei Profile spielen alle vier Rätsel mit echten Tasten (A Computer, B Tablet).
 //
-//   env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8130 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k30.mjs [pegel] [gatter] [irrlicht] [akkord]
+//   env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8130 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k30.mjs [pegel] [gatter] [irrlicht] [szene] [akkord]
 //
 // pegel: Schild am Rad, Pegel am anderen Ufer, auf beiden Geräten gleich · gatter: öffnet und schließt sich, die Halterin verliert die Verbindung
-// irrlicht: nur eine sieht es, abwechselnd, Gastgeberwechsel mittendrin · akkord: einzeln zählt nicht, zusammen dreimal
+// irrlicht: nur eine sieht es, abwechselnd, Gastgeberwechsel mittendrin · szene: in S18 ruht es, danach ist es sofort wieder da
+// akkord: einzeln zählt nicht, zusammen dreimal
 // Jeder Teil beginnt in einer vorbereiteten Welt gleich vor dem Rätsel (szenen/welt.mjs).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -134,6 +135,28 @@ await part('irrlicht', ['daemmermoor', 'start'], async (A, B, worldId) => {
   t.check('G2 · Gastgeberwechsel mitten im Rätsel: B führt, der Stand ist derselbe', await dbg(B, (d) => d.role) === 'host' && J(await rec(A, 'daemmermoor')) === J(before), J(await rec(A, 'daemmermoor')));
   await puzzleTogether([A, B], { go, look });
   t.check('G2 · das Tor ist offen, die Wächterin wartet', (await rec(A, 'daemmermoor')).step === 'waechterin', J(seers));
+});
+
+// Das Irrlicht des Spiels ruht, solange S18 läuft: Dort steigt es erst im fünften Abschnitt auf. Danach ist es sofort da
+await part('szene', ['daemmermoor', 'start'], async (A, B) => {
+  const RUFE = 'daemmermoor.rufe', rufe = (await import(mod('glimmer/content/scenes/daemmermoor-rufe.js'))).default, { seer, blind, cell } = await wispAt([A, B]), pair = [A, B];
+  const glow = (p) => dbg(p, (d, c) => (d.scene()?.props ?? []).filter((x) => x.kind === 'teilchen' && x.count === 18 && x.pos.every((v, i) => v === c[i] + 0.5)).length, cell);
+  // Je Bild festhalten, ob das Irrlicht des Spiels gezeichnet wird, und ob gerade eine Szene läuft
+  const record = (p) => dbg(p, (d, c) => { const seen = []; window.__irrlicht = { seen, on: true }; const look = () => { if (!window.__irrlicht.on) return; const l = d.film().live, s = d.scene(); if (s) seen.push([l ? l.phase : '', l ? l.beat : -1, s.props.some((x) => x.kind === 'teilchen' && x.count === 18 && x.pos.every((v, i) => v === c[i] + 0.5)) ? 1 : 0]); requestAnimationFrame(look); }; look(); }, cell);
+  const stop = (p) => p.page.evaluate(() => { window.__irrlicht.on = false; return window.__irrlicht.seen; });
+  t.check('G2 · vor der Szene sieht es nur die eine', await glow(seer) === 1 && await glow(blind) === 0);
+  for (const how of ['durchgespielt', 'übersprungen']) {
+    await record(seer);
+    await dbg(A, (d, id) => d.startScene(id), RUFE);
+    t.check(`G2 · S18 ${how}: beide sehen sie`, (await H.both(pair, (p) => H.plays(p, RUFE))).every(Boolean));
+    await shot(seer, `szene-${how === 'durchgespielt' ? 1 : 2}`);
+    if (how === 'durchgespielt') await H.through(pair, rufe); else { await sleep(1000); await H.skip(A); await until(B, (d) => d.film().main?.skip.length === 1, null, 4000); await H.skip(B); }
+    t.check(`G2 · S18 ${how}: beide sind zurück`, (await H.both(pair, (p) => H.over(p))).every(Boolean));
+    await sleep(200);
+    const frames = await stop(seer), during = frames.filter(([phase]) => phase === 'spielt'), after = frames.slice(frames.findLastIndex(([phase]) => phase) + 1);
+    t.check(`G2 · S18 ${how}: das Irrlicht des Spiels ist in keinem Bild der Szene zu sehen`, during.length > 20 && during.every((f) => !f[2]), `${during.filter((f) => f[2]).length} von ${during.length} Bildern`);
+    t.check(`G2 · S18 ${how}: danach schwebt es vom ersten Bild an wieder`, after.length > 0 && after.every((f) => f[2]), `${after.filter((f) => f[2]).length} von ${after.length} Bildern`);
+  }
 });
 
 await part('akkord', ['finale', 'aufstieg', ['himmelsinseln', 'korb-inseln']], async (A, B) => {

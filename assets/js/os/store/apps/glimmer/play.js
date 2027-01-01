@@ -1900,7 +1900,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const props = [...fixedProps, ...feedProps, ...animalProps({ records: rec, tick: lastTick + part })];
     props.push(...creatureProps({ records: rec, tick: lastTick + part }), ...guardians);   // 7K: Wesen und Wächter
     props.push(...pets);                                                                    // 7F: Glimmerwesen
-    if (wisp) props.push({ kind: 'teilchen', mode: 'funken', pos: story.mark.map((v) => v + 0.5), age: (lastTick + part) * TICK, radius: 0.5, count: 18, size: 1.4, color: [170, 255, 196] });
+    if (wisp && !scene) props.push({ kind: 'teilchen', mode: 'funken', pos: story.mark.map((v) => v + 0.5), age: (lastTick + part) * TICK, radius: 0.5, count: 18, size: 1.4, color: [170, 255, 196] });
     wreck ??= wreckProps({ records: rec, anchor, world });                                  // G6: In Szenen mit eigenem Ballon fehlt es
     if (!scene?.props?.some((p) => p.kind === 'ballon')) props.push(...wreck);
     const festive = decorNow(!!scene);                                                      // G15: Festschmuck, in Szenen ruht er
