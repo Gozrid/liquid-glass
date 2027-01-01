@@ -2,7 +2,7 @@
 
 **Anlass.** Eintrag G2 der [Korrekturen](../../../korrekturen.md): Jede Gegend hat ein eigenes Rätsel, das nur zu zweit und mit Reden zu lösen ist.
 
-**Geprüfter Stand.** Zweig `glimmer/k30` mit k27, k29 und k31. Tor [`k30.mjs`](../../../tests/browser/k30.mjs), zwei verbundene Profile (Computer und Tablet), ohne Fenster, stumm: 37 Punkte, 0 Fehler. Dauer je Rätsel: [messwerte.json](messwerte.json).
+**Geprüfter Stand.** Zweig `glimmer/k30` mit dem Ziel bis k34. Tor [`k30.mjs`](../../../tests/browser/k30.mjs), zwei verbundene Profile (Computer und Tablet), ohne Fenster, stumm: 37 Punkte, 0 Fehler. Dauer je Rätsel: [messwerte.json](messwerte.json).
 
 | Rätsel | Geprüft |
 | --- | --- |
