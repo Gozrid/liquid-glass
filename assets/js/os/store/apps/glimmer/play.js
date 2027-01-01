@@ -1938,7 +1938,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       if (open && crownRest >= creditsWait(rec)) credits.offer(story, actorId, creditsFor);
     }
     // G2: Wer weggeht, ist nicht mehr bereit. Den Abspann hat gesehen, wer ihn gesehen hat, egal wo die Figur danach steht
-    const voted = hasStory ? storyReady(story, actorId, isCreditsStep(story) ? {} : { actors: poses, eye: BODY.eye, reach: config.reach }) : null;
+    const voted = !hasStory ? null : isCreditsStep(story) ? storyReady(story, actorId) : storyReady(story, actorId, { actors: poses, eye: BODY.eye, reach: config.reach });
     const ready = voted === 'none' && isCreditsStep(story) ? null : voted;      // G9: Beim Abspann zählt die Zeile erst, wenn eine fertig ist
     const partner = ready ? playerNames({ records: rec }, actorId).other : '';
     const waits = ready === 'me' || ready === 'other';       // wer schon zugestimmt hat, geht der Quelle vor
