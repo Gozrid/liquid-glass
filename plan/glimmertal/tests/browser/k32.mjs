@@ -153,7 +153,9 @@ await part('himmel', () => {
   for (const [hour, want] of [[13, 'Tag'], [16, 'Abend'], [17, 'Nacht'], [19, 'Nacht'], [22, 'Nacht']]) {
     await clockTo(pair, A, 54, hour);
     await sleep(700);
-    const seen = await H.both(pair, (p) => H.dbg(p, (d) => ({ label: d.time().label, sky: d.scene().sky, weather: d.scene().weather, music: d.audio().music.scene, clock: document.querySelector('.glim-hud-clock')?.textContent })));
+    // Die Anzeige folgt der Uhr ein paar Bilder später: am Minutenwechsel noch einmal lesen, höchstens eine halbe Sekunde
+    const sky = async (p) => { for (let n = 0; ; n++) { const x = await H.dbg(p, (d) => ({ label: d.time().label, sky: d.scene().sky, weather: d.scene().weather, music: d.audio().music.scene, clock: document.querySelector('.glim-hud-clock')?.textContent })); if (n === 5 || x.clock?.includes(x.label)) return x; await sleep(100); } };
+    const seen = await H.both(pair, sky);
     metrics.himmel.push({ hour, seen });
     for (const p of pair) await shot(p, `himmel-${hour}-${p.tag}`);
     const fits = { Tag: (x) => x.sky.light === 1 && x.sky.stars === 0, Abend: (x) => x.sky.light < 0.9 && x.sky.light > 0.6 && !!x.sky.sun, Nacht: isDark }[want];
