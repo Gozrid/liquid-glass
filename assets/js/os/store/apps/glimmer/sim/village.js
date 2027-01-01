@@ -939,7 +939,8 @@ export const wishSystem = Object.freeze({
 export function wishNote(day, records) {
   const main = records?.villageWish?.main, done = records?.villageFund?.main?.done ?? {}, last = Math.max(...Object.values(done).filter((d) => d < day));
   const fresh = FUNDS.filter(({ id }) => done[id] === last && (records.villageBuild?.[id]?.day ?? day) === day);
-  if (fresh.length) return fresh.map(({ note }) => note).join(' ');
+  // Höchstens drei Sätze: Von mehreren Vorhaben an einem Morgen kommt je der erste, bei zweien das letzte ganz
+  if (fresh.length) return fresh.slice(-3).map(({ note }, i) => (fresh.length < 3 && i === fresh.length - 1 ? note : note.split('. ')[0].replace(/\.?$/, '.'))).join(' ');
   // Den Abend im Pavillon verpasst niemand: Er wartet, bis ihr kommt
   if (records?.villageBuild?.bild && records.scene?.meta && !records.sceneSeen?.['dorf.bild']) return 'Abends ab 18 Uhr warten alle im Pavillon auf euch.';
   return main?.day === day && main.done === 0 && main.open.length && main.open.length === main.n ? 'Am Rathaus hängen die ersten Wünsche aus. Hedda weiß mehr.' : '';
