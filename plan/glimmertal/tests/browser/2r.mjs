@@ -69,7 +69,8 @@ try {
       return row.map((id, i) => {
         const x = -7 + i * 2;
         const r = T.region(T.img, T.boxRect([x + 0.2, 1.2, 0.2], [x + 0.8, 1.8, 0.8]));
-        return { id, rgb: r.rgb, std: r.std, n: r.n };
+        const o = T.region(T.img, T.boxRect([x + 0.2, 1.9, 0.2], [x + 0.8, 2, 0.8]));   // Oberseite: Bei Möbeln auf Beinen zeigt die Mitte fast nur Gras
+        return { id, rgb: r.rgb, std: r.std, n: r.n, top: { rgb: o.rgb, std: o.std } };
       });
     }, row);
     styles.push(...got);
@@ -78,12 +79,12 @@ try {
   let minD = Infinity, minPair = '';
   for (let i = 0; i < styles.length; i++) for (let j = i + 1; j < styles.length; j++) {
     const a = styles[i], b = styles[j];
-    const d = Math.hypot(a.rgb[0] - b.rgb[0], a.rgb[1] - b.rgb[1], a.rgb[2] - b.rgb[2]) + Math.abs(a.std - b.std);
+    const far = (a, b) => Math.hypot(a.rgb[0] - b.rgb[0], a.rgb[1] - b.rgb[1], a.rgb[2] - b.rgb[2]) + Math.abs(a.std - b.std), d = Math.max(far(a, b), far(a.top, b.top));
     if (d < minD) { minD = d; minPair = `${a.id} / ${b.id}`; }
   }
   metrics.stile = { styles, minD, minPair };
   t.check(`Stile: alle ${styles.length} Blöcke gerendert`, styles.every((s) => s.n > 100), styles.filter((s) => s.n <= 100).map((s) => s.id).join(', '));
-  t.check('Stile: im Bild paarweise unterscheidbar (Mittelfarbe und Streuung)', minD > 6, `kleinster Abstand ${minD.toFixed(1)} (${minPair})`);
+  t.check('Stile: im Bild paarweise unterscheidbar (Mittelfarbe und Streuung, vorn oder oben)', minD > 6, `kleinster Abstand ${minD.toFixed(1)} (${minPair})`);
 
   // ---------- 2 · Pflanzen und Felder ----------
   const s2 = await ev(async () => {

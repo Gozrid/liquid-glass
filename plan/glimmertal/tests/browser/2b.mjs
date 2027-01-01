@@ -19,7 +19,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { BASE, ROOT, WHERE, PLAN, MUTE, assertServer, launch, openContext, openProfile, closeAll, desktop, storeInstall, runDir, answerFigure, tally, sleep, mod } from '../lib.mjs';
-import { WIN, dbg, ses, until, frames, way, stateIs, newWorld, connect, head, sameHead, sameLive, loaded } from './1i-licht-mess.mjs';
+import { WIN, dbg, ses, until, frames, way, stateIs, newWorld, connect, head, sameLive, loaded } from './1i-licht-mess.mjs';
 
 await assertServer();
 const run = runDir('2b');
@@ -450,7 +450,7 @@ try {
     t.check(`${who}: alter Hof mit nachgetragenem Bach, ursprünglichem Haus und Möbelbestand`, brook.every((b) => b === 'block.water') && furn.every((b) => b === 'block.air' || b === 'block.grass' || b === 'block.stone') && !furn.includes('block.bed') && v.cells.at(-1) === 'block.stone', J(v.cells));
     t.check(`${who}: nur die fünf Anker der Fassung 1`, J(v.anchors) === J(V1_ANCHORS), J(v.anchors));
   }
-  t.check('gleicher Stand auf beiden Geräten', sameHead(await head(A), await head(B)), J(await head(A)));
+  t.check('gleicher Stand auf beiden Geräten', !!await sameLive(A, B), J(await head(A)));
   await shot(A, 'k1-musterwelt-A');
   t.check('beide zurück im Startmenü', (await toMenu(B)) && (await toMenu(A)));
   await Promise.all([ses(A, (s) => s.settled()), ses(B, (s) => s.settled())]);
@@ -470,7 +470,7 @@ try {
     t.check(`${who}: zehn Anker, darunter bed.1, bed.2, crate, trough, brook`, Object.keys(v.anchors).length === 10 && ['bed.1', 'bed.2', 'crate', 'trough', 'brook'].every((k) => v.anchors[k]), J(v.anchors));
   }
   t.check('die neue Welt trägt den Hof Fassung 2 in ihren Orten', hofAnchors?.length === 10, J(hofAnchors));
-  t.check('gleicher Stand auf beiden Geräten', sameHead(await head(A), await head(B)));
+  t.check('gleicher Stand auf beiden Geräten', !!await sameLive(A, B));
   const lamp = await dbg(A, (d) => [d.light(17, 22, -13), d.light(5, 21, 16)]);
   t.check('Stalllaterne und Teichlaterne leuchten', lamp?.[0]?.local >= 12 && lamp?.[1]?.local >= 12, J(lamp));
   const time0 = await dbg(A, (d) => d.time());
@@ -534,7 +534,7 @@ try {
     t.check(`${who}: Haus steht zwei Blöcke weiter nördlich (Wegbeginn, Wiese, Bett, Hausecke, Tür)`, J(v.cells) === J(MOVED_WANT), J(v.cells));
     t.check(`${who}: Anker in der Testwelt mitgewandert`, Object.entries(MOVED_ANCHORS).every(([id, l]) => J(v.anchors[id]) === J(W(l))) && Object.entries(STILL).every(([id, l]) => J(v.anchors[id]) === J(W(l))), J(v.anchors));
   }
-  t.check('gleicher Stand auf beiden Geräten', sameHead(await head(A), await head(B)));
+  t.check('gleicher Stand auf beiden Geräten', !!await sameLive(A, B));
   await views(A, 'k3-testwelt-A');
   t.check('beide zurück im Startmenü', (await toMenu(B)) && (await toMenu(A)));
   await Promise.all([ses(A, (s) => s.settled()), ses(B, (s) => s.settled())]);
@@ -543,7 +543,7 @@ try {
   part('K4', 'Musterwelt bleibt Fassung 1');
   // ===================================================================================================================
   const rows4 = await menuReady(A);
-  t.check('Liste: Musterwelt, neue Welt und Testwelt', rows4.some((r) => r.worldId === SAMPLE.worldId) && rows4.some((r) => r.name === 'Hof Fassung 2') && rows4.length === 3, J(rows4));
+  t.check('Liste: Musterwelt samt Kopie vor dem Update, neue Welt und Testwelt', rows4.some((r) => r.worldId === SAMPLE.worldId) && rows4.some((r) => r.name === 'Hof Fassung 2') && rows4.some((r) => r.name === 'Testwelt aus dem Baumeister') && rows4.some((r) => r.name === `${SAMPLE.name} (vor dem Update)`) && rows4.length === 4, J(rows4));
   await openFromList(A, SAMPLE.worldId);
   const c4 = await join(A, B);
   t.check('A eröffnet die Musterwelt erneut, B tritt bei', c4.ok, `${c4.ms} ms`);
@@ -551,7 +551,7 @@ try {
     const v = await hofView(p, [...BROOK, HOUSE_CORNER, [-5, 20, -11]]);
     t.check(`${who}: beim Wiederöffnen weiter Bach, Haus an alter Stelle und fünf Anker des alten Hofs`, v.cells.slice(0, BROOK.length).every((b) => b === 'block.water') && v.cells.at(-2) === 'block.stone' && v.cells.at(-1) !== 'block.bed' && J(v.anchors) === J(V1_ANCHORS), J(v));
   }
-  t.check('gleicher Stand auf beiden Geräten', sameHead(await head(A), await head(B)));
+  t.check('gleicher Stand auf beiden Geräten', !!await sameLive(A, B));
   await toMenu(B);
   await toMenu(A);
 } catch (err) {
