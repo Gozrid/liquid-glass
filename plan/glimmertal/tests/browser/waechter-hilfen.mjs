@@ -4,7 +4,8 @@
 // moveOf aus tests/waechter.mjs. Mit Maus und Fingern besiegt echt-kampf.mjs die Wächter.
 //
 //   guardianOf(p) → Wächterfigur im Bild (guardianProps) oder null
-//   fight(pair, chapterId, { rounds, watch, hit }) → { hits, ms }   bis der Schritt weiter ist oder rounds Runden gewonnen sind. hit(p): eigener Schlag
+//   fight(pair, chapterId, { rounds, watch, hit }) → { hits, ms }   bis der Schritt weiter ist oder rounds Runden gewonnen sind. hit(p): eigener Schlag.
+//                                       Bricht sofort ab, wenn eine Figur vom Kampfplatz stürzt oder ohne Mut fällt: Zurück kommt dann keine
 //   vote(pair, choice) → beide wählen diese Antwort im Tagebuch, der Stand auf beiden Geräten
 //   calmDown(pair, chapterId) → tut, was der Wächter nach der richtigen Antwort sagt, bis der nächste Schritt da ist
 import { mod, sleep } from '../lib.mjs';
@@ -34,11 +35,13 @@ async function nearest(pair, spots) {
 }
 const recOf = (p, id) => dbg(p, (d, id) => d.records().story[id] ?? null, id);
 const LOOK = 1.4;
+/** Ist der Kampf für diese Figur vorbei, weil der Schritt weiter ist oder eine Szene läuft? */
+const ended = (p, chapterId, from) => dbg(p, (d, [id, from]) => !!d.film().live || d.records().story[id]?.step !== from, [chapterId, from]);
 
 /** Spielt eine Figur, bis over() gilt. */
 async function play(p, chapterId, home, cells, over, watch, hit) {
   const { keyboard } = p.page;
-  let down = false, last = '';
+  let down = false, last = '', low = 0;
   const walk = async (on) => { if (on !== down) { down = on; await keyboard[on ? 'down' : 'up']('KeyW'); } };
   try {
     while (!over.now) {
@@ -48,12 +51,16 @@ async function play(p, chapterId, home, cells, over, watch, hit) {
       if (over.now) break;
       const key = `${s.g.phase}${s.g.start}`;
       if (key !== last) { last = key; await watch?.(p, s.g); }
-      if (s.fallen) { await walk(false); await sleep(120); continue; }
+      if (s.fallen) throw new Error(`${p.tag ?? 'Figur'} ist ohne Mut gefallen, aufhelfen kann diese Prüfung nicht`);
+      // Tiefer als LEVEL steht niemand mehr am Platz. Springen und ein Rückstoß dauern keine Sekunde
+      low = s.me[1] < s.g.pos[1] - 3 ? low || Date.now() : 0;
+      if (low && Date.now() - low > 1000) throw new Error(`${p.tag ?? 'Figur'} ist vom Kampfplatz gestürzt: ${s.me.map((v) => v.toFixed(1))}, der Wächter steht bei ${s.g.pos}`);
       const next = moveOf({ me: s.me, actorId: s.actorId, g: s.g, cells, home });
       if (next.go) { await dbg(p, (d, to) => { const m = d.me().pos; d.look(Math.atan2(-(to[0] - m[0]), -(to[2] - m[2])), 0); }, next.go); await walk(true); } else {
         await walk(false);
         await lookAt(p, [s.g.pos[0], s.g.pos[1] + LOOK, s.g.pos[2]]);
-        if (next.strike && s.sight) await hit(p);
+        // Der Siegtreffer der anderen öffnet vielleicht gerade die Szene: Dann geht dieser Schlag ins Leere und ist kein Fehler
+        if (next.strike && s.sight && !await ended(p, chapterId, over.from)) await hit(p).catch(async (err) => { if (!await ended(p, chapterId, over.from)) throw err; });
       }
       await sleep(25);
     }
@@ -63,9 +70,13 @@ export async function fight(pair, chapterId, { rounds = Infinity, watch = null, 
   const t0 = Date.now(), g = await until(pair[0], (d) => d.fight().guardians[0] ?? null, null, 15000);
   if (!g) throw new Error(`${chapterId}: kein Wächter im Bild`);
   const cells = await arena(pair[0]), spots = await nearest(pair, places(cells, markOf(g))), from = (await recOf(pair[0], chapterId)).step;
-  const over = { now: false, hits: 0, see(rec) { if (rec.step !== from || (rec.encounter?.hits ?? 0) >= rounds) this.now = true; this.hits = Math.max(this.hits, rec.encounter?.hits ?? 0); } };
+  const over = { now: false, hits: 0, from, see(rec) { if (rec.step !== from || (rec.encounter?.hits ?? 0) >= rounds) this.now = true; this.hits = Math.max(this.hits, rec.encounter?.hits ?? 0); } };
   const late = setTimeout(() => { over.now = true; over.late = true; }, timeout);
-  try { await Promise.all(pair.map((p, i) => play(p, chapterId, spots[i], cells, over, watch, hit))); } finally { clearTimeout(late); }
+  const one = (p, i) => play(p, chapterId, spots[i], cells, over, watch, hit).catch((err) => { over.now = true; throw err; });
+  try {
+    const bad = (await Promise.allSettled(pair.map(one))).find((r) => r.status === 'rejected');
+    if (bad) throw bad.reason;
+  } finally { clearTimeout(late); }
   if (over.late) throw new Error(`${chapterId}: der Kampf endet nicht: ${JSON.stringify(await recOf(pair[0], chapterId))}`);
   return { hits: over.hits, ms: Date.now() - t0 };
 }
