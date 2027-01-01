@@ -26,14 +26,14 @@ export default {
   sky: { hour: 20.5 }, weather: 'sun', music: 'lindhain',
   beats: [
     // Ankommen: Der Pavillon leuchtet, und alle sind schon da
-    { camera: { shot: 'fahrt', from: at(-0.7, 3.2, -9.6), to: at(-0.2, 2.5, -7.9), look: at(0, 1.5, -0.4), time: 5.5 }, title: { text: 'Der Pavillon', sub: 'Platz für vierzehn', start: 0.8, time: 3.8 },
+    { camera: { shot: 'fahrt', from: at(2.4, 3.2, -8.8), to: at(1.2, 2.5, -7.4), look: at(0, 1.5, -0.4), time: 5.5 }, title: { text: 'Der Pavillon', sub: 'Platz für vierzehn', start: 0.8, time: 3.8 },
       move: { ich: { to: at(-0.5, 0, -0.9), start: 1.4, speed: 1.1, face: 0 }, du: { to: at(0.5, 0, -0.9), start: 1.6, speed: 1.1, face: 0 } } },
     { say: 'pim', text: 'Dreimal! Ich habe dreimal die Hand gehoben. Beim dritten Mal hat bloß keiner hingesehen.', camera: { shot: 'fest', at: at(0.3, 1.6, -3.6), look: ['pim', [0, 1, 0]] }, gesture: { pim: { kind: 'lift', start: 0.4, time: 1.6 } } },
     // Hinüber zur Rathaustür
     { camera: { shot: 'fahrt', from: tuer(1.6, 2.4, -7.2), to: tuer(0.3, 4.1, -4.1), look: tuer(0, 4.1, -1), lookTo: tuer(0, 4.5, -1), time: 5.5 }, light: { at: tuer(0, 4.6, -2.4), radius: 7, strength: 0.9, time: 1 }, sound: { name: 'gift.light', start: 1.6, gain: 0.7 }, particles: { kind: 'funken', at: tuer(0, 4.4, -1.8), radius: 0.9, count: 14, size: 0.6, start: 1.4 } },
     { say: 'hedda', text: 'Jetzt hängt ihr über der Tür. So seid ihr schon da, wenn ihr noch unterwegs seid.', camera: { shot: 'schulter', from: 'ich', on: 'hedda' } },
     // Zueinander, und alle winken
-    { camera: { shot: 'fahrt', from: at(-0.2, 1.9, -4.8), to: at(-0.5, 2.6, -8.3), look: at(0, 1.3, -0.6), lookTo: at(0, 1.9, -0.4), time: 6 }, face: { ich: { to: 'du', start: 0.6 }, du: { to: 'ich', start: 0.8 } },
+    { camera: { shot: 'fahrt', from: at(0.4, 1.9, -4.8), to: at(1.3, 2.6, -8), look: at(0, 1.3, -0.6), lookTo: at(0, 1.9, -0.4), time: 6 }, face: { ich: { to: 'du', start: 0.6 }, du: { to: 'ich', start: 0.8 } },
       gesture: { ...alle((i) => ({ kind: i % 3 ? 'wave' : 'clap', start: 1.6 + i * 0.12, time: 3 })), ich: { kind: 'nod', start: 1.6 }, du: { kind: 'nod', start: 2 } }, sound: { name: 'gesture', start: 1.7 }, particles: { kind: 'funken', at: at(0, 2.4, -0.4), radius: 2, count: 30 } },
   ],
 };
