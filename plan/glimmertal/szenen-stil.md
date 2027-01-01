@@ -109,6 +109,7 @@ Bei Wächtern sieht das Paar dieselbe Szene. Nur einzelne Sätze unterscheiden s
 | **Reihenfolge geändert** | Nachbarszenen in `texte.txt` am Stück lesen: Setzt eine etwas voraus, das jetzt später kommt? Bei gleichzeitigem Auslöser ordnet `order`. |
 | **Texte, Namen oder Hintergrund geändert** | Alle Szenen nach dem Begriff durchsuchen, dazu Kapitel, `content/lore.js` und Gespräche der Bewohner. Alle erzählen dasselbe. |
 | **Antworten eines Wächters geändert** | In `GUARDIANS` (`content/creatures.js`) und `choices` des Kapitels ändern, die Szenen S14 und S22 lesen sie von dort. Die Sätze davor und danach prüfen, dazu die Tabelle in [Eine Szene schreiben](szene-schreiben.md). |
+| **Neuer Bau im Dorf** | `pruefen.mjs alle` nennt jede Szene, in der er stört. Den Bau versetzen geht vor Kamera ändern. |
 | **Ort umgebaut oder Anker verschoben** | Szenen des Orts mit `bilder.mjs` neu ansehen. Sie ziehen mit dem Anker mit, die freie Sicht nicht. |
 | **Szene ganz neu gedacht** | Datei ändern, `id` behalten. Wer sie schon gesehen hat, sieht die neue Fassung im Tagebuch. Soll sie auch in alten Welten noch einmal spielen, ist das eine eigene Entscheidung des Nutzers. |
 | **Szene entfällt** | Datei, Zeile in `index.js` und `parts` entfernen, danach verschwindet sie auch aus dem Tagebuch. Die `id` nie für etwas anderes benutzen. |

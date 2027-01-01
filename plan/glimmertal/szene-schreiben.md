@@ -108,6 +108,7 @@ Auf der Wiese hinter dem Hof steht der Ballon als Blöcke. Wo er stört, blendet
 - **Entscheidungen** brauchen die Antworten des Kapitelschritts und beide nah am Ziel: `cast.ich.at` höchstens zwei Blöcke von der Marke des Schritts, mit freier Sicht. `pruefen.mjs` meldet beides. Mit Gefahren statt friedlich entfällt der Abschnitt. Die Szene muss auch ohne ihn verständlich sein, und ein Text danach darf keine Antwort voraussetzen. Nach der richtigen Antwort steht der Wächter noch: Erst zeigen beide im Spiel, was sie geantwortet haben. Die Szene endet deshalb mit seiner Bitte, die Lösung zeigt die Szene nach dem Schritt.
 - **Weg vom Rand.** Kopf und Hände der Figuren nicht in Blätter und Wände stellen. Das Spiel sucht freie Sicht, aber ein guter Platz ist besser.
 - **Gegenstände** aus `props` weichen der Kamera nicht aus. Steht einer davor, meldet `pruefen.mjs` einen Bildhinweis. Trotzdem im Bogen nachsehen.
+- **Dorfbauten** kommen mit der Zeit dazu (Bank, Linden, Beete, Pavillon). `pruefen.mjs` spielt jede Szene auch mit allen Bauten und meldet `Dorfbauten im Weg`. Ansehen: `bilder.mjs <szene> --welt gebaut`, in der Partie `szene.mjs <szene> --bauten`.
 - **Alte und bebaute Welten.** Rechne damit, dass Spielerinnen am Ort gebaut haben. Prüfe Kameras nah am Boden besonders.
 - **Texte** auf Deutsch, im Ton der Person, höchstens 140 Zeichen. Keine Insider des Paares und keine angenommenen Vorlieben.
 
