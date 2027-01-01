@@ -19,6 +19,7 @@ import { say } from './dorf-hilfen.mjs';
 import { open, playedWorld } from '../szenen/welt.mjs';
 
 const { encodeWorld } = await import(mod('glimmer/save/codec.js'));
+const { findNote } = await import(mod('glimmer/sim/finds.js'));
 const { tickAt } = await import(mod('glimmer/sim/clock.js'));
 const { animalPose, petPose } = await import(mod('glimmer/content/farm.js'));
 const { storyView, travelCells } = await import(mod('glimmer/sim/story.js'));
@@ -126,8 +127,8 @@ await part('abend', () => lindhain(13, 23, 50, (s, a) => {
   for (const p of [A, B]) t.check(`${p.tag} · halb zwei: „Gleich fallen euch die Augen zu.“`, await hears(p, EYES));
   await clock(A, B, 13, 1, 58);
   for (const p of [A, B]) {
-    const notes = await card(p, 14);
-    t.check(`${p.tag} · Morgenkarte am Tag 14 nennt drei Pflanzen`, J(notes) === J(['Morgen beginnt der Sommer. Erntet heute, was reif ist: 3 Pflanzen verdorren über Nacht.']), J(notes));
+    const notes = await card(p, 14), found = [findNote(14, await dbg(p, (d) => d.records()))].filter(Boolean);      // W8: alle vier Tage ein Fund
+    t.check(`${p.tag} · Morgenkarte am Tag 14 nennt drei Pflanzen`, J(notes) === J(['Morgen beginnt der Sommer. Erntet heute, was reif ist: 3 Pflanzen verdorren über Nacht.', ...found]), J(notes));
     await shot(p, `abend-karte-${p.tag}`);
     await dismiss(p);
   }
