@@ -461,7 +461,7 @@ test('7M · play.js: Sammlungen, Regeln, Systeme (mit Wesen), Tagebuch mit Karte
   assert.match(PLAY, /map: valley,/);
   assert.match(PLAY, /valley\.changed\(delta\.blocks\)/);
   assert.match(PLAY, /valley\.dispose\(\)/);
-  assert.match(PLAY, /lore: wildSites\(meta\) \? LORE : null/);
+  assert.match(PLAY, /lore: LORE,/);                         // seit G3 auch ohne Wildnis
   assert.match(PLAY, /stone: stoneGlow\(/);
   assert.match(PLAY, /recipeLock\(recipe\.id, rec\) \|\| friendRecipeLock\(recipe\.id, rec\)/);
   assert.match(PLAY, /friendNews\(/);

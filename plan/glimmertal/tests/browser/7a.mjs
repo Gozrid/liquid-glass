@@ -914,7 +914,7 @@ async function scene7m(A, B) {
   const ready = await A.page.waitForFunction((w) => document.querySelector(`${w} .glim-journal-frame`) && !document.querySelector(`${w} [data-view="map-pending"]`), WIN, { timeout: 20000 }).then(() => true, () => false);
   checks.check('Karte im Tagebuch mit Geländebild (Maler fertig)', ready);
   const lore = await command(A, 'tab-lore').isVisible();
-  checks.check('Welt ohne Wildnis (Generator 1): kein Reiter „Inschriften“', lore === false, String(lore));
+  checks.check('Welt ohne Wildnis (Generator 1): Reiter „Inschriften“ für die aus den Kapiteln (G3)', lore === true, String(lore));
   await shot(A, 'karte');
   const frame = A.page.locator(`${WIN} .glim-journal-frame`);
   const box = await frame.boundingBox();
