@@ -11,7 +11,8 @@ const load = (file) => import(mod(`glimmer/${file}`));
 const { STORY_CHAPTERS, REGIONS, blockTable, storyWorld } = await load('content/catalog.js');
 const { validateChapter, withStory } = await load('sim/story.js');
 const { tickAt, calendarOf, clockFor } = await load('sim/clock.js');
-const { wreckProps } = await load('hof.js');
+const { wreckProps, spillOf } = await load('hof.js');
+const { createWater, sourcesOf } = await load('sim/water.js');
 const { fabiusReturn, takeShared } = await load('sim/village.js');
 const { BALLOON, linesOf } = await load('content/people/lines.js');
 const { PEOPLE, sideStoryOf } = await load('content/people/index.js');
@@ -32,7 +33,7 @@ const hook = registerHooks({ resolve(specifier, context, next) {
   return result;
 } });
 const { storyReason } = await load('ui/hud.js');
-const { giftText, giftUse } = await load('ui/controls.js');
+const { giftText, giftUse, spillText } = await load('ui/controls.js');
 hook.deregister();
 
 const blocks = blockTable();
@@ -227,9 +228,71 @@ test('G5 laufende Kapitel aus 1.1: Auch wer die Gabe schon hat, wendet sie einma
 
 test('G5 Bedienung: Die Schrittanzeige nennt beim Ausprobieren, wo die Gabe liegt', () => {
   for (const id of ['formstab', 'wasserform', 'steinruf', 'lichtsaat']) {
-    assert.match(giftUse(id, false), /^Im Tagebuch unter Gaben benutzen: /);
-    assert.ok(giftText(id, false).endsWith(giftUse(id, false)));
+    assert.match(giftUse(id, false), /[Ii]m Tagebuch unter Gaben benutzen: /);
+    if (id !== 'wasserform') assert.ok(giftText(id, false).endsWith(giftUse(id, false)));
   }
+  assert.match(giftUse('wasserform', true), /^Grabt neben dem Beet ein Loch/, 'auf ebenem Boden liefe die Quelle über den Hof');
+  assert.match(spillText(false), /Wasserform benutzen.*Linksklick\.$/);
+  assert.match(spillText(true), /Wasserform benutzen.*Fläche „Abbauen“\.$/);
+});
+
+/** Spiegelsee, Schritt probe: ein besätes Beet am Hofweg, daneben eine Zelle Wiese für die Quelle. water() rechnet wie play.js. */
+function bedside(seed) {
+  const g = partie({ seed, items: supplies, records: { story: atStep('spiegelsee', 'probe'), ability: gifts, ...peaceful } });
+  const [a] = g.ids;
+  assert.equal(g.deed('farm.sow'), 'ok');
+  const { pos } = Object.values(g.st().records.field).find((f) => f.crop);
+  const world = () => g.world();
+  const cell = [[1, 0], [0, 1], [0, -1]].map(([dx, dz]) => [pos[0] + dx, pos[1], pos[2] + dz])
+    .find(([x, y, z]) => world().getBlock(x, y, z) === 'block.grass' && world().getBlock(x, y + 1, z) === 'block.air');
+  const water = () => { const w = createWater({ world: world(), blocks, sources: sourcesOf({ world: world(), places: g.st().places, edits: world().edits() }) }); w.settle(); return w; };
+  const above = ([x, y, z]) => [x, y + 1, z];
+  return { g, a, bed: pos, cell, above, water, spill: () => spillOf({ world: world(), water: water() }), field: () => JSON.stringify(g.st().records.field) };
+}
+
+test('G5 Quelle im Loch neben dem Beet: Schritt gelöst, Beet trocken und trotzdem gegossen, kein Hinweis', () => {
+  for (const seed of [20261222, 1, 77]) {
+    const { g, a, bed, cell, above, water, spill, field } = bedside(seed), before = water().stats().cells, crops = field();
+    assert.equal(g.act(a, 'block.remove', { pos: cell }), 'ok');
+    assert.equal(g.act(a, 'gift.water', { pos: cell, mode: 'source' }), 'ok');
+    assert.equal(g.view().id, 'heimkehr');
+    assert.equal(water().stats().cells, before + 1);
+    assert.equal(water().levelAt(...above(bed)), 0);
+    assert.ok(water().near(bed, 3), 'das Beet gilt am Morgen als gegossen');
+    assert.equal(spill(), null);
+    assert.equal(field(), crops);
+  }
+});
+
+test('G5 Quelle auf dem Boden: Der Hinweis steht, bis Abbauen sie fortnimmt. Danach ist alles Wasser weg und die Saat unversehrt', () => {
+  for (const seed of [20261222, 1, 77]) {
+    const { g, a, bed, cell, above, water, spill, field } = bedside(seed), before = water().hash(), crops = field();
+    assert.equal(g.act(a, 'gift.water', { pos: above(cell), mode: 'source' }), 'ok');
+    assert.equal(g.view().id, 'heimkehr');
+    assert.ok(water().levelAt(...above(bed)) > 0, 'das Beet steht unter Wasser');
+    assert.deepEqual(spill(), above(cell));
+    g.solve();
+    assert.deepEqual(spill(), above(cell), 'auch nach dem nächsten Schritt');
+    g.stand({ [a]: above(bed) });
+    assert.equal(g.act(a, 'gift.water', { pos: above(cell), mode: 'stop' }), 'ok');
+    assert.equal(water().hash(), before);
+    assert.equal(field(), crops);
+    assert.equal(g.world().getBlock(...bed), 'block.soil_sown');
+    assert.equal(spill(), null);
+  }
+});
+
+test('G5 Hinweis: Rinne, kleiner Teich und Bach am Hof bleiben ohne', () => {
+  const { g, cell, spill } = bedside(20261222), dug = (cells) => g.edit((s) => {
+    for (const pos of cells) { s.blockEdits = s.blockEdits.filter((e) => e.pos.join() !== pos.join()); s.blockEdits.push({ pos, blockId: 'block.air' }); }
+    s.blockEdits.find((e) => e.pos.join() === cell.join()).blockId = 'block.water';
+  });
+  const [x, y, z] = cell;
+  assert.equal(spill(), null, 'der Bach selbst');
+  dug(Array.from({ length: 8 }, (_, i) => [x, y, z + i]));
+  assert.equal(spill(), null, 'Rinne');
+  dug([-1, 0, 1].flatMap((i) => [-1, 0, 1].map((k) => [x + i, y, z + 3 + k])).concat([cell]));
+  assert.equal(spill(), null, 'Rinne mit Teich');
 });
 
 // ---------------------------------------------------------------------------
