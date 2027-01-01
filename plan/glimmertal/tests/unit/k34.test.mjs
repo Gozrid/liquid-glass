@@ -10,6 +10,7 @@ import { playedWorld, open } from '../szenen/welt.mjs';
 const im = (file) => import(mod(`glimmer/${file}`));
 const W = await im('content/people/wishes.js'), V = await im('sim/village.js'), T = await im('sim/trade.js'), R = await im('content/recipes.js'), F = await im('content/farm.js');
 const { itemDef } = await im('content/items.js'), { PEOPLE, FABIUS_DAYS } = await im('content/people/index.js'), { VILLAGE_BUILDS, buildCells, buildDay, landmarks } = await im('content/people/builds.js');
+const { festLight } = await im('content/people/festbeitrag.js');
 const { dayNotes } = await im('sim/farm.js'), { tickAt } = await im('sim/clock.js'), U = await im('content/people/unlocks.js'), { blockTable } = await im('content/catalog.js');
 const { pieceOfItem } = await im('content/looks.js'), { festDecor } = await im('content/people/festschmuck.js'), { decodeWorld } = await im('save/codec.js'), { validatePlace } = await im('place-format.js');
 const clone = (v) => JSON.parse(JSON.stringify(v)), blocks = blockTable();
@@ -250,6 +251,8 @@ test('Auch in alten Welten ist auf den Bauplätzen Platz, auf festem Boden, und 
       const origin = w.anchor(b.place, b.anchor), got = new Set(buildCells(b, { origin, getBlock: w.world.getBlock, isSolid }).map((c) => c.pos.join()));
       for (const c of b.cells) {
         const at = c.slice(0, 3).map((v, i) => v + origin[i]);
+        // Die große Laterne hängt über dem Brunnen. Fehlt er, steht sie auf der Platzmitte, und auch dort bleibt ringsum frei (Fadenweite 2,2)
+        for (const well of [true, false]) { const light = festLight({ market: w.anchor('lindhain', 'market'), well }); assert.ok(Math.hypot(at[0] + 0.5 - light[0], at[2] + 0.5 - light[2]) > 4, `${file} ${b.id}: ${c.join()} steht an der großen Laterne`); }
         assert.ok(got.has(at.join()) || own.has(at.join()), `${file} ${b.id}: ${c.join()} ist belegt (${w.world.getBlock(...at)})`);
         if (c[1] === 0) assert.ok(isSolid(w.world.getBlock(at[0], at[1] - 1, at[2])) || own.has([at[0], at[1] - 1, at[2]].join()), `${file} ${b.id}: kein Boden unter ${c.join()}`);
       }
