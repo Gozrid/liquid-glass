@@ -12,8 +12,8 @@
 //   zones    Gefahrenflächen: { kind: 'kreis', at: [x,y,z], r } | { kind: 'bahn', at, dir: [dx,dz], b, l }. Bleiben bis zur nächsten Ruhe stehen, damit
 //            das Bild den Einschlag zeigen kann. Gefährlich sind sie nur im Augenblick des Einschlags
 //   struck   wer in dieser offenen Phase getroffen hat, nur in der letzten Runde eines Wächters mit fight.beide
-//   wrong    { choice, n }  letzte gemeinsame falsche Antwort, n zählt alle · calm  { n, at? }  richtige Antwort, n von CALM_STEPS der Handlung,
-//            at: Uhr der Verneigung
+//   wrong    { choice, n }  letzte gemeinsame falsche Antwort, n zählt alle · calm  { n, from?, at? }  richtige Antwort, n von CALM_STEPS der
+//            Handlung, from: Uhr, ab der sie zählt (CALM_WAIT nach Antwort oder Szene, damit man die Aufforderung liest), at: Uhr der Verneigung
 //
 // createGuardianSystem({ chapters, anchor }) → { id: 'guardian', run(ctx) }   nur bei der Gastgeberin, vor createCreatureSystem. Schreibt nur bei einem
 //   Phasenwechsel, bei der Handlung alle CALM_EVERY Ticks, solange sie gelingt. Ruht, solange eine Szene läuft
@@ -47,6 +47,7 @@ export const GUARDIAN_NEAR = 10;         // so nah an der Marke müssen beide se
 export const REST_TICKS = 24;            // Ruhe zwischen zwei Schlägen (1,2 s)
 export const ZONE_EDGE = 0.15;           // so weit innerhalb der Fläche muss die Körpermitte liegen
 export const CALM_EVERY = 10;
+export const CALM_WAIT = 40;             // so lange zählt sie nach der Antwort oder ihrer Szene noch nicht (2 s)
 export const CALM_STEPS = 6;             // drei Sekunden
 export const CALM_BOW = 40;              // die Verneigung, danach folgt der nächste Schritt
 export const GUARDIAN_RADIUS = 0.8;
@@ -193,9 +194,11 @@ function calmStep(ctx, { chapter, step, rec, mark, anchor }, figures) {
     const out = completeStep(ctx, chapter, step, rec, mark, anchor);
     return out.reject ? null : { blocks: out.blocks, records: out.records };
   }
-  if (tick % CALM_EVERY || !calmHolds(guardianDef(step.encounter.id).riddle.calm.kind, { figures, records, mark })) return null;
+  // Solange die Szene zur Antwort läuft, ruht das System: Der erste Schritt hier liegt gleich dahinter
+  if (!Number.isFinite(calm.from)) return { progress: { ...rec.encounter, calm: { ...calm, from: tick + CALM_WAIT } } };
+  if (tick < calm.from || tick % CALM_EVERY || !calmHolds(guardianDef(step.encounter.id).riddle.calm.kind, { figures, records, mark })) return null;
   const n = calm.n + 1;
-  return { progress: { ...rec.encounter, calm: { n, ...(n >= CALM_STEPS ? { at: tick } : {}) } } };
+  return { progress: { ...rec.encounter, calm: { ...calm, n, ...(n >= CALM_STEPS ? { at: tick } : {}) } } };
 }
 
 // ---------------------------------------------------------------------------

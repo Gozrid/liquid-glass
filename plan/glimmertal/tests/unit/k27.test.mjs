@@ -378,11 +378,17 @@ for (const id of FIGHTS) test(`G10 · ${id}: die Handlung gelingt nur zu zweit, 
     const run = ready();
     act(run, only);
     run.tick({}, 200);
-    assert.deepEqual(run.e().calm, { n: 0 }, `Figur ${only + 1} allein`);
+    assert.equal(run.e().calm.n, 0, `Figur ${only + 1} allein`);
   }
   const run = ready();
   act(run);
-  run.tick({}, 25);
+  // Wer schon richtig steht, hat trotzdem zwei Sekunden Zeit, die Aufforderung zu lesen
+  run.tick();
+  const from = run.e().calm.from;
+  assert.equal(run.e().calm.n, 0);
+  until(() => run.tick(), () => run.e().calm.n > 0, 100, 'zählt');
+  assert.ok(run.tickNow() >= from, `zählt erst ab ${from}`);
+  run.tick({}, 15);
   const half = run.e().calm.n;
   assert.ok(half >= 2 && half < E.CALM_STEPS, `angefangen: ${half}`);
   run.gone(1);
