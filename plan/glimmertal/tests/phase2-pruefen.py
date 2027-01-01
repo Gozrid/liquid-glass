@@ -36,7 +36,7 @@ if args.phase in {'7', '8'}:
 if args.phase == '8':
     gates.extend(['cs-system', 'cs-werkstatt', 'cs-prolog', 'cs-spiegelsee', 'cs-finale', 'cs-abnahme', 'szene'])  # Cutscenes; szene spielt die Probeszenen
     gates.extend(['k02'])  # Korrekturen: Sichern, Pause, Abschied, Start
-    gates.extend(['vollbild', 'echt-maus', 'echt-touch', 'echt-router', 'echt-kampf', 'echt-dorf'])  # Echte Bedienung (README.md), der Router etwa sechs Minuten. echt-stoff nur von Hand
+    gates.extend(['vollbild', 'echt-maus', 'echt-touch', 'echt-router', 'echt-kampf', 'echt-dorf', 'echt-raetsel'])  # Echte Bedienung (README.md), der Router etwa sechs Minuten. echt-stoff nur von Hand
 selected = args.pruefungen or gates
 if args.lauf in {'.', '..'} or Path(args.lauf).name != args.lauf or any(g not in gates for g in selected):
     parser.error('Ungültige Laufkennung oder unbekannte Prüfung')

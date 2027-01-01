@@ -55,7 +55,7 @@ export function forbidden(src, file = '') {
 }
 
 test('alle Dateien echt*.mjs sind da und nutzen keine verbotene Abkürzung', () => {
-  for (const f of ['echt.mjs', 'echt-maus.mjs', 'echt-touch.mjs', 'echt-router.mjs', 'echt-kampf.mjs', 'echt-stoff.mjs', 'echt-dorf.mjs']) assert.ok(files.includes(f), `${f} fehlt`);
+  for (const f of ['echt.mjs', 'echt-maus.mjs', 'echt-touch.mjs', 'echt-router.mjs', 'echt-kampf.mjs', 'echt-stoff.mjs', 'echt-dorf.mjs', 'echt-raetsel.mjs']) assert.ok(files.includes(f), `${f} fehlt`);
   for (const f of files) assert.deepEqual(forbidden(fs.readFileSync(path.join(dir, f), 'utf8'), f), [], f);
   // Nur finish() macht rote Schritte zu Fehlern
   for (const f of files.filter((f) => f !== 'echt.mjs')) assert.match(code(fs.readFileSync(path.join(dir, f), 'utf8')), /process\.exit\(await finish\(/, f);
