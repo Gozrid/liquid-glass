@@ -37,8 +37,9 @@ function start(scene) {
 
 function operate(scene) {
   for (const [slot, x] of [[1, -6], [2, 6]]) walk(scene, slot, [x, 20, 19], [x, 20, 28]);
-  assert.equal(scene.act(1, 'agree', { purpose: 'stations', station: 'partnerMark' }).result.reason, 'out_of_reach');
-  agree(scene, 1, 'stations', { station: 'mark' });
+  assert.equal(scene.act(1, 'agree', { purpose: 'dials', station: 'partnerMark' }).result.reason, 'out_of_reach');
+  // Zwei Pegel (G2): das Westrad zweimal, das Ostrad einmal. Erst die letzte Drehung öffnet das Schütz
+  for (let n = 0; n < 2; n++) agree(scene, 1, 'dials', { station: 'mark' });
   assert.equal(scene.view().id, 'schleuse');
   assert.ok(scene.gates.every((pos) => solidAt(scene.world, ...pos)));
   const { world } = scene;
@@ -46,9 +47,9 @@ function operate(scene) {
   water.settle();
   assert.equal(water.levelAt(3, 18, 30), 0);
   assert.equal(water.levelAt(3, 18, 31), 0);
-  const delta = agree(scene, 2, 'stations', { station: 'partnerMark' });
+  const delta = agree(scene, 2, 'dials', { station: 'partnerMark' });
   assert.equal(scene.view().id, 'waechter');
-  assert.equal(delta.blocks.length, scene.gates.length);
+  assert.equal(delta.blocks.filter(({ blockId }) => blockId === 'block.air').length, scene.gates.length);
   water.changed(delta.blocks);
   water.settle();
   assert.ok(water.levelAt(3, 18, 31) > 0, 'Wasser steigt hinter dem Schütz im Ruinenbecken');
@@ -85,26 +86,28 @@ test('Der abgeschlossene Altwald ist Voraussetzung für den Kapitelstart', () =>
   assert.deepEqual(scene.state().records.story.spiegelsee, { step: 'start', done: [] });
 });
 
-test('Zwei Zustimmungen auf derselben Seite genügen nicht; eine alte Zustimmung erfordert erneute Reichweite', () => {
+test('Beide auf derselben Seite genügen nicht; stimmen die Pegel, müssen beide an ihren Rädern stehen', () => {
   const scene = fresh();
   start(scene);
   for (const slot of [1, 2]) {
     const z = slot === 1 ? 28 : 27;
     walk(scene, slot, [-6, 20, 19], [-6, 20, z]);
-    agree(scene, slot, 'stations', { station: 'mark' });
+    agree(scene, slot, 'dials', { station: 'mark' });
   }
-  assert.equal(scene.view().id, 'schleuse');
+  assert.deepEqual(scene.state().records.story.spiegelsee.puzzle, { dial: { mark: 2, partnerMark: 0 } });
   walk(scene, 1, [-6, 20, 19]);
   walk(scene, 2, [-6, 20, 19], [6, 20, 19], [6, 20, 28]);
-  assert.equal(scene.act(2, 'agree', { purpose: 'stations', station: 'partnerMark' }).result.reason, 'partner_away');
-  assert.equal(scene.view().id, 'schleuse');
+  agree(scene, 2, 'dials', { station: 'partnerMark' });
+  assert.equal(scene.view().id, 'schleuse', 'beide Pegel stimmen, aber am Westrad steht niemand');
   walk(scene, 1, [-6, 20, 28]);
-  agree(scene, 2, 'stations', { station: 'partnerMark' });
+  // Einmal ganz herum: Der Pegel beginnt wieder unten und steht dann erneut an der Kerbe
+  for (let n = 0; n < 3; n++) { agree(scene, 2, 'dials', { station: 'partnerMark' }); assert.equal(scene.view().id, 'schleuse'); }
+  agree(scene, 2, 'dials', { station: 'partnerMark' });
   assert.equal(scene.view().id, 'waechter');
 });
 
 for (const peaceful of [true, false]) {
-  test(`Beide Uferhebel, offener Steg und gespeicherte Wasserform (${peaceful ? 'friedlich' : 'abwechselnd'})`, () => {
+  test(`Beide Räder, offener Steg und gespeicherte Wasserform (${peaceful ? 'friedlich' : 'abwechselnd'})`, () => {
     let scene = fresh();
     start(scene);
     accepted(scene, 1, 'peaceful', { enabled: peaceful });

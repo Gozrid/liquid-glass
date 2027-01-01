@@ -940,7 +940,7 @@ const FACES = {
   basket: { top: 'basketTop', side: 'basketSide', bottom: 'woodDark' },
 };
 /** Stile mit einer Kachel für alle Flächen, deren Maler anders heißt als der Stil. */
-const SINGLE = { ore_copper: 'ore', ore_iron: 'ore', ore_glimmer: 'ore', crown_dim: 'crownDim', crown_glow: 'crownGlow', crown_heart: 'crownHeart' };
+const SINGLE = { ore_copper: 'ore', ore_iron: 'ore', ore_glimmer: 'ore', crown_dim: 'crownDim', crown_glow: 'crownGlow', crown_heart: 'crownHeart', former_dark: 'gaugeStone', former_light: 'gaugeStone' };
 
 /** Texturstapel für die Blocktabelle. Siehe Kopfkommentar. */
 export function buildAtlas(blocks, { size = TILE } = {}) {
@@ -1144,8 +1144,8 @@ Object.assign(painters, {
     const g = grid16(), lit = style === 'former_light';
     g.each((x, y) => {
       const d = Math.abs(x - 7.5) + Math.abs(y - 7.5), rim = x === 0 || y === 0 || x === 15 || y === 15;
-      if (d < 6) g.set(x, y, lit ? (d < 3 ? [244, 255, 250] : [176, 246, 232]) : [60, 66, 74], lit ? 1 : d < 3 ? 1.1 : 0.9);
-      else g.set(x, y, c, rim ? 0.66 : 0.92 + r() * 0.12);
+      if (d < 6) g.set(x, y, lit ? (d < 3 ? [244, 255, 250] : [176, 246, 232]) : [60, 66, 74], lit ? 1 : d < 3 ? 0.9 : 0.6);
+      else g.set(x, y, c, rim ? 0.5 : 0.92 + r() * 0.12);
     });
     return g.out(size);
   },
@@ -1203,8 +1203,6 @@ for (const [style, plan] of Object.entries(PLANTS)) {
 Object.assign(FACES, {
   former_stone: { top: 'formerTop', side: 'formerSide', bottom: 'formerTop' },
   former_wheel: { top: 'formerTop', side: 'wheelSide', bottom: 'formerTop' },
-  former_dark: { top: 'gaugeStone', side: 'gaugeStone', bottom: 'gaugeStone' },
-  former_light: { top: 'gaugeStone', side: 'gaugeStone', bottom: 'gaugeStone' },
   former_cache: { top: 'cacheTop', side: 'cacheSide', bottom: 'stoneBase' },
   former_cache_open: { top: 'cacheTop', side: 'cacheSide', bottom: 'stoneBase' },
   inscription: { top: 'inscriptionTop', side: 'inscriptionSide', bottom: 'inscriptionTop' },

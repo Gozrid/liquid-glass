@@ -12,8 +12,8 @@ export const DAEMMERMOOR_GATE_OFFSETS = Object.freeze(
   ]))),
 );
 
-/** Stellen des Irrlichts relativ zum westlichen Moorlicht (G2): über dem Torfbecken, am Baum im Westen, am Baum im Osten, am Torbalken. */
-export const DAEMMERMOOR_WISP = Object.freeze([[-26, 19, 24], [-34, 22, 20], [-17, 23, 26], [-25, 22, 26]]
+/** Stellen des Irrlichts relativ zum westlichen Moorlicht (G2): über dem Torfbecken, neben dem Baum im Westen, neben dem Baum im Osten, am Torbalken. */
+export const DAEMMERMOOR_WISP = Object.freeze([[-26, 19, 24], [-33, 22, 20], [-18, 23, 26], [-25, 22, 26]]
   .map((pos) => Object.freeze(worldToPlace(WEST_LIGHT, pos))));
 
 const grid = new Map();

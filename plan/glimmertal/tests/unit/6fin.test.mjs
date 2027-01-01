@@ -75,6 +75,12 @@ function party(peaceful, options = {}, edit = () => {}) {
   return run;
 }
 
+/** Ein Akkord (G2): beide Harfen im selben Augenblick. → Delta des zweiten Tons */
+function chord(run) {
+  accept(run.send(0, { purpose: 'together', station: 'mark' }));
+  return accept(run.send(1, { purpose: 'together', station: 'partnerMark' }));
+}
+
 /** Spielt das Kapitel bis kurz vor einen Schritt oder bis zum Ende. → party */
 function playTo(peaceful, until = 'frei', options = {}) {
   const run = party(peaceful, options);
@@ -92,8 +98,7 @@ function playTo(peaceful, until = 'frei', options = {}) {
   accept(run.send(1, { purpose: 'step' }));
   if (stop()) return run;
   run.at('harfe-nord', 'harfe-sued');
-  accept(run.send(0, { purpose: 'stations', station: 'mark' }));
-  accept(run.send(1, { purpose: 'stations', station: 'partnerMark' }));
+  for (let n = 0; n < 3; n++) chord(run);
   if (stop()) return run;
   run.at('waechter');
   if (peaceful) {
@@ -370,14 +375,16 @@ test('Fahrt: hin und zurück, verlangt Korb und beide (W7), bleibt nach dem Fina
 test('Inseln und Krone: Harfen öffnen Sturmwand A, Wächter öffnet Sturmwand B, Faden lässt die Krone leuchten', () => {
   const run = playTo(false, 'inseln');
   run.at('harfe-nord', 'harfe-nord');
-  accept(run.send(0, { purpose: 'stations', station: 'mark' }));
-  accept(run.send(1, { purpose: 'stations', station: 'mark' }));
-  assert.equal(story(run.state()).step, 'inseln');
-  assert.equal(run.send(1, { purpose: 'stations', station: 'partnerMark' }).result.reason, 'out_of_reach');
+  accept(run.send(0, { purpose: 'together', station: 'mark' }));
+  accept(run.send(1, { purpose: 'together', station: 'mark' }));
+  assert.equal(story(run.state()).puzzle.n, 0, 'zwei Töne auf derselben Harfe sind kein Akkord');
+  assert.equal(run.send(1, { purpose: 'together', station: 'partnerMark' }).result.reason, 'out_of_reach');
   run.at('harfe-nord', 'harfe-sued');
   run.reload();
-  const opened = accept(run.send(1, { purpose: 'stations', station: 'partnerMark' }));
-  assert.equal(opened.blocks.length, STORM_WALL_A.length);
+  // Jeder Akkord löst eine Reihe der Sturmwand, von oben nach unten; der angefangene Ton überlebt das Neuladen
+  const rows = [accept(run.send(1, { purpose: 'together', station: 'partnerMark' })), chord(run), chord(run)].map((delta) => delta.blocks);
+  assert.ok(rows[0][0].pos[1] > rows[1][0].pos[1] && rows[1][0].pos[1] > rows[2][0].pos[1]);
+  assert.equal(rows.flat().length, STORM_WALL_A.length);
   assert.ok(STORM_WALL_A.every((cell) => run.world().getBlock(...add(stations['harfe-nord'], cell)) === 'block.air'));
 
   run.at('waechter');

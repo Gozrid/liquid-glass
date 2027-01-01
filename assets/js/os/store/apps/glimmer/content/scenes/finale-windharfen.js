@@ -1,21 +1,23 @@
 // finale-windharfen.js — Glimmertal: Die Windharfen (S21), nach finale/inseln. Format: technik.md 17.2.
 //
-// Beide Harfen klingen, ihr Klang läuft als Licht zur Sturmwand und treibt sie vom Steg. Dahinter wartet der Sturmwächter (S22 folgt
+// Der dritte Akkord (G2): Beide Harfen klingen, ihr Klang läuft als Licht zur letzten Reihe der Sturmwand und treibt sie vom Steg. Die oberen
+// Reihen haben die ersten beiden Akkorde im Spiel schon gelöst, im Bild steht deshalb nur noch die unterste. Dahinter wartet der Sturmwächter (S22 folgt
 // unmittelbar). Die Szene nennt das Rätsel nicht im Einzelnen. Beide stehen in der Welt 28 Blöcke auseinander. Der Platz in cast liegt
 // deshalb auf der Insel dazwischen, damit das Spiel niemanden versetzt, und der erste Abschnitt stellt sie an ihre Harfen.
 import { CROWN_LEAVES, STORM_WALL_A, STORM_WALL_B } from '../places/himmelsinseln.js';
 
 const nord = (x, y, z) => ['harfe-nord', [x, y, z]], sued = (x, y, z) => ['harfe-sued', [x, y, z]];
-const WAND = nord(6.5, 0.4, 14);                                           // Mitte der Sturmwand auf dem Steg
+const UNTEN = Math.min(...STORM_WALL_A.map((c) => c[1])), REST = STORM_WALL_A.filter((c) => c[1] === UNTEN);
+const WAND = nord(6.5, UNTEN + 0.5, 14);                                   // Mitte der letzten Reihe auf dem Steg
 const KLANG = [150, 210, 255];
 
 export default {
   id: 'finale.windharfen', name: 'Die Windharfen', place: 'himmelsinseln', after: { chapter: 'finale', step: 'inseln' }, start: 'blende', end: 'blende', alone: true,
   cast: { eins: { at: nord(0, -1, 12), face: 0 }, zwei: { at: nord(0, -1, 15), face: 180 }, sturmwaechter: { at: ['waechter', [0.8, 0, 0]], face: 90, gesture: 'schlafen' } },
   sky: { hour: 18.9 }, weather: { kind: 'storm', strength: 0.8 }, music: 'still',
-  blocks: { krone: { at: 'herz', cells: CROWN_LEAVES.map((c) => [...c]), show: 'block.crown_dim' }, steg: { at: 'waechter', cells: STORM_WALL_B.map((c) => [...c]), show: 'block.storm' }, wand: { at: 'harfe-nord', cells: STORM_WALL_A.map((c) => [...c]), show: 'block.storm' } },
+  blocks: { krone: { at: 'herz', cells: CROWN_LEAVES.map((c) => [...c]), show: 'block.crown_dim' }, steg: { at: 'waechter', cells: STORM_WALL_B.map((c) => [...c]), show: 'block.storm' }, wand: { at: 'harfe-nord', cells: REST.map((c) => [...c]), show: 'block.storm' } },
   beats: [
-    // Die Sturmwand auf dem Steg
+    // Was vom Sturm noch auf dem Steg liegt
     { camera: { shot: 'fahrt', from: nord(-3, 2.6, 12), to: nord(-0.6, 1.8, 13), look: WAND, time: 3.4, shake: { strength: 0.25, start: 0.6, time: 2 } }, show: { eins: { at: 'harfe-nord', face: 0 }, zwei: { at: 'harfe-sued', face: 180 } },
       sound: { name: 'scene.storm', gain: 0.9 }, particles: { kind: 'staub', at: WAND, radius: 2.4, count: 60, color: [120, 124, 140], size: 1.5 } },
     // Eine Harfe, dann die andere

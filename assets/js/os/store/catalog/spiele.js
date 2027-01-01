@@ -127,7 +127,7 @@ export default [
       'glimmer/content/scenes/kammgebirge-tiefmine.js', 'glimmer/content/scenes/kammgebirge-gatter.js', 'glimmer/content/scenes/kammgebirge-herz.js', 'glimmer/content/scenes/kammgebirge-heimkehr.js',
 
       // Szenen F · Dämmermoor
-      'glimmer/content/scenes/daemmermoor-rufe.js', 'glimmer/content/scenes/daemmermoor-heimweg.js', 'glimmer/content/scenes/daemmermoor-heimkehr.js',
+      'glimmer/content/scenes/daemmermoor-rufe.js', 'glimmer/content/scenes/daemmermoor-irrlicht.js', 'glimmer/content/scenes/daemmermoor-heimweg.js', 'glimmer/content/scenes/daemmermoor-heimkehr.js',
 
       // Szenen G · Finale
       'glimmer/content/scenes/finale-ballonfahrt.js',

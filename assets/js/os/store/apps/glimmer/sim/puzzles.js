@@ -11,7 +11,7 @@
 //              Rad bewegt, von unten nach oben. goals[rad]: seine Zielstufe ab 0. Stand { dial: { mark, partnerMark } }
 //   hold       „Eine hält, eine geht“. Wer an mark „Benutzen“ drückt, hält das Gatter aus der Folge openPassage offen, solange sie dort stehen
 //              bleibt (THREAD_SLACK). Die andere löst an partnerMark. puzzle { wheel, text }
-//              Stand { by, pos, open: [Zelle…] }   open: vom Halten geöffnete Zellen, sie schließen sich wieder, nie auf eine Figur
+//              Stand { by, pos, open: [Zelle…] }   open: vom Halten geöffnete Zellen, sie schließen sich wieder, nie auf eine Figur. Ohne by hält niemand
 //   guide      „Das Irrlicht führen“. Es schwebt an stations[n] und zieht weiter, sobald zwei Fäden verschiedener Figuren seine Zelle
 //              beleuchten. Sehen kann es nur eine, bei jeder Station die andere. Keine Zustimmung, keine Blöcke.
 //              puzzle { stations, text }   Stand { n }
@@ -103,7 +103,7 @@ function clear(ctx, { mark }, { blockId }, offsets) {
 /** Neuer Stand des Rätsels. Stimmen aus 1.1 (votes.stations) fallen dabei weg. */
 function save({ chapter, rec }, puzzle, blocks = []) {
   const { votes, puzzle: old, ...value } = rec;
-  return { flush: true, records: [{ collection: 'story', id: chapter.id, value: puzzle ? { ...value, puzzle } : value }], ...(blocks.length ? { blocks } : {}) };
+  return { flush: true, records: [{ collection: 'story', id: chapter.id, value: { ...value, puzzle } }], ...(blocks.length ? { blocks } : {}) };
 }
 
 /** Der Schritt ist geschafft: seine Folgen und die letzten Blöcke des Rätsels in einer Gruppe. */
@@ -178,7 +178,7 @@ function tend(ctx, run) {
       if (ctx.world.getBlock(...pos) !== AIR) continue;                       // dort steht inzwischen etwas anderes
       if (actorInCell(ctx, pos)) left.push(pos); else blocks.push({ pos, blockId: gate });
     }
-    if (puzzle.by || left.length !== puzzle.open.length) return save(run, left.length ? { open: left } : null, blocks);
+    if (puzzle.by || left.length !== puzzle.open.length) return save(run, { open: left }, blocks);
   }
   return blocks.length ? { blocks } : null;
 }

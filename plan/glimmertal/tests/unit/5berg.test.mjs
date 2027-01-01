@@ -101,15 +101,18 @@ function start(peaceful) {
   agree(0, 'erzader', 'step');
   agree(1, 'erzader', 'step');
   assert.equal(step(), 'winde');
-  placeActors([16.5, 5, 17.5], [9.5, 5, 16.5]);
-  assert.equal(vote(1, 'winde', 'stations', { station: 'mark' }).result.reason, 'out_of_reach');
-  agree(0, 'winde', 'stations', { station: 'mark' });
+  // Eine hält, eine geht (G2): Das Gegengewicht liegt hinter dem Gatter
+  placeActors([16.5, 5, 17.5], [12.5, 5, 23.5]);
+  assert.equal(vote(1, 'winde', 'hold', { station: 'mark' }).result.reason, 'out_of_reach');
+  assert.equal(vote(1, 'winde', 'hold', { station: 'partnerMark' }).result.reason, 'not_ready');
+  const held = vote(0, 'winde', 'hold', { station: 'mark' });
+  assert.equal(held.result.accepted, true);
+  assert.equal(held.delta.blocks.length, 6);
   assert.equal(step(), 'winde');
-  assert.ok(gateCells.every((pos) => world.getBlock(...pos) === 'block.log'));
-  const opened = vote(1, 'winde', 'stations', { station: 'partnerMark' });
+  assert.ok(gateCells.every((pos) => world.getBlock(...pos) === 'block.air'));
+  const opened = vote(1, 'winde', 'hold', { station: 'partnerMark' });
   assert.equal(opened.result.accepted, true);
   assert.equal(step(), 'waechter');
-  assert.equal(opened.delta.blocks.length, 6);
   assert.ok(gateCells.every((pos) => world.getBlock(...pos) === 'block.air'));
 
   placeActors([15.5, 5, 23.5], [17.5, 5, 23.5]);
@@ -140,7 +143,7 @@ function start(peaceful) {
 
 for (const peaceful of [true, false]) {
   const mode = peaceful ? 'Friedlich' : 'Regulär';
-  test(`${mode}: Erzabbau, getrennte Stationen und einmaliger Steinruf`, () => {
+  test(`${mode}: Erzabbau, gehaltenes Gatter und einmaliger Steinruf`, () => {
     assert.deepEqual(start(peaceful), { from: id });
   });
 }

@@ -1,13 +1,15 @@
 // daemmermoor-rufe.js — Glimmertal: Rufe im Nebel (S18), nach daemmermoor/start. Format: technik.md 17.2.
 //
 // Dichter Nebel in der Dämmerung. Nur Umrisse, Lichter und eine Stimme: Draußen auf dem Moor sucht eine Gestalt den Baum und findet ihn nicht.
-// Wer sie ist, bleibt offen (as). Alle Laternen sind im Bild erst aus. Am Ende gehen die zwei Moorlichter an, das nächste Ziel des Kapitels.
+// Wer sie ist, bleibt offen (as). Alle Laternen sind im Bild erst aus. Am Ende steigt über
+// dem Becken das Irrlicht auf, das nächste Ziel des Kapitels (G2), und mit ihm gehen die Laternen wieder an.
 
 const at = (x, y, z) => ['waechterin', [x, y, z]];                    // Bohlenweg bei z −9 und −8, dahinter offenes Moor, davor das Becken
 const RUF = { say: 'moorwaechterin', as: 'Stimme im Nebel' };
-const WEST = at(-6.6, 1.5, -6), OST = at(6.2, 1.5, -6);
+const WEST = at(-6.6, 1.5, -6), OST = at(6.2, 1.5, -6), BECKEN = at(-1, 0.3, -6), IRR = [170, 255, 196];
 const aus = (...cells) => ({ at: 'waechterin', cells, show: 'block.log', only: 'block.lantern' });
 const glimmt = (ort, start) => ({ kind: 'funken', at: ort, radius: 0.8, count: 22, size: 1.5, color: [255, 196, 104], ...(start ? { start } : {}) });
+const irrt = (ort, start) => ({ kind: 'funken', at: ort, radius: 0.5, count: 26, size: 1.5, color: IRR, ...(start ? { start } : {}) });
 const schein = (ort, start) => ({ at: ort, radius: 8, strength: 1, ...(start ? { start, time: 0.8 } : {}) });
 
 export default {
@@ -26,12 +28,14 @@ export default {
     // Sie hält an, dann verliert sie sich
     { ...RUF, text: 'Zwei Lichter zeigten mir den Weg. Ich sehe sie nicht mehr.', camera: { shot: 'fahrt', from: at(0, 1.9, -7.4), to: at(0, 1.9, -8), look: at(0, 1.2, -12.9), time: 6 }, show: { moorwaechterin: { at: at(0, 0.1, -12.6), face: 180 } },
       move: { moorwaechterin: { to: at(0, 0.6, -22), start: 4, time: 4.5, ease: 'an' } }, props: { schatten: { at: at(0, 0, -13.6), to: at(0, 0.5, -23), start: 4, time: 4.5, ease: 'an', radius: 1.8 } }, face: { ich: 0, du: 0 } },
-    // Links und rechts am Becken geht je ein Licht an
-    { camera: { shot: 'fest', at: at(4.6, 2.2, -8.7), look: at(-3, 1.2, -7.6) }, hide: ['moorwaechterin'], props: { schatten: null }, face: { ich: { to: WEST, start: 1.1 }, du: { to: WEST, start: 1.3 } }, build: { west: { start: 0.8, order: 'zugleich' } }, light: schein(WEST, 0.8),
-      particles: glimmt(WEST, 0.8), sound: { name: 'story.step', start: 0.8, gain: 0.6, at: WEST }, weather: { kind: 'fog', strength: 1.6, time: 1.6 }, time: 3.2 },
-    { camera: { shot: 'fest', at: at(-5, 2.2, -8.7), look: at(3, 1.2, -7.6) }, face: { ich: { to: OST, start: 1.3 }, du: { to: OST, start: 1.1 } }, build: { ost: { start: 0.8, order: 'zugleich' } }, light: [schein(WEST), schein(OST, 0.8)],
-      particles: glimmt(OST, 0.8), sound: { name: 'story.step', start: 0.8, gain: 0.6, at: OST }, music: 'ort', time: 3.2 },
-    { camera: { shot: 'fahrt', from: at(0, 1.9, -12.6), to: at(0, 1.8, -12), look: at(0, 1.25, -8.3), time: 3.4 }, face: { ich: { to: 'du', start: 0.2 }, du: { to: 'ich', start: 0.4 } }, gesture: { ich: { kind: 'nod', start: 0.9 }, du: { kind: 'nod', start: 1.3 } }, particles: [glimmt(WEST), glimmt(OST)],
+    // Über dem Becken geht ein kleines Licht auf und wandert
+    { camera: { shot: 'fahrt', from: at(3.4, 2, -9.8), to: at(2.8, 1.8, -9.5), look: at(-0.6, 0.8, -6.8), time: 4.2 }, hide: ['moorwaechterin'], face: { ich: { to: BECKEN, start: 1.1 }, du: { to: BECKEN, start: 1.4 } },
+      props: { schatten: null, irrlicht: { kind: 'lichtstrom', at: at(-1, -0.9, -6), via: [at(-1.3, 0.2, -6)], to: BECKEN, start: 0.6, time: 2, color: IRR, size: 0.7 } }, particles: irrt(BECKEN, 1.6), light: { at: BECKEN, radius: 7, strength: 1, start: 1, time: 1 },
+      sound: { name: 'story.step', start: 0.8, gain: 0.6, at: BECKEN }, weather: { kind: 'fog', strength: 1.6, time: 1.6 } },
+    // Links und rechts antworten die Laternen, das Licht schwebt dazwischen
+    { text: 'Ein Irrlicht. Vielleicht kennt es den Weg.', camera: { shot: 'fahrt', from: at(0, 2.5, -12.9), to: at(0, 2.2, -12.2), look: at(0, 1.1, -7), time: 4 }, build: { west: { start: 0.5, order: 'zugleich' }, ost: { start: 1.1, order: 'zugleich' } }, props: { irrlicht: null },
+      light: [{ at: BECKEN, radius: 7, strength: 1 }, schein(WEST, 0.5), schein(OST, 1.1)], particles: [irrt(BECKEN), glimmt(WEST, 0.5), glimmt(OST, 1.1)], sound: [{ name: 'story.step', start: 0.5, gain: 0.4, at: WEST }, { name: 'story.step', start: 1.1, gain: 0.4, at: OST }], music: 'ort' },
+    { camera: { shot: 'fahrt', from: at(0, 1.9, -12.6), to: at(0, 1.8, -12), look: at(0, 1.25, -8.3), time: 3.4 }, face: { ich: { to: 'du', start: 0.2 }, du: { to: 'ich', start: 0.4 } }, gesture: { ich: { kind: 'nod', start: 0.9 }, du: { kind: 'nod', start: 1.3 } }, particles: [irrt(BECKEN), glimmt(WEST), glimmt(OST)],
       light: [schein(WEST), schein(OST), { at: at(0, 1.6, -9.6), radius: 5, strength: 0.6, time: 1 }], weather: { kind: 'fog', strength: 1.3, time: 3 } },
   ],
 };
