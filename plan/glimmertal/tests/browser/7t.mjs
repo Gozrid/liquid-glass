@@ -29,10 +29,10 @@ try {
   await page.waitForFunction(() => window.ready === true, null, { timeout: 20000 });
   const names = await ev(() => T.S.SOUNDS.slice(27));
   const scenes = await ev(() => [...T.M.SCENES]);
-  // 7A hängt hinter den 20 Klängen aus 7T neun weitere für 7K und 7F an (unit/7a.test.mjs), die Cutscenes sieben für Szenen. Gemessen werden alle.
+  // 7A hängt hinter den 20 Klängen aus 7T neun weitere für 7K und 7F an (unit/7a.test.mjs), die Cutscenes sieben für Szenen, k27 drei für die Wächter. Gemessen werden alle.
   const AFTER_7T = ['combat.hit', 'combat.dispel', 'combat.touch', 'combat.fall', 'combat.revive', 'combat.wake', 'farm.fertilize', 'pet.adopt', 'pet.pet',
-    'scene.crash', 'scene.shatter', 'scene.deepbell', 'scene.bell', 'scene.birds', 'scene.rock', 'scene.storm', 'thunder'];
-  t.check('20 neue Klänge geladen (dahinter die neun aus 7A, die sieben der Szenen und der Donner)', names.length === 20 + AFTER_7T.length && names.slice(0, 20).every((n) => !AFTER_7T.includes(n))
+    'scene.crash', 'scene.shatter', 'scene.deepbell', 'scene.bell', 'scene.birds', 'scene.rock', 'scene.storm', 'thunder', 'guardian.warn', 'guardian.slam', 'guardian.open'];
+  t.check('20 neue Klänge geladen (dahinter die neun aus 7A, die sieben der Szenen, der Donner und die drei der Wächter)', names.length === 20 + AFTER_7T.length && names.slice(0, 20).every((n) => !AFTER_7T.includes(n))
     && names.slice(20).join() === AFTER_7T.join(), names.join(', '));
 
   // ---------- 1 · neue Klänge ----------
