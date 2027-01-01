@@ -575,14 +575,28 @@ export async function sleepTillMorning(both, morning = null) {
   return cards;
 }
 export const key$ = (k) => `${WIN} [data-view="village"][data-open="true"] [data-key="${k}"]`;
+/** Freie Zellen, von denen man der Person ins Gesicht sieht, die nächste zuerst: Am Markt stehen Pfosten und Theken dazwischen. */
+const clearSpots = (p, at) => read(p, (d, at) => {
+  const me = d.me().pos, y = Math.round(at[1]), air = (x, h, z) => d.block(Math.floor(x), h, Math.floor(z)) === 'block.air', out = [];
+  for (let x = Math.floor(at[0]) - 3; x <= at[0] + 3; x++) for (let z = Math.floor(at[2]) - 3; z <= at[2] + 3; z++) {
+    const [cx, cz] = [x + 0.5, z + 0.5], far = Math.hypot(cx - at[0], cz - at[2]);
+    if (far < 1.2 || far > 3 || !air(cx, y, cz) || !air(cx, y + 1, cz) || ['block.air', 'block.water'].includes(d.block(x, y - 1, z))) continue;
+    // Auch bei ungenauem Stand frei: drei Strahlen nebeneinander auf Augenhöhe
+    const free = [-0.3, 0, 0.3].every((side) => Array.from({ length: 20 }, (_, i) => i / 20).every((k) => air(cx + (at[0] - cx) * k + side * (at[2] - cz) / far * (1 - k), y + 1, cz + (at[2] - cz) * k - side * (at[0] - cx) / far * (1 - k))));
+    if (free) out.push([[x, y, z], Math.hypot(cx - me[0], cz - me[2])]);
+  }
+  return out.sort((a, b) => a[1] - b[1]).map(([cell]) => cell);
+}, at);
 /** Geht zu einer Person und spricht sie an, das Dorffenster steht danach offen. */
 export async function visit(p, id) {
   await free(p);
   // Nachts stehen alle hinter ihren Häusern, bis neun sind sie unterwegs zum Markt: erst warten, bis die Person dort steht
-  await tries(`${p.name}: ${id} ansprechen`, async () => {
+  await tries(`${p.name}: ${id} ansprechen`, async (n) => {
     const at = await seen(p, (d, id) => new Promise((r) => { const a = d.people().find((x) => x.id === id)?.pos; setTimeout(() => { const b = d.people().find((x) => x.id === id)?.pos; r(a && b && d.time().minute >= 540 && Math.hypot(a[0] - b[0], a[2] - b[2]) < 0.05 ? b : null); }, 400); }), id, 240000);
     if (!at) throw new Error(`${id} steht nirgends still`);
-    await walk(p, [Math.floor(at[0]), Math.round(at[1]), Math.floor(at[2])], { near: 2.3 });
+    const spots = await clearSpots(p, at);
+    if (!spots.length) throw new Error(`nirgends freie Sicht auf ${id}`);
+    await walk(p, spots[Math.min(n - 1, spots.length - 1)]);
     await turn(p, [at[0], at[1] + 1.2, at[2]], { tol: 0.02 });
     if (!await seen(p, (d, id) => d.use()?.panel === 'village' && d.use().personId === id, id, 3000)) throw new Error(`im Blick liegt ${J(await read(p, (d) => d.use()))}`);
     await press(p, 'use');
