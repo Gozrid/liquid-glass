@@ -101,9 +101,10 @@ const finishAll = (w, until = 'finale') => { const c = STORY_CHAPTERS[until]; re
 /** Vorgängerkapitel eines Gebiets. */
 const before = { altwald: 'prolog', spiegelsee: 'altwald', kammgebirge: 'spiegelsee', daemmermoor: 'kammgebirge', himmelsinseln: 'daemmermoor' };
 
-export function playedWorld(chapterId, stepId, { peaceful = true, day = 3, hour = 10, seed = 20261223, names = { 1: 'Ada', 2: 'Bo' } } = {}) {
+/** at [Ort, Anker]: Platz der beiden, sonst die letzte Marke der Geschichte. */
+export function playedWorld(chapterId, stepId, { at = null, peaceful = true, day = 3, hour = 10, seed = 20261223, names = { 1: 'Ada', 2: 'Bo' } } = {}) {
   const w = open(base({ day, hour, names, peaceful, seed }));
-  const mark = chapterId ? play(w, chapterId, stepId) : null, cell = mark && w.anchor(mark.placeId, mark.anchorId);
+  const mark = chapterId ? play(w, chapterId, stepId) : null, cell = at ? w.anchor(...at) : mark && w.anchor(mark.placeId, mark.anchorId);
   if (cell) stand(w, cell);
   return clone(w.sim.readState());
 }

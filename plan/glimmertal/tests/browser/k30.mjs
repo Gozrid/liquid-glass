@@ -32,12 +32,12 @@ const stepText = (p) => dbg(p, (d) => d.step()?.text ?? '');
 /** Seite „Kapitel“ des Tagebuchs. */
 const book = async (p) => { await openJournal(p, 'chapter'); const line = await node(p, '[data-view="journal"][data-open="true"] [data-puzzle]').innerText(); await closeJournal(p); return line; };
 
-async function part(name, [chapter, after], fn) {
+async function part(name, [chapter, after, at = null], fn) {
   if (only.length && !only.includes(name)) return;
   t.note(`--- ${name}`);
   const t0 = Date.now(), pair = [];
   try {
-    const world = playedWorld(chapter, after, { peaceful: true, day: 6, hour: 11, names: NAMES });
+    const world = playedWorld(chapter, after, { at, peaceful: true, day: 6, hour: 11, names: NAMES });
     for (const [i, size] of [{ width: 1280, height: 800 }, { width: 1180, height: 820, hasTouch: true }].entries()) {
       const p = await openContext(browser, { ...size, tag: `${'AB'[i]}: ` });
       p.tag = 'AB'[i];
@@ -136,7 +136,7 @@ await part('irrlicht', ['daemmermoor', 'start'], async (A, B, worldId) => {
   t.check('G2 · das Tor ist offen, die Wächterin wartet', (await rec(A, 'daemmermoor')).step === 'waechterin', J(seers));
 });
 
-await part('akkord', ['finale', 'aufstieg'], async (A, B) => {
+await part('akkord', ['finale', 'aufstieg', ['himmelsinseln', 'korb-inseln']], async (A, B) => {
   const north = await anchorCell(A, 'himmelsinseln', 'harfe-nord'), wall = from(north, STORM_WALL_A), left = async (p) => (await cells(p, wall)).filter((b) => b === 'block.storm').length, all = await left(A), counts = [];
   const out = await puzzleTogether([A, B], { go, look: async (what) => {
     if (what === 'bereit') {
