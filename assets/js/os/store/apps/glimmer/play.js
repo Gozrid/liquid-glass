@@ -1713,7 +1713,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const t = clock.timeOf(lastTick);
     if (t.label !== clockLabel) {
       clockLabel = t.label;
-      hud.setClock({ label: t.label, day: t.day, night: t.hour >= 21 || t.hour < 6, late: t.minute >= LATE_FROM });
+      const seen = skyMinute(minute % 1440);                   // am Lichterabend steht neben der Uhr schon früh der Mond
+      hud.setClock({ label: t.label, day: t.day, night: seen >= 21 * 60 || seen < 6 * 60, late: t.minute >= LATE_FROM });
     }
     return minute % 1440;
   }
