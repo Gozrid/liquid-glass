@@ -1,0 +1,7 @@
+{
+  "address": "http://127.0.0.1:8130",
+  "pegelSekunden": 15,
+  "gatterSekunden": 21,
+  "irrlichtSekunden": 20,
+  "akkordSekunden": 34
+}

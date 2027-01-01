@@ -227,26 +227,26 @@ Der Haken kommt erst, wenn alle Punkte stimmen:
 ## D · Spiegelsee · Was der See vergisst
 
 - [x] **S12 · Oles Nachricht** (nach `start`): Glocken unter Wasser, Blick vom Steg in die Tiefe, Oles Stimme liest vor. · 24.12.2026 · 03eafb2f
-- [x] **S13 · Die Schleuse** (nach `schleuse`): Das Schütz hebt sich, Wasser strömt ins Ruinenbecken. Erst steigt das Licht am Pegel zur Kerbe. Danach erscheint der Wächter. · 24.12.2026 · 03eafb2f · angepasst 01.01.2027 · HASH
+- [x] **S13 · Die Schleuse** (nach `schleuse`): Das Schütz hebt sich, Wasser strömt ins Ruinenbecken. Erst steigt das Licht am Pegel zur Kerbe. Danach erscheint der Wächter. · 24.12.2026 · 03eafb2f · angepasst 01.01.2027 · 7ed22b41
 - [x] **S14 · Der Schleusenwächter fragt** (direkt nach S13): Er stellt seine Frage. Friedlich entscheidet ihr in der Szene und zeigt es ihm danach im Spiel (G10), sonst beginnt danach der Kampf (W2). · 24.12.2026 · 03eafb2f · angepasst 31.12.2026 · 69cc2310
 - [x] **S46 · Die Glocke unter dem See** (nach `waechter`, auf beiden Wegen, Korrekturen G10): Das Wasser findet links und rechts seinen Weg, unten läutet wieder die Glocke. Danach folgt S01. · 31.12.2026 · 69cc2310
 
 ## E · Kammgebirge · Herz aus Stein
 
 - [x] **S15 · Die Tiefmine** (nach `start`): Fahrt die Treppe hinab bis zur glitzernden Ader · 23.12.2026 · 88aab78d
-- [x] **S16 · Das Gatter** (nach `winde`): Eine hält die Winde, die andere löst in der Halle das Gegengewicht, das Gatter bleibt offen. · 23.12.2026 · 88aab78d · angepasst 01.01.2027 · HASH
+- [x] **S16 · Das Gatter** (nach `winde`): Eine hält die Winde, die andere löst in der Halle das Gegengewicht, das Gatter bleibt offen. · 23.12.2026 · 88aab78d · angepasst 01.01.2027 · 7ed22b41
 - [x] **S17 · Das Herz des Steinwächters** (nach `waechter`): Der Fels löst sich von seinem Herzen. Danach folgt S01. · 23.12.2026 · 88aab78d
 
 ## F · Dämmermoor · Nebel über dem Moor
 
-- [x] **S18 · Rufe im Nebel** (nach `start`): nur Umrisse, Lichter und eine Stimme. Am Ende schwebt ein Irrlicht auf. · 24.12.2026 · 80db2ab5 · angepasst 01.01.2027 · HASH
-- [ ] **S60 · Das Irrlicht** (nach `moorlichter`, Korrekturen G2): Das Irrlicht folgt beiden Fäden durchs Tor und lässt sich in der Laterne dahinter nieder. Dort steht jemand im Nebel.
+- [x] **S18 · Rufe im Nebel** (nach `start`): nur Umrisse, Lichter und eine Stimme. Am Ende schwebt ein Irrlicht auf. · 24.12.2026 · 80db2ab5 · angepasst 01.01.2027 · e4a89ab4
+- [x] **S60 · Das Irrlicht** (nach `moorlichter`, Korrekturen G2): Das Irrlicht folgt beiden Fäden durchs Tor und lässt sich in der Laterne dahinter nieder. Dort steht jemand im Nebel. · 01.01.2027 · d5b6f631
 - [x] ★ **S19 · Die Wächterin findet heim** (nach `waechterin`): Zwei Lichter weisen ihr den Weg aus dem Schatten. Danach folgt S01. · 24.12.2026 · 80db2ab5 · angepasst 31.12.2026 · 69cc2310
 
 ## G · Finale · Über den Wolken
 
 - [x] ★ **S20 · Ballonfahrt** (nach `aufstieg`): Aufstieg durch die Wolken, das Tal wird klein. Nur beim ersten Mal, spätere Fahrten bleiben kurz. · 24.12.2026 · 56fdd8d3
-- [x] **S21 · Die Windharfen** (nach `inseln`): Der letzte Akkord treibt die unterste Reihe der Sturmwand vom Steg. · 24.12.2026 · 56fdd8d3 · angepasst 01.01.2027 · HASH
+- [x] **S21 · Die Windharfen** (nach `inseln`): Der letzte Akkord treibt die unterste Reihe der Sturmwand vom Steg. · 24.12.2026 · 56fdd8d3 · angepasst 01.01.2027 · 7ed22b41
 - [x] **S22 · Der Sturmwächter** (direkt nach S21): Auftritt an der Krone · 24.12.2026 · 56fdd8d3 · drei Antworten und „Zeigt es mir“ 31.12.2026 · 69cc2310
 - [x] **S23 · Versöhnung im Sturm** (nach `krone`): Der Sturm legt sich. · 24.12.2026 · 56fdd8d3
 - [x] ★ **S24 · Ein Stein aus zwei Hälften** (nach `vereint`): Die Hälften fügen sich zusammen, die Krone leuchtet auf. Danach folgt S01. · 24.12.2026 · 56fdd8d3
