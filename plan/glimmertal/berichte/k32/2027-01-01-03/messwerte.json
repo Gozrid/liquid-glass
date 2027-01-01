@@ -1,0 +1,80 @@
+{
+  "feste": [
+    {
+      "fest": "Blütenfest",
+      "knopf": "Blume an den Brunnen stecken",
+      "was": "Tulpe"
+    },
+    {
+      "fest": "Sommertafel",
+      "knopf": "Gericht auftischen",
+      "was": "Maisbrot"
+    },
+    {
+      "fest": "Erntefest",
+      "knopf": "Ernte in den Korb legen",
+      "was": "Kürbis"
+    },
+    {
+      "fest": "Lichterabend",
+      "knopf": "Laterne aufhängen",
+      "was": "Laterne"
+    }
+  ],
+  "dunkel": [
+    {
+      "n": 10,
+      "bright": 0,
+      "minute": {
+        "day": 54,
+        "minute": 1265,
+        "hour": 21,
+        "min": 5,
+        "label": "21:05",
+        "phase": 0.7548214285714285
+      }
+    },
+    {
+      "n": 10,
+      "bright": 0,
+      "minute": {
+        "day": 54,
+        "minute": 1265,
+        "hour": 21,
+        "min": 5,
+        "label": "21:05",
+        "phase": 0.7548214285714285
+      }
+    }
+  ],
+  "hell": [
+    {
+      "n": 11,
+      "bright": 11,
+      "minute": {
+        "day": 54,
+        "minute": 1283,
+        "hour": 21,
+        "min": 23,
+        "label": "21:23",
+        "phase": 0.7693452380952381
+      }
+    },
+    {
+      "n": 11,
+      "bright": 11,
+      "minute": {
+        "day": 54,
+        "minute": 1283,
+        "hour": 21,
+        "min": 23,
+        "label": "21:23",
+        "phase": 0.7693452380952381
+      }
+    }
+  ],
+  "festeSekunden": 80,
+  "danachSekunden": 67,
+  "lindenSekunden": 3,
+  "wocheSekunden": 4
+}
