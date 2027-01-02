@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import { BASE, PLAN, ROOT, WHERE, assertServer, desktop, storeInstall, openProfile, runDir, tally, mod, catalogEntry } from '../lib.mjs';
+import { BASE, PLAN, ROOT, WHERE, assertServer, desktop, storeInstall, openProfile, runDir, sleep, tally, mod, catalogEntry } from '../lib.mjs';
 import { WIN, dbg, until, frames, way, stateIs, newWorld, connect, probe } from './1i-licht-mess.mjs';
 import { aim, face, go, slot, rev, records, audio, items, hud, invoke, change, toMenu, openSaved, shared, panel, click, board, tab, select } from './2i-hof-hilfen.mjs';
 
