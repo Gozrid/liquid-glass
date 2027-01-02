@@ -71,7 +71,8 @@ async function clock(day, hour) {
   // Die Regenprobe kann denselben Mittag wie die Saisonprobe treffen.
   if (current >= tick && timeOf(current).day === day) return;
   await dbg(host, (d, next) => d.setClock(next), tick);
-  if (!await until(host, (d, next) => d.tick() >= next, tick)) throw new Error('Uhr blieb stehen');
+  for (const p of [host, guest]) if (!await until(p, (d, next) => d.tick() >= next, tick)) throw new Error('Uhr blieb stehen');
+  await frames(guest, 2);               // Hinweis und Licht folgen mit dem nächsten Bild
 }
 async function action(p, cell, kind, hint, sound) {
   const counts = sound ? await Promise.all([A, B].map((q) => audio(q, sound))) : null;
