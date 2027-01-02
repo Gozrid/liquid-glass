@@ -163,7 +163,9 @@ await part('vorhaben', () => {
   await shot(A, 'pavillon-beisammen');
   await closeVillage(A);
   const txt = await dawn(21, 'morgenkarte-bild');
-  t.check('Die Morgenkarte nennt beide und lädt zum Abend ein', txt.every((x) => x.includes(FUNDS[2].note) && x.includes(FUNDS[3].note)), J(txt));
+  // Höchstens drei Sätze in einem Eintrag: vom Pavillon der erste, vom Bild alle
+  const firstOf = FUNDS[2].note.match(/^.*?[.!?](?=\s|$)/)[0];
+  t.check('Die Morgenkarte nennt beide in drei Sätzen und lädt zum Abend ein', txt.every((x) => x.includes(`${firstOf} ${FUNDS[3].note}`) && !x.includes(FUNDS[2].note)), J(txt));
   t.check('Alle vier Bauten stehen auf beiden Geräten', (await H.both(pair, (p) => H.until(p, (d, ids) => ids.every((id) => d.records().villageBuild[id]), ids, 15000))).every(Boolean));
   const built = await H.dbg(A, (d) => Object.fromEntries(Object.entries(d.records().villageBuild).map(([k, v]) => [k, v.cells.length])));
   t.check('mit allen Zellen', ids.every((id) => built[id] === VILLAGE_BUILDS.find((b) => b.id === id).cells.length), J(built));
