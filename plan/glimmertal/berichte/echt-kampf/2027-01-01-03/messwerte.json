@@ -1,0 +1,84 @@
+{
+  "kampf": {
+    "spiegelsee": {
+      "sekunden": 20,
+      "runden": 3,
+      "schlaege": [
+        67,
+        17
+      ],
+      "tiefsterMut": {
+        "A": 3,
+        "B": 3
+      },
+      "kraft": [
+        {
+          "vorher": 94,
+          "nachher": 87,
+          "schlaege": 7,
+          "treffer": 0
+        },
+        {
+          "vorher": 94,
+          "nachher": 89,
+          "schlaege": 5,
+          "treffer": 0
+        }
+      ]
+    },
+    "kammgebirge": {
+      "sekunden": 17,
+      "runden": 3,
+      "schlaege": [
+        60,
+        28
+      ],
+      "tiefsterMut": {
+        "A": 4,
+        "B": 4
+      },
+      "kraft": [
+        {
+          "vorher": 96,
+          "nachher": 90,
+          "schlaege": 6,
+          "treffer": 0
+        },
+        {
+          "vorher": 96,
+          "nachher": 90,
+          "schlaege": 6,
+          "treffer": 0
+        }
+      ]
+    },
+    "daemmermoor": {
+      "sekunden": 24,
+      "runden": 4,
+      "schlaege": [
+        92,
+        25
+      ],
+      "tiefsterMut": {
+        "A": 3,
+        "B": 3
+      },
+      "kraft": [
+        {
+          "vorher": 94,
+          "nachher": 84,
+          "schlaege": 10,
+          "treffer": 0
+        },
+        {
+          "vorher": 94,
+          "nachher": 88,
+          "schlaege": 6,
+          "treffer": 0
+        }
+      ]
+    }
+  },
+  "schritte": 37,
+  "wiederholt": []
+}

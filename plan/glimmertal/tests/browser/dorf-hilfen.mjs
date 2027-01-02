@@ -2,7 +2,8 @@
 //
 // daytime(pair)                         außerhalb von 8 bis 15 Uhr den nächsten Morgen stellen: Dann stehen alle an ihrem Arbeitsplatz
 // talkTo(p, personId, { walk?, open? }) zur Person gehen, ansehen, mit Q ansprechen; das Dorffenster ist danach offen
-// say(p, personId, { walk? })           ansprechen, „Reden“ wählen, Fenster schließen → der gehörte Satz (Rohtext)
+// say(p, personId, { walk?, note? })    ansprechen, „Reden“ wählen, Fenster schließen → der gehörte Satz (Rohtext). Brauchte es mehrere Anläufe,
+//                                       meldet note das, ohne Angabe die Konsole
 // visit(pair, chapterId, stepId, …)     den Gesprächsschritt auftakt oder heimkehr lösen, danach steht der nächste Schritt auf beiden Geräten.
 //                                       Schritte mit Zustimmung (Brannik nimmt das Glimmererz): beide gehen hin und drücken „Geben“
 // deed(pair, chapterId, stepId, { by?, walk?, note? })   den Schritt saat oder probe am Hof lösen (G6, G5): by geht hin, sucht sich eine Zelle Wiese
@@ -11,7 +12,7 @@
 //                                       Im Dämmermoor folgt darauf die Nacht: Uhr auf den nächsten Morgen. Die Bedienung selbst prüft k29.mjs
 // festAim(p, { walk?, keep? })         zum Fest am Fadenkreuz: freien Blick auf Platzmitte oder Brunnen suchen → d.use(). keep: erst von hier aus
 // contribute(p, { walk?, itemId? })     zum Fest beitragen (G21): „Benutzen“, bei Auswahl die Tafel. Ohne Passendes die Leihgabe → { itemId, verb }
-// lightLamp(p, { walk?, before? })      Lichterabend: den Faden mit T auf die große Laterne über dem Brunnen halten, bis der gemeinsame Moment kommt
+// lightLamp(p, { walk?, before? })      Lichterabend: den Faden mit T auf die große Laterne über dem Brunnen (ohne Brunnen: auf der Platzmitte) halten, bis der gemeinsame Moment kommt
 // evening(pair, note?)                  vor 18 Uhr die Uhr auf 18 Uhr stellen (Schritt glimmerfaden, G6)
 // walk(p, ziel, { near }) ist austauschbar, Vorgabe go aus 7q-hilfen.mjs.
 import { mod } from '../lib.mjs';
@@ -20,6 +21,8 @@ import { face } from './2i-hof-hilfen.mjs';
 import { agreeHere, confirmed, node, wait } from './6i-hilfen.mjs';
 import { anchorCell, center, clockTo, go, standNear, step } from './7q-hilfen.mjs';
 
+const { festLight } = await import(mod('glimmer/content/people/festbeitrag.js'));
+const { WELL_FROM_MARKET } = await import(mod('glimmer/content/places/lindhain.js'));
 const { STORY_CHAPTERS } = await import(mod('glimmer/content/catalog.js'));
 export const village = '[data-view="village"]:not([hidden])';
 
@@ -53,9 +56,16 @@ export async function talkTo(p, personId, { walk = go, open = true } = {}) {
   throw new Error(`${personId} nicht im Blick`);
 }
 
-export async function say(p, personId, { walk = go } = {}) {
-  await talkTo(p, personId, { walk });
-  await confirmed(p, () => node(p, `${village} [data-key="village.talk:"]`).click());
+export async function say(p, personId, { walk = go, note = (text) => console.log(`     ${text}`) } = {}) {
+  // Wer gerade unterwegs ist, geht weiter: Ab der Reichweite schließt das Spiel das Fenster. Dann hinterher und noch einmal ansprechen
+  let n = 1;
+  for (; ; n++) {
+    await talkTo(p, personId, { walk });
+    const gone = await confirmed(p, () => node(p, `${village} [data-key="village.talk:"]`).click({ timeout: 4000 })).then(() => null, (err) => err);
+    if (!gone) break;
+    if (n === 3 || await node(p, village).isVisible()) throw gone;
+  }
+  if (n > 1) note(`say: ${personId} ging weiter, „Reden“ traf beim ${n}. Anlauf`);
   const text = await dbg(p, (d) => d.records().villageTalk?.[d.actorId]?.text ?? '');
   // Löst das Gespräch eine Szene aus, schließt sie das Fenster selbst
   if (await node(p, village).isVisible()) await node(p, `${village} [data-act="close"]`).click({ timeout: 3000 }).catch(() => {});
@@ -97,9 +107,10 @@ export async function contribute(p, { walk = go, itemId = null, keep = false, be
 
 export async function lightLamp(p, { walk = go, before = async () => {} } = {}) {
   const m = await anchorCell(p, 'lindhain', 'market');
+  const light = festLight({ market: m, well: await dbg(p, (d, c) => d.block(...c) === 'block.water', m.map((v, i) => v + WELL_FROM_MARKET[i])) });
   for (const [dx, dz] of [[-2, 2], [-2, -2], [-3, 0], [-1, 4], [-4, 2], [0, 5]]) {
     if (!await walk(p, [m[0] + dx + 0.5, m[1], m[2] + dz + 0.5]).then(() => true, () => false)) continue;
-    await face(p, [m[0] + 3.5, m[1] + 4.4, m[2] + 0.5]);
+    await face(p, light);
     // Der Blickstrahl folgt erst mit dem nächsten Bild, vorher ginge der Faden in die alte Richtung
     await p.page.evaluate(() => new Promise((done) => { let n = 4; const next = () => (n-- ? requestAnimationFrame(next) : done()); next(); }));
     await before();
@@ -126,7 +137,7 @@ export async function visit(pair, chapterId, stepId, { by = pair[0], walk = go, 
     await step(pair, chapterId, s.next);
     return null;
   }
-  const text = await say(by, personId, { walk });
+  const text = await say(by, personId, { walk, note });
   await step(pair, chapterId, s.next);
   return text;
 }

@@ -1,0 +1,39 @@
+     --- ballon
+OK   W7 · korb-inseln: am Korb steht „Fahren“ — "Q Fahren · Ballonwiese am Hof"
+OK   W7 · korb-inseln: die andere liest die Frage — "Lena möchte losfahren. Fläche „Benutzen“ fährt mit."
+OK   W7 · korb-inseln: wer fragt, liest „Warte auf Tom.“ — "Q Fahren · Ballonwiese am Hof Warte auf Tom."
+OK   W7 · korb-inseln: der erste Druck bewegt niemanden — [45,45]
+OK   W7 · korb-inseln: der Hinweis liegt auf keiner Anzeige — []
+OK   W7 · tablet: die Meldung liegt auf keiner Fläche — []
+OK   W7 · tablet-hoch: die Meldung liegt auf keiner Fläche — []
+OK   W7 · hoch: die Meldung liegt auf keiner Fläche — []
+OK   W7 · quer: „Bitte hochkant“ steht über allem
+OK   W7 · korb-inseln: nach dem zweiten Druck fahren beide, auch mit Blick in den Himmel — [20,20]
+OK   W7 · korb-inseln: danach steht keine Meldung mehr
+OK   W7 · korb-tal: am Korb steht „Fahren“ — "Benutzen Fahren · Himmelsinseln"
+OK   W7 · korb-tal: die andere liest die Frage — "Tom möchte losfahren. Taste Q fährt mit."
+OK   W7 · korb-tal: wer fragt, liest „Warte auf Lena.“ — "Benutzen Fahren · Himmelsinseln Warte auf Lena."
+OK   W7 · korb-tal: der erste Druck bewegt niemanden — [20,20]
+OK   W7 · korb-tal: der Hinweis liegt auf keiner Anzeige — []
+OK   W7 · korb-tal: nach dem zweiten Druck fahren beide, auch mit Blick in den Himmel — [45,45]
+OK   W7 · korb-tal: danach steht keine Meldung mehr
+OK   W9 · A · computer: Eintrag mit Zusatz, ganz im Bild und tippbar — {"text":"Zum Hof zurück Wenn du feststeckst: Du stehst sofort wieder am Hof.","h":57,"inside":true,"front":true,"fits":true}
+OK   W9 · A steht wieder am Hof, die andere bleibt oben — [-2.5,20,-2.5]
+OK   W9 · Kraft, Mut und Gegenstände gleich
+OK   W7 · A liest, wo die andere ist — "Tom ist noch auf den Himmelsinseln. Der Ballon hinter dem Hof bringt dich hin."
+OK   W7 · am Korb steht „Fahren · zu Lena“ — "Benutzen Fahren · zu Lena"
+OK   W7 · ein Druck bringt B allein ins Tal — [20,20]
+OK   W9 · B · hoch: Eintrag mit Zusatz, ganz im Bild und tippbar — {"text":"Zum Hof zurück Wenn du feststeckst: Du stehst sofort wieder am Hof.","h":72,"inside":true,"front":true,"fits":true}
+OK   W9 · B · tablet-hoch: Eintrag mit Zusatz, ganz im Bild und tippbar — {"text":"Zum Hof zurück Wenn du feststeckst: Du stehst sofort wieder am Hof.","h":57,"inside":true,"front":true,"fits":true}
+OK   W9 · B · tablet: Eintrag mit Zusatz, ganz im Bild und tippbar — {"text":"Zum Hof zurück Wenn du feststeckst: Du stehst sofort wieder am Hof.","h":57,"inside":true,"front":true,"fits":true}
+OK   W9 · B steht am Hof neben A — [[-0.5,20,-2.5],[-2.5,20,-2.5]]
+OK   ballon: beide Welten sind danach gleich
+     --- nacht
+OK   W5 · der Schatten fällt, und A hat einen Funken — {"blows":2,"funken":1}
+OK   G16 · der Faden löst den Schatten, und B bekommt einen Funken — [{"actionId":2,"accepted":true,"reason":null,"rev":17},{}]
+OK   G16 · A liest den Satz — "Der Schatten hat sein Licht wiedergefunden."
+OK   G16 · B liest den Satz — "Der Schatten hat sein Licht wiedergefunden."
+OK   nacht: beide Welten sind danach gleich
+Konsole: nichts Unerwartetes
+== 34 bestanden, 0 fehlgeschlagen
+~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k35-m/plan/glimmertal/berichte/k25/2027-01-02-01

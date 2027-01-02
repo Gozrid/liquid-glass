@@ -1,0 +1,76 @@
+     --- kampf-altwald
+OK   W2 · Wurzelwächter fällt nach 3 Runden, auf beiden Geräten — {"hits":2,"sekunden":13}
+OK   W2 · Wurzelwächter: die Kampfzeile sagt beiden, was dran ist — {"warn-andere-A":"Er sieht Tom an. Mach dich bereit.","warn-angesehen-B":"Er sieht dich an. Weg da!","offen-andere-A":"Jetzt! Triff das Licht.","offen-angesehen-B":"Lena ist dran. Bleib in Bewegung.","warn-angesehen-A":"Er sieht dich an. Weg da!","warn-andere-B":"Er sieht Lena an. Mach dich bereit.","offen-angesehen-A":"Tom ist dran. Bleib in Bewegung.","offen-andere-B":"Jetzt! Triff das Licht."}
+     Mut danach [5,4], 13 s
+OK   kampf-altwald: beide Welten sind danach gleich
+     --- kampf-spiegelsee
+OK   W2 · Schleusenwächter fällt nach 3 Runden, auf beiden Geräten — {"hits":2,"sekunden":17}
+OK   W2 · Schleusenwächter: die Kampfzeile sagt beiden, was dran ist — {"warn-andere-A":"Er sieht Tom an. Mach dich bereit.","warn-angesehen-B":"Er sieht dich an. Weg da!","offen-andere-A":"Jetzt! Triff das Licht.","offen-angesehen-B":"Lena ist dran. Bleib in Bewegung.","warn-andere-B":"Er sieht Lena an. Mach dich bereit.","warn-angesehen-A":"Er sieht dich an. Weg da!","offen-angesehen-A":"Tom ist dran. Bleib in Bewegung.","offen-andere-B":"Jetzt! Triff das Licht."}
+     Mut danach [4,4], 17 s
+OK   kampf-spiegelsee: beide Welten sind danach gleich
+     --- kampf-kammgebirge
+OK   W2 · Steinwächter fällt nach 3 Runden, auf beiden Geräten — {"hits":2,"sekunden":15}
+OK   W2 · Steinwächter: die Kampfzeile sagt beiden, was dran ist — {"warn-andere-A":"Er sieht Tom an. Mach dich bereit.","warn-angesehen-B":"Er sieht dich an. Weg da!","offen-andere-A":"Jetzt! Triff das Licht.","offen-angesehen-B":"Lena ist dran. Bleib in Bewegung.","warn-andere-B":"Er sieht Lena an. Mach dich bereit.","warn-angesehen-A":"Er sieht dich an. Weg da!","offen-angesehen-A":"Tom ist dran. Bleib in Bewegung.","offen-andere-B":"Jetzt! Triff das Licht."}
+     Mut danach [5,5], 15 s
+OK   kampf-kammgebirge: beide Welten sind danach gleich
+     --- kampf-daemmermoor
+OK   W2 · Moorwächterin fällt nach 4 Runden, auf beiden Geräten — {"hits":3,"sekunden":25}
+OK   W2 · Moorwächterin: die Kampfzeile sagt beiden, was dran ist — {"warn-angesehen-A":"Sie sieht dich an. Weg da!","warn-andere-B":"Sie sieht Lena an. Mach dich bereit.","offen-angesehen-A":"Tom ist dran. Bleib in Bewegung.","offen-andere-B":"Jetzt! Triff das Licht.","warn-angesehen-B":"Sie sieht dich an. Weg da!","warn-andere-A":"Sie sieht Tom an. Mach dich bereit.","offen-andere-A":"Jetzt! Triff das Licht.","offen-angesehen-B":"Lena ist dran. Bleib in Bewegung."}
+     Mut danach [5,5], 25 s
+OK   kampf-daemmermoor: beide Welten sind danach gleich
+     --- kampf-finale
+OK   W2 · Sturmwächter fällt nach 5 Runden, auf beiden Geräten — {"hits":4,"sekunden":26}
+OK   W2 · Sturmwächter: die Kampfzeile sagt beiden, was dran ist — {"warn-angesehen-A":"Er sieht dich an. Weg da!","warn-andere-B":"Er sieht Lena an. Mach dich bereit.","offen-angesehen-A":"Tom ist dran. Bleib in Bewegung.","offen-andere-B":"Jetzt! Triff das Licht.","warn-angesehen-B":"Er sieht dich an. Weg da!","warn-andere-A":"Er sieht Tom an. Mach dich bereit.","offen-andere-A":"Jetzt! Triff das Licht.","offen-angesehen-B":"Lena ist dran. Bleib in Bewegung."}
+     Mut danach [5,5], 26 s
+OK   kampf-finale: beide Welten sind danach gleich
+     --- raetsel-altwald
+OK   G10 · Wurzelwächter: gemeinsam falsch leert die Stimmen, er schüttelt auf beiden Geräten den Kopf — [[0.016700000000000728,0.05],{"done":["auftakt","start","bruecke","schrein"],"encounter":{"hits":0,"last":null,"wrong":{"choice":"trennen","n":1}},"step":"waechter"}]
+OK   G10 · Wurzelwächter: seine Antwort steht im Tagebuch — Tagebuch × Kapitel Karte Verlauf Dorf Inschriften Der Wurzelwächter Das flüsternde Holz Wurzelwächter: „Noch ein Schnitt? Ich bestehe nur noch aus Schnitten.“ Wie helft ihr dem Wurzelwächter? Du Offen Tom Offen Trennen Verbinden Begießen Spielweise Friedlich: an Gilt für euch beide. Nachts kommen keine Schatten und keine Wesen, und Wächter löst ihr mit einem Rätsel statt mit Schlägen. Ihr könnt je
+OK   G10 · Wurzelwächter: danach steht dort, was zu tun ist — Tagebuch × Kapitel Karte Verlauf Dorf Inschriften Der Wurzelwächter Das flüsternde Holz Spannt den Faden über den Riss vor ihm und haltet ihn. Spielweise Friedlich: an Gilt für euch beide. Nachts kommen keine Schatten und keine Wesen, und Wächter löst ihr mit einem Rätsel statt mit Schlägen. Ihr könnt jederzeit wechseln. Gaben Glimmerfaden Freigeschaltet · Taste T Formstab Noch verborgen Wasserfor
+OK   G10 · Wurzelwächter: ohne die Handlung geht es nicht weiter
+OK   G10 · Wurzelwächter: faden gelingt zu zweit, er verneigt sich auf beiden Geräten — ["gabe",[true,true]]
+OK   raetsel-altwald: beide Welten sind danach gleich
+     --- raetsel-spiegelsee
+OK   G10 · Schleusenwächter: gemeinsam falsch leert die Stimmen, er schüttelt auf beiden Geräten den Kopf — [[0.01669999999999982,0.05],{"done":["auftakt","start","schleuse"],"encounter":{"hits":0,"last":null,"wrong":{"choice":"wasser-stauen","n":1}},"step":"waechter"}]
+OK   G10 · Schleusenwächter: seine Antwort steht im Tagebuch — Tagebuch × Kapitel Karte Verlauf Dorf Inschriften Der Schleusenwächter Was der See vergisst Schleusenwächter: „Wer das Wasser einsperrt, macht es zornig.“ Wie helft ihr dem Schleusenwächter? Du Offen Tom Offen Das Tor schließen Die Mauer erhöhen Das Wasser ableiten Spielweise Friedlich: an Gilt für euch beide. Nachts kommen keine Schatten und keine Wesen, und Wächter löst ihr mit einem Rätsel stat
+OK   G10 · Schleusenwächter: danach steht dort, was zu tun ist — Tagebuch × Kapitel Karte Verlauf Dorf Inschriften Der Schleusenwächter Was der See vergisst Macht dem Wasser Platz: eine links, eine rechts von ihm. Spielweise Friedlich: an Gilt für euch beide. Nachts kommen keine Schatten und keine Wesen, und Wächter löst ihr mit einem Rätsel statt mit Schlägen. Ihr könnt jederzeit wechseln. Gaben Glimmerfaden Freigeschaltet · Taste T Formstab Freigeschaltet · u
+OK   G10 · Schleusenwächter: ohne die Handlung geht es nicht weiter
+OK   G10 · Schleusenwächter: seiten gelingt zu zweit, er verneigt sich auf beiden Geräten — ["gabe",[true,true]]
+OK   raetsel-spiegelsee: beide Welten sind danach gleich
+     --- raetsel-kammgebirge
+OK   G10 · Steinwächter: gemeinsam falsch leert die Stimmen, er schüttelt auf beiden Geräten den Kopf — [[0.016600000000000364,0.05],{"done":["auftakt","start","erzader","winde"],"encounter":{"hits":0,"last":null,"wrong":{"choice":"belasten","n":1}},"step":"waechter"}]
+OK   G10 · Steinwächter: seine Antwort steht im Tagebuch — Tagebuch × Kapitel Karte Verlauf Dorf Inschriften Der Steinwächter Herz aus Stein Steinwächter: „Schwerer? Ich trage seit hundert Wintern.“ Wie helft ihr dem Steinwächter? Du Offen Tom Offen Belasten Entlasten Festhalten Spielweise Friedlich: an Gilt für euch beide. Nachts kommen keine Schatten und keine Wesen, und Wächter löst ihr mit einem Rätsel statt mit Schlägen. Ihr könnt jederzeit wechseln.
+OK   G10 · Steinwächter: danach steht dort, was zu tun ist — Tagebuch × Kapitel Karte Verlauf Dorf Inschriften Der Steinwächter Herz aus Stein Tretet beide dicht heran und nehmt ihm den Stein ab. Spielweise Friedlich: an Gilt für euch beide. Nachts kommen keine Schatten und keine Wesen, und Wächter löst ihr mit einem Rätsel statt mit Schlägen. Ihr könnt jederzeit wechseln. Gaben Glimmerfaden Freigeschaltet · Taste T Formstab Freigeschaltet · unten auswählen
+OK   G10 · Steinwächter: ohne die Handlung geht es nicht weiter
+OK   G10 · Steinwächter: nah gelingt zu zweit, er verneigt sich auf beiden Geräten — ["gabe",[true,true]]
+OK   raetsel-kammgebirge: beide Welten sind danach gleich
+     --- raetsel-daemmermoor
+OK   G10 · Moorwächterin: gemeinsam falsch leert die Stimmen, er schüttelt auf beiden Geräten den Kopf — [[0.01669999999999982,0.05],{"done":["auftakt","start","moorlichter"],"encounter":{"hits":0,"last":null,"wrong":{"choice":"verbergen","n":1}},"step":"waechterin"}]
+OK   G10 · Moorwächterin: seine Antwort steht im Tagebuch — Tagebuch × Kapitel Karte Verlauf Dorf Inschriften Die verlorene Wächterin Nebel über dem Moor Moorwächterin: „Dunkler noch? Dann finde ich nie hinaus.“ Wie helft ihr der Moorwächterin? Du Offen Tom Offen Verbergen Rufen Heimleuchten Spielweise Friedlich: an Gilt für euch beide. Nachts kommen keine Schatten und keine Wesen, und Wächter löst ihr mit einem Rätsel statt mit Schlägen. Ihr könnt jederze
+OK   G10 · Moorwächterin: danach steht dort, was zu tun ist — Tagebuch × Kapitel Karte Verlauf Dorf Inschriften Die verlorene Wächterin Nebel über dem Moor Leuchtet ihr mit beiden Fäden den Weg. Spielweise Friedlich: an Gilt für euch beide. Nachts kommen keine Schatten und keine Wesen, und Wächter löst ihr mit einem Rätsel statt mit Schlägen. Ihr könnt jederzeit wechseln. Gaben Glimmerfaden Freigeschaltet · Taste T Formstab Freigeschaltet · unten auswählen W
+OK   G10 · Moorwächterin: ohne die Handlung geht es nicht weiter
+OK   G10 · Moorwächterin: faeden gelingt zu zweit, er verneigt sich auf beiden Geräten — ["gabe",[true,true]]
+OK   raetsel-daemmermoor: beide Welten sind danach gleich
+     --- raetsel-finale
+OK   G10 · Sturmwächter: gemeinsam falsch leert die Stimmen, er schüttelt auf beiden Geräten den Kopf — [[0.01669999999999982,0.05],{"done":["auftakt","start","ballon","aufstieg","inseln"],"encounter":{"hits":0,"last":null,"wrong":{"choice":"vorauseilen","n":1}},"step":"krone"}]
+OK   G10 · Sturmwächter: seine Antwort steht im Tagebuch — Tagebuch × Kapitel Karte Verlauf Dorf Inschriften Der Sturmwächter Über den Wolken Sturmwächter: „Eine kam an. Eine wehte davon. So war es immer.“ Wie helft ihr dem Sturmwächter? Du Offen Tom Offen Zusammenstehen Vorauseilen Warten Spielweise Friedlich: an Gilt für euch beide. Nachts kommen keine Schatten und keine Wesen, und Wächter löst ihr mit einem Rätsel statt mit Schlägen. Ihr könnt jederzei
+OK   G10 · Sturmwächter: danach steht dort, was zu tun ist — Tagebuch × Kapitel Karte Verlauf Dorf Inschriften Der Sturmwächter Über den Wolken Stellt euch dicht zusammen und bleibt stehen. Spielweise Friedlich: an Gilt für euch beide. Nachts kommen keine Schatten und keine Wesen, und Wächter löst ihr mit einem Rätsel statt mit Schlägen. Ihr könnt jederzeit wechseln. Gaben Glimmerfaden Freigeschaltet · Taste T Formstab Freigeschaltet · unten auswählen Wasse
+OK   G10 · Sturmwächter: ohne die Handlung geht es nicht weiter
+OK   G10 · Sturmwächter: zusammen gelingt zu zweit, er verneigt sich auf beiden Geräten — ["vereint",[true,true]]
+OK   raetsel-finale: beide Welten sind danach gleich
+     --- umschalten
+OK   W2 · tablet: die Kampfzeile liegt frei — ["Er sieht Lena an. Mach dich bereit.",[]]
+OK   W2 · tablet-hoch: die Kampfzeile liegt frei — ["Er sieht Lena an. Mach dich bereit.",[]]
+OK   W2 · hoch: die Kampfzeile liegt frei — ["Er sieht Lena an. Mach dich bereit.",[]]
+OK   W2 · quer: die Kampfzeile liegt frei — ["Jetzt! Triff das Licht.",[]]
+OK   W2 · „Friedlich“ mitten im Kampf beendet Ausholen und Flächen, die Runde bleibt — {"kind":"guardian","id":"wurzelwaechter","chapterId":"altwald","stepId":"waechter","pos":[-37.5,20,1.5],"hits":1,"requiredHits":3,"last":"p-380d400t3d3e57","peaceful":true,"look":{"name":"Wurzelwächter","er":"Er","dem":"dem Wurzelwächter","height":2.8,"body":[110,92,66],"accent":[96,158,78],"glow":[196,240,150],"fight":{"laterne":2,"beide":false,"schale":3,"zone":{"kind":"kreis","r":2.2},"warn":44,"offen":100,"kurz":60,"kraft":3},"riddle":{"answers":{"trennen":"Trennen","verbinden":"Verbinden","begiessen":"Begießen"},"wrong":{"trennen":"Noch ein Schnitt? Ich bestehe nur noch aus Schnitten.","begiessen":"Wasser habe ich genug. Es ist das Licht, das den Riss nicht überquert."},"calm":{"kind":"faden","text":"Spannt den Faden über den Riss vor ihm und haltet ihn."}}},"phase":null,"start":null,"dur":0,"target":null,"zones":[],"both":false,"struck":[],"calm":null,"wrong":0,"age":0,"yaw":-2.5208545266496802,"no":null}
+OK   W2 · das Rätsel führt zum nächsten Schritt
+OK   umschalten: beide Welten sind danach gleich
+     --- welt11
+OK   W2 · die Welt aus 1.1 steht am Schleusenwächter, ein Treffer zählt als eine Runde — {"done":["start","schleuse"],"encounter":{"at":24030,"dur":44,"hits":1,"last":"p-5s6t69284g3y0l","phase":"warn","schale":4,"start":24030,"target":"p-5s6t69284g3y0l","zones":[{"at":[0.5,20,54.5],"kind":"kreis","r":4}]},"step":"waechter"}
+OK   W2 · „Friedlich“ stand dort aus
+OK   W2 · der Kampf aus 1.1 geht zu Ende — 10 s
+OK   welt11: beide Welten sind danach gleich
+Konsole: nichts Unerwartetes
+== 56 bestanden, 0 fehlgeschlagen
+plan/glimmertal/berichte/k27/2027-01-02-01

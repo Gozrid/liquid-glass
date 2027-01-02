@@ -227,7 +227,7 @@ test('G22: Abendrot ist der Lohn von Fabius, auch für Welten, in denen seine Ge
 });
 
 // ---------- G21 ----------
-const { FEST_SHARE, festGifts, festLight, momentText, sortsOf } = await im('content/people/festbeitrag.js');
+const { FEST_SHARE, festGifts, festLight, momentText, sortsOf, withoutWell } = await im('content/people/festbeitrag.js');
 const { itemDef } = await im('content/items.js');
 const FEST = [['spring', 'blossom', 'item.crop.tulip'], ['summer', null, 'item.food.corn_bread'], ['autumn', null, 'item.crop.wheat'], ['winter', null, 'block.lantern']]
   .map(([season, , own], i) => ({ season, own, i, event: PP.FESTIVALS[i], day: i * 14 + 12, hour: PP.FESTIVALS[i].from + 1 }));
@@ -318,6 +318,17 @@ test('G21: Lichterabend, der Moment kommt mit dem Faden auf die große Laterne',
   g.join(1, f.own);
   assert.equal(g.note().shared, undefined);
   assert.match(V.festShare(g.st(), a).missing, /Faden auf die große Laterne/);
+  // Ältere Welten ohne Brunnen: Kein Satz schickt dorthin
+  assert.match(V.festShare(g.st(), a, { well: false }).missing, /Faden auf die große Laterne auf dem Marktplatz\.$/);
+  for (const x of FEST) assert.doesNotMatch(JSON.stringify(V.festShare(fest(x).st(), a, { well: false })), /Brunnen/);
+  // Auch die Beschreibungen und Festsätze nicht, vor und nach dem Finale, im ersten und in den folgenden Jahren
+  const texts = [...PP.FESTIVALS.map((f) => f.description), ...Object.values(PP.FESTIVALS_AFTER).flatMap((f) => [f.description, f.again?.description, ...Object.values(f.lines), ...Object.values(f.again?.lines ?? {})])].filter(Boolean);
+  assert.ok(texts.filter((x) => /Brunnen/.test(x)).length >= 7);
+  for (const x of texts) { const y = withoutWell(x); assert.doesNotMatch(y, /Brunnen/); if (!/Brunnen/.test(x)) assert.equal(y, x); }
+  assert.equal(withoutWell(PP.FESTIVALS[0].description), 'Wir schmücken den Marktplatz mit den ersten Blüten.');
+  const spring = fest(FEST[0]), greet = (opt) => V.villageConversation(spring.st(), 'rosweth', spring.ids[0], opt).text;
+  assert.match(greet(), /Brunnen/);
+  assert.match(greet({ well: false }), /Marktplatz/);
   assert.equal(g.system(), false, 'ohne Faden bleibt es dunkel');
   const light = festLight({ market: g.village().marketAt(), well: true });
   // Wer das Dach des Brunnens trifft, meint die Laterne darüber; ein Punkt anderswo auf dem Platz zählt nicht
@@ -534,5 +545,16 @@ test('G23: Gespeicherte Welten behalten ihren Ruf und jede Freischaltung', () =>
     const rep = (p) => V.villageReputation(g.st(), p), was = Object.fromEntries(ALL.map((p) => [p, rep(p)]));
     for (const p of ALL) if (g.village().peopleAt(g.st().clock.tick).some((x) => x.id === p)) g.talk(g.ids[0], p);
     assert.ok(ALL.every((p) => rep(p) >= was[p] && rep(p) <= was[p] + 1));
+  }
+});
+
+test('H19 · An vollen Tagen fällt nichts Einmaliges von der Morgenkarte: Fest, Geschichte und Fund gehen vor „In drei Tagen …“', () => {
+  for (const day of [26, 54]) {
+    const records = { find: { main: { n: (day + 2) / 4, pos: [0, 20, 0] } }, villagePace: { news: { day, fresh: ['jorin'], known: [] } }, story: { prolog: { step: 'frei', done: ['hof'] } } };
+    const quiet = dayNotes(day, { ...records, villagePace: {} }, { village: true });
+    assert.deepEqual(quiet.map((n) => n.split(' ')[0]), ['Heute', 'In', 'In'], `Tag ${day}: alle drei passen`);
+    const full = dayNotes(day, records, { village: true, shadows: true });
+    assert.equal(full.length, 3);
+    for (const sign of [/^Heute ist/, /^Jorin hat etwas mit euch vor/, /gefunkelt/]) assert.ok(full.some((n) => sign.test(n)), `Tag ${day}: ${sign} in ${full.join(' | ')}`);
   }
 });

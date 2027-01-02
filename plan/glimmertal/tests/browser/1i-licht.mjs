@@ -21,7 +21,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { BASE, ROOT, WHERE, assertServer, openProfile, desktop, storeInstall, runDir, tally, sleep, mod } from '../lib.mjs';
-import { WIN, dbg, until, frames, way, newWorld, connect, head, sameHead, loaded, walkTo, walkPath, probe, figBox, goalBox, dist3, hudClock } from './1i-licht-mess.mjs';
+import { WIN, dbg, until, frames, way, newWorld, connect, head, sameHead, loaded, walkTo, walkPath, probe, figBox, goalBox, wreckBox, dist3, hudClock } from './1i-licht-mess.mjs';
 
 const { tickAt, timeOf } = await import(mod('glimmer/sim/clock.js'));
 const { weatherOf } = await import(mod('glimmer/content/farm.js'));
@@ -72,8 +72,10 @@ const goals = (p) => dbg(p, (d) => {
   const s = d.scene();
   return (s.marks || []).filter((m) => m.kind === 'goal').map((m) => ({ pos: m.pos, eye: s.view.eye }));
 });
+/** Der abgestürzte Ballon am Landeplatz (G6), solange er im Bild liegt. */
+const wrecks = (p) => dbg(p, (d) => (d.scene().props || []).filter((x) => x.kind === 'ballon').map((x) => ({ pos: x.pos })));
 async function look(p, points, opt = {}) {
-  const boxes = [...(await figures(p)).map(figBox), ...(await goals(p)).map(goalBox)];
+  const boxes = [...(await figures(p)).map(figBox), ...(await goals(p)).map(goalBox), ...(await wrecks(p)).map(wreckBox)];
   return probe(p, points, { ...opt, boxes });
 }
 /** Uhr der Gastgeberin vorstellen und warten, bis die Partie die neue Zeit zeigt. */
@@ -178,6 +180,23 @@ try {
     }
     return out;
   }
+  /**
+   * Der abgestürzte Ballon (G6) liegt bis zum Prologschritt saat auf dem Hofweg, genau über den Messpunkten von P2. Er weicht, sobald
+   * jemand auf seiner Fläche baut: A setzt am Rand ein Brett ins Gras, abseits von Weg und Messpunkten.
+   */
+  async function clearWreck(st) {
+    const cell = [0, 20, -2];
+    const there = (await wrecks(A)).length;
+    await camera(A, 'first');
+    await A.page.keyboard.press('1');
+    const [dx, dz] = [cell[0] + 0.5 - st.at[0], cell[2] + 0.5 - st.at[2]];
+    await face(A, Math.atan2(-dx, -dz), -Math.atan2(1.62, Math.hypot(dx, dz)));
+    const box = await A.page.locator(`${WIN} .glim-play canvas`).boundingBox();
+    await A.page.mouse.click(box.x + box.width / 2, box.y + box.height / 2, { button: 'right' });
+    const set = await until(A, (d, c) => d.block(...c) === 'block.plank', cell);
+    const gone = await until(A, (d) => !(d.scene().props || []).some((x) => x.kind === 'ballon'));
+    t.check('P2: Der abgestürzte Ballon liegt auf dem Hofweg und weicht, sobald jemand auf seiner Fläche baut', there === 1 && !!set && !!gone, `vorher ${there}, Brett bei ${cell.join(', ')} ${set ? 'gesetzt' : 'fehlt'}, Ballon ${gone ? 'weg' : 'noch da'}`);
+  }
   const PITCH = -0.32;
   const walked = [];
   const worldSeed = await dbg(A, d => d.sim.readState().seed);
@@ -192,6 +211,7 @@ try {
     const onPath = await dbg(A, (d) => { const p = d.me().pos; return d.block(Math.floor(p[0]), Math.floor(p[1]) - 1, Math.floor(p[2])); });
     t.check(`${st.id} ${st.name}: A geht mit der W-Taste dorthin und steht auf dem Weg`, w.ok && onPath === 'block.stone' && Math.hypot(w.pos[0] - st.at[0], w.pos[2] - st.at[2]) < 0.45,
       `${(w.ms / 1000).toFixed(1)} s, ${w.jumps} Sprünge, bei ${w.pos.map((v) => v.toFixed(2)).join(', ')}, darunter ${onPath}`);
+    if (st.id === 'P2') await clearWreck(st);
     const pts = await stationPoints(st);
     const night = await measure(st, pts, PITCH);
     const nTime = await dbg(A, (d) => d.time());

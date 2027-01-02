@@ -71,7 +71,8 @@ async function clock(day, hour) {
   // Die Regenprobe kann denselben Mittag wie die Saisonprobe treffen.
   if (current >= tick && timeOf(current).day === day) return;
   await dbg(host, (d, next) => d.setClock(next), tick);
-  if (!await until(host, (d, next) => d.tick() >= next, tick)) throw new Error('Uhr blieb stehen');
+  for (const p of [host, guest]) if (!await until(p, (d, next) => d.tick() >= next, tick)) throw new Error('Uhr blieb stehen');
+  await frames(guest, 2);               // Hinweis und Licht folgen mit dem nächsten Bild
 }
 async function action(p, cell, kind, hint, sound) {
   const counts = sound ? await Promise.all([A, B].map((q) => audio(q, sound))) : null;
@@ -363,7 +364,7 @@ try {
   const barnPass = [7.5, -17.5, 0.12];
   const gate = [6.5, -21.5, 0.18];
   const crossing = [6.5, -32.5, 0.18];
-  await go(A, farmExit, barnPass, gate, crossing, [-14.25, -32.5]);
+  await go(A, farmExit, barnPass, gate, crossing, [6.5, -35.5], [-13.5, -35.5], [-14.25, -32.5]);    // um den Brunnen herum (G17)
   await face(A, [-15.5, 21, -33.5]);
   await frames(A, 2);
   const handle = A.page.locator(WIN + ' [data-view="village"] [role="dialog"]');
@@ -380,7 +381,7 @@ try {
     (await records(A)).purse.main.coins === spent && (await records(B)).purse.main.coins === spent &&
     !(await records(A)).order?.main?.items[hen]);
   await click(A, '[data-view="village"] [data-act="close"]');
-  await go(A, crossing, gate, barnPass, farmExit);
+  await go(A, [-13.5, -35.5], [6.5, -35.5], crossing, gate, barnPass, farmExit);
   await enterHouse(A, [-3.5, -10.65]);
   await sleepBoth(animalDay);
   await Promise.all([A, B].map(dismiss));
@@ -417,6 +418,7 @@ try {
     }
     throw new Error('Huhn am Trog außer Sicht: ' + j(target.pos));
   };
+  await slot(A, 'block.fence');          // mit der Hacke in der Hand ginge das Beet dem Tier vor (H20)
   await aimAnimal(A);
   await action(A, null, 'animal.pet', 'Streicheln', 'animal.chicken');
   const [aAnimal, bAnimal] = await Promise.all([A, B].map((p) => dbg(p, (d) => d.scene().props.find((q) => q.kind === 'animal'))));
@@ -589,14 +591,14 @@ try {
   const content = await until(A, (d, c) => d.sim.readState().records.world.info.content === c && c, CONTENT);
   const lift = await shared(host, guest);
   // Ursachen der Revisionen seit dem Laden aus dem Journal der Gastgeberin. 7A: Neben der Hebung (sys.content) schreiben die
-  // Systeme der Phase 7 schon in den ersten Schritten (sys.map vermerkt besuchte Flächen, sys.creature, sys.friendship).
+  // Systeme der Phase 7 schon in den ersten Schritten (sys.map vermerkt besuchte Flächen, sys.creature, sys.friendship), seit G22 auch sys.pace.
   // Gehoben wird genau einmal, und zwar in der ersten Revision nach dem Laden.
   const causes = lift ? await A.page.evaluate(async ([w, from, to]) => {
     const store = document.querySelector(`${w} .glim`)._glimmer.session.net?.store;
     const list = await store?.deltas(from, to);
     return list ? list.map((x) => (typeof x.cause === 'string' ? x.cause : x.cause?.kind ?? 'aktion')) : null;
   }, [WIN, sample.rev, lift.rev]) : null;
-  const LATER = ['sys.map', 'sys.creature', 'sys.friendship'];
+  const LATER = ['sys.map', 'sys.creature', 'sys.friendship', 'sys.pace'];
   t.check(`ältere Welt einmal auf Inhalt ${CONTENT} gehoben, mit Bach und Hofausstattung`, content === CONTENT &&
     causes?.[0] === 'sys.content' && causes.slice(1).every((c) => LATER.includes(c)) &&
     await dbg(A, (d, cell) => d.block(...cell), brook) === 'block.water' &&

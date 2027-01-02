@@ -1,7 +1,7 @@
 // cs-abnahme.mjs — Gesamtabnahme der Szenen (Stufe J): zwei ganze Durchläufe zu zweit, vom Absturz bis zur letzten Nebengeschichte.
 //
 //   GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:<port> GLIMMER_PLAYWRIGHT=<playwright> \
-//     python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/cs-abnahme.mjs [--weg kampf|friedlich|alt] [--ab <station>] [--bis <station>] [--stand <Weltdatei>]
+//     python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/cs-abnahme.mjs [--weg kampf|friedlich|alt] [--ab <station>] [--bis <station>] [--stand <Weltdatei>] [--uhr <hh:mm>]
 //
 // Die Tore der Kapitel beginnen in gebauten Welten. Hier läuft eine einzige Welt durch, und jede Szene kommt über ihren echten Auslöser:
 //   kampf      Alle Wächter werden wirklich besiegt: beide weichen aus, A klickt auf die Figur, B tippt „Abbauen“, dann erst folgt die Szene danach.
@@ -15,6 +15,7 @@
 // Prüfhilfen (stehen im Protokoll): Die Uhr wird zwischen den Kapiteln auf den nächsten Morgen und auf die vier Festtage gestellt. Vor dem Finale
 // kommen Stoff, Bringware der Nebengeschichten und Freundschaftspunkte in die Welt. Blick über debug.look wie in allen Toren.
 // Stände je Station liegen unter .lokal/cs-abnahme/<Lauf>/, --ab und --stand setzen dort auf (nur für die Entwicklung).
+// --uhr 11:40 lässt jede Nebengeschichte zu dieser Uhrzeit beginnen: So laufen alle zwölf über die Mittagszeit.
 import fs from 'node:fs';
 import path from 'node:path';
 import { BASE, WHERE, PLAN, assertServer, closeAll, closeApp, desktop, launch, mod, runDir, sleep, storeInstall, tally } from '../lib.mjs';
@@ -32,7 +33,7 @@ await assertServer();
 const run = runDir('cs-abnahme', new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date()));
 const { allScenes } = await import(mod('glimmer/scene/list.js'));
 const { guardianHeight } = await import(mod('glimmer/sim/encounters.js'));
-const { PEOPLE, sideStoryOf, SIDE_END } = await import(mod('glimmer/content/people/index.js'));
+const { PEOPLE, personDef, sideStoryOf, SIDE_END } = await import(mod('glimmer/content/people/index.js'));
 const { decodeWorld } = await import(mod('glimmer/save/codec.js'));
 const { blockTable } = await import(mod('glimmer/content/catalog.js'));
 const { validatePlace } = await import(mod('glimmer/place-format.js'));
@@ -46,8 +47,8 @@ const NEBEN = [...PEOPLE].sort((a, b) => opensAfter(a.id) - opensAfter(b.id));
 // Wohin Jorins Linden kommen, entscheidet die Szene: friedlich im Dorf (S39), im Kampf am Hofweg (S55)
 const linden = () => (weg === 'kampf' ? 'hof' : 'dorf');
 const sideScene = (id) => (id === 'jorin' && linden() === 'hof' ? 'neben.jorin.hof' : `neben.${id}`);
-/** Die Szene der anderen Antwort bleibt in dieser Welt ungesehen. */
-const playable = () => allScenes().filter((s) => s.id !== (linden() === 'hof' ? 'neben.jorin' : 'neben.jorin.hof'));
+/** Die Szene der anderen Antwort bleibt in dieser Welt ungesehen, ebenso das Bild nach zwanzig Wünschen (G25): Dessen Auslöser spielt k34. */
+const playable = () => allScenes().filter((s) => s.id !== 'dorf.bild' && s.id !== (linden() === 'hof' ? 'neben.jorin' : 'neben.jorin.hof'));
 const other = (p) => (p === A ? B : A);
 let weg = '', host = A, worldId = null, order = [];
 const check = (name, ok, more = '') => t.check(`${weg} · ${name}`, ok, more);
@@ -290,6 +291,33 @@ async function talkTo(p, personId, { open = true } = {}) {
   throw new Error(`${p.tag}: ${personId} nicht im Blick`);
 }
 const peace = () => weg === 'friedlich';
+// Wann jemand im Dorf losgeht (itinerary in sim/village.js): ab 12 Uhr zum Marktplatz und zurück, ab 18 Uhr nach Hause. Am Festtag stehen alle am Platz,
+// Fabius kommt nur am 3. und 8. Ein Schritt beginnt deshalb nie kurz davor. Minuten seit Mitternacht, 1 Uhr nachts ist 1500
+const NOON = { from: 11 * 60 + 30, to: [14, 30] }, LATE = 17 * 60, EARLY = 8 * 60;
+const dayIn = (d) => ((d - 1) % 14) + 1, atWork = (id, d) => (id === 'fabius' ? [3, 8].includes(dayIn(d)) : dayIn(d) !== 12);
+/** Ginge die Person gleich los oder ist sie heute nicht an ihrem Platz, kommt die nächste ruhige Zeit. from: frühestens an diesem Tag. → true, wenn die Uhr gestellt wurde */
+async function quietHour(id, { from = 0, why = '' } = {}) {
+  const { day, minute, label } = await H.dbg(host, (d) => d.time());
+  let to = Math.max(from, minute >= LATE ? day + 1 : day);
+  while (!atWork(id, to)) to += 1;
+  const at = to !== day ? [to, 9, 0] : minute < EARLY ? [day, 8, 0] : minute >= NOON.from && minute < NOON.to[0] * 60 + NOON.to[1] ? [day, ...NOON.to] : null;
+  if (!at) return false;
+  for (const p of pair) await closeVillage(p);
+  helper(`Uhr auf Tag ${at[0]}, ${at[1]}:${String(at[2]).padStart(2, '0')} Uhr gestellt (${personDef(id).name}${why}; es war Tag ${day}, ${label} Uhr)`);
+  await clockTo(pair, host, ...at);
+  return true;
+}
+/** Für einen Schritt zur Person gehen: giver hat danach ihr Fenster offen. both: Die andere steht dabei, open: auch ihr Fenster ist offen. Die Uhr läuft beim Hingehen weiter und wird danach noch einmal geprüft. */
+async function visitFor(id, giver, { both = false, open = false } = {}) {
+  for (let i = 0; i < 4; i++) {
+    await quietHour(id);
+    if (both) await talkTo(other(giver), id, { open: false });
+    if (!await node(giver, village).isVisible()) await talkTo(giver, id);
+    if (open && !await node(other(giver), village).isVisible()) await talkTo(other(giver), id);
+    if (!await quietHour(id)) return;
+  }
+  throw new Error(`${id}: Das Hingehen dauert jedes Mal bis zum nächsten Gang`);
+}
 const S = {
   async prolog() {
     await newWorld(A, `Abnahme ${weg}`);
@@ -305,7 +333,7 @@ const S = {
     await deed(pair, 'prolog', 'saat', { walk });
     await quiet('nach der ersten Saat');
     await meet('lindhain', 'market', [2, 2.5]);
-    await talkTo(A, 'hedda');
+    await visitFor('hedda', A);
     for (const event of ['village.quest.accept', 'village.quest.complete']) await confirmed(A, () => node(A, `${village} [data-key^="${event}:"]`).click());
     await closeVillage(A);
     await meet('lindhain', 'market', [2, 2.5]);
@@ -329,7 +357,7 @@ const S = {
   async altwald() {
     await morning();
     await bookShut();
-    await visit(pair, 'altwald', 'auftakt', { walk });
+    await visit(pair, 'altwald', 'auftakt', { walk, note: helper });
     await quiet('nach Jorins Bitte');
     await meet('altwald', 'story-stein', [1, 1.8], 'altwald.ankunft');
     await agree();
@@ -356,7 +384,7 @@ const S = {
     } else await agree();
     await scene('altwald.gabe');
     await deed(pair, 'altwald', 'probe', { walk });
-    await visit(pair, 'altwald', 'heimkehr', { walk, by: B });
+    await visit(pair, 'altwald', 'heimkehr', { walk, note: helper, by: B });
     await scene('altwald.heimkehr');
     await step(pair, 'altwald', 'frei');
     await bookStayed('Altwald');
@@ -364,7 +392,7 @@ const S = {
   },
   async spiegelsee() {
     await morning();
-    await visit(pair, 'spiegelsee', 'auftakt', { walk });
+    await visit(pair, 'spiegelsee', 'auftakt', { walk, note: helper });
     await meet('spiegelsee', 'story-stein', [1, 1.8], 'spiegelsee.ankunft');
     await agree();
     await scene('spiegelsee.nachricht');
@@ -378,13 +406,13 @@ const S = {
     await agree();
     await scene('spiegelsee.gabe');
     await deed(pair, 'spiegelsee', 'probe', { walk });
-    await visit(pair, 'spiegelsee', 'heimkehr', { walk, by: B });
+    await visit(pair, 'spiegelsee', 'heimkehr', { walk, note: helper, by: B });
     await scene('spiegelsee.heimkehr');
     await step(pair, 'spiegelsee', 'frei');
   },
   async kammgebirge() {
     await morning();
-    await visit(pair, 'kammgebirge', 'auftakt', { walk });
+    await visit(pair, 'kammgebirge', 'auftakt', { walk, note: helper });
     await meet('kammgebirge', 'story-stein', [1, 1.8], 'kammgebirge.ankunft');
     await agree();
     await scene('kammgebirge.tiefmine');
@@ -413,13 +441,13 @@ const S = {
     await agree();
     await scene('kammgebirge.gabe');
     await deed(pair, 'kammgebirge', 'probe', { walk });
-    await visit(pair, 'kammgebirge', 'heimkehr', { walk });
+    await visit(pair, 'kammgebirge', 'heimkehr', { walk, note: helper });
     await scene('kammgebirge.heimkehr');
     await step(pair, 'kammgebirge', 'frei');
   },
   async moor() {
     await morning();
-    await visit(pair, 'daemmermoor', 'auftakt', { walk });
+    await visit(pair, 'daemmermoor', 'auftakt', { walk, note: helper });
     await meet('daemmermoor', 'story-stein', [1, 1.8], 'daemmermoor.ankunft');
     await agree();
     await scene('daemmermoor.rufe');
@@ -434,7 +462,7 @@ const S = {
     await agree();
     await scene('daemmermoor.gabe');
     await deed(pair, 'daemmermoor', 'probe', { walk });
-    await visit(pair, 'daemmermoor', 'heimkehr', { walk, by: B });
+    await visit(pair, 'daemmermoor', 'heimkehr', { walk, note: helper, by: B });
     await scene('daemmermoor.heimkehr');
     await step(pair, 'daemmermoor', 'frei');
     await swap((state, [a]) => {
@@ -451,7 +479,7 @@ const S = {
   async finale() {
     await morning();
     const at = (id) => anchorCell(A, 'himmelsinseln', id);
-    await visit(pair, 'finale', 'auftakt', { walk });
+    await visit(pair, 'finale', 'auftakt', { walk, note: helper });
     await meet('himmelsinseln', 'story-stein', [1, 1.6]);
     await agree();
     await step(pair, 'finale', 'ballon');
@@ -496,25 +524,22 @@ const S = {
     await quiet('Rückfahrt');
   },
   async neben() {
-    const main = (await records(host)).villagePace.main.day, dayIn = (d) => ((d - 1) % 14) + 1;
+    const main = (await records(host)).villagePace.main.day, begin = arg('--uhr')?.split(':').map(Number);
     await meet('lindhain', 'market', [2, 2.5]);
     for (const { id, name } of NEBEN) {
-      const steps = sideStoryOf(id).steps, now = (await H.dbg(host, (d) => d.time())).day;
-      // Erst wenn die Geschichte offen ist: am Festtag stehen alle am Platz, Fabius kommt nur am 3. und 8.
-      let day = Math.max(now, main + opensAfter(id));
-      while (id === 'fabius' ? ![3, 8].includes(dayIn(day)) : dayIn(day) === 12) day += 1;
-      if (day !== now) { helper(`Uhr auf Tag ${day}, 9 Uhr gestellt (${name}: offen ${opensAfter(id)} Tage nach dem Abspann an Tag ${main})`); await clockTo(pair, host, day, 9); }
-      await morning(8, 17);
-      // Mittags laufen alle zum Marktplatz und zurück. „Kommt beide“ gelänge dann nur, wenn beide mitlaufen
-      const noon = await H.dbg(host, (d) => d.time());
-      if (noon.hour >= 12 && noon.hour < 14) { helper(`Uhr auf 14 Uhr gestellt (Mittagsgang, vor ${name})`); await clockTo(pair, host, noon.day, 14); }
+      const steps = sideStoryOf(id).steps, from = main + opensAfter(id);
+      await quietHour(id, { from, why: `: offen ${opensAfter(id)} Tage nach dem Abspann an Tag ${main}` });       // Erst wenn die Geschichte offen ist
+      if (begin) {
+        let { day, minute } = await H.dbg(host, (d) => d.time());
+        if (minute > begin[0] * 60 + begin[1]) do day += 1; while (!atWork(id, day));
+        helper(`Uhr auf Tag ${day}, ${arg('--uhr')} Uhr gestellt (--uhr, ${name})`);
+        await clockTo(pair, host, day, ...begin);
+      }
       for (const [i, s] of steps.entries()) {
         const p = i === steps.length - 1 && i % 2 ? B : A, giver = s.kind === 'bring' ? A : p;     // die Bringware trägt A
-        if (s.kind === 'together') await talkTo(other(giver), id, { open: false });
-        await talkTo(giver, id);
+        await visitFor(id, giver, { both: s.kind === 'together', open: s.kind === 'choose' });
         if (s.kind === 'choose') {
           // Jede wählt für sich, die zweite gleiche Antwort schließt ab und eröffnet die Szene
-          if (!await node(other(giver), village).isVisible()) await talkTo(other(giver), id);
           await shot(giver, `neben-${id}`);
           await confirmed(giver, () => node(giver, `${village} [data-choice="${linden()}"]`).click());
           await node(other(giver), `${village} [data-choice="${linden()}"]`).click();
@@ -678,15 +703,12 @@ async function oldWorlds() {
     await load('alt.world', w);
     await untouched('Welt aus 1.0');
     await H.both(pair, async (p, i) => walk(p, center(await anchorCell(p, 'lindhain', 'market')), { near: p === A ? 2 : 2.5 }));
-    const now = await H.dbg(A, (d) => d.time());
-    if (now.hour < 8 || now.hour >= 16) { helper(`Uhr auf den nächsten Morgen gestellt (es war Tag ${now.day}, ${now.hour} Uhr)`); await clockTo(pair, host, now.hour >= 16 ? now.day + 1 : now.day, 9); }
     // Heddas Geschichte steht seit 1.0 beim Holz: die beiden letzten Schritte im Dorffenster
-    await talkTo(A, 'hedda');
+    await visitFor('hedda', A);
     await confirmed(A, () => node(A, `${village} [data-key="village.side:"]`).click());
     await closeVillage(A);
     await quiet('Heddas Holz');
-    await talkTo(B, 'hedda', { open: false });
-    await talkTo(A, 'hedda');
+    await visitFor('hedda', A, { both: true });
     await node(A, `${village} [data-key="village.side:"]`).click();
     await scene('neben.hedda');
     await meet('weidenhang', 'path.start');
@@ -701,7 +723,7 @@ async function oldWorlds() {
     await load('mitten.world', w);
     await untouched('Welt nach dem Altwald');
     await morning();
-    await visit(pair, 'spiegelsee', 'auftakt', { walk });
+    await visit(pair, 'spiegelsee', 'auftakt', { walk, note: helper });
     await meet('spiegelsee', 'story-stein', [1, 1.8], 'spiegelsee.ankunft');
     await agree();
     await scene('spiegelsee.nachricht');

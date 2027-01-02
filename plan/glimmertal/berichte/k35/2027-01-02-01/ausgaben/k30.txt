@@ -1,0 +1,45 @@
+     --- pegel
+OK   G2 · am Anfang stehen beide Pegel unten
+OK   G2 · A dreht, der Pegel an Bs Ufer steigt auf beiden Geräten, der eigene bleibt — [1,1,0]
+OK   G2 · am Rad steht der Pegel des eigenen Ufers — ["Q\nDrehen · Schleusenrad\nDein Pegel steht auf 1 von 4, die Kerbe ist bei 2.",{"mark":"Dein Pegel steht auf 1 von 4, die Kerbe ist bei 2.","partnerMark":"Dein Pegel steht auf 2 von 4, die Kerbe ist bei 3."}]
+OK   G2 · das Tagebuch nennt den Stand des Rätsels — Ein Pegel stimmt, der andere noch nicht.
+OK   G2 · zu zweit gelöst, der Wächter ist der nächste Schritt — {"kind":"dials","moves":2}
+OK   pegel: beide Welten sind danach gleich
+     --- gatter
+OK   G2 · das Gatter ist zu
+OK   G2 · B hält die Winde, das Gatter ist auf beiden Geräten offen
+OK   G2 · jede liest, was sie jetzt tut — ["Tom hält das Gatter offen. Geh hindurch und löse dahinter das Gegengewicht.","Du hältst das Gatter offen. Bleib stehen, bis Lena dahinter das Gegengewicht löst."]
+OK   G2 · lässt B los, schließt es sich wieder
+OK   G2 · die Halterin verliert die Verbindung, die Welt hält an
+OK   G2 · sie kommt zurück
+OK   G2 · und hält die Winde noch — {"done":["auftakt","start","erzader"],"puzzle":{"by":"p-2s424m2t1w285l","open":[[28,13,51],[29,13,51],[30,13,51],[28,14,51],[29,14,51],[30,14,51]],"pos":[29.315242353056234,13,49.49977037305763]},"step":"winde"}
+OK   G2 · A löst dahinter das Gegengewicht, das Gatter bleibt offen — {"kind":"hold","moves":2}
+OK   gatter: beide Welten sind danach gleich
+     --- irrlicht
+OK   G2 · Stelle 1: B sieht es und liest das, A soll fragen — ["Nur du siehst das Irrlicht. Sag, wo es schwebt. Es folgt, sobald beide Fäden darauf leuchten.","Tom sieht das Irrlicht. Fragt euch, wo es ist, und haltet beide Fäden darauf."]
+OK   G2 · Stelle 1: kein Wegweiser für die andere — ["",""]
+OK   G2 · zwei Stellen geschafft — {"done":["auftakt","start"],"puzzle":{"n":2},"step":"moorlichter"}
+OK   G2 · Gastgeberwechsel mitten im Rätsel: B führt, der Stand ist derselbe — {"done":["auftakt","start"],"puzzle":{"n":2},"step":"moorlichter"}
+OK   G2 · Stelle 3: B sieht es und liest das, A soll fragen — ["Nur du siehst das Irrlicht. Sag, wo es schwebt. Es folgt, sobald beide Fäden darauf leuchten.","Tom sieht das Irrlicht. Fragt euch, wo es ist, und haltet beide Fäden darauf."]
+OK   G2 · Stelle 3: kein Wegweiser für die andere — ["13 Blöcke Richtung Osten",""]
+OK   G2 · das Tor ist offen, die Wächterin wartet — ["B","B"]
+OK   irrlicht: beide Welten sind danach gleich
+     --- szene
+OK   G2 · vor der Szene sieht es nur die eine
+OK   G2 · S18 durchgespielt: beide sehen sie
+OK   G2 · S18 durchgespielt: beide sind zurück
+OK   G2 · S18 durchgespielt: das Irrlicht des Spiels ist in keinem Bild der Szene zu sehen — 0 von 1717 Bildern
+OK   G2 · S18 durchgespielt: danach schwebt es vom ersten Bild an wieder — 14 von 14 Bildern
+OK   G2 · S18 übersprungen: beide sehen sie
+OK   G2 · S18 übersprungen: beide sind zurück
+OK   G2 · S18 übersprungen: das Irrlicht des Spiels ist in keinem Bild der Szene zu sehen — 0 von 71 Bildern
+OK   G2 · S18 übersprungen: danach schwebt es vom ersten Bild an wieder — 15 von 15 Bildern
+OK   szene: beide Welten sind danach gleich
+     --- akkord
+OK   G2 · zu spät gespielt ist kein Akkord — {"done":["auftakt","start","ballon","aufstieg"],"puzzle":{"at":{"p-2b5w0h2t5p5y4j":{"late":true,"station":"partnerMark","tick":88628},"p-51575f464k2j4y":{"station":"mark","tick":88583}},"miss":1,"n":0},"step":"inseln"}
+OK   G2 · zwei Akkorde lösen zwei Reihen auf beiden Geräten — [15,[5,5]]
+OK   G2 · drei Akkorde vertreiben den Sturm — {"kind":"together","moves":6}
+OK   akkord: beide Welten sind danach gleich
+Konsole: nichts Unerwartetes
+== 37 bestanden, 0 fehlgeschlagen
+Bericht: berichte/k30/2027-01-02-01

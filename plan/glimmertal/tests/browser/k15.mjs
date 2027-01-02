@@ -19,6 +19,7 @@ import { say } from './dorf-hilfen.mjs';
 import { open, playedWorld } from '../szenen/welt.mjs';
 
 const { encodeWorld } = await import(mod('glimmer/save/codec.js'));
+const { findNote } = await import(mod('glimmer/sim/finds.js'));
 const { tickAt } = await import(mod('glimmer/sim/clock.js'));
 const { animalPose, petPose } = await import(mod('glimmer/content/farm.js'));
 const { storyView, travelCells } = await import(mod('glimmer/sim/story.js'));
@@ -126,8 +127,8 @@ await part('abend', () => lindhain(13, 23, 50, (s, a) => {
   for (const p of [A, B]) t.check(`${p.tag} · halb zwei: „Gleich fallen euch die Augen zu.“`, await hears(p, EYES));
   await clock(A, B, 13, 1, 58);
   for (const p of [A, B]) {
-    const notes = await card(p, 14);
-    t.check(`${p.tag} · Morgenkarte am Tag 14 nennt drei Pflanzen`, J(notes) === J(['Morgen beginnt der Sommer. Erntet heute, was reif ist: 3 Pflanzen verdorren über Nacht.']), J(notes));
+    const notes = await card(p, 14), found = [findNote(14, await dbg(p, (d) => d.records()))].filter(Boolean);      // W8: alle vier Tage ein Fund
+    t.check(`${p.tag} · Morgenkarte am Tag 14 nennt drei Pflanzen`, J(notes) === J(['Morgen beginnt der Sommer. Erntet heute, was reif ist: 3 Pflanzen verdorren über Nacht.', ...found]), J(notes));
     await shot(p, `abend-karte-${p.tag}`);
     await dismiss(p);
   }
@@ -546,7 +547,6 @@ await part('karten-b', ending, async (A, B) => {
   }
 }, { hints: true });
 
-fs.writeFileSync(path.join(run.dir, 'messwerte.json'), `${J({ ...metrics, zeilen: t.lines }, null, 1)}\n`);
 // ---------- G1 · Vorrang neben der Marke ----------
 /** Landeplatz im Prolog: Kiste oder Leuchtpunkt, der Hinweis nennt immer, was die Taste dann tut. A mit Q, B mit der Fläche. */
 let crate = null;
@@ -580,6 +580,7 @@ await part('kiste', () => {
 });
 
 const failed = t.done(logs);
+fs.writeFileSync(path.join(run.dir, 'messwerte.json'), `${J({ ...metrics, zeilen: t.lines }, null, 1)}\n`);
 await closeAll(browser);
 console.log(run.dir);
 process.exit(failed ? 1 : 0);

@@ -185,7 +185,7 @@ test('Ein Vorhaben ist mit Geld und Wünschen fertig, egal was zuletzt kommt', (
   assert.deepEqual(last.rec().villageFund.main, { coins: 0, done: { heimweg: 10, bluehen: 15, pavillon: 30, bild: 30 } });
   assert.equal(last.said(last.ids[0]), `${W.FUNDS[2].ready} ${W.FUNDS[3].ready}`);
   const r = morning(clone(last.rec()), 31);
-  assert.equal(V.wishNote(31, r), `${W.FUNDS[2].note} ${W.FUNDS[3].note}`);
+  assert.equal(V.wishNote(31, r), `Am Ende des Marktwegs steht der Pavillon. ${W.FUNDS[3].note}`);
   assert.ok(dayNotes(31, r, { village: true }).length <= 3);
   assert.equal(V.villageWishes({ records: r }).fund.id, null);
   const later = { ...r, villageBuild: { pavillon: { day: 32 }, bild: { day: 32 } }, scene: { meta: { run: 0, known: [] } } };
@@ -206,6 +206,14 @@ test('Zwei Vorhaben am selben Tag: Beide stehen am nächsten Morgen, und die Mor
   assert.equal(records.villageBuild.bluehen.day, 31);
   assert.equal(V.wishNote(31, records), `${W.FUNDS[0].note} ${W.FUNDS[1].note}`);
   assert.equal(V.wishNote(32, records), '');
+  // Nie mehr als drei Sätze in einem Eintrag, auch wenn alle vier an einem Morgen stünden
+  for (let n = 1; n <= 4; n += 1) for (let i = 0; i + n <= 4; i += 1) {
+    const done = Object.fromEntries(W.FUNDS.slice(0, i + n).map((f, k) => [f.id, k < i ? 20 : 30])), note = V.wishNote(31, { ...records, villageFund: { main: { coins: 0, done } }, villageBuild: {} });
+    assert.ok(note.match(/\./g).length <= 3, `${i}, ${n}: ${note}`);
+    // Ist das Bild dabei, lädt die Karte noch am selben Morgen für 18 Uhr ein
+    assert.equal(note.includes('Heute Abend um 18 Uhr warten alle im Pavillon.'), i + n === 4, `${i}, ${n}: ${note}`);
+    if (i + n === 4 && n > 2) assert.equal(note, 'Heute Abend um 18 Uhr warten alle im Pavillon. Rund um den Marktplatz blüht es. Am Ende des Marktwegs steht der Pavillon.');
+  }
 });
 
 test('Der Zettel sagt, bis wann er hängt: bis zum Ende der letzten Jahreszeit, in der alles darin wächst', () => {

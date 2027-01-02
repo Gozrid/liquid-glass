@@ -1,0 +1,21 @@
+Aufruf: GLIMMER_URL=http://127.0.0.1:8135 node plan/glimmertal/tests/browser/echt-raetsel.mjs
+Arbeitskopie: ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k35
+Node v26.15.1
+
+OK   spiegelsee: „Die Schleuse am Spiegelsee“ ist mit Maus und Fingern gelöst, danach kommt „waechter“ — {"art":"dials","zuege":3,"sekunden":28}
+OK   spiegelsee: beide Welten sind danach gleich
+OK   kammgebirge: Ohne Halterin ist das Gatter zu
+OK   kammgebirge: A hält die Winde, das Gatter ist für beide offen
+OK   kammgebirge: „Winde und Gegengewicht“ ist mit Maus und Fingern gelöst, danach kommt „waechter“ — {"art":"hold","zuege":2,"sekunden":30}
+OK   kammgebirge: beide Welten sind danach gleich
+OK   daemmermoor: Sie sehen das Irrlicht abwechselnd — ["A","B","A","B"]
+OK   daemmermoor: „Das Irrlicht im Dämmermoor“ ist mit Maus und Fingern gelöst, danach kommt „waechterin“ — {"art":"guide","zuege":8,"sekunden":32}
+OK   daemmermoor: beide Welten sind danach gleich
+OK   finale: Eine Harfe allein ist kein Akkord — {"done":["auftakt","start","ballon","aufstieg"],"puzzle":{"at":{"p-6s07540c5y0w21":{"station":"mark","tick":37593}},"miss":0,"n":0},"step":"inseln"}
+OK   finale: „Zwei Windharfen“ ist mit Maus und Fingern gelöst, danach kommt „krone“ — {"art":"together","zuege":3,"sekunden":46}
+OK   finale: beide Welten sind danach gleich
+     68 Schritte mit echter Bedienung, 68 beim ersten Versuch
+     A: Der Figuren-Editor kommt in dieser alten Welt nicht
+     B: Der Figuren-Editor kommt in dieser alten Welt nicht
+Konsole: nichts Unerwartetes
+== 12 bestanden, 0 fehlgeschlagen

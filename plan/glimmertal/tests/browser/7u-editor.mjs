@@ -48,9 +48,10 @@ const inventory = { items: { ...world.records.inventory[ACTOR].items } };
 for (const [id, n] of Object.entries(KIT_7B)) inventory.items[id] = (inventory.items[id] || 0) + n;
 // Editor: eigenes Inventar der Musterwelt und die Weste im Gepäck (wie 7a, Szene 7N im Dorf); sie trägt den längsten Hinweis
 const EDITOR_INV = { items: { ...world.records.inventory[ACTOR].items, 'item.wear.weste': 1 } };
-// Basisstand a61018f: gesperrte Stücke mit diesen Datensätzen und Fokusfolge des Editors
+// Basisstand a61018f, dazu die Farben 16 bis 20 aus den Korrekturen: gesperrte Stücke mit diesen Datensätzen und Fokusfolge des Editors
 const LOCKED = ['top.strickjacke', 'top.mantel', 'top.kittel', 'top.umhang', 'top.tracht',
-  'topColor.12', 'topColor.13', 'topColor.14', 'topColor.15', 'bottomColor.12', 'bottomColor.13', 'bottomColor.14', 'bottomColor.15',
+  'topColor.12', 'topColor.13', 'topColor.14', 'topColor.15', 'topColor.16', 'topColor.17', 'topColor.18', 'topColor.19', 'topColor.20',
+  'bottomColor.12', 'bottomColor.13', 'bottomColor.14', 'bottomColor.15', 'bottomColor.16', 'bottomColor.17', 'bottomColor.18', 'bottomColor.19', 'bottomColor.20',
   'extra.strohhut', 'extra.halstuch'];
 const TAB_ORDER = ['name', 'random', 'cancel', 'save', 'body', 'skin', 'hair', 'hairColor', 'eyes', 'top', 'topColor', 'bottomColor', 'extra'];
 // Seit Korrektur B14 steht vor „Alle“ der Schalter „Herstellbar“ (hier 'ready') und über der Reihe das Feld „Suchen“
@@ -100,7 +101,8 @@ const mount = (p, kind, arg) => p.page.evaluate(async ([kind, arg, win]) => {
     u.view.open({
       conversation: { id: 'rosweth', name: 'Rosweth', role: 'Gärtnerin', text: 'Heute duftet der Weg bis zur Tür.', reputation: 0,
         gift: { itemId: 'item.crop.carrot', text: 'Danke für die Möhre.' } },
-      festival: { id: 'spring', name: 'Blütenfest', description: 'Trefft euch auf dem Dorfplatz.' },
+      festival: { id: 'spring', name: 'Blütenfest', description: 'Trefft euch auf dem Dorfplatz.', here: true,
+        share: { act: 'Ernte in den Korb legen', options: ['item.crop.carrot'], lend: { act: 'Jorins Äpfel in den Korb legen' }, mine: null, theirs: null, shared: false, old: false, missing: 'Es fehlt noch: von jeder drei Ernten.' } },
       shop: shopView(ctx, 'rosweth'), items: { 'item.crop.carrot': 2 }, coins: 200,
     });
   } else {
@@ -474,7 +476,7 @@ async function villageAt(p, size) {
   await p.page.waitForSelector(board);
   const talk = '[data-key="village.talk:"]';
   const targets = [['„Reden“', talk], ['Bereich „Kaufen“', '[data-key="buy"]'], ['letzte Ware', '.glim-village-shop .glim-pan-list button:last-of-type'],
-    ['„Mitfeiern“', '[data-key="village.festival:"]']];
+    ['Festbeitrag', '[data-key^="village.festival:"]']];
   const panel = await reachAll(p, size, 'village', P, targets);
   if (size.id === 'handy-quer' || size.id === 'desktop') await shot(p, size, 'dorf-unten');
   await events(p);

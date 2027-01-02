@@ -476,6 +476,7 @@ function runSteps(state, { steps, getBlock, blocks, places }) {
       figures: Object.values(state.actors).map(figureBox),
     });
     const out = step.run(ctx);
+    if (out?.later === true && Object.keys(out).length === 1) continue;
     if (out !== null && out !== undefined) {
       const add = checkStep(step, out, { state, blocks, own, wrote });
       for (const cell of add.cells) { placed.set(keyOf(cell.pos), cell.blockId); edits.push(cell); }

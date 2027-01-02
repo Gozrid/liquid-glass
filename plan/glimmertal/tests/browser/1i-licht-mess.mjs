@@ -280,6 +280,8 @@ export const hudClock = (p) => p.page.evaluate((w) => {
 }, WIN);
 /** Quader, den eine gezeichnete Figur sicher einnimmt (Körper 0,6 breit und 1,8 hoch, dazu Arme, Haare, gehaltener Block). */
 export const figBox = (pos) => [[pos[0] - 0.5, pos[1] - 0.05, pos[2] - 0.5], [pos[0] + 0.5, pos[1] + 2.1, pos[2] + 0.5]];
+/** Quader um den abgestürzten Ballon (hof.js wreckProps, G6): Bis zum Schritt saat liegt er mit Hülle und Korb quer über dem Hofweg. */
+export const wreckBox = ({ pos }) => [[pos[0] - 2, pos[1] - 0.05, pos[2] - 2], [pos[0] + 2, pos[1] + 0.9, pos[2] + 2]];
 /**
  * Quader um ein leuchtendes Schrittziel (render/actors.js goalParts): Stein, Hof und Strahl wachsen mit dem Abstand zum Auge
  * und liegen über allem (xray). Ein Messpunkt dahinter zeigt den Schein statt des Bodens.

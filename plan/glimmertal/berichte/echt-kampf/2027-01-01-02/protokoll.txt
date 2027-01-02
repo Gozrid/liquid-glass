@@ -1,0 +1,26 @@
+Aufruf: GLIMMER_URL=http://127.0.0.1:8135 node plan/glimmertal/tests/browser/echt-kampf.mjs
+Arbeitskopie: ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k35
+Node v26.15.1
+
+OK   altwald: Maus und Finger besiegen den Wächter in 3 Runden, niemand fällt — {"sekunden":12,"runden":3,"schlaege":[24,26],"tiefsterMut":{"A":4,"B":4}}
+OK   altwald: beide haben getroffen — [24,26]
+OK   altwald: niemand hat im Kampf etwas verloren
+OK   altwald: Die Kraft sinkt genau um Schläge und Treffer — [{"vorher":97,"nachher":94,"schlaege":3,"treffer":0},{"vorher":97,"nachher":91,"schlaege":6,"treffer":0}]
+OK   altwald: Danach geht das Kapitel weiter, „gabe“ ist mit echter Bedienung getan — {"done":["auftakt","start","bruecke","schrein","waechter","gabe"],"step":"probe"}
+OK   altwald: beide Welten sind danach gleich
+     altwald: 45 s
+OK   finale: Maus und Finger besiegen den Wächter in 5 Runden, niemand fällt — {"sekunden":29,"runden":5,"schlaege":[110,29],"tiefsterMut":{"A":3,"B":3}}
+OK   finale: beide haben getroffen — [110,29]
+OK   finale: niemand hat im Kampf etwas verloren
+OK   finale: Die Kraft sinkt genau um Schläge und Treffer — [{"vorher":92,"nachher":80,"schlaege":12,"treffer":0},{"vorher":92,"nachher":84,"schlaege":8,"treffer":0}]
+OK   finale: Danach zeigt das Kapitel beiden den nächsten Leuchtpunkt — vereint
+OK   finale: beide Welten sind danach gleich
+     finale: 53 s
+OK   Nebengeschichte: Hedda nimmt sechs Planken für die Tafel — {"done":["chronik","holz"],"step":"glocke"}
+OK   Nebengeschichte: Mit beiden an der Glocke ist sie zu Ende, die drei Laternen sind da — {"end":{"done":["chronik","holz","glocke"],"reward":{"by":"p-116l3z6a6j6n3d","count":3,"day":16,"itemId":"block.lantern"},"step":"frei"},"before":[7,4],"after":[7,7]}
+OK   Nebengeschichte: beide Welten sind danach gleich
+     73 Schritte mit echter Bedienung, 73 beim ersten Versuch
+     A: Der Figuren-Editor kommt in dieser alten Welt nicht
+     B: Der Figuren-Editor kommt in dieser alten Welt nicht
+Konsole: nichts Unerwartetes
+== 15 bestanden, 0 fehlgeschlagen

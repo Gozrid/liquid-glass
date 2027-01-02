@@ -146,8 +146,8 @@ async function play({ id, text, added, find }, host, guest) {
   }
 
   // 7A: Neben der Hebung (sys.content) schreiben die Systeme der Phase 7 schon in den ersten Schritten (sys.map vermerkt
-  // besuchte Flächen, sys.creature, sys.friendship). Die Ursachen aller Revisionen stehen im Journal der Gastgeberin.
-  const LATER = ['sys.map', 'sys.creature', 'sys.friendship', ...(find ? ['sys.find'] : [])];
+  // besuchte Flächen, sys.creature, sys.friendship), seit G22 auch sys.pace (still gemerkte Nebengeschichten). Die Ursachen aller Revisionen stehen im Journal der Gastgeberin.
+  const LATER = ['sys.map', 'sys.creature', 'sys.friendship', 'sys.pace', ...(find ? ['sys.find'] : [])];
   const causesOf = (from, to) => ses(host, async (s, [a, b]) => (await s.net.store.deltas(a, b))?.map((x) => (typeof x.cause === 'string' ? x.cause : x.cause?.kind ?? 'aktion')) ?? null, [from, to]);
   const first = await round();
   const firstCauses = await causesOf(source.rev, first.head.rev);

@@ -1,0 +1,67 @@
+     --- prolog
+OK   G6 · der erste Schritt nach der Landung ist die Saat — {"step":"saat","text":"Hedda überlässt euch den alten Hof. Sät eure ersten Möhren auf dem Beet am Haus.","tip":""}
+OK   G6 · Hacken allein genügt nicht
+OK   G6 · die erste Saat schickt beide ins Dorf, eine genügt
+OK   prolog: beide Welten sind danach gleich
+     --- abend
+OK   G6 · der Glimmstein flackert, die Karte nennt 18 Uhr — {"step":"glimmerfaden","text":"Euer Glimmstein flackert, seit ihr gelandet seid. Trefft euch am Hofweg, sobald es dunkel wird (ab 18 Uhr).","tip":""}
+OK   G6 · vor 18 Uhr lehnt „Benutzen“ ab — Aktion abgelehnt: {"got":{"actionId":7,"accepted":false,"reason":"locked","rev":8},"pos":[-1.5,20,-3.5],"status":"Noch ist es hell. Ab 18 Uhr geht es hier weiter."}
+OK   G6 · die Ablehnung nennt die Uhrzeit — Noch ist es hell. Ab 18 Uhr geht es hier weiter.
+OK   G6 · ab 18 Uhr bekommen beide den Glimmerfaden
+OK   abend: beide Welten sind danach gleich
+     --- probe
+OK   G5 · die Schrittanzeige nennt den Wunsch und die Bedienung der Gabe, auf beiden Geräten — [{"step":"probe","text":"Zieht am Hof mit dem Formstab einen Boden, auf dem zwei Stühle Platz haben.","tip":"Im Tagebuch unter Gaben benutzen: Er setzt ganze Linien und Flächen."},{"step":"probe","text":"Zieht am Hof mit dem Formstab einen Boden, auf dem zwei Stühle Platz haben.","tip":"Im Tagebuch unter Gaben benutzen: Er setzt ganze Linien und Flächen."}]
+OK   G5 · eine Fläche mit dem Formstab genügt, danach wartet Jorin — [{"step":"heimkehr","text":"Erzählt Jorin, dass die Vögel zurück sind. Er arbeitet in Lindhain.","tip":""},{"step":"heimkehr","text":"Erzählt Jorin, dass die Vögel zurück sind. Er arbeitet in Lindhain.","tip":""}]
+OK   probe: beide Welten sind danach gleich
+     --- loch
+OK   G5 · am Spiegelsee steht der Wunsch da und als Bedienung zuerst das Loch neben dem Beet — [{"step":"probe","text":"Legt mit der Wasserform eine Quelle so nah ans Beet, dass ihr nie mehr zum Bach laufen müsst.","tip":"Grabt neben dem Beet ein Loch. Dann im Tagebuch unter Gaben benutzen: Setzen legt die Quelle hinein."},{"step":"probe","text":"Legt mit der Wasserform eine Quelle so nah ans Beet, dass ihr nie mehr zum Bach laufen müsst.","tip":"Grabt neben dem Beet ein Loch. Dann im Tagebuch unter Gaben benutzen: Setzen legt die Quelle hinein."}]
+OK   G5 · Computer: Die Quelle im Loch bleibt eine Zelle, das Beet bleibt trocken — {"dry":{"cells":1892,"bed":0,"hash":"w1892-8b0e5404"},"after":{"cells":1893,"bed":0,"hash":"w1893-a69d6348"}}
+OK   G5 · Handy hochkant: Graben und Setzen gehen mit den Flächen, das Beet bleibt trocken — {"cells":1894,"bed":0,"hash":"w1894-43b13bee"}
+OK   G5 · im Loch gibt es nichts fortzunehmen, also auch keinen Hinweis
+OK   G5 · am Morgen nach einem Sonnentag ist die Saat ohne Kanne gewachsen — [{"1,19,-2":{"crop":{"by":"p-5i712c1o2b2g1t","days":1,"id":"crop.carrot","sown":36328},"pos":[1,19,-2],"tilled":36328}},{"day":4,"season":"spring","dayOfSeason":4,"year":1,"weather":"rain"}]
+OK   loch: beide Welten sind danach gleich
+     --- boden
+OK   G5 · auf dem Boden flutet die Quelle das Beet — {"dry":{"cells":1892,"bed":0,"hash":"w1892-8b0e5404"},"flood":{"cells":1994,"bed":7,"hash":"w1994-471e3c2a"}}
+OK   G5 · beide lesen sofort, wie man sie fortnimmt — [{"text":"Eure Quelle läuft über. Nehmt sie fort: Wasserform benutzen (Tagebuch, Gaben), auf die Quelle zielen, Linksklick.","fits":true,"said":"Eure Quelle läuft über. Nehmt sie fort: Wasserform benutzen (Tagebuch, Gaben), auf die Quelle zielen, Linksklick."},{"text":"Eure Quelle läuft über. Nehmt sie fort: Wasserform benutzen (Tagebuch, Gaben), auf die Quelle zielen, Fläche „Abbauen“.","fits":true,"said":"Eure Quelle läuft über. Nehmt sie fort: Wasserform benutzen (Tagebuch, Gaben), auf die Quelle zielen, Fläche „Abbauen“."}]
+OK   G5 · der Hinweis bleibt, solange die Quelle steht
+OK   G5 · Handy hochkant: Der Hinweis ist ganz zu lesen — {"text":"Eure Quelle läuft über. Nehmt sie fort: Wasserform benutzen (Tagebuch, Gaben), auf die Quelle zielen, Fläche „Abbauen“.","fits":true}
+OK   G5 · Handy hochkant: mit der Gabe in der Hand auch — {"text":"Eure Quelle läuft über. Nehmt sie fort: Wasserform benutzen (Tagebuch, Gaben), auf die Quelle zielen, Fläche „Abbauen“.","fits":true}
+OK   G5 · „Abbauen“ nimmt das Wasser ganz zurück, Beet und Saat sind wie vorher — {"dry":{"cells":1892,"bed":0,"hash":"w1892-8b0e5404"},"after":{"cells":1892,"bed":0,"hash":"w1892-8b0e5404"},"crop":{"crop":{"by":"p-5u1n360x25211d","id":"crop.carrot","sown":36211},"pos":[1,19,-2],"tilled":36211},"kept":{"crop":{"by":"p-5u1n360x25211d","id":"crop.carrot","sown":36211},"pos":[1,19,-2],"tilled":36211}}
+OK   G5 · danach ist der Hinweis fort
+OK   boden: beide Welten sind danach gleich
+     --- teich
+OK   G5 · eine Quelle, die beim Laden schon auf dem Hof steht, mahnt nicht
+OK   G5 · im Teich 7 × 7 stehen 49 Zellen, auf beiden Geräten kein Hinweis — {"flood":2039,"dry":1892,"pond":1941}
+OK   G5 · neu auf den Boden gesetzt meldet sie sich auf beiden Geräten
+OK   G5 · ist sie fort, bleibt der Teich ohne Hinweis
+OK   teich: beide Welten sind danach gleich
+     --- nacht
+OK   G5 · die Lichtsaat braucht eine Nacht — {"step":"nacht","text":"Die Lichtsaat braucht eine Nacht. Schlaft euch aus und seht am Morgen nach ihr.","tip":""}
+OK   G5 · am selben Abend geht es nicht weiter
+OK   G5 · am Morgen danach wartet Mira
+OK   nacht: beide Welten sind danach gleich
+     --- stoff
+OK   H2 · Hedda kündigt den fehlenden Stoff an und nennt Fabius — Euer Ballon hat vier Risse. Ein Stück Stoff habt ihr, ein zweites braucht ihr noch. Fabius bringt welchen mit, am dritten, achten und zwölften Tag.
+OK   H2 · die Kapitelkarte nennt die Quelle — {"step":"ballon","text":"Hülle und Korb brauchen zwei Stoff und je drei Planken. Stoff hat Fabius am 3., 8. und 12. Tag, oder ihr webt ihn.","tip":""}
+OK   H2 · die Ablehnung nennt, was fehlt und wann Fabius kommt — Euch fehlt noch 1 Stoff. Fabius ist wieder am 8. da.
+OK   stoff: beide Welten sind danach gleich
+     --- flicken
+OK   H2 · 1 + 1 Stoff in getrennten Taschen flicken den Ballon — [[0,0],[0,0]]
+OK   flicken: beide Welten sind danach gleich
+     --- karte
+OK   H2 · die Auftragskarte zählt beide Taschen — EIN PLATZ FÜR DIE ERNTE
+
+Bringt mir vier Planken für eine Bank vor dem Rathaus. Dort sollen beim nächsten Fest auch die Alten sitzen können.
+
+Bauplan ab gemeinsamem Ruf 3 bei Hedda oder nach ihrem Auftrag „Ein Platz für die Ernte“.
+
+Benötigt Holzplanke ×4 · ihr habt zusammen 4
+
+Belohnung 3 × Saatkartoffel
+
+Auftrag abschließen
+OK   H2 · Abgeben nimmt drei Planken von A und eine von B — ["leer","leer"]
+OK   karte: beide Welten sind danach gleich
+Konsole: nichts Unerwartetes
+== 44 bestanden, 0 fehlgeschlagen
+~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k35-m/plan/glimmertal/berichte/k29/2027-01-02-02

@@ -1,0 +1,26 @@
+{
+  "raetsel": {
+    "spiegelsee": {
+      "art": "dials",
+      "zuege": 3,
+      "sekunden": 28
+    },
+    "kammgebirge": {
+      "art": "hold",
+      "zuege": 2,
+      "sekunden": 30
+    },
+    "daemmermoor": {
+      "art": "guide",
+      "zuege": 8,
+      "sekunden": 32
+    },
+    "finale": {
+      "art": "together",
+      "zuege": 3,
+      "sekunden": 46
+    }
+  },
+  "schritte": 68,
+  "wiederholt": []
+}

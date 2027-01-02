@@ -29,7 +29,7 @@
 //   SideView = { id, personId, title, stage: 'locked' | 'active' | 'completed', requiredReputation, reward, count,
 //                index (ab 1), step: { id, kind, text, label?, request?, choices?, votes? } oder null, text }
 //   votes = { [actorId]: Wahl } bei kind 'choose'. villageConversation macht daraus mine und theirs (Wahl der eigenen und der anderen Figur)
-// villageConversation(state, id, actorId) → { …, text, talkOpen, giftOpen, side: SideView oder null }
+// villageConversation(state, id, actorId, { well }) → { …, text, talkOpen, giftOpen, side: SideView oder null }
 //   text      der letzte Satz dieser Person an actorId, solange er von heute ist, sonst ihr Gruß (am Fest die Festbeschreibung)
 //   talkOpen  ob „Reden“ noch etwas bringt: einmal je Tag, Person und Figur. Ein Anlass (Geschichte, Fest) öffnet es noch einmal.
 //   giftOpen  ob ein Geschenk noch zählt: eines je Woche und Person, für beide zusammen. Ruf: Reden einmal je Woche +1, Geschenk +2 (G23).
@@ -67,7 +67,7 @@
 //   shared  Schritt des gemeinsamen Moments · given  Spieltag, an dem es das Andenken gab (am Fest selbst oder am Morgen danach)
 //   village.festival { itemId? }: ein eigener Gegenstand, ohne Angabe die Leihgabe. Ablehnungen: invalid (passt nicht), no_material,
 //   not_ready (kein Fest), not_needed (schon beigetragen), nothing_there, out_of_reach. Der erste Beitrag bringt bei allen Gästen 1 Ruf
-// festShare(state, actorId) → Stand für Tafel und Fadenkreuz · festSystem · festGiftNote(day, records)
+// festShare(state, actorId, { well }) → Stand für Tafel und Fadenkreuz. well: false nennt den Marktplatz statt des Brunnens · festSystem · festGiftNote(day, records)
 //
 // Nebengeschichten (G22):
 //   sideStory[personId] = { step, done: [Schritt…], votes?, choice? }, abgeschlossen { step: SIDE_END, done, choice?, reward: { itemId, count, by, day } }
@@ -96,7 +96,7 @@
 
 import { FABIUS_DAYS, FESTIVALS, FESTIVALS_AFTER, PEOPLE, ROUTINES_AFTER, SIDE_END, addressText, giftOf, personDef, sideStoryOf } from '../content/people/index.js';
 import { BALLOON, CHAPTER_ORDER, FESTIVAL_EVE, FESTIVAL_EVE_LATE, linesOf } from '../content/people/lines.js';
-import { FEST_SHARE, festLight, litByThread } from '../content/people/festbeitrag.js';
+import { FEST_SHARE, festLight, litByThread, withoutWell } from '../content/people/festbeitrag.js';
 import { FUNDS, WISHES, WISH_LIMIT, WISH_QUESTS, WISH_THANKS, seedReputation, wishCrops, wishDef, wishInSeason, wishOpen, wishReward } from '../content/people/wishes.js';
 import { WELL_FROM_MARKET } from '../content/places/lindhain.js';
 import { itemDef } from '../content/items.js';
@@ -576,7 +576,7 @@ function talkOf(state, person, actorId, tick, day) {
 
 const voicesOf = (votes, actorId) => ({ mine: votes[actorId] ?? null, theirs: Object.entries(votes).find(([id]) => id !== actorId)?.[1] ?? null });
 
-export function villageConversation(state, id, actorId) {
+export function villageConversation(state, id, actorId, { well = true } = {}) {
   const person = personDef(id);
   if (!person) return null;
   const { name, role, gift, alsoLikes, quest } = person;
@@ -589,7 +589,8 @@ export function villageConversation(state, id, actorId) {
   const { day } = timeOf(tick, dayLengthOf(state)), event = villageFestival(tick, state?.records);
   // Heute gesprochen, am Fest erst nach seinem Beginn: Dann gilt das Gesagte. Sonst grüßt das Fest (G15) oder die Person (G8)
   const spoke = recent?.personId === id && timeOf(recent.tick, dayLengthOf(state)).day === day && (!event || recent.tick >= festivalToday(tick, state.records).from);
-  const text = spoke ? recent.text : event?.description ?? linesOf(id).hello;
+  const words = spoke ? recent.text : event?.description ?? linesOf(id).hello;
+  const text = event && !well ? withoutWell(words) : words;      // Ohne Brunnen nennt auch die Festbeschreibung den Marktplatz
   const side = villageSideStory(state, id);
   return {
     id, name, role, text: fill(text), talkOpen: talkOf({ ...state, records: state?.records ?? {} }, person, actorId, tick, day) !== null, giftOpen: !sameWeek(state?.records?.villageDaily?.[id]?.giftDay, day), gift: { ...gift, text: fill(gift.text) }, alsoLikes: { ...alsoLikes, text: fill(alsoLikes.text) },
@@ -662,19 +663,19 @@ function festMoment(state, event, value, bags, tick) {
   return [record('villageFestival', event.id, { ...value, shared: tick, given: value.day }), ...out, ...bagRecords(Object.fromEntries(Object.keys(bags).sort().map((id) => [id, bags[id]])))];
 }
 
-/** Stand des laufenden Fests für eine Figur: { act, own, need, lend, options, mine, theirs, shared, old, missing } oder null. */
-export function festShare(state, actorId) {
+/** Stand des laufenden Fests für eine Figur: { act, own, need, lend, bring, options, mine, theirs, shared, old, missing } oder null. */
+export function festShare(state, actorId, { well = true } = {}) {
   const { records } = state, tick = state.clock?.tick ?? 0, event = villageFestival(tick, records);
   if (!event) return null;
-  const share = FEST_SHARE[event.season], stored = records.villageFestival?.[event.id];
+  const share = FEST_SHARE[event.season], say = well ? (text) => text : withoutWell, own = say(share.own), stored = records.villageFestival?.[event.id];
   const saved = stored?.year === calendarOf(timeOf(tick, dayLengthOf(records)).day).year ? stored : null, by = saved?.by ?? {};
   const mine = by[actorId] ?? null, theirs = Object.entries(by).find(([id]) => id !== actorId)?.[1] ?? null;
   const shared = Number.isSafeInteger(saved?.shared), old = !!saved && !saved.by && !(event.after && !event.after.visited);
   const bag = inventoryOf(state, actorId), options = mine ? [] : Object.keys(bag.items ?? {}).filter((id) => share.fits(id) && festPieces(share, bag, id)).sort();
   const other = playerNames(state, actorId).other || 'Die andere';
-  const missing = old || shared ? '' : mine && theirs ? share.wait ?? '' : mine ? `${other} fehlt noch: ${share.need}.`
-    : theirs ? `${other} hat schon etwas gebracht. Es ${share.count > 1 ? 'fehlen' : 'fehlt'} noch ${share.own}.` : `Es fehlt noch: von jeder ${share.need}.`;
-  return { act: share.act, own: share.own, need: share.need, lend: { ...share.lend }, options, mine, theirs, shared, old, missing };
+  const missing = old || shared ? '' : mine && theirs ? say(share.wait ?? '') : mine ? `${other} fehlt noch: ${share.need}.`
+    : theirs ? `${other} hat schon etwas gebracht. Es ${share.count > 1 ? 'fehlen' : 'fehlt'} noch ${own}.` : `Es fehlt noch: von jeder ${share.need}.`;
+  return { act: say(share.act), own, need: share.need, lend: { ...share.lend, act: say(share.lend.act) }, bring: say('Bringt es zum Brunnen auf dem Marktplatz.'), options, mine, theirs, shared, old, missing };
 }
 
 /** festSystem (Gastgeberin), nach paceSystem: am Lichterabend der Moment, sobald der Faden die große Laterne berührt. Am Morgen nach einem
@@ -939,7 +940,11 @@ export const wishSystem = Object.freeze({
 export function wishNote(day, records) {
   const main = records?.villageWish?.main, done = records?.villageFund?.main?.done ?? {}, last = Math.max(...Object.values(done).filter((d) => d < day));
   const fresh = FUNDS.filter(({ id }) => done[id] === last && (records.villageBuild?.[id]?.day ?? day) === day);
-  if (fresh.length) return fresh.map(({ note }) => note).join(' ');
+  // Höchstens drei Sätze: Von mehreren Vorhaben an einem Morgen kommt je der erste, bei zweien das letzte ganz.
+  // Ab dreien steht für das Bild nur die Einladung für heute Abend, und zwar zuerst
+  const first = ({ note }) => note.split('. ')[0].replace(/\.?$/, '.'), end = fresh.at(-1);
+  if (fresh.length > 2) return (end.id === 'bild' ? [end.note.split('. ')[1], ...fresh.slice(-3, -1).map(first)] : fresh.map(first)).join(' ');
+  if (fresh.length) return [...fresh.slice(0, -1).map(first), end.note].join(' ');
   // Den Abend im Pavillon verpasst niemand: Er wartet, bis ihr kommt
   if (records?.villageBuild?.bild && records.scene?.meta && !records.sceneSeen?.['dorf.bild']) return 'Abends ab 18 Uhr warten alle im Pavillon auf euch.';
   return main?.day === day && main.done === 0 && main.open.length && main.open.length === main.n ? 'Am Rathaus hängen die ersten Wünsche aus. Hedda weiß mehr.' : '';

@@ -53,6 +53,7 @@
 //   creatureCenter(c, tick) → [x,y,z]                 Mitte des Trefferkörpers
 //   creatureProps({ records, tick }) → [{ kind: 'creature', id, type, pos, yaw, moving, lift, hurt, calm }…]   für props
 //   creatureAt({ eye, dir, limit, records, tick }) → { id, distance } oder null   erstes Wesen im Blickstrahl (dir normiert), freundliche übergeht es
+//   hitGap(eye, center, reach, ray) → '' | 'out_of_reach' | 'no_sight'   was einen Schlag aufs Wesen hindert: gemessen bis zur Mitte, wie combat.hit
 //   mutOf(fight, tick) → 0…MUT_MAX · fightOf(records, actorId) → Datensatz oder null · isDown(records, actorId) → boolean
 //   calmOf(def, records) → boolean   sein Wächter ist beruhigt · friendlyOf(def, records) → boolean   berührt nie: ruhig oder von Natur aus ·
 //   combatActive(records) → boolean   Bruchlandung erledigt und nicht „Friedlich“
@@ -562,6 +563,10 @@ function spawnSpot(S, world, def, a, { seed, slot, k, safe, regions, inQuiet, ca
 // ---------------------------------------------------------------------------
 // Regeln
 // ---------------------------------------------------------------------------
+export function hitGap(eye, center, reach, ray) {
+  const d = dist(eye, center);
+  return d > reach ? 'out_of_reach' : d > 0.6 && ray(eye, center.map((v, i) => v - eye[i]), d - 0.6) ? 'no_sight' : '';
+}
 function hit(ctx, { actorId, payload }) {
   if (!hasFields(payload, ['creatureId', 'weapon']) || typeof payload.creatureId !== 'string') return INVALID;
   const w = weaponDef(payload.weapon);
@@ -579,10 +584,9 @@ function hit(ctx, { actorId, payload }) {
   if (Number.isFinite(before.swing) && tick < before.swing + w.tempo) return { reject: 'not_ready' };
   const eye = eyeOf(ctx.actor.pos, ctx.physics.BODY);
   const center = creatureCenter(c, tick, payload.creatureId);
-  const d = dist(eye, center);
-  if (d > w.reach) return { reject: 'out_of_reach' };
   const raycast = ctx.physics?.raycast;
-  if (typeof raycast === 'function' && d > 0.6 && raycast(ctx.world, eye, center.map((v, i) => v - eye[i]), d - 0.6)) return { reject: 'no_sight' };
+  const gap = hitGap(eye, center, w.reach, typeof raycast === 'function' ? (from, way, far) => raycast(ctx.world, from, way, far) : () => null);
+  if (gap) return { reject: gap };
   const paid = spend(ctx.state, actorId, w.kraft);
   if (!paid) return { reject: 'no_energy' };
 

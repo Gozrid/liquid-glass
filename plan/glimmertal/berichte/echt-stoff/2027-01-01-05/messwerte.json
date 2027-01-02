@@ -1,0 +1,127 @@
+{
+  "abende": [
+    {
+      "tag": 1,
+      "muenzen": 68,
+      "stoff": 0,
+      "kraft": [
+        64,
+        64
+      ],
+      "karte": [
+        true,
+        true
+      ]
+    },
+    {
+      "tag": 2,
+      "muenzen": 68,
+      "stoff": 0,
+      "kraft": [
+        100,
+        100
+      ],
+      "karte": [
+        true,
+        true
+      ]
+    },
+    {
+      "tag": 3,
+      "muenzen": 123,
+      "stoff": 0,
+      "kraft": [
+        91,
+        91
+      ],
+      "karte": [
+        true,
+        true
+      ]
+    },
+    {
+      "tag": 4,
+      "muenzen": 123,
+      "stoff": 0,
+      "kraft": [
+        91,
+        94
+      ],
+      "karte": [
+        true,
+        true
+      ]
+    },
+    {
+      "tag": 5,
+      "muenzen": 323,
+      "stoff": 0,
+      "kraft": [
+        91,
+        95
+      ],
+      "karte": [
+        true,
+        true
+      ]
+    },
+    {
+      "tag": 6,
+      "muenzen": 349,
+      "stoff": 0,
+      "kraft": [
+        100,
+        99
+      ],
+      "karte": [
+        true,
+        true
+      ]
+    },
+    {
+      "tag": 7,
+      "muenzen": 445,
+      "stoff": 0,
+      "kraft": [
+        97,
+        100
+      ],
+      "karte": [
+        true,
+        true
+      ]
+    }
+  ],
+  "gekauft": 8,
+  "ende": {
+    "day": 8,
+    "minute": 622,
+    "coins": 25,
+    "energy": 100
+  },
+  "minuten": 30,
+  "schritte": 680,
+  "wiederholt": [
+    {
+      "schritt": "A: Weg nach -15,20,-29",
+      "versuche": 2,
+      "gruende": [
+        "steht bei -14.2,21.0,-28.5 statt -14.5,20,-28.5"
+      ]
+    },
+    {
+      "schritt": "A: Weg nach -15,20,-29",
+      "versuche": 2,
+      "gruende": [
+        "steht bei -14.2,21.0,-28.5 statt -14.5,20,-28.5"
+      ]
+    },
+    {
+      "schritt": "A: Weg nach 27,20,-25",
+      "versuche": 2,
+      "gruende": [
+        "steht bei 26.2,21.0,-23.5 statt 26.5,20,-23.5"
+      ]
+    }
+  ]
+}

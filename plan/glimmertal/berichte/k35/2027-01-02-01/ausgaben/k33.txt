@@ -1,0 +1,86 @@
+     --- fahrt
+OK   Fahrt nach korb-inseln · A: schließt und öffnet je in etwa einer halben Sekunde — {"zu":455,"schwarz":85,"auf":517}
+OK   Fahrt nach korb-inseln · A: Der Sprung liegt im Schwarzen — {"t":8896.5,"phase":"da","black":1,"shown":1,"name":"Himmelsinseln","y":45,"eye":50.11930804540594,"journal":false,"film":null,"plays":false}
+OK   Fahrt nach korb-inseln · A: Der Ortsname „Himmelsinseln“ steht da — Himmelsinseln
+OK   Fahrt nach korb-inseln · B: schließt und öffnet je in etwa einer halben Sekunde — {"zu":470,"schwarz":71,"auf":498}
+OK   Fahrt nach korb-inseln · B: Der Sprung liegt im Schwarzen — {"t":8887.40000000596,"phase":"da","black":1,"shown":1,"name":"Himmelsinseln","y":45,"eye":48.71010670807255,"journal":false,"film":null,"plays":false}
+OK   Fahrt nach korb-inseln · B: Der Ortsname „Himmelsinseln“ steht da — Himmelsinseln
+OK   Fahrt nach korb-inseln · B: Das Tagebuch war offen und ist mit dem ersten Bild der Blende zu
+OK   Fahrt nach korb-inseln: Beide stehen am Korb — [[31.5,45,-39.5],[30.5,45,-40.5]]
+OK   Wetter · Himmelsinseln: Sonne über den Wolken, das echte Wetter bleibt Regen — [{"bild":"sun","staerke":0,"echt":"rain","hoehe":45},{"bild":"sun","staerke":0,"echt":"rain","hoehe":45}]
+OK   Wetter · Himmelsinseln: Die Anzeige oben nennt das echte Wetter
+OK   Fahrt nach korb-inseln: Danach läuft die Figur wieder — 1.20
+OK   Fahrt nach korb-tal · A: schließt und öffnet je in etwa einer halben Sekunde — {"zu":483,"schwarz":82,"auf":502}
+OK   Fahrt nach korb-tal · A: Der Sprung liegt im Schwarzen — {"t":13002.200000017881,"phase":"da","black":1,"shown":1,"name":"Ballonwiese am Hof","y":20,"eye":25.087388610612322,"journal":false,"film":null,"plays":false}
+OK   Fahrt nach korb-tal · A: Der Ortsname „Ballonwiese am Hof“ steht da — Ballonwiese am Hof
+OK   Fahrt nach korb-tal · B: schließt und öffnet je in etwa einer halben Sekunde — {"zu":482,"schwarz":85,"auf":517}
+OK   Fahrt nach korb-tal · B: Der Sprung liegt im Schwarzen — {"t":12979,"phase":"da","black":1,"shown":1,"name":"Ballonwiese am Hof","y":20,"eye":23.554919253909073,"journal":false,"film":null,"plays":false}
+OK   Fahrt nach korb-tal · B: Der Ortsname „Ballonwiese am Hof“ steht da — Ballonwiese am Hof
+OK   Fahrt nach korb-tal: Beide stehen am Korb — [[27.5,20,-24.5],[26.5,20,-25.5]]
+OK   Wetter · Ballonwiese am Hof: im Tal regnet es, das echte Wetter bleibt Regen — [{"bild":"rain","staerke":1,"echt":"rain","hoehe":20},{"bild":"rain","staerke":1,"echt":"rain","hoehe":20}]
+OK   Wetter · Ballonwiese am Hof: Die Anzeige oben nennt das echte Wetter
+OK   Fahrt nach korb-tal: Danach läuft die Figur wieder — 1.20
+OK   fahrt: beide Welten sind danach gleich
+     --- handy
+OK   Handy hoch: Der Ortsname steht nicht über dem Text der Schrittkarte — {"name":1,"karte":0,"ueber":true}
+OK   Handy hoch: Danach ist die Karte wieder da — {"name":0,"karte":1,"ueber":false}
+OK   Handy quer: Der Ortsname steht nicht über dem Text der Schrittkarte — {"name":1,"karte":1,"ueber":false}
+OK   Handy quer: Danach ist die Karte wieder da — {"name":0,"karte":1,"ueber":false}
+OK   handy: beide Welten sind danach gleich
+     --- erste
+OK   Erste Fahrt: S20 beginnt auf beiden Geräten
+OK   Erste Fahrt · A: Das Bild schließt sich ohne Loch bis zur Szene, kein Blick auf die Inseln — {"bilder":28,"loch":[]}
+OK   Erste Fahrt · A: kein Ortsname vor der Szene, Blende abgelöst
+OK   Erste Fahrt · B: Das Bild schließt sich ohne Loch bis zur Szene, kein Blick auf die Inseln — {"bilder":27,"loch":[]}
+OK   Erste Fahrt · B: kein Ortsname vor der Szene, Blende abgelöst
+OK   Erste Fahrt: danach läuft das Spiel
+OK   erste: beide Welten sind danach gleich
+     --- ruhe
+OK   Ruhe · Vor der Gabe ist schon klarer Himmel
+OK   Ruhe · Mit dem Schritt abspann gehen die Tagebücher zu, der Abspann wartet
+OK   Ruhe · Goldene Krone, klarer Himmel an einem Regentag — [{"bild":"sun","staerke":0,"echt":"rain","hoehe":53},{"bild":"sun","staerke":0,"echt":"rain","hoehe":53}]
+OK   Ruhe · Der Schritt ist zu lesen — "Seht hinunter ins Tal. Das Licht läuft durch die Wurzeln nach Hause."
+OK   Ruhe · Am Herz steht „Zusehen · Herz der Krone“ — {"kind":"story.agree","payload":{"chapterId":"finale","stepId":"abspann","purpose":"step"},"verb":"Zusehen","what":"Herz der Krone","pos":[62,54,-54]}
+OK   Ruhe · „Zusehen“ öffnet den Abspann sofort, niemand hat dadurch zugestimmt — 1.002 s
+OK   Ruhe · A ist fertig: Beide lesen, auf wen gewartet wird — ["Du bist bereit. Jetzt fehlt noch Tom.","Lena ist bereit und wartet auf dich."]
+OK   Ruhe · B sieht acht Sekunden nach einem Schritt noch die Krone — 8.7 s
+OK   Ruhe · Nach zwölf Sekunden Ruhe öffnet er sich bei B von selbst — 12.303 s
+OK   Ruhe · Beide gesehen: Das Folgejahr beginnt
+OK   Ruhe · Der Abspann öffnet sich kein zweites Mal
+OK   Ruhe · Am selben Tag bleibt es klar — [4,4]
+OK   ruhe: beide Welten sind danach gleich
+     --- szene
+OK   Szene · Goldene Krone im Spiel bei klarem Himmel
+OK   Szene · S25 zeigt keinen Regen
+OK   Szene · Solange S25 läuft, kein Abspann
+OK   Szene · Nach S25 folgt der Abspann ohne zwölf Sekunden Warten — 0.787 s
+OK   szene: beide Welten sind danach gleich
+     --- dorf
+OK   Dorf · Am Tag nach dem Abspann hängen Laternen und Wimpel, auf beiden Geräten gleich — [{"n":14,"wimpel":3,"laternen":11},{"n":14,"wimpel":3,"laternen":11}]
+OK   Dorf · Nur im Bild: an der Traufe ist kein Block dazugekommen
+OK   Dorf · Am zweiten Tag danach hängt alles noch
+OK   Dorf · Am dritten Tag danach ist es abgehängt
+OK   dorf: beide Welten sind danach gleich
+     --- lichterabend
+OK   Lichterabend am Tag nach dem Abspann: dunkel, und keine Laterne brennt hell — [{"zeit":"17:02","fest":9,"festHell":0,"feier":11,"feierHell":0,"licht":0.13999999999999999,"nacht":true,"wetter":"snow","echt":"snow"},{"zeit":"17:02","fest":9,"festHell":0,"feier":11,"feierHell":0,"licht":0.13999999999999999,"nacht":true,"wetter":"snow","echt":"snow"}]
+OK   Lichterabend: Auch mit beiden Beiträgen bleibt es gedämpft
+OK   Lichterabend: Neu geladen vor dem Faden, beide Beiträge sind da und alles bleibt gedämpft — [[2,2],[{"zeit":"17:13","fest":11,"festHell":0,"feier":11,"feierHell":0,"licht":0.13999999999999999,"nacht":true,"wetter":"snow","echt":"snow"},{"zeit":"17:13","fest":11,"festHell":0,"feier":11,"feierHell":0,"licht":0.13999999999999999,"nacht":true,"wetter":"snow","echt":"snow"}]]
+OK   Lichterabend: Mit dem gemeinsamen Moment gehen sie nacheinander an, auf beiden Geräten — [{"frueh":0,"bilder":658,"stufen":[0,1,2,3,4,5,6,7,8,9,10,11]},{"frueh":0,"bilder":658,"stufen":[0,1,2,3,4,5,6,7,8,9,10,11]}]
+OK   Lichterabend: Danach brennen alle vor dunklem Himmel — [{"zeit":"17:29","fest":11,"festHell":11,"feier":11,"feierHell":11,"licht":0.7,"nacht":true,"wetter":"snow","echt":"snow"},{"zeit":"17:29","fest":11,"festHell":11,"feier":11,"feierHell":11,"licht":0.7,"nacht":true,"wetter":"snow","echt":"snow"}]
+OK   Lichterabend: Neu geladen nach dem Moment, alle brennen sofort — [{"zeit":"17:35","fest":11,"festHell":11,"feier":11,"feierHell":11,"licht":0.7,"nacht":true,"wetter":"snow","echt":"snow"},{"zeit":"17:35","fest":11,"festHell":11,"feier":11,"feierHell":11,"licht":0.7,"nacht":true,"wetter":"snow","echt":"snow"}]
+OK   Lichterabend: Nach dem Ende um 22 Uhr brennen sie weiter
+OK   lichterabend: beide Welten sind danach gleich
+     --- s29
+OK   S29 · Abspann zwei Tage davor: vor dem Faden brennt keine Laterne hell
+OK   S29 · Nach der Szene gehen alle Laternen an — [{"zeit":"17:20","fest":11,"festHell":11,"feier":11,"feierHell":11,"licht":0.7,"nacht":true,"wetter":"snow","echt":"snow"},{"zeit":"17:20","fest":11,"festHell":11,"feier":11,"feierHell":11,"licht":0.7,"nacht":true,"wetter":"snow","echt":"snow"}]
+OK   s29: beide Welten sind danach gleich
+     --- allein
+OK   Allein · Abspann und Lichterabend am selben Tag: klarer Nachthimmel trotz Schnee, auf dem Platz wie auf dem Hof — [{"zeit":"17:02","fest":9,"festHell":0,"feier":11,"feierHell":0,"licht":0.13999999999999999,"nacht":true,"wetter":"sun","echt":"snow"},{"zeit":"17:02","fest":9,"festHell":0,"feier":11,"feierHell":0,"licht":0.13999999999999999,"nacht":true,"wetter":"sun","echt":"snow"}]
+OK   Allein · Keine Laterne brennt hell
+OK   Allein · Ein einzelner Beitrag zündet nichts an
+OK   Allein · Ohne Faden bleibt es auch nach 22 Uhr gedämpft — [{"zeit":"22:17","fest":10,"festHell":0,"feier":11,"feierHell":0,"licht":0.13999999999999999,"nacht":true,"wetter":"sun","echt":"snow"},{"zeit":"22:17","fest":10,"festHell":0,"feier":11,"feierHell":0,"licht":0.13999999999999999,"nacht":true,"wetter":"sun","echt":"snow"}]
+OK   Allein · Am Abend danach brennen die Laternen vom Abspann wie sonst — [{"zeit":"21:15","fest":0,"festHell":0,"feier":11,"feierHell":11,"licht":0.7,"nacht":false,"wetter":"sun","echt":"sun"},{"zeit":"21:15","fest":0,"festHell":0,"feier":11,"feierHell":11,"licht":0.7,"nacht":false,"wetter":"sun","echt":"sun"}]
+OK   allein: beide Welten sind danach gleich
+Konsole: nichts Unerwartetes
+== 74 bestanden, 0 fehlgeschlagen
+Bericht: berichte/k33/2027-01-02-01

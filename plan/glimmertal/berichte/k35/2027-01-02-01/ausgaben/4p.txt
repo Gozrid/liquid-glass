@@ -1,0 +1,7 @@
+OK   lindhain · gleicher Altwald auf beiden Profilen, Hofbestände erhalten
+OK   lindhain · erneutes Öffnen findet gespeicherten Altwald ohne zweite Inhaltsrevision
+OK   stall · gleicher Altwald auf beiden Profilen, Hofbestände erhalten
+OK   stall · erneutes Öffnen findet gespeicherten Altwald ohne zweite Inhaltsrevision
+OK   stall · vollständiger Prolog mit Dorfauftrag schaltet Altwald frei, Stall und Figurennamen bleiben
+Konsole: nichts Unerwartetes
+== 5 bestanden, 0 fehlgeschlagen

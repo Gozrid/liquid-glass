@@ -1,0 +1,15 @@
+OK   Der Gast kauft 8 Stämme bei Jorin — [1000,936]
+OK   Die Gastgeberin erfüllt Pims Wunsch bei Hedda aus der Tasche der anderen, der Lohn kommt in die gemeinsame Kasse — [936,1000]
+OK   Sie zahlt genau den Rest ein, „Licht für den Heimweg“ ist beisammen — {"coins":0,"done":{"heimweg":3}}
+OK   Fabius verkauft sein Einzelstück an den Gast, danach sieht es auch die Gastgeberin nicht mehr — item.wear.mitternachtsblau
+OK   Die Morgenkarte nennt auf beiden Geräten die Laternen — [["Am Weg zwischen Hof und Dorf brennen seit heute sechs Laternen.","In Lindhain warten 8 neue Geschichten auf euch."],["Am Weg zwischen Hof und Dorf brennen seit heute sechs Laternen.","In Lindhain warten 8 neue Geschichten auf euch."]]
+OK   Am Morgen stehen auf beiden Geräten sechs Laternen am Heimweg — [6,6]
+OK   Am Rathaus hängt ein neuer Wunsch, Heddas alter bleibt — [{"id":"hedda.1","n":3},{"id":"brannik.3","n":5}]
+OK   Beide Welten sind danach gleich
+     61 Schritte mit echter Bedienung, 60 beim ersten Versuch
+     A: Der Figuren-Editor kommt in dieser alten Welt nicht
+     B: Der Figuren-Editor kommt in dieser alten Welt nicht
+     2 Versuche: B: fabius ansprechen — im Blick liegt {"panel":"village","personId":"brannik","verb":"Ansprechen","what":"Brannik"}
+Konsole: nichts Unerwartetes
+== 8 bestanden, 0 fehlgeschlagen
+Lauf 2027-01-02-01: plan/glimmertal/berichte/echt-dorf/2027-01-02-01

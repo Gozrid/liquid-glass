@@ -27,7 +27,8 @@ async function setup(options) {
       quest: { title: 'Saatbeete vorbereiten', text: 'Bringt mir zwei Möhren.', stage: 'available',
         request: { itemId: 'item.crop.carrot', count: 2 },
         reward: { itemId: 'item.seed.mint', count: 3 } } };
-    const festival = { id: 'spring', name: 'Blütenfest', description: 'Trefft euch auf dem Dorfplatz.' };
+    const share = { act: 'Blume an den Brunnen stecken', options: ['item.crop.marigold'], lend: { act: 'Rosweths Blume an den Brunnen stecken' }, mine: null, theirs: null, shared: false, old: false, missing: 'Es fehlt noch: von jeder eine Blume.' };
+    const festival = { id: 'spring', name: 'Blütenfest', description: 'Trefft euch auf dem Dorfplatz.', here: true, share };
     const ctx = { state: { clock: { tick: 0 } }, world: { inBounds: () => true }, actor: { pos: [1,1,1] },
       config: { reach: 5, village: { personAt: (id) => ({ id, pos: [2,1,1] }) } } };
     const shop = shopView(ctx, 'rosweth');
@@ -69,10 +70,13 @@ try {
   await desktop.getByRole('button', { name: 'Verkaufen', exact: true }).click();
   await desktop.getByRole('button', { name: /Möhre.*2 im Inventar/ }).click();
   await desktop.getByRole('button', { name: /^Verkaufen ·/ }).click();
-  await desktop.getByRole('button', { name: 'Mitfeiern' }).click();
-  await desktop.evaluate(() => window.panel.update({ festivalParticipated: true, notice: 'Ihr habt mitgefeiert.' }));
-  assert.equal(await desktop.getByRole('status').textContent(), 'Ihr habt mitgefeiert.');
-  assert.equal(await desktop.getByRole('button', { name: 'Mitfeiern' }).count(), 0);
+  // G21: Jede trägt etwas bei, danach steht da, was noch fehlt
+  assert.ok(await desktop.getByText('Es fehlt noch: von jeder eine Blume.').isVisible());
+  await desktop.getByRole('button', { name: /^Blume an den Brunnen stecken: / }).click();
+  await desktop.evaluate(() => { const { festival } = window.view; window.panel.update({ festival: { ...festival, share: { ...festival.share, mine: 'item.crop.marigold', options: [], missing: 'Tom fehlt noch: eine Blume.' } }, notice: 'Die Blume steckt am Brunnen.' }); });
+  assert.equal(await desktop.getByRole('status').textContent(), 'Die Blume steckt am Brunnen.');
+  assert.ok(await desktop.getByText('Tom fehlt noch: eine Blume.').isVisible());
+  assert.equal(await desktop.getByRole('button', { name: /Blume an den Brunnen stecken/ }).count(), 0);
   assert.deepEqual(await desktop.evaluate(() => window.actions), [
     { kind: 'village.talk', payload: { personId: 'rosweth' } },
     { kind: 'village.gift', payload: { personId: 'rosweth', itemId: 'item.crop.carrot' } },
@@ -80,7 +84,7 @@ try {
     { kind: 'village.quest.complete', payload: { personId: 'rosweth' } },
     { kind: 'shop.buy', payload: { personId: 'rosweth', itemId: 'item.seed.carrot', count: 1 } },
     { kind: 'shop.sell', payload: { personId: 'rosweth', itemId: 'item.crop.carrot', count: 1 } },
-    { kind: 'village.festival', payload: {} },
+    { kind: 'village.festival', payload: { itemId: 'item.crop.marigold' } },
   ]);
   await desktop.keyboard.press('Escape');
   assert.equal(await desktop.getByRole('dialog').count(), 0);

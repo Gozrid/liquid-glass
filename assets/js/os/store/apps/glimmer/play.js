@@ -59,7 +59,7 @@ import { SHARED_BONUS, craftRules, sharedMeal } from './sim/crafting.js';
 import { MAX_COUNT as STORAGE_MAX, tradeRules, tradeSystem, chestRules, shopRules, shopView, orderCatalog } from './sim/trade.js';
 import { festDecor } from './content/people/festschmuck.js';
 import { creditsWait, fairSky, feastDay, rideOf } from './finale.js';
-import { FEST_SHARE, festGifts, festLight, festShow, momentText, MOMENT_TIME, sortsOf } from './content/people/festbeitrag.js';
+import { FEST_SHARE, festGifts, festLight, festShow, momentText, MOMENT_TIME, sortsOf, withoutWell } from './content/people/festbeitrag.js';
 import { WELL_FROM_MARKET } from './content/places/lindhain.js';
 import { boardAt, boardText, landmarks } from './content/people/builds.js';
 import { FUNDS } from './content/people/wishes.js';
@@ -101,10 +101,10 @@ import { generatedWater } from './world/terrain.js';
 import { mountAvatar, mountGestureWheel } from './ui/avatar.js';
 import { savePhoto } from './ui/photo.js';
 // 7K · Gefahr und Kampf (technik.md 16.8)
-import { combatRules, createCreatureSystem, creatureConfig, creatureProps, creatureAt, fightOf, isDown, mutOf, combatActive } from './sim/creatures.js';
+import { combatRules, createCreatureSystem, creatureConfig, creatureProps, creatureAt, creatureCenter, hitGap, fightOf, isDown, mutOf, combatActive } from './sim/creatures.js';
 import { reviveRules } from './sim/thread.js';
 import { createPuzzleSystem } from './sim/puzzles.js';
-import { canStrike, createGuardianSystem, guardianAt, guardianFocus, guardianLine, guardianProps, inReach, strikeOf } from './sim/encounters.js';
+import { canStrike, createGuardianSystem, guardianAt, guardianFocus, guardianLine, guardianProps, inReach, inView, strikeOf } from './sim/encounters.js';
 import { COMBAT, CARRY_LIGHT, GUARDIANS, creatureDef, weaponDef } from './content/creatures.js';
 // 7F · Pflanzen und Glimmerwesen (technik.md 16.4)
 import { farmExtraRules, petProps, wildPetProps, petAt, dayNotes, berryNote, eveningNote, SHADOW_NOTE } from './sim/farm.js';
@@ -619,9 +619,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (!panel) return null;
     if (panel.kind === 'village') {
       const state = { records: rec, clock: { tick: lastTick } };
-      const fest = villageFestival(lastTick, rec), here = atFestival();                      // G21: Was fehlt, steht auch in der Tafel einer Person
-      const festival = fest && { ...fest, here, share: festShare({ ...state, actors: cur }, actorId), description: addressText(fest.description, playerNames(state, actorId)) };   // 7N: Anrede
-      const conversation = villageConversation(state, panel.personId, actorId);
+      const event = villageFestival(lastTick, rec), here = atFestival(), well = hasWell();   // G21: Was fehlt, steht auch in der Tafel einer Person
+      const fest = event && !well ? { ...event, description: withoutWell(event.description) } : event;
+      const festival = fest && { ...fest, here, share: shareNow(), description: addressText(fest.description, playerNames(state, actorId)) };   // 7N: Anrede
+      const conversation = villageConversation(state, panel.personId, actorId, { well });
       const blueprint = panel.personId === 'hedda' && conversation
         ? (chestPlanUnlocked(rec) ? 'Bauplan für die Gemeinschaftstruhe freigeschaltet. Ihr baut sie an der Werkbank.' : CHEST_PLAN_HINT)
         : '';
@@ -1059,6 +1060,13 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const near = (c) => Math.hypot(c[0] + 0.5 - pos[0], c[1] + 0.5 - pos[1] - BODY.eye, c[2] + 0.5 - pos[2]) <= config.reach;
     return !!market && (near(market) || (wellAt(market) && near(market.map((v, i) => v + WELL_FROM_MARKET[i]))));
   }
+  function hasWell() {
+    const market = village?.marketAt();
+    return !market || wellAt(market);
+  }
+  function shareNow() {
+    return festShare({ records: rec, clock: { tick: lastTick }, actors: cur }, actorId, { well: hasWell() });
+  }
   const wellAt = (market) => world.getBlock(...market.map((v, i) => v + WELL_FROM_MARKET[i])) === 'block.water';
   /** G21: am Brunnen oder auf der Platzmitte etwas zum Fest beitragen. Was eindeutig ist, geht ohne Tafel: der passende Gegenstand
    *  in der Hand, der einzige in der Tasche oder die Leihgabe. Mit der Kanne am Brunnen bleibt es beim Wasser. */
@@ -1066,7 +1074,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const market = village.marketAt(), [x, , z] = target.hit, held = heldOwn(), dx = x - market[0] - WELL_FROM_MARKET[0], dz = z - market[2];
     const well = wellAt(market) && Math.abs(dx) <= 1 && Math.abs(dz) <= 1;
     if (!(x === market[0] && z === market[2]) && (!well || CANS.has(held))) return null;
-    const { name } = villageFestival(lastTick, rec), share = festShare({ records: rec, clock: { tick: lastTick }, actors: cur }, actorId);
+    const { name } = villageFestival(lastTick, rec), share = shareNow();
     const panel = { panel: 'village', personId: null, what: name };
     if (share.mine || share.old) return { ...panel, verb: 'Ansehen' };
     const itemId = share.options.includes(held) ? held : share.options.length === 1 ? share.options[0] : null;
@@ -1088,7 +1096,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         festSay(momentText(event.season, { sorts: sortsOf(note), dish: itemDef(note.by[other])?.name, other: names.other }));
         sounds.play('village.festival');
       } else if (!Number.isSafeInteger(note.shared) && Object.keys(note.by).length > Object.keys(old?.by ?? {}).length) {
-        const share = festShare({ records: rec, clock: { tick: lastTick }, actors: cur }, actorId);
+        const share = shareNow();
         if (share?.missing && (share.mine && share.theirs || delta.cause?.actorId === actorId)) festSay(share.missing);
       }
     }
@@ -1132,10 +1140,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (!guardians.length && !Object.keys(rec.creature).length) return { creature: null, guardian: null };
     const wall = stage.raycast(eye, dir, Math.max(reach, 5))?.distance ?? Infinity;
     const guardian = guardianAt({ eye, dir, limit: Math.min(Math.max(reach, 5), wall), guardians });
-    return {
-      creature: creatureAt({ eye, dir, limit: Math.min(reach, wall), records: rec, tick: lastTick }),
-      guardian, near: !!guardian && inReach(guardian, eye, weaponHeld()),
-    };
+    const creature = creatureAt({ eye, dir, limit: Math.min(reach, wall), records: rec, tick: lastTick });
+    // gap: was den Schlag noch hindert, mit denselben Maßen wie die Regeln ('' = er zählt)
+    const gap = creature ? hitGap(eye, creatureCenter(rec.creature[creature.id], lastTick, creature.id), reach, stage.raycast)
+      : guardian ? (!inReach(guardian, eye, weaponHeld()) ? 'out_of_reach' : inView(guardian, eye, stage.raycast) ? '' : 'no_sight') : '';
+    return { creature, guardian, gap };
   }
   // Was der Wächter auf diesem Gerät gerade tut: wohin er schaut (yaw, gleitet), seit wann er den Kopf schüttelt (no), welcher Augenblick schon geklungen hat
   const stance = {};
@@ -1157,15 +1166,15 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (sight.creature) {
       const weapon = weaponHeld();
       const f = fightOf(rec, actorId);
-      // im Takt der Waffe: ein zu früher Schlag bleibt still, statt als Ablehnung zu klingen
-      const early = Number.isFinite(f?.swing) && lastTick < f.swing + weaponDef(weapon).tempo;
+      // im Takt der Waffe: ein zu früher Schlag bleibt still, statt als Ablehnung zu klingen. Ebenso einer, der nicht hinkommt
+      const early = !!sight.gap || Number.isFinite(f?.swing) && lastTick < f.swing + weaponDef(weapon).tempo;
       if (!early && !fightQueued()) request('combat.hit', { creatureId: sight.creature.id, weapon });
       return true;
     }
     if (sight.guardian) {
       const weapon = weaponHeld(), s = strikeOf(sight.guardian, weapon), swing = fightOf(rec, actorId)?.swing;
       // W2: vor dem Takt der Waffe, außer Reichweite und solange das Licht nicht für mich frei liegt, bleibt der Schlag still
-      const early = !sight.near || !canStrike(sight.guardian, actorId) || (Number.isFinite(swing) && lastTick < swing + weaponDef(weapon).tempo);
+      const early = !!sight.gap || !canStrike(sight.guardian, actorId) || (Number.isFinite(swing) && lastTick < swing + weaponDef(weapon).tempo);
       if (s) { if (!early && pending?.kind !== s.kind && !waiting.some((w) => w.kind === s.kind)) request(s.kind, s.payload); } else hud.setStatus('Im friedlichen Spiel löst ihr den Wächter im Tagebuch.');
       return true;
     }
@@ -1724,7 +1733,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const t = clock.timeOf(lastTick);
     if (t.label !== clockLabel) {
       clockLabel = t.label;
-      hud.setClock({ label: t.label, day: t.day, night: t.hour >= 21 || t.hour < 6, late: t.minute >= LATE_FROM });
+      const seen = skyMinute(minute % 1440);                   // am Lichterabend steht neben der Uhr schon früh der Mond
+      hud.setClock({ label: t.label, day: t.day, night: seen >= 21 * 60 || seen < 6 * 60, late: t.minute >= LATE_FROM });
     }
     return minute % 1440;
   }
@@ -1827,8 +1837,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // 7K: ein Wesen oder Wächter im Blick geht vor (Abbauen schlägt)
     const foe = sight.creature ? creatureDef(rec.creature[sight.creature.id]?.kind)?.name
       : canStrike(sight.guardian, actorId) ? GUARDIANS[sight.guardian.id]?.name ?? 'Wächter' : '';
-    const far = !!foe && !sight.creature && !sight.near;      // angewählt, aber der Schlag reicht noch nicht hin
-    const fightHint = foe && !isDown(rec, actorId) && !suggest ? `${far ? 'Näher heran' : 'Schlagen'} · ${foe}` : '';
+    const far = foe ? { out_of_reach: 'Näher heran', no_sight: 'Etwas steht im Weg' }[sight.gap] : '';      // angewählt, aber der Schlag zählt noch nicht
+    const fightHint = foe && !isDown(rec, actorId) && !suggest ? `${far || 'Schlagen'} · ${foe}` : '';
     const useHint = use?.hint ? use.hint : use && !use.none && !(use.kind === 'farm.till' && heldKind !== 'seed' && heldKind !== 'tool') ? hintOf(use) : '';
     // Die Gabe erklärt ihre eigene Zeile (B24). Nur Freies Formen sagt hier noch, was „Setzen“ tut, solange „Benutzen“ kein Ziel hat
     const formHint = gift !== 'freiform' ? '' : freeformHand(freeform).mode === 'copy' ? 'Freies Formen · Ecke wählen / verwerfen' : 'Freies Formen · Bauwerk setzen';

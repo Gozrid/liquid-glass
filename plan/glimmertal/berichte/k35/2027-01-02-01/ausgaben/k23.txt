@@ -1,0 +1,46 @@
+     --- umbau
+OK   A · hungrige Kuh: „Streicheln · Kuh, hungrig“ — Streicheln · Kuh, hungrig
+OK   B · Ziege ohne Trog: „Ziege sucht einen Trog“ — Ziege sucht einen Trog
+OK   A · Trog abgebaut: Futter eingepackt, Satz zu den Tieren, nur bei A — ["Eingepackt: 12 Futter. Die Tiere suchen sich morgen früh den nächsten Trog."]
+OK   das Futter liegt in der Tasche, der Datensatz ist auf beiden Geräten weg
+OK   B · Fass abgebaut: „Eingepackt: 2 Ziegenmilch“ — ["Eingepackt: 2 Ziegenmilch"]
+OK   B · voller Bienenstock: „Eingepackt: 1 Honig“ — ["Eingepackt: 2 Ziegenmilch","Eingepackt: 1 Honig"]
+OK   Fass und Stock lassen keinen Datensatz zurück
+OK   am Morgen fressen Kuh und Ziege am versetzten Trog — {"k23-cow-15":{"born":1,"fed":4,"home":[-12,20,-30],"id":"k23-cow-15","kind":"animal.cow","mood":0,"ready":true,"since":1},"k23-goat-333":{"born":1,"fed":4,"home":[-12,20,-30],"id":"k23-goat-333","kind":"animal.goat","mood":0,"since":1}}
+OK   fünf Futter lagen drin, zwei bleiben
+OK   umbau: beide Welten sind danach gleich
+     --- graben
+OK   A · ausgewachsener Baum: kein Angebot zum Gießen
+OK   A · wachsende Möhre: „Gießen · noch 8 Mal“ — Gießen · noch 8 Mal
+OK   A · erstes Abbauen fragt nur nach — ["Apfelbaum ausgraben? Noch einmal abbauen."]
+OK   A · nach mehr als drei Sekunden fragt es wieder, der Baum steht noch
+OK   A · das zweite Abbauen gräbt aus: genau ein Setzling, leeres Beet auf beiden Geräten
+OK   A · das Beet ist sofort wieder besäbar — Säen · Apfelsetzling
+OK   A · der Baum steht wieder
+OK   A · „Möhre ausreißen? Noch einmal abbauen.“
+OK   A · reif: „Erst ernten.“, beide Möhren stehen noch
+OK   B · ausgewachsener Baum: kein Angebot zum Gießen
+OK   B · wachsende Möhre: „Gießen · noch 8 Mal“ — Gießen · noch 8 Mal
+OK   B · erstes Abbauen fragt nur nach — ["Apfelbaum ausgraben? Noch einmal abbauen."]
+OK   B · nach mehr als drei Sekunden fragt es wieder, der Baum steht noch
+OK   B · das zweite Abbauen gräbt aus: genau ein Setzling, leeres Beet auf beiden Geräten
+OK   B · das Beet ist sofort wieder besäbar — Säen · Apfelsetzling
+OK   B · der Baum steht wieder
+OK   B · „Möhre ausreißen? Noch einmal abbauen.“
+OK   B · reif: „Erst ernten.“, beide Möhren stehen noch
+OK   graben: beide Welten sind danach gleich
+     --- hof
+OK   A · mit Saat in der Hand: ein Feld — Hacken
+OK   A · mit der Eisenhacke: „Hacken · 3 Felder“ — Hacken · 3 Felder
+OK   A · eine Dreierreihe von der Figur weg, auf beiden Geräten — ["-10,19,-33","-11,19,-33","-12,19,-33"]
+OK   B · mit der Glimmerhacke: „Hacken · 9 Felder“ — Hacken · 9 Felder
+OK   B · drei mal drei — ["-10,19,-33","-10,19,-34","-10,19,-35","-10,19,-36","-11,19,-33","-11,19,-34","-11,19,-35","-11,19,-36","-12,19,-33","-12,19,-34","-12,19,-35","-12,19,-36"]
+OK   B · versorgter Stock: schau morgen wieder — ["Noch nicht so weit – schau morgen wieder."]
+OK   B · vierter Stock an drei Blumen: es fehlen Blumen — ["Noch nicht so weit – schau morgen wieder.","Die Bienen brauchen mehr blühende Blumen im Umkreis."]
+OK   am Morgen haben genau drei Stöcke gesammelt — {"-13,20,-37":{"pos":[-13,20,-37],"since":1},"-14,20,-37":{"pos":[-14,20,-37],"since":1},"-15,20,-37":{"pos":[-15,20,-37],"since":1},"-16,20,-37":{"pos":[-16,20,-37],"since":0}}
+OK   hof: beide Welten sind danach gleich
+     36 Schritte mit echter Bedienung, 36 beim ersten Versuch
+Konsole: nichts Unerwartetes
+== 38 bestanden, 0 fehlgeschlagen
+Lauf 2027-01-02-01: plan/glimmertal/berichte/k23/2027-01-02-01
+~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k35-m/plan/glimmertal/berichte/k23/2027-01-02-01

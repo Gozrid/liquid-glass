@@ -1,0 +1,93 @@
+OK   B11 · „Verlauf“ vor dem Abspann ohne „null“ — "r den Wolken · abgeschlossen\nEin Jahr danach · abgeschlossen"
+OK   B11 · „chapter“ vor dem Abspann ohne „null“
+OK   B11 · „map“ vor dem Abspann ohne „null“
+OK   B11 · „village“ vor dem Abspann ohne „null“
+OK   B11 · „lore“ vor dem Abspann ohne „null“
+OK   B11 · „scenes“ vor dem Abspann ohne „null“
+OK   B11 · „blueprints“ vor dem Abspann ohne „null“
+OK   B11 · „Verlauf“ nach dem Abspann ohne „null“ — "\nEin Jahr danach · abgeschlossen\nAbspann\nAbspann wiedersehen"
+OK   B11 · „chapter“ nach dem Abspann ohne „null“
+OK   B11 · „map“ nach dem Abspann ohne „null“
+OK   B11 · „village“ nach dem Abspann ohne „null“
+OK   B11 · „lore“ nach dem Abspann ohne „null“
+OK   B11 · „scenes“ nach dem Abspann ohne „null“
+OK   B11 · „blueprints“ nach dem Abspann ohne „null“
+OK   B11 · „Wo waren wir?“ beim Wiederkommen ohne „null“
+OK   B2 · patch · Einfügen davor: Knöpfe und ihr Inhalt bleiben dieselben, der Text ist neu
+OK   B2 · patch · Entfernen davor
+OK   B2 · patch · Umordnen: Reihenfolge stimmt, das Kind mit dem Fokus wird nie umgehängt
+OK   B2 · patch · 300 zufällige Folgen: Reihenfolge, Elemente und Fokus stimmen
+OK   B2 · patch · null, false, undefined und true fallen weg, Listen dürfen verschachtelt sein
+OK   B2 · patch · leere Liste leert die Fläche
+OK   B2 · patch · Eingabefeld ohne Fokus übernimmt den neuen Wert
+OK   B2 · patch · mit Fokus bleiben Text, Auswahl und Fokus, Attribute folgen
+OK   B2 · patch · Haken und Auswahlliste folgen dem Stand
+OK   B2 · patch · es läuft genau einmal der jüngste Handler, ohne Handler keiner
+OK   B2 · patch · auch tiefer im Baum und für neue Ereignisarten
+OK   B2 · patch · festes Element bleibt stehen, mit Inhalt und Attributen
+OK   B2 · patch · festes Element zieht in einen neuen Zweig um
+OK   B2 · patch · ein schon vorhandenes Kind darf selbst übergeben werden
+OK   B2 · patch · Rollstand bleibt
+OK   B2 · patch · Bildzeichen (SVG) werden angeglichen
+OK   B2 · patch · der gedrückte Knopf bleibt stehen, während Geschwister kommen, gehen und wechseln — 10 von 10
+OK   B2 · Karte · [data-key="map-here"] alle Klicks kommen an — 6 von 6
+OK   B2 · Karte · [data-key="map-rename-m1"] alle Klicks kommen an — 6 von 6
+OK   B2 · Karte · [data-key="map-here"] ohne patch (Gegenprobe) gehen Klicks verloren — 0 von 6
+OK   B2 · Karte · [data-key="map-rename-m1"] ohne patch (Gegenprobe) gehen Klicks verloren — 0 von 6
+OK   B2 · Szenen · [data-key="scene-eins"] alle Klicks kommen an — 6 von 6
+OK   B2 · Szenen · [data-key="scene-eins"] ohne patch (Gegenprobe) gehen Klicks verloren — 0 von 6
+OK   B2 · Kapitel · [data-key="peaceful"] alle Klicks kommen an — 6 von 6
+OK   B2 · Kapitel · [data-key="formstab"] alle Klicks kommen an — 6 von 6
+OK   B2 · Kapitel · [data-key="peaceful"] ohne patch (Gegenprobe) gehen Klicks verloren — 0 von 6
+OK   B2 · Kapitel · [data-key="formstab"] ohne patch (Gegenprobe) gehen Klicks verloren — 0 von 6
+OK   B2 · Dorf · [data-key="village.talk:"] alle Klicks kommen an — 6 von 6
+OK   B2 · Dorf · [data-key="village.quest.accept:"] alle Klicks kommen an — 6 von 6
+OK   B2 · Dorf · [data-key="shop.buy:item.stone"] alle Klicks kommen an — 6 von 6
+OK   B2 · Dorf · [data-key="village.talk:"] ohne patch (Gegenprobe) gehen Klicks verloren — 0 von 6
+OK   B2 · Dorf · [data-key="village.quest.accept:"] ohne patch (Gegenprobe) gehen Klicks verloren — 0 von 6
+OK   B2 · Dorf · [data-key="shop.buy:item.stone"] ohne patch (Gegenprobe) gehen Klicks verloren — 0 von 6
+OK   B2 · Werkbank · [data-recipe="r2"] alle Klicks kommen an — 6 von 6
+OK   B2 · Werkbank · [data-act="make"] alle Klicks kommen an — 6 von 6
+OK   B2 · Werkbank · [data-recipe="r2"] ohne patch (Gegenprobe) gehen Klicks verloren — 0 von 6
+OK   B2 · Werkbank · [data-act="make"] ohne patch (Gegenprobe) gehen Klicks verloren — 0 von 6
+OK   B2 · Kiste · [data-item="item.x"] alle Klicks kommen an — 6 von 6
+OK   B2 · Kiste · [data-act="put"] alle Klicks kommen an — 6 von 6
+OK   B2 · Kiste · [data-item="item.x"] ohne patch (Gegenprobe) gehen Klicks verloren — 0 von 6
+OK   B2 · Kiste · [data-act="put"] ohne patch (Gegenprobe) gehen Klicks verloren — 0 von 6
+OK   B2 · Truhe · [data-area="store"] alle Klicks kommen an — 6 von 6
+OK   B2 · Truhe · [data-act="put"] alle Klicks kommen an — 6 von 6
+OK   B2 · Truhe · [data-area="store"] ohne patch (Gegenprobe) gehen Klicks verloren — 0 von 6
+OK   B2 · Truhe · [data-act="put"] ohne patch (Gegenprobe) gehen Klicks verloren — 0 von 6
+OK   B2 · Inventar · .glim-inv [data-item="block.dirt"] alle Klicks kommen an — 6 von 6
+OK   B2 · Inventar · .glim-inv [data-slot="3"] alle Klicks kommen an — 6 von 6
+OK   B2 · Inventar · .glim-hud-slot[data-slot="1"] alle Klicks kommen an — 6 von 6
+OK   B2 · Inventar · .glim-inv [data-item="block.dirt"] ohne patch (Gegenprobe) gehen Klicks verloren — 0 von 6
+OK   B2 · Inventar · .glim-inv [data-slot="3"] ohne patch (Gegenprobe) gehen Klicks verloren — 0 von 6
+OK   B2 · Inventar · .glim-hud-slot[data-slot="1"] ohne patch (Gegenprobe) gehen Klicks verloren — 0 von 6
+OK   B2 · „An meiner Position“ wählt die Stelle, während die andere läuft
+OK   B2 · nach dem Laufen gilt die neue eigene Position
+OK   B2 · das Namensfeld ist nach drei Sekunden dasselbe Element, mit Text, Cursor und Fokus — {"same":true,"focus":true,"value":"Zwei Erdbeeren","caret":5,"canvas":true,"ready":true}
+OK   B2 · die Eingabetaste setzt die Markierung und leert das Feld
+OK   B2 · ein Klick auf das Bild rechnet mit dem gezeigten Ausschnitt — [[46,21,35],"46,21,35"]
+OK   B2 · der Figurenpunkt verschiebt sich nur — {"same":true,"moved":true,"id":"b"}
+OK   B2 · Umbenennen trifft die richtige Markierung — ["map.rename",{"id":"m2","name":"Hoher Turm"}]
+OK   B2 · Entfernen ebenso
+OK   B2 · „Verlauf“: ein aufgeklapptes Kapitel bleibt offen, ein zugeklapptes zu — ["altwald","altwald",""]
+OK   B2 · Blaupause: Rückfrage und Löschen
+OK   B20 · Inventar: 60-mal Tab und 60-mal Umschalt+Tab bleiben in der Tafel — {"away":0,"stops":13}
+OK   B20 · ohne Fokus holt Tab ihn in die Tafel zurück
+OK   B20 · Werkbank: 60-mal Tab und 60-mal Umschalt+Tab bleiben in der Tafel — {"away":0,"stops":8}
+OK   B20 · Kiste: 60-mal Tab und 60-mal Umschalt+Tab bleiben in der Tafel — {"away":0,"stops":8}
+OK   B20 · Truhe: 60-mal Tab und 60-mal Umschalt+Tab bleiben in der Tafel — {"away":0,"stops":7}
+OK   B20 · Dorf: 60-mal Tab und 60-mal Umschalt+Tab bleiben in der Tafel — {"away":0,"stops":7}
+OK   B20 · Karte: 60-mal Tab und 60-mal Umschalt+Tab bleiben in der Tafel — {"away":0,"stops":12}
+OK   B20 · Tagebuch „history“ ebenso — {"away":0,"stops":16}
+OK   B20 · Tagebuch „village“ ebenso — {"away":0,"stops":8}
+OK   B20 · Tagebuch „lore“ ebenso — {"away":0,"stops":8}
+OK   B20 · Tagebuch „blueprints“ ebenso — {"away":0,"stops":9}
+OK   B20 · Kapitel: 60-mal Tab und 60-mal Umschalt+Tab bleiben in der Tafel — {"away":0,"stops":12}
+OK   B20 · Szenen: 60-mal Tab und 60-mal Umschalt+Tab bleiben in der Tafel — {"away":0,"stops":9}
+OK   B20 · Gestenrad ebenso — {"away":0,"stops":10}
+OK   B20 · Figuren-Editor ebenso — {"away":0,"stops":13}
+Konsole: nichts Unerwartetes
+== 91 bestanden, 0 fehlgeschlagen

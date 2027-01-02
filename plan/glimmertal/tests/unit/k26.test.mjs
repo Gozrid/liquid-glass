@@ -188,7 +188,16 @@ test('G15 · Alte Welten: Der Brunnen kommt ganz oder gar nicht, Gebautes bleibt
   assert.equal(liftOf(validate(built), { steps: [g15] }).blocks.length, 0);
   const stands = read(id);
   Object.values(stands.actors)[0].pos = add(market, [3.5, 0, 0.5]);
-  assert.equal(liftOf(stands, { steps: [g15] }).blocks.length, 0, 'niemand steckt im Stein');
+  const waits = liftOf(stands, { steps: [g15] });
+  assert.equal(waits.blocks.length, 0, 'niemand steckt im Stein');
+  // Der Brunnen wartet nur: Solange jemand dort steht, ändert ein weiteres Öffnen nichts, danach kommt er ganz
+  const later = applyDelta(stands, waits), infoOf = (s) => s.records.world.info.patched;
+  assert.ok(!infoOf(later).includes('g15'));
+  assert.equal(liftOf(later, { steps: [g15] }), null);
+  Object.values(later.actors)[0].pos = add(market, [0.5, 0, 4.5]);
+  const moved = lift(later, g15);
+  assert.equal(moved.cells.size, WELL_CELLS.length);
+  assert.ok(infoOf(moved.state).includes('g15'));
 });
 
 test('G15 · Der Festschmuck passt in jeder Jahreszeit und lässt Wege, Platzmitte und Gebautes frei', () => {

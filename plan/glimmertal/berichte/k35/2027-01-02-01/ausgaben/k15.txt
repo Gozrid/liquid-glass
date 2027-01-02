@@ -1,0 +1,260 @@
+     --- abend
+OK   A · Mitternacht: Meldung und gefärbte Uhr — ["false","false"]
+OK   B · Mitternacht: Meldung und gefärbte Uhr — ["false","false"]
+OK   nach dem Neuladen kommt sie nicht noch einmal — [1,0]
+OK   A · halb zwei: „Gleich fallen euch die Augen zu.“
+OK   B · halb zwei: „Gleich fallen euch die Augen zu.“
+OK   A · Morgenkarte am Tag 14 nennt drei Pflanzen — ["Morgen beginnt der Sommer. Erntet heute, was reif ist: 3 Pflanzen verdorren über Nacht.","In der Ferne hat etwas gefunkelt. Schaut auf die Karte."]
+OK   B · Morgenkarte am Tag 14 nennt drei Pflanzen — ["Morgen beginnt der Sommer. Erntet heute, was reif ist: 3 Pflanzen verdorren über Nacht.","In der Ferne hat etwas gefunkelt. Schaut auf die Karte."]
+OK   A · am Abend vor dem Sommer: Es ist noch etwas reif
+OK   B · am Abend vor dem Sommer: Es ist noch etwas reif
+OK   A · am Morgen sind genau die drei verdorrt, die Karte schweigt — [3,[]]
+OK   B · am Morgen sind genau die drei verdorrt, die Karte schweigt — [3,[]]
+OK   abend: beide Welten sind danach gleich
+     --- bett
+OK   A steht und liest sie
+OK   B liegt und liest nichts
+OK   bett: beide Welten sind danach gleich
+     --- wesen
+OK   A · die Morgenkarte kündigt den Besuch an — ["In Lindhain warten 8 neue Geschichten auf euch.","Eure Glimmerbeeren sind reif. Heute Nacht könnte jemand vorbeikommen, der sie mag.","In der Ferne hat etwas gefunkelt. Schaut auf die Karte."]
+OK   B · die Morgenkarte kündigt den Besuch an — ["In Lindhain warten 8 neue Geschichten auf euch.","Eure Glimmerbeeren sind reif. Heute Nacht könnte jemand vorbeikommen, der sie mag.","In der Ferne hat etwas gefunkelt. Schaut auf die Karte."]
+OK   B · Fabius sagt es beim Kauf — Glimmerbeersaat
+je 60 Münzen · 0 im Inventar
+Das ganze Jahr · reif nach 6 Tagen, dann alle 3 Tage. Fabius sagt: „Lasst eine stehen und kommt nachts wieder. Aber leise.“
+−
+1
++
+Alle 20
+Kaufen · 60 Münzen
+OK   A · Fabius sagt es beim Kauf — Glimmerbeersaat
+je 60 Münzen · 0 im Inventar
+Das ganze Jahr · reif nach 6 Tagen, dann alle 3 Tage. Fabius sagt: „Lasst eine stehen und kommt nachts wieder. Aber leise.“
+−
+1
++
+Alle 20
+Kaufen · 60 Münzen
+OK   A · vor 21 Uhr: Ernten mit zweiter Zeile — Ernten · Glimmerbeere | ab 21 Uhr kommt Besuch
+OK   A · hat ihre Beere
+OK   A · vor 21 Uhr mit der Beere: „Erst in der Nacht“ — Erst in der Nacht – ab 21 Uhr zeigen sich die Glimmerwesen.
+OK   A · und die Pflanze bleibt stehen
+OK   B · vor 21 Uhr: Ernten mit zweiter Zeile — Ernten · Glimmerbeere | ab 21 Uhr kommt Besuch
+OK   Morgenkarte mit drei Sätzen · quer — {"in":true,"scrollt":0,"breit":0}
+OK   Morgenkarte mit drei Sätzen · hoch — {"in":true,"scrollt":0,"breit":0}
+OK   Morgenkarte mit drei Sätzen · handy — {"in":true,"scrollt":0,"breit":0}
+OK   B · hat ihre Beere
+OK   B · vor 21 Uhr mit der Beere: „Erst in der Nacht“ — Erst in der Nacht – ab 21 Uhr zeigen sich die Glimmerwesen.
+OK   B · und die Pflanze bleibt stehen
+OK   A · nachts ohne Beere in der Hand — Ernten · Glimmerbeere | Nimm eine Glimmerbeere in die Hand.
+OK   A · nachts mit Beere: Anbieten — Anbieten · Glimmerbeere für Funkelfuchs
+OK   A hat ihren Fuchs, A sieht ihn
+OK   A hat ihren Fuchs, B sieht ihn
+OK   B · nachts ohne Beere in der Hand — Ernten · Glimmerbeere | Nimm eine Glimmerbeere in die Hand.
+OK   B · nachts mit Beere: Anbieten — Anbieten · Glimmerbeere für Funkelfuchs
+OK   B hat ihren Fuchs, A sieht ihn
+OK   B hat ihren Fuchs, B sieht ihn
+OK   danach steht an der Pflanze wieder nur „Ernten“ — Ernten · Glimmerbeere
+OK   wesen: beide Welten sind danach gleich
+     --- trog
+OK   leerer Trog: „Futter 0 von 20“ — ["Füttern · Futter 0 von 20","Füttern · Futter 0 von 20"]
+OK   B füllt fünf ein, fünf bleiben
+OK   A sieht den neuen Stand — Füttern · Futter 5 von 20 · reicht 2 Tage
+OK   der zweite Trog bekommt den Rest
+OK   ohne Futter in der Tasche steht das da — Futter 5 von 20 · du hast keins dabei
+OK   nach viermal ist er voll und die Taste tut nichts — Futter 20 von 20
+OK   A · am Morgen steht das hungrige Tier auf der Karte — ["Die Ziege fand nichts im Trog."]
+OK   B · am Morgen steht das hungrige Tier auf der Karte — ["Die Ziege fand nichts im Trog."]
+OK   A · ohne Trog kein Stroh
+OK   B · ohne Trog kein Stroh
+OK   trog: beide Welten sind danach gleich
+     --- vorrang
+OK   A · Schaf steht vor dem Beet — Streicheln · Schaf
+OK   A · mit Saat: Säen, am Schaf vorbei — Säen · Möhrensaat
+OK   A · die Saat liegt im Beet — {"crop":{"by":"p-5d15272c0u2u63","id":"crop.carrot","sown":34083},"pos":[-11,19,-38],"tilled":0}
+OK   A · mit Kanne: Gießen — Gießen · noch 5 Mal
+OK   A · das Beet ist nass, gestreichelt ist niemand — [{"crop":{"by":"p-5d15272c0u2u63","id":"crop.carrot","sown":34083},"pos":[-11,19,-38],"tilled":0,"wet":3},[false,false]]
+OK   A · ohne Gerät: Streicheln — Streicheln · Schaf
+OK   A · Schaf ist gestreichelt — [true,false]
+OK   B · Funkelfuchs steht vor dem Beet — Streicheln · Funkelfuchs
+OK   B · mit Saat: Säen, am Funkelfuchs vorbei — Säen · Möhrensaat
+OK   B · die Saat liegt im Beet — {"crop":{"by":"p-4p2l4t696k2g10","id":"crop.carrot","sown":34089},"pos":[-10,19,-36],"tilled":0}
+OK   B · mit Kanne: Gießen — Gießen · noch 5 Mal
+OK   B · das Beet ist nass, gestreichelt ist niemand — [{"crop":{"by":"p-4p2l4t696k2g10","id":"crop.carrot","sown":34089},"pos":[-10,19,-36],"tilled":0,"wet":3},[true,false]]
+OK   B · ohne Gerät: Streicheln — Streicheln · Funkelfuchs
+OK   B · Funkelfuchs ist gestreichelt — [true,true]
+OK   vorrang: beide Welten sind danach gleich
+     --- mittag
+OK   A · vor 12 Uhr abgelehnt: „Ausruhen geht ab 12 Uhr.“
+OK   A · am Bett: ausruhen, und das Fest steht dabei — Bis morgen ausruhen · heute ist noch Blütenfest
+OK   B · am Bett: ausruhen, und das Fest steht dabei — Bis morgen ausruhen · heute ist noch Blütenfest
+OK   Hinweis am Bett passt ins Bild · quer
+OK   Hinweis am Bett passt ins Bild · hoch
+OK   Hinweis am Bett passt ins Bild · handy
+OK   B liest: „Ada möchte bis morgen ausruhen.“ — Ada möchte bis morgen ausruhen.
+OK   B · daneben steht nicht noch einmal, dass sie liegt
+OK   A liest, worauf sie wartet — Gute Nacht Du: liegt Die andere: noch wach Es geht weiter, sobald Bo auch liegt. Bewegen steht wieder auf. Aufstehen
+OK   B · nach zwölf Sekunden geht die Meldung, dann steht die Zeile bei der Uhr
+OK   eine allein beendet den Tag nicht
+OK   Bewegen steht wieder auf, Meldung und Zeile sind fort
+OK   A liest: „Bo möchte bis morgen ausruhen.“
+OK   Karte im Liegen passt ins Bild · quer
+OK   Karte im Liegen passt ins Bild · hoch
+OK   Karte im Liegen passt ins Bild · handy
+OK   A · 6 Uhr am nächsten Morgen mit 100
+OK   B · 6 Uhr am nächsten Morgen mit 100
+OK   mittag: beide Welten sind danach gleich
+     --- tisch
+OK   A · am Tisch verrät der Hinweis das Mitessen — Essen · Lauchkuchen · zu zweit gibt es mehr
+OK   B · am Tisch verrät der Hinweis das Mitessen — Essen · Lauchkuchen · zu zweit gibt es mehr
+OK   Hinweis am Tisch passt ins Bild · quer
+OK   eine Meldung liegt nicht auf dem Hinweis · quer
+OK   Hinweis am Tisch passt ins Bild · hoch
+OK   eine Meldung liegt nicht auf dem Hinweis · hoch
+OK   Hinweis am Tisch passt ins Bild · handy
+OK   eine Meldung liegt nicht auf dem Hinweis · handy
+OK   A isst satt, weil B am Tisch steht
+OK   B liest: „Ada isst gerade. Iss mit!“ — Ada isst gerade. Iss mit!
+OK   A · liest „Zusammen schmeckt es besser“ und hört es
+OK   A · wird nicht noch einmal zum Essen gebeten
+OK   B · liest „Zusammen schmeckt es besser“ und hört es
+OK   B · wird nicht noch einmal zum Essen gebeten
+OK   A · danach sagt der Hinweis nur noch „Essen“ — Essen · Lauchkuchen
+OK   B · danach sagt der Hinweis nur noch „Essen“ — Essen · Lauchkuchen
+OK   A · allein und satt: kein Gericht verschwendet — [-19.7,20,-30.5]
+OK   tisch: beide Welten sind danach gleich
+     --- tablet
+OK   B · am Bett steht der Hinweis — Bis morgen ausruhen · heute ist noch Blütenfest
+OK   Tablet · hoch · echtes Bett: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[115,365,495,404],"hits":[]}
+OK   Tablet · hoch · bett: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[115,365,495,404],"hits":[]}
+OK   Tablet · hoch · bett: Der ganze Satz steht da — Bis morgen ausruhen · ab 18 Uhr geht eure Geschichte weiter
+OK   Tablet · hoch · bett · mit Meldung: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[115,365,495,404],"hits":[]}
+OK   Tablet · hoch · bett: Der ganze Satz steht da — Bis morgen ausruhen · ab 18 Uhr geht eure Geschichte weiter
+OK   Tablet · hoch · tisch: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[115,365,495,404],"hits":[]}
+OK   Tablet · hoch · tisch: Der ganze Satz steht da — Essen · Lauchkuchen · zu zweit gibt es mehr
+OK   Tablet · hoch · tisch · mit Meldung: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[115,365,495,404],"hits":[]}
+OK   Tablet · hoch · tisch: Der ganze Satz steht da — Essen · Lauchkuchen · zu zweit gibt es mehr
+OK   Tablet · hoch · trog: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[115,365,495,404],"hits":[]}
+OK   Tablet · hoch · trog: Der ganze Satz steht da — Füttern · Futter 5 von 20 · reicht nicht für alle
+OK   Tablet · hoch · trog · mit Meldung: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[115,365,495,404],"hits":[]}
+OK   Tablet · hoch · trog: Der ganze Satz steht da — Füttern · Futter 5 von 20 · reicht nicht für alle
+OK   Tablet · hoch · beere: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[167,365,495,402],"hits":[]}
+OK   Tablet · hoch · beere: Der ganze Satz steht da — Ernten · Glimmerbeere | Nimm eine Glimmerbeere in die Hand.
+OK   Tablet · hoch · beere · mit Meldung: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[167,365,495,402],"hits":[]}
+OK   Tablet · hoch · beere: Der ganze Satz steht da — Ernten · Glimmerbeere | Nimm eine Glimmerbeere in die Hand.
+OK   Tablet · hoch · voll: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[145,365,495,387],"hits":[]}
+OK   Tablet · hoch · voll: Der ganze Satz steht da — Hier ist kein Platz mehr frei. Je Trog leben vier Tiere.
+OK   Tablet · hoch · voll · mit Meldung: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[145,365,495,387],"hits":[]}
+OK   Tablet · hoch · voll: Der ganze Satz steht da — Hier ist kein Platz mehr frei. Je Trog leben vier Tiere.
+OK   Tablet · hoch · kurz: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[165,365,495,390],"hits":[]}
+OK   Tablet · hoch · kurz: Der ganze Satz steht da — Einsetzen · Kuh · noch 4 Plätze frei
+OK   Tablet · hoch · kurz · mit Meldung: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[165,365,495,390],"hits":[]}
+OK   Tablet · hoch · kurz: Der ganze Satz steht da — Einsetzen · Kuh · noch 4 Plätze frei
+OK   Tablet · hoch: Die Zeile der Gabe steht da
+OK   Tablet · hoch · bett · mit Gabe: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[115,424,495,463],"hits":[]}
+OK   Tablet · hoch · bett: Der ganze Satz steht da — Bis morgen ausruhen · ab 18 Uhr geht eure Geschichte weiter
+OK   Tablet · hoch · bett · mit Meldung · mit Gabe: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[115,424,495,463],"hits":[]}
+OK   Tablet · hoch · bett: Der ganze Satz steht da — Bis morgen ausruhen · ab 18 Uhr geht eure Geschichte weiter
+OK   Tablet · hoch · tisch · mit Gabe: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[115,424,495,463],"hits":[]}
+OK   Tablet · hoch · tisch: Der ganze Satz steht da — Essen · Lauchkuchen · zu zweit gibt es mehr
+OK   Tablet · hoch · tisch · mit Meldung · mit Gabe: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[115,424,495,463],"hits":[]}
+OK   Tablet · hoch · tisch: Der ganze Satz steht da — Essen · Lauchkuchen · zu zweit gibt es mehr
+OK   Tablet · hoch · trog · mit Gabe: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[115,424,495,463],"hits":[]}
+OK   Tablet · hoch · trog: Der ganze Satz steht da — Füttern · Futter 5 von 20 · reicht nicht für alle
+OK   Tablet · hoch · trog · mit Meldung · mit Gabe: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[115,424,495,463],"hits":[]}
+OK   Tablet · hoch · trog: Der ganze Satz steht da — Füttern · Futter 5 von 20 · reicht nicht für alle
+OK   Tablet · hoch · beere · mit Gabe: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[167,424,495,461],"hits":[]}
+OK   Tablet · hoch · beere: Der ganze Satz steht da — Ernten · Glimmerbeere | Nimm eine Glimmerbeere in die Hand.
+OK   Tablet · hoch · beere · mit Meldung · mit Gabe: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[167,424,495,461],"hits":[]}
+OK   Tablet · hoch · beere: Der ganze Satz steht da — Ernten · Glimmerbeere | Nimm eine Glimmerbeere in die Hand.
+OK   Tablet · hoch · voll · mit Gabe: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[145,424,495,446],"hits":[]}
+OK   Tablet · hoch · voll: Der ganze Satz steht da — Hier ist kein Platz mehr frei. Je Trog leben vier Tiere.
+OK   Tablet · hoch · voll · mit Meldung · mit Gabe: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[145,424,495,446],"hits":[]}
+OK   Tablet · hoch · voll: Der ganze Satz steht da — Hier ist kein Platz mehr frei. Je Trog leben vier Tiere.
+OK   Tablet · hoch · kurz · mit Gabe: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[165,424,495,449],"hits":[]}
+OK   Tablet · hoch · kurz: Der ganze Satz steht da — Einsetzen · Kuh · noch 4 Plätze frei
+OK   Tablet · hoch · kurz · mit Meldung · mit Gabe: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[165,424,495,449],"hits":[]}
+OK   Tablet · hoch · kurz: Der ganze Satz steht da — Einsetzen · Kuh · noch 4 Plätze frei
+OK   Tablet · quer, danach wieder unter dem Fadenkreuz — [{"box":[360,349,740,388],"hits":[]},[537,310,563,336]]
+OK   Tablet · schmal · echtes Bett: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[67,365,443,404],"hits":[]}
+OK   Tablet · schmal · bett: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[67,365,443,404],"hits":[]}
+OK   Tablet · schmal · bett: Der ganze Satz steht da — Bis morgen ausruhen · ab 18 Uhr geht eure Geschichte weiter
+OK   Tablet · schmal · bett · mit Meldung: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[67,365,443,404],"hits":[]}
+OK   Tablet · schmal · bett: Der ganze Satz steht da — Bis morgen ausruhen · ab 18 Uhr geht eure Geschichte weiter
+OK   Tablet · schmal · tisch: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[67,365,443,404],"hits":[]}
+OK   Tablet · schmal · tisch: Der ganze Satz steht da — Essen · Lauchkuchen · zu zweit gibt es mehr
+OK   Tablet · schmal · tisch · mit Meldung: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[67,365,443,404],"hits":[]}
+OK   Tablet · schmal · tisch: Der ganze Satz steht da — Essen · Lauchkuchen · zu zweit gibt es mehr
+OK   Tablet · schmal · trog: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[67,365,443,404],"hits":[]}
+OK   Tablet · schmal · trog: Der ganze Satz steht da — Füttern · Futter 5 von 20 · reicht nicht für alle
+OK   Tablet · schmal · trog · mit Meldung: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[67,365,443,404],"hits":[]}
+OK   Tablet · schmal · trog: Der ganze Satz steht da — Füttern · Futter 5 von 20 · reicht nicht für alle
+OK   Tablet · schmal · beere: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[115,365,443,402],"hits":[]}
+OK   Tablet · schmal · beere: Der ganze Satz steht da — Ernten · Glimmerbeere | Nimm eine Glimmerbeere in die Hand.
+OK   Tablet · schmal · beere · mit Meldung: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[115,365,443,402],"hits":[]}
+OK   Tablet · schmal · beere: Der ganze Satz steht da — Ernten · Glimmerbeere | Nimm eine Glimmerbeere in die Hand.
+OK   Tablet · schmal · voll: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[93,365,443,387],"hits":[]}
+OK   Tablet · schmal · voll: Der ganze Satz steht da — Hier ist kein Platz mehr frei. Je Trog leben vier Tiere.
+OK   Tablet · schmal · voll · mit Meldung: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[93,365,443,387],"hits":[]}
+OK   Tablet · schmal · voll: Der ganze Satz steht da — Hier ist kein Platz mehr frei. Je Trog leben vier Tiere.
+OK   Tablet · schmal · kurz: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[113,365,443,390],"hits":[]}
+OK   Tablet · schmal · kurz: Der ganze Satz steht da — Einsetzen · Kuh · noch 4 Plätze frei
+OK   Tablet · schmal · kurz · mit Meldung: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[113,365,443,390],"hits":[]}
+OK   Tablet · schmal · kurz: Der ganze Satz steht da — Einsetzen · Kuh · noch 4 Plätze frei
+OK   Tablet · schmal: Die Zeile der Gabe steht da
+OK   Tablet · schmal · bett · mit Gabe: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[91,424,444,463],"hits":[]}
+OK   Tablet · schmal · bett: Der ganze Satz steht da — Bis morgen ausruhen · ab 18 Uhr geht eure Geschichte weiter
+OK   Tablet · schmal · bett · mit Meldung · mit Gabe: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[91,424,444,463],"hits":[]}
+OK   Tablet · schmal · bett: Der ganze Satz steht da — Bis morgen ausruhen · ab 18 Uhr geht eure Geschichte weiter
+OK   Tablet · schmal · tisch · mit Gabe: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[91,424,444,463],"hits":[]}
+OK   Tablet · schmal · tisch: Der ganze Satz steht da — Essen · Lauchkuchen · zu zweit gibt es mehr
+OK   Tablet · schmal · tisch · mit Meldung · mit Gabe: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[91,424,444,463],"hits":[]}
+OK   Tablet · schmal · tisch: Der ganze Satz steht da — Essen · Lauchkuchen · zu zweit gibt es mehr
+OK   Tablet · schmal · trog · mit Gabe: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[91,424,444,463],"hits":[]}
+OK   Tablet · schmal · trog: Der ganze Satz steht da — Füttern · Futter 5 von 20 · reicht nicht für alle
+OK   Tablet · schmal · trog · mit Meldung · mit Gabe: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[91,424,444,463],"hits":[]}
+OK   Tablet · schmal · trog: Der ganze Satz steht da — Füttern · Futter 5 von 20 · reicht nicht für alle
+OK   Tablet · schmal · beere · mit Gabe: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[115,424,443,461],"hits":[]}
+OK   Tablet · schmal · beere: Der ganze Satz steht da — Ernten · Glimmerbeere | Nimm eine Glimmerbeere in die Hand.
+OK   Tablet · schmal · beere · mit Meldung · mit Gabe: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[115,424,443,461],"hits":[]}
+OK   Tablet · schmal · beere: Der ganze Satz steht da — Ernten · Glimmerbeere | Nimm eine Glimmerbeere in die Hand.
+OK   Tablet · schmal · voll · mit Gabe: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[93,424,443,446],"hits":[]}
+OK   Tablet · schmal · voll: Der ganze Satz steht da — Hier ist kein Platz mehr frei. Je Trog leben vier Tiere.
+OK   Tablet · schmal · voll · mit Meldung · mit Gabe: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[93,424,443,446],"hits":[]}
+OK   Tablet · schmal · voll: Der ganze Satz steht da — Hier ist kein Platz mehr frei. Je Trog leben vier Tiere.
+OK   Tablet · schmal · kurz · mit Gabe: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[113,424,443,449],"hits":[]}
+OK   Tablet · schmal · kurz: Der ganze Satz steht da — Einsetzen · Kuh · noch 4 Plätze frei
+OK   Tablet · schmal · kurz · mit Meldung · mit Gabe: Der Hinweis liegt auf keiner Fläche und keiner Anzeige — {"box":[113,424,443,449],"hits":[]}
+OK   Tablet · schmal · kurz: Der ganze Satz steht da — Einsetzen · Kuh · noch 4 Plätze frei
+OK   Tablet · quer, danach wieder unter dem Fadenkreuz — [{"box":[360,349,740,388],"hits":[]},[537,310,563,336]]
+OK   tablet: beide Welten sind danach gleich
+     --- karten-a
+OK   vor dem Gespräch steht keine Kapitelkarte
+OK   A · die Kapitelkarte steht — [{"actionId":98,"accepted":true,"reason":null,"rev":16},"auftakt"]
+OK   B · die Kapitelkarte steht — [null,"auftakt"]
+OK   A · am Morgen wartet die Morgenkarte hinter ihr
+OK   A · danach kommt die Morgenkarte mit ihrem Satz — ["Übermorgen beginnt der Sommer.","Jorin hat etwas mit euch vor."]
+OK   B · am Morgen wartet die Morgenkarte hinter ihr
+OK   B · danach kommt die Morgenkarte mit ihrem Satz — ["Übermorgen beginnt der Sommer.","Jorin hat etwas mit euch vor."]
+OK   karten-a: beide Welten sind danach gleich
+     --- karten-b
+OK   A · das Gespräch mit Jorin beendet das Kapitel — [{"actionId":110,"accepted":true,"reason":null,"rev":21},"heimkehr"]
+OK   B · das Gespräch mit Jorin beendet das Kapitel — [null,"heimkehr"]
+OK   A · die Kapitelkarte wartet hinter der Morgenkarte
+OK   A · danach kommt die Kapitelkarte
+OK   B · die Kapitelkarte wartet hinter der Morgenkarte
+OK   B · danach kommt die Kapitelkarte
+OK   karten-b: beide Welten sind danach gleich
+     --- kiste
+OK   A · Blick auf die Kiste: Der Hinweis nennt die Kiste — Kiste öffnen
+OK   A · und die Taste öffnet sie, zugestimmt ist nichts
+OK   A · Blick auf den Leuchtpunkt: Umsehen — Umsehen · Landeplatz
+OK   A · ist bereit
+OK   B · Blick auf die Kiste: Der Hinweis nennt die Kiste — Kiste öffnen
+OK   B · und die Taste öffnet sie, zugestimmt ist nichts
+OK   B · Blick auf den Leuchtpunkt: Umsehen — Umsehen · Landeplatz
+OK   A · beide haben zugestimmt, der nächste Schritt läuft
+OK   B · beide haben zugestimmt, der nächste Schritt läuft
+OK   kiste: beide Welten sind danach gleich
+Konsole: nichts Unerwartetes
+== 232 bestanden, 0 fehlgeschlagen
+~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k35-m/plan/glimmertal/berichte/k15/2027-01-02-02

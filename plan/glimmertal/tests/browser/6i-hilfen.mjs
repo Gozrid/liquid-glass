@@ -113,7 +113,9 @@ export async function stride(p, goal, { near = 0, log = null, again = 4 } = {}) 
   }
   const end = way.points.at(-1)?.pos ?? goal;
   // Über eine Mauer oder Kante hinab ist sie am Ziel noch in der Luft: erst landen lassen
-  await until(p, (d, y) => Math.abs(d.me().pos[1] - y) <= 0.05, end[1], 2000);
+  const landed = () => until(p, (d, y) => Math.abs(d.me().pos[1] - y) <= 0.05, end[1], 2000);
+  // Die Figur ist 0,6 breit: 0,3 neben der Mitte steht sie noch auf dem Rand des Nachbarblocks, etwa am Korb des Ballons. Dann ganz in die Zelle
+  if (!await landed()) { await walkTo(p, end, { guest, tol: 0.15, timeout: 8000 }); await landed(); }
   const pos = await dbg(p, (d) => d.me().pos);
   if (Math.abs(pos[1] - end[1]) > 0.6) throw new Error(`Weg nach ${goal}: Füße bei ${pos}, Zielhöhe ${end[1]}`);
   const out = { role: guest ? 'guest' : 'host', goal, pos, points: way.points.length, ms: Date.now() - t0 };

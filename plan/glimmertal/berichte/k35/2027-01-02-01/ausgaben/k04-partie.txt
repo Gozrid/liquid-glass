@@ -1,0 +1,133 @@
+OK   B2 · Karte „An meiner Position“, die andere läuft, 40 ms gedrückt: 20 von 20 Klicks kommen an — 20 von 20
+OK   B2 · Karte „An meiner Position“, die andere läuft, 80 ms gedrückt: 20 von 20 Klicks kommen an — 20 von 20
+OK   B2 · Karte „An meiner Position“, die andere läuft, 150 ms gedrückt: 20 von 20 Klicks kommen an — 20 von 20
+OK   B2 · Karte „An meiner Position“, die andere läuft, 250 ms gedrückt: 20 von 20 Klicks kommen an — 20 von 20
+     Karte 4.5-mal je Sekunde neu gezeichnet, 60 Bilder je Sekunde
+OK   B2 · die andere lief dabei wirklich — [[47.759184202465775,25.58,8.089938837267196],[49.83138363788688,25,4.847297533554062]]
+OK   B2 · Reiter „Karte“, die andere läuft, 150 ms gedrückt: 20 von 20 Klicks kommen an — 20 von 20
+OK   B2 · das Namensfeld bleibt dasselbe Element, mit Text, Cursor und Fokus — {"same":true,"focus":true,"value":"Erdbeeren am Bach","caret":17}
+OK   B2 · die Eingabetaste setzt die Markierung — {"by":"p-1e3e3f6x6v2z3s","id":"m271","name":"Erdbeeren am Bach","pos":[48,25,7],"tick":356748}
+OK   B2 · der Punkt der anderen wandert als dasselbe Element — {"same":true,"moved":true}
+OK   B2 · Inventar, die andere baut, 40 ms gedrückt: 20 von 20 Klicks kommen an — 20 von 20
+OK   B2 · Inventar, die andere baut, 80 ms gedrückt: 20 von 20 Klicks kommen an — 20 von 20
+OK   B2 · Inventar, die andere baut, 150 ms gedrückt: 20 von 20 Klicks kommen an — 20 von 20
+OK   B2 · Inventar, die andere baut, 250 ms gedrückt: 20 von 20 Klicks kommen an — 20 von 20
+OK   B2 · die andere baute dabei wirklich — 87 Änderungen, 5.2 je Sekunde
+OK   B2 · Blöcke der anderen zeichnen das eigene Inventar nicht neu — 0 Änderungen am Bild
+OK   B2 · Inventar, der eigene Bestand ändert sich, 150 ms gedrückt: 20 von 20 Klicks kommen an — 20 von 20
+     verloren: {"gedrueckt":[796.5625,673.421875],"jetzt":[796.5625,673.421875],"klicks":0}
+     verloren: {"gedrueckt":[796.5625,673.421875],"jetzt":[796.5625,673.421875],"klicks":0}
+     verloren: {"gedrueckt":[796.5625,673.421875],"jetzt":[796.5625,673.421875],"klicks":0}
+     verloren: {"gedrueckt":[796.5625,673.421875],"jetzt":[796.5625,673.421875],"klicks":0}
+     verloren: {"gedrueckt":[796.5625,673.421875],"jetzt":[796.5625,673.421875],"klicks":0}
+     verloren: {"gedrueckt":[796.5625,673.421875],"jetzt":[796.5625,673.421875],"klicks":0}
+     verloren: {"gedrueckt":[796.5625,673.421875],"jetzt":[796.5625,673.421875],"klicks":0}
+     verloren: {"gedrueckt":[796.5625,673.421875],"jetzt":[796.5625,673.421875],"klicks":0}
+     verloren: {"gedrueckt":[796.5625,673.421875],"jetzt":[796.5625,673.421875],"klicks":0}
+     verloren: {"gedrueckt":[796.5625,673.421875],"jetzt":[796.5625,673.421875],"klicks":0}
+     verloren: {"gedrueckt":[796.5625,673.421875],"jetzt":[796.5625,673.421875],"klicks":0}
+     verloren: {"gedrueckt":[796.5625,673.421875],"jetzt":[796.5625,673.421875],"klicks":0}
+     verloren: {"gedrueckt":[796.5625,673.421875],"jetzt":[796.5625,673.421875],"klicks":0}
+     verloren: {"gedrueckt":[796.5625,673.421875],"jetzt":[796.5625,673.421875],"klicks":0}
+OK   B2 · Gegenprobe ohne Angleichen · Karte „An meiner Position“, die andere läuft, 150 ms gedrückt: Klicks gehen verloren — 6 von 20
+     Karte 6.2-mal je Sekunde neu gezeichnet, 60 Bilder je Sekunde
+OK   B2 · Gegenprobe ohne Angleichen · die andere lief dabei wirklich — [[47.134128557465594,26,8.228244434881981],[48.47186669184513,25,9.293647992065846]]
+OK   B2 · Gegenprobe ohne Angleichen · die andere baute dabei wirklich — 18 Änderungen, 6.0 je Sekunde
+OK   B2 · Gegenprobe ohne Angleichen · Blöcke der anderen zeichnen das eigene Inventar nicht neu — 0 Änderungen am Bild
+     verloren: {"gedrueckt":[395,336.8125],"jetzt":[395,336.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,336.8125],"jetzt":[395,336.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,336.8125],"jetzt":[395,336.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,336.8125],"jetzt":[395,336.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,336.8125],"jetzt":[395,336.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,336.8125],"jetzt":[395,336.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,336.8125],"jetzt":[395,336.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,336.8125],"jetzt":[395,336.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,336.8125],"jetzt":[395,336.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,336.8125],"jetzt":[395,336.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,336.8125],"jetzt":[395,336.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,336.8125],"jetzt":[395,336.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,336.8125],"jetzt":[395,336.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,336.8125],"jetzt":[395,336.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,336.8125],"jetzt":[395,336.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,336.8125],"jetzt":[395,336.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,336.8125],"jetzt":[395,336.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,336.8125],"jetzt":[395,336.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,336.8125],"jetzt":[395,336.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,336.8125],"jetzt":[395,336.8125],"klicks":0}
+OK   B2 · Gegenprobe ohne Angleichen · Inventar, der eigene Bestand ändert sich, 150 ms gedrückt: Klicks gehen verloren — 0 von 20
+OK   B20 · Partie · Inventar: 120-mal Tab und Umschalt+Tab bleiben in der Tafel — 0-mal außerhalb
+OK   B20 · Partie · Gestenrad: 120-mal Tab und Umschalt+Tab bleiben in der Tafel — 0-mal außerhalb
+OK   B20 · Partie · Tagebuch: 120-mal Tab und Umschalt+Tab bleiben in der Tafel — 0-mal außerhalb
+OK   B20 · Partie · Herstellen: 120-mal Tab und Umschalt+Tab bleiben in der Tafel — 0-mal außerhalb
+OK   B20 · Partie · Figuren-Editor: 120-mal Tab und Umschalt+Tab bleiben in der Tafel — 0-mal außerhalb
+OK   B20 · Partie · Spielmenü: 120-mal Tab und Umschalt+Tab bleiben in der Tafel — 0-mal außerhalb
+OK   B20 · danach ist alles zu
+OK   B5 · Fenster: Esc öffnet das Menü, der Fokus steht auf „Weiter“
+OK   B5 · Fenster: W, Q, E, 3 und die übrigen Spieltasten ändern hinter dem Menü nichts
+OK   B5 · Fenster: Esc schließt es, der Fokus liegt wieder auf der Spielfläche
+OK   B5 · Fenster: danach läuft die Figur wieder — [[-2.5,20,-2.5],[-2.5,20,-0.3500000000000001]]
+OK   B5 · Fenster: W halten, Esc drücken: Die Figur steht — [[-2.5,20,-1.8550000000000002],[-2.5,20,-1.8550000000000002]]
+OK   B5 · Fenster: die Leertaste auf „Weiter“ schließt
+OK   B5 · Fenster: die Figur steht danach weiter und ist nicht gesprungen — [[-2.5,20,-1.8550000000000002],[-2.5,20,-1.8550000000000002]]
+OK   B5 · Esc innerhalb von 400 ms nach dem Öffnen zählt nicht
+OK   B5 · Pfeil nach unten wandert zum nächsten Knopf
+OK   B5 · Lautstärke stellt um, das Menü bleibt offen, der Fokus auf dem Knopf
+OK   B5 · danach schließt Esc sofort
+OK   B5 · Zeigerfreigabe und Esc einer Betätigung öffnen das Menü genau einmal — {"caught":true}
+OK   B5 · Vollbild: Esc öffnet das Menü, der Fokus steht auf „Weiter“
+OK   B5 · Vollbild: W, Q, E, 3 und die übrigen Spieltasten ändern hinter dem Menü nichts
+OK   B5 · Vollbild: Esc schließt es, der Fokus liegt wieder auf der Spielfläche
+OK   B5 · Vollbild: danach läuft die Figur wieder — [[-2.5,20,-1.8550000000000002],[-2.5,20,0.29499999999999993]]
+OK   B5 · Vollbild: W halten, Esc drücken: Die Figur steht — [[-2.5,20,-1.21],[-2.5,20,-1.21]]
+OK   B5 · Vollbild: die Leertaste auf „Weiter“ schließt
+OK   B5 · Vollbild: die Figur steht danach weiter und ist nicht gesprungen — [[-2.5,20,-1.21],[-2.5,20,-1.21]]
+OK   B5 · das Vollbild blieb dabei an
+OK   B5 · Tablet: Mit dem Daumen auf dem Knüppel bleibt die Figur hinter dem Menü stehen — {"open":true,"walked":[-0.5,20,-3.8708275299999975],"at":[-0.5,20,-3.873850000000001],"then":[-0.5,20,-3.873850000000001]}
+OK   B5 · Tablet: „Weiter“ schließt, beide spielen
+OK   B5 · Die andere sichert: Das Menü der Gastgeberin bleibt offen, der Fokus auf seinem Knopf — menu:save
+OK   B5 · Während des Sicherns bleibt Tab im Menü, dahinter ändert sich nichts — 0-mal außerhalb
+OK   B5 · Während des Sicherns stellt sich die Lautstärke um, das Menü bleibt offen
+OK   B5 · Während des Sicherns schließt und öffnet Esc das Menü, der Fokus lag dazwischen auf der Spielfläche — {"shut":true,"focus":"spiel"}
+OK   B5 · Das Sichern gelingt, das Menü ist danach noch offen
+OK   B5 · Danach schließt Esc das Menü, und die Figur läuft
+OK   B5 · Folgt auf das Sichern eine Pause, geht das Menü zu, nur die Pausentafel steht da — {"during":true,"paused":true}
+OK   B5 · Nach der Pause geht es ohne Menü weiter, die Figur läuft, Esc öffnet das Menü — {"goes":true,"clear":true,"runs":true}
+OK   B5 · Endet die Verbindung beim Sichern, geht das Menü zu, nur die Tafel zum Ende steht da
+OK   B5 · Nach dem neuen Verbinden läuft die Figur, Esc öffnet das Menü — {"again":true,"free":true,"moves":true}
+OK   B5 · „Zum Startmenü“ während des Sicherns führt ins Startmenü, kein Spielmenü bleibt
+OK   B5 · In der wieder geöffneten Welt läuft die Figur, Esc öffnet das Menü — {"fresh":true,"walked":true}
+OK   Sichern · Die Konsole nennt genau die zwei abgebrochenen Sicherungen — 2 Meldungen
+OK   Szene ohne Menü: Der Fokus liegt auf der Szene — ["szene","szene"]
+OK   Szene ohne Menü: Danach liegt der Fokus auf der Spielfläche, die Figur läuft — ["spiel","spiel"]
+OK   Szene ohne Menü, über den Knopf beendet: Der Fokus liegt auf der Spielfläche — ["spiel","spiel"]
+OK   B5 · Fenster · Gastgeberin: Beginnt eine Szene, geht das offene Menü zu, der Fokus liegt wie ohne Menü auf der Szene — ["menu:resume","szene"]
+OK   B5 · Fenster · Gastgeberin: Leertaste, Tab und X gelten der sichtbaren Szene — {"next":true,"tabbed":"szene:skip","skipped":["p-2q5p4k2r5p6b5u"]}
+OK   B5 · Fenster · Gastgeberin: Über der laufenden Szene geöffnet, behält das Menü Tasten und Fokus — {"first":"menu:resume","away":0,"held":"menu:resume","before":{"id":"probe.fern","beat":1,"full":true,"mine":false,"skip":[],"next":[]},"jetzt":{"id":"probe.fern","beat":1,"full":true,"mine":false,"skip":[],"next":[]}}
+OK   B5 · Fenster · Gastgeberin: Die Leertaste auf „Weiter“ schließt nur das Menü, danach ist die Szene wieder bedienbar — {"back":"szene:skip","same":true}
+OK   B5 · Fenster · Gastgeberin: Endet die Szene hinter dem Menü, bleibt es offen, danach liegt der Fokus auf der Spielfläche und die Figur läuft — {"gone":true,"stays":true,"kept":"menu:resume","last":"spiel"}
+OK   B5 · Fenster · Gast: Beginnt eine Szene, geht das offene Menü zu, der Fokus liegt wie ohne Menü auf der Szene — ["menu:resume","szene"]
+OK   B5 · Fenster · Gast: Leertaste, Tab und X gelten der sichtbaren Szene — {"next":true,"tabbed":"szene:skip","skipped":["p-4w202d2j326h39"]}
+OK   B5 · Fenster · Gast: Über der laufenden Szene geöffnet, behält das Menü Tasten und Fokus — {"first":"menu:resume","away":0,"held":"menu:resume","before":{"id":"probe.fern","beat":1,"full":true,"mine":false,"skip":[],"next":[]},"jetzt":{"id":"probe.fern","beat":1,"full":true,"mine":false,"skip":[],"next":[]}}
+OK   B5 · Fenster · Gast: Die Leertaste auf „Weiter“ schließt nur das Menü, danach ist die Szene wieder bedienbar — {"back":"szene:skip","same":true}
+OK   B5 · Fenster · Gast: Endet die Szene hinter dem Menü, bleibt es offen, danach liegt der Fokus auf der Spielfläche und die Figur läuft — {"gone":true,"stays":true,"kept":"menu:resume","last":"spiel"}
+OK   B5 · Vollbild · Gastgeberin: Beginnt eine Szene, geht das offene Menü zu, der Fokus liegt wie ohne Menü auf der Szene — ["menu:sound","szene"]
+OK   B5 · Vollbild · Gastgeberin: Leertaste, Tab und X gelten der sichtbaren Szene — {"next":true,"tabbed":"szene:skip","skipped":["p-2q5p4k2r5p6b5u"]}
+OK   B5 · Vollbild · Gastgeberin: Über der laufenden Szene geöffnet, behält das Menü Tasten und Fokus — {"first":"menu:resume","away":0,"held":"menu:resume","before":{"id":"probe.fern","beat":1,"full":true,"mine":false,"skip":[],"next":[]},"jetzt":{"id":"probe.fern","beat":1,"full":true,"mine":false,"skip":[],"next":[]}}
+OK   B5 · Vollbild · Gastgeberin: Die Leertaste auf „Weiter“ schließt nur das Menü, danach ist die Szene wieder bedienbar — {"back":"szene:skip","same":true}
+OK   B5 · Vollbild · Gastgeberin: Endet die Szene hinter dem Menü, bleibt es offen, danach liegt der Fokus auf der Spielfläche und die Figur läuft — {"gone":true,"stays":true,"kept":"menu:resume","last":"spiel"}
+OK   B5 · Vollbild · Gastgeberin: Das Vollbild blieb dabei an
+OK   B5 · Vollbild · Gast: Beginnt eine Szene, geht das offene Menü zu, der Fokus liegt wie ohne Menü auf der Szene — ["menu:sound","szene"]
+OK   B5 · Vollbild · Gast: Leertaste, Tab und X gelten der sichtbaren Szene — {"next":true,"tabbed":"szene:skip","skipped":["p-4w202d2j326h39"]}
+OK   B5 · Vollbild · Gast: Über der laufenden Szene geöffnet, behält das Menü Tasten und Fokus — {"first":"menu:resume","away":0,"held":"menu:resume","before":{"id":"probe.fern","beat":1,"full":true,"mine":false,"skip":[],"next":[]},"jetzt":{"id":"probe.fern","beat":1,"full":true,"mine":false,"skip":[],"next":[]}}
+OK   B5 · Vollbild · Gast: Die Leertaste auf „Weiter“ schließt nur das Menü, danach ist die Szene wieder bedienbar — {"back":"szene:skip","same":true}
+OK   B5 · Vollbild · Gast: Endet die Szene hinter dem Menü, bleibt es offen, danach liegt der Fokus auf der Spielfläche und die Figur läuft — {"gone":true,"stays":true,"kept":"menu:resume","last":"spiel"}
+OK   B5 · Vollbild · Gast: Das Vollbild blieb dabei an
+OK   B5 · Erscheint eine Entscheidung hinter dem Menü, bleibt der Fokus im Menü, auf beiden Seiten — {"early":[{"menu":true,"choice":0},{"menu":true,"choice":0}],"shown":[true,true],"focus":["menu:resume","menu:resume"]}
+OK   B5 · Die Leertaste schließt das Menü, ohne zu antworten, danach steht der Fokus auf der ersten Antwort — {"votes":{},"back":["szene:verbinden","szene:verbinden"]}
+OK   B5 · Danach lässt sich die Entscheidung mit der Leertaste treffen
+OK   B5 · Beginnt der Abspann über dem offenen Menü, geht das Menü zu, der Fokus liegt im Abspann — {"before":true,"shown":true,"inside":true}
+OK   B5 · Nach dem Abspann steht kein Menü da, die Figur läuft
+OK   B5 · Danach öffnet Esc das Menü wieder
+Konsole: nichts Unerwartetes
+== 94 bestanden, 0 fehlgeschlagen
+Belege: berichte/k04/2027-01-02-01/

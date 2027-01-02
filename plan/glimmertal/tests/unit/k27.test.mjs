@@ -176,6 +176,23 @@ test('W2 · „Schlagen“ steht genau dort, wo der Schlag auch zählt, bei jede
   }
 });
 
+test('W2 · Hinter den Steinpfeilern im Altwald steht nicht „Schlagen“: inView urteilt wie die Regel', () => {
+  const weapon = 'item.weapon.staff', run = arena('altwald', { change: (cp) => { for (const a of Object.keys(cp.actors)) cp.records.inventory[a].items[weapon] = 1; } });
+  run.phase('warn'); dodge(run, run.e().zones); run.phase('offen');
+  const i = 1 - run.target(), [mx, my, mz] = run.mark, air = (x, y, z) => run.world().getBlock(x, y, z) === 'block.air';
+  let hidden = 0;
+  for (let dx = -4; dx <= 4; dx += 0.25) for (let dz = -4; dz <= 4; dz += 0.25) {
+    const x = mx + 0.5 + dx, z = mz + 0.5 + dz;
+    if (![-0.3, 0.3].every((u) => [-0.3, 0.3].every((v) => [0, 1].every((h) => air(Math.floor(x + u), my + h, Math.floor(z + v)))))) continue;
+    const eye = [x, my + physics.BODY.eye, z];
+    if (!E.inReach(run.prop(), eye, weapon) || E.inView(run.prop(), eye, (o, d, far) => physics.raycast(run.world(), o, d, far))) continue;
+    run.at(i, dx, dz);
+    assert.equal(run.strike(i, weapon).reason, 'no_sight', `${dx} ${dz}`);
+    hidden += 1;
+  }
+  assert.ok(hidden > 0, 'es gibt solche Plätze');
+});
+
 test('W2 · Waffen: Schaden, Kraft, Laterne nach Wächter, ohne Kraft bleibt die Hand', () => {
   const open1 = (id, weapon, energy = 100) => {
     const run = arena(id, { change: (cp) => { for (const a of Object.keys(cp.actors)) { cp.records.energy = { ...cp.records.energy, [a]: { value: energy, max: 100 } }; if (weapon) cp.records.inventory[a].items[weapon] = 1; } } });
@@ -378,11 +395,17 @@ for (const id of FIGHTS) test(`G10 · ${id}: die Handlung gelingt nur zu zweit, 
     const run = ready();
     act(run, only);
     run.tick({}, 200);
-    assert.deepEqual(run.e().calm, { n: 0 }, `Figur ${only + 1} allein`);
+    assert.equal(run.e().calm.n, 0, `Figur ${only + 1} allein`);
   }
   const run = ready();
   act(run);
-  run.tick({}, 25);
+  // Wer schon richtig steht, hat trotzdem zwei Sekunden Zeit, die Aufforderung zu lesen
+  run.tick();
+  const from = run.e().calm.from;
+  assert.equal(run.e().calm.n, 0);
+  until(() => run.tick(), () => run.e().calm.n > 0, 100, 'zählt');
+  assert.ok(run.tickNow() >= from, `zählt erst ab ${from}`);
+  run.tick({}, 15);
   const half = run.e().calm.n;
   assert.ok(half >= 2 && half < E.CALM_STEPS, `angefangen: ${half}`);
   run.gone(1);

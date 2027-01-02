@@ -1,0 +1,81 @@
+     --- feste
+OK   G21 · Blütenfest: Am Fadenkreuz steht „Blume an den Brunnen stecken“ — {"itemId":"item.crop.tulip","verb":"Blume an den Brunnen stecken"}
+OK   G21 · Blütenfest: B erfährt, dass Lena schon mitfeiert — Lena feiert schon mit. Komm auf den Marktplatz.
+OK   G21 · Blütenfest: mit nur einem Beitrag kein gemeinsamer Moment — {"by":{"p-003z1q1l3c2o3z":"item.crop.tulip"},"day":12,"year":1}
+OK   G21 · Blütenfest: Die Tafel von mira sagt, was noch fehlt — Lena hat schon etwas gebracht. Es fehlt noch deine Blume am Brunnen.
+OK   G21 · Blütenfest: Mit leeren Händen steht „Rosweths Blume an den Brunnen stecken“ — {"itemId":"block.wild_daisy","verb":"Rosweths Blume an den Brunnen stecken"}
+OK   G21 · Blütenfest: Der gemeinsame Moment ist auf beiden Geräten da — [190176,190176]
+OK   G21 · Blütenfest: Beide sehen ihn — [1,1]
+OK   G21 · Blütenfest: Der Satz zum Moment steht im Bild — Eure Blüten leuchten auf, beide zugleich.
+OK   G21 · Blütenfest: jede bekommt 1 × block.painting, die Leihgabe bleibt draußen — {"vorher":{"p-003z1q1l3c2o3z":{"block.lantern":1,"item.crop.pumpkin":3,"item.crop.tulip":1,"item.food.corn_bread":1},"p-486u3y2d1i0q6a":{}},"nachher":{"p-003z1q1l3c2o3z":{"block.lantern":1,"block.painting":1,"item.crop.pumpkin":3,"item.food.corn_bread":1},"p-486u3y2d1i0q6a":{"block.painting":1}}}
+OK   G21 · Blütenfest: Noch einmal gibt es nichts — ["Ansehen","Ihr habt zusammen gefeiert.",0]
+OK   G21 · Sommertafel: Am Fadenkreuz steht „Gericht auftischen“ — {"itemId":"item.food.corn_bread","verb":"Gericht auftischen"}
+OK   G21 · Sommertafel: B erfährt, dass Lena schon mitfeiert — Lena feiert schon mit. Komm auf den Marktplatz.
+OK   G21 · Sommertafel: mit nur einem Beitrag kein gemeinsamer Moment — {"by":{"p-003z1q1l3c2o3z":"item.food.corn_bread"},"day":26,"year":1}
+OK   G21 · Sommertafel: Die Tafel von mira sagt, was noch fehlt — Lena hat schon etwas gebracht. Es fehlt noch dein Gericht auf dem Tisch.
+OK   G21 · Sommertafel: Mit leeren Händen steht „Gerdas Suppe auftischen“ — {"itemId":"item.food.carrot_soup","verb":"Gerdas Suppe auftischen"}
+OK   G21 · Sommertafel: Der gemeinsame Moment ist auf beiden Geräten da — [425378,425378]
+OK   G21 · Sommertafel: Beide sehen ihn — [1,1]
+OK   G21 · Sommertafel: Der Satz zum Moment steht im Bild — Ihr tauscht die Teller. Für dich gibt es Möhrensuppe von Tom.
+OK   G21 · Sommertafel: jede bekommt 2 × block.hay, die Leihgabe bleibt draußen — {"vorher":{"p-003z1q1l3c2o3z":{"block.lantern":1,"block.painting":1,"item.crop.pumpkin":3,"item.food.corn_bread":1},"p-486u3y2d1i0q6a":{"block.painting":1}},"nachher":{"p-003z1q1l3c2o3z":{"block.hay":2,"block.lantern":1,"block.painting":1,"item.crop.pumpkin":3},"p-486u3y2d1i0q6a":{"block.hay":2,"block.painting":1}}}
+OK   G21 · Sommertafel: Noch einmal gibt es nichts — ["Ansehen","Ihr habt zusammen gefeiert.",0]
+OK   G21 · Erntefest: Am Fadenkreuz steht „Ernte in den Korb legen“ — {"itemId":"item.crop.pumpkin","verb":"Ernte in den Korb legen"}
+OK   G21 · Erntefest: B erfährt, dass Lena schon mitfeiert — Lena feiert schon mit. Komm auf den Marktplatz.
+OK   G21 · Erntefest: mit nur einem Beitrag kein gemeinsamer Moment — {"by":{"p-003z1q1l3c2o3z":"item.crop.pumpkin"},"day":40,"sorts":{"p-003z1q1l3c2o3z":["item.crop.pumpkin","item.crop.pumpkin","item.crop.pumpkin"]},"year":1}
+OK   G21 · Erntefest: Die Tafel von mira sagt, was noch fehlt — Lena hat schon etwas gebracht. Es fehlen noch deine drei Ernten im Korb.
+OK   G21 · Erntefest: Mit leeren Händen steht „Jorins Äpfel in den Korb legen“ — {"itemId":"item.crop.apple","verb":"Jorins Äpfel in den Korb legen"}
+OK   G21 · Erntefest: Der gemeinsame Moment ist auf beiden Geräten da — [660574,660574]
+OK   G21 · Erntefest: Beide sehen ihn — [1,1]
+OK   G21 · Erntefest: Der Satz zum Moment steht im Bild — Hedda: „Zwei Sorten in zwei Körben! Das schreibe ich auf.“
+OK   G21 · Erntefest: jede bekommt 2 × item.crop.pumpkin, die Leihgabe bleibt draußen — {"vorher":{"p-003z1q1l3c2o3z":{"block.hay":2,"block.lantern":1,"block.painting":1,"item.crop.pumpkin":3},"p-486u3y2d1i0q6a":{"block.hay":2,"block.painting":1}},"nachher":{"p-003z1q1l3c2o3z":{"block.hay":2,"block.lantern":1,"block.painting":1,"item.crop.pumpkin":2},"p-486u3y2d1i0q6a":{"block.hay":2,"block.painting":1,"item.crop.pumpkin":2}}}
+OK   G21 · Erntefest: Noch einmal gibt es nichts — ["Ansehen","Ihr habt zusammen gefeiert.",0]
+OK   G21 · Lichterabend: Am Fadenkreuz steht „Laterne aufhängen“ — {"itemId":"block.lantern","verb":"Laterne aufhängen"}
+OK   G21 · Lichterabend: B erfährt, dass Lena schon mitfeiert — Lena feiert schon mit. Komm auf den Marktplatz.
+OK   G21 · Lichterabend: mit nur einem Beitrag kein gemeinsamer Moment — {"by":{"p-003z1q1l3c2o3z":"block.lantern"},"day":54,"year":1}
+OK   G21 · Lichterabend: Die Tafel von mira sagt, was noch fehlt — Lena hat schon etwas gebracht. Es fehlt noch deine Laterne am Brunnen.
+OK   G21 · Lichterabend: kurz nach 17 Uhr ist es dunkel, und keine Laterne brennt hell — [{"n":10,"bright":0,"minute":1039,"sky":{"color":[0.1,0.13,0.25],"light":0.4,"sun":null,"moon":[0.8517348458400128,0.3874637839322693,0.3527315814082676],"stars":1,"zenith":[0.02,0.03,0.09],"tint":[0.68,0.78,1],"minute":1318.872758374032}},{"n":10,"bright":0,"minute":1039,"sky":{"color":[0.1,0.13,0.25],"light":0.4,"sun":null,"moon":[0.8518598895326498,0.387205467900822,0.35271327481840964],"stars":1,"zenith":[0.02,0.03,0.09],"tint":[0.68,0.78,1],"minute":1318.81267101285}}]
+OK   G21 · Lichterabend: Mit leeren Händen steht „Branniks Laterne aufhängen“ — {"itemId":"block.lantern","verb":"Branniks Laterne aufhängen"}
+OK   G21 · Lichterabend: beide Laternen hängen, jetzt fehlt der Faden — Beide Laternen hängen. Jetzt hält eine von euch den Faden auf die große Laterne am Brunnen.
+OK   G21 · Lichterabend: Der gemeinsame Moment ist auf beiden Geräten da — [900008,900008]
+OK   G21 · Lichterabend: Beide sehen ihn — [1,1]
+OK   G21 · Lichterabend: Der Satz zum Moment steht im Bild — Die große Laterne brennt, und alle anderen gehen mit ihr an.
+OK   G21 · Lichterabend: jede bekommt 2 × block.lantern, die Leihgabe bleibt draußen — {"vorher":{"p-003z1q1l3c2o3z":{"block.hay":2,"block.lantern":1,"block.painting":1,"item.crop.pumpkin":2},"p-486u3y2d1i0q6a":{"block.hay":2,"block.painting":1,"item.crop.pumpkin":2}},"nachher":{"p-003z1q1l3c2o3z":{"block.hay":2,"block.lantern":2,"block.painting":1,"item.crop.pumpkin":2},"p-486u3y2d1i0q6a":{"block.hay":2,"block.lantern":2,"block.painting":1,"item.crop.pumpkin":2}}}
+OK   G21 · Lichterabend: danach brennen alle Laternen vor dunklem Himmel, lange vor Sonnenuntergang — [{"n":11,"bright":11,"minute":1057,"sky":{"color":[0.1,0.13,0.25],"light":0.4,"sun":null,"moon":[0.8181386824237306,0.4503648040417621,0.3575201247515832],"stars":1,"zenith":[0.02,0.03,0.09],"tint":[0.68,0.78,1],"minute":1333.5948362761328}},{"n":11,"bright":11,"minute":1057,"sky":{"color":[0.1,0.13,0.25],"light":0.4,"sun":null,"moon":[0.8183186065004175,0.4500576280633825,0.35749516035490164],"stars":1,"zenith":[0.02,0.03,0.09],"tint":[0.68,0.78,1],"minute":1333.5224300144537}}]
+OK   G21 · Lichterabend: Noch einmal gibt es nichts — ["Ansehen","Ihr habt zusammen gefeiert.",0]
+OK   feste: beide Welten sind danach gleich
+     --- danach
+OK   S26 · beginnt nicht schon beim Betreten des Platzes
+OK   S26 · und nicht mit dem ersten Beitrag
+OK   S26 · der gemeinsame Moment eröffnet die Szene auf beiden Geräten
+OK   S26 · Vermerk und Gabe stehen — [["fest.spring"],["fest.spring"]]
+OK   danach: beide Welten sind danach gleich
+     --- himmel
+OK   G21 · Festtag im Winter, 13 Uhr: Himmel zeigt Tag, auf dem Platz wie auf dem Hof — [["13:09",1,0],["13:09",1,0]]
+OK   G21 · 13 Uhr: Die Uhr im Bild geht normal, die Musik auf dem Hof passt zum Himmel — [["13:09Tag 54",{"place":"lindhain","season":"winter","weather":"snow","night":false}],["13:09Tag 54",{"place":"hof","season":"winter","weather":"snow","night":false}]]
+OK   G21 · Festtag im Winter, 16 Uhr: Himmel zeigt Abend, auf dem Platz wie auf dem Hof — [["16:08",0.6701058997617635,0.027809679577053454],["16:08",0.6710948399462385,0.026061349961923948]]
+OK   G21 · 16 Uhr: Die Uhr im Bild geht normal, die Musik auf dem Hof passt zum Himmel — [["16:08Tag 54",{"place":"lindhain","season":"winter","weather":"snow","night":false}],["16:08Tag 54",{"place":"hof","season":"winter","weather":"snow","night":false}]]
+OK   G21 · Festtag im Winter, 17 Uhr: Himmel zeigt Nacht, auf dem Platz wie auf dem Hof — [["17:08",0.4,1],["17:08",0.4,1]]
+OK   G21 · 17 Uhr: Die Uhr im Bild geht normal, die Musik auf dem Hof passt zum Himmel — [["17:08Tag 54",{"place":"fest","season":"winter","weather":"snow","night":false}],["17:08Tag 54",{"place":"hof","season":"winter","weather":"snow","night":true}]]
+OK   G21 · Festtag im Winter, 19 Uhr: Himmel zeigt Nacht, auf dem Platz wie auf dem Hof — [["19:08",0.4,1],["19:08",0.4,1]]
+OK   G21 · 19 Uhr: Die Uhr im Bild geht normal, die Musik auf dem Hof passt zum Himmel — [["19:08Tag 54",{"place":"fest","season":"winter","weather":"snow","night":false}],["19:08Tag 54",{"place":"hof","season":"winter","weather":"snow","night":true}]]
+OK   G21 · Festtag im Winter, 22 Uhr: Himmel zeigt Nacht, auf dem Platz wie auf dem Hof — [["22:08",0.4,1],["22:08",0.4,1]]
+OK   G21 · 22 Uhr: Die Uhr im Bild geht normal, die Musik auf dem Hof passt zum Himmel — [["22:08Tag 54",{"place":"lindhain","season":"winter","weather":"snow","night":true}],["22:08Tag 54",{"place":"hof","season":"winter","weather":"snow","night":true}]]
+OK   himmel: beide Welten sind danach gleich
+     --- lichter
+OK   S29 · der gemeinsame Moment eröffnet die Szene auf beiden Geräten
+OK   S29 · vor, in und nach der Szene bleibt es dunkel, ohne Sprung in den Tag — [{"n":5632,"light":0.4,"stars":1,"live":5517,"label":"17:06"},{"n":5632,"light":0.4,"stars":1,"live":5517,"label":"17:06"}]
+OK   lichter: beide Welten sind danach gleich
+     --- linden
+OK   G22 · verschiedene Antworten entscheiden nichts
+OK   G22 · dieselbe Antwort gilt für beide — ["hof","hof"]
+OK   linden: beide Welten sind danach gleich
+     --- woche
+OK   G23 · vorher sagt die Karte nichts
+OK   G23 · A: Danach steht es auf der Karte, beide Geschenke ruhen — Diese Woche habt ihr Lotte schon beschenkt.
+OK   G23 · B: Danach steht es auf der Karte, beide Geschenke ruhen — Diese Woche habt ihr Lotte schon beschenkt.
+OK   G23 · Das Tagebuch zeigt drei Stufen — 3
+OK   G23 · Selmas dritte Stufe zeigt den Fund mit seiner Stelle
+OK   woche: beide Welten sind danach gleich
+Konsole: nichts Unerwartetes
+== 72 bestanden, 0 fehlgeschlagen
+~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k35-m/plan/glimmertal/berichte/k32/2027-01-02-01

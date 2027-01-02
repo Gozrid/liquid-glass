@@ -951,6 +951,8 @@ style('glimmer-hud', `
 .glim-hud-step-count { font-size: 11.5px; font-weight: 650; letter-spacing: .03em; color: #ffe2a6; }
 .glim-hud-step-title { font-size: 15px; font-weight: 700; line-height: 1.25; }
 .glim-hud-step-text { margin: 0; font-size: 13px; line-height: 1.32; color: rgba(255, 255, 255, .9); }
+/* Handy quer im Fenster: Der Satz steht auch im Tagebuch, hier zählt, wohin es geht und wer fehlt */
+@container (min-width: 600px) and (max-height: 300px) { .glim-hud-step-text { display: none; } }
 .glim-hud-step-live { display: flex; flex-direction: column; gap: 3px; }
 .glim-hud-step-way { margin: 2px 0 0; font-size: 12.5px; font-weight: 650; line-height: 1.32; color: #ffe2a6; font-variant-numeric: tabular-nums; }
 .glim-hud-step-way[hidden] { display: none; }

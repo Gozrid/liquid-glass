@@ -38,12 +38,12 @@ async function schuldige() {
 }
 let M;
 try {
-  const [util, stage, zeit, shots, bild, setting, list, format, szenenflaeche, himmel, uhrwerk, , klang, musik, stimme, stimmen, wesen, leute, wege, hof, stoss, nass, land] = await Promise.all([
+  const [util, stage, zeit, shots, bild, setting, list, format, szenenflaeche, himmel, uhrwerk, , klang, musik, stimme, stimmen, wesen, leute, wege, hof, stoss, nass, land, bauten] = await Promise.all([
     lade('../../../../core/util.js'), lade('stage.js'), lade('scene/timeline.js'), lade('scene/shots.js'), lade('scene/picture.js'), lade('scene/setting.js'), lade('scene/list.js'),
     lade('scene/format.js'), lade('ui/scene.js'), lade('render/sky.js'), lade('sim/clock.js'), lade('ui/theme.js'), lade('audio/sounds.js'), lade('audio/music.js'), lade('audio/voice.js'),
-    lade('content/voices.js'), lade('content/creatures.js'), lade('content/people/index.js'), lade('scene/cast.js'), lade('hof.js'), lade('world/collision.js'), lade('sim/water.js'), lade('world/terrain.js')]);
+    lade('content/voices.js'), lade('content/creatures.js'), lade('content/people/index.js'), lade('scene/cast.js'), lade('hof.js'), lade('world/collision.js'), lade('sim/water.js'), lade('world/terrain.js'), lade('content/people/builds.js')]);
   const [welt, probe, sicht] = await Promise.all([lade('szenen/welt.mjs', TESTS), lade('szenen/probe.js', TESTS), lade('szenen/sicht.js', TESTS)]);
-  M = { ...util, ...stage, ...zeit, ...shots, ...bild, ...setting, ...list, ...format, ...szenenflaeche, ...himmel, ...uhrwerk, ...klang, ...stimme, ...stimmen, ...wesen, ...leute, ...wege, ...hof, ...stoss, createWater: nass.createWater, sourcesOf: nass.sourcesOf, generatedWater: land.generatedWater, ...welt, ...probe, ...sicht, musik };
+  M = { ...util, ...stage, ...zeit, ...shots, ...bild, ...setting, ...list, ...format, ...szenenflaeche, ...himmel, ...uhrwerk, ...klang, ...stimme, ...stimmen, ...wesen, ...leute, ...wege, ...hof, ...stoss, createWater: nass.createWater, sourcesOf: nass.sourcesOf, generatedWater: land.generatedWater, landmarks: bauten.landmarks, ...welt, ...probe, ...sicht, musik };
 } catch (err) {
   const dateien = await schuldige().catch(() => []);
   haken.fehler = [err.message, ...dateien].join('\n');
@@ -341,12 +341,13 @@ function male(dt, jetzt) {
   const date = M.dateOf({ day, seed: checkpoint.seed });
   const image = { actors: [], marks: [], sky: M.skyAt(bild?.sky ? bild.sky.minute : minute), lights: [], time: jetzt / 1000, props: M.propsOf({ records: checkpoint.records, today: day, weather: date.weather }),
     weather: { kind: date.weather, strength: date.weather === 'sun' ? 0 : 1 }, season: (bild && szene.season) || date.season };
+  image.props.push(...M.landmarks({ records: checkpoint.records, anchor: w.anchor, getBlock: w.world.getBlock, minute, weather: date.weather }));   // wie in der Partie: Glocke, Tafel, das Bild der beiden
   if (bild) {
     const key = bild.blocks.map((g) => `${g.id}:${g.n}:${g.from}:${g.to}`).join('|');
     if (key !== ueberlagert) { ueberlagert = key; stage.overlay(M.blockOverlay(bild)); }
     const glowOf = (id) => w.blocks.list[w.blocks.index[id]]?.light || M.CARRY_LIGHT[id] || 0;
     const p = M.picture({ state: bild, scene: szene, actorId: spieler(), actors: checkpoint.actors, records: checkpoint.records, people, guardians: [], glowOf });
-    Object.assign(image, { actors: p.actors, marks: p.marks, lights: p.lights, props: [...image.props.filter((x) => !p.hides(x.kind)), ...p.props] });
+    Object.assign(image, { actors: p.actors, marks: p.marks, lights: p.lights, props: [...image.props.filter((x) => !p.hides(x.kind, x.id)), ...p.props] });
     if (bild.weather) image.weather = bild.weather;
   }
   stage.draw(image);

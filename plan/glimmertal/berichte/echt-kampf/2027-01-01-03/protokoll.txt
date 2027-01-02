@@ -1,0 +1,30 @@
+Aufruf: GLIMMER_URL=http://127.0.0.1:8135 node plan/glimmertal/tests/browser/echt-kampf.mjs
+Arbeitskopie: ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k35
+Node v26.15.1
+
+OK   spiegelsee: Maus und Finger besiegen den Wächter in 3 Runden, niemand fällt — {"sekunden":20,"runden":3,"schlaege":[67,17],"tiefsterMut":{"A":3,"B":3}}
+OK   spiegelsee: beide haben getroffen — [67,17]
+OK   spiegelsee: niemand hat im Kampf etwas verloren
+OK   spiegelsee: Die Kraft sinkt genau um Schläge und Treffer — [{"vorher":94,"nachher":87,"schlaege":7,"treffer":0},{"vorher":94,"nachher":89,"schlaege":5,"treffer":0}]
+OK   spiegelsee: Danach geht das Kapitel weiter, „gabe“ ist mit echter Bedienung getan — {"done":["auftakt","start","schleuse","waechter","gabe"],"step":"probe"}
+OK   spiegelsee: beide Welten sind danach gleich
+     spiegelsee: 53 s
+OK   kammgebirge: Maus und Finger besiegen den Wächter in 3 Runden, niemand fällt — {"sekunden":17,"runden":3,"schlaege":[60,28],"tiefsterMut":{"A":4,"B":4}}
+OK   kammgebirge: beide haben getroffen — [60,28]
+OK   kammgebirge: niemand hat im Kampf etwas verloren
+OK   kammgebirge: Die Kraft sinkt genau um Schläge und Treffer — [{"vorher":96,"nachher":90,"schlaege":6,"treffer":0},{"vorher":96,"nachher":90,"schlaege":6,"treffer":0}]
+OK   kammgebirge: Danach geht das Kapitel weiter, „gabe“ ist mit echter Bedienung getan — {"done":["auftakt","start","erzader","winde","waechter","gabe"],"step":"probe"}
+OK   kammgebirge: beide Welten sind danach gleich
+     kammgebirge: 51 s
+OK   daemmermoor: Maus und Finger besiegen den Wächter in 4 Runden, niemand fällt — {"sekunden":24,"runden":4,"schlaege":[92,25],"tiefsterMut":{"A":3,"B":3}}
+OK   daemmermoor: beide haben getroffen — [92,25]
+OK   daemmermoor: niemand hat im Kampf etwas verloren
+OK   daemmermoor: Die Kraft sinkt genau um Schläge und Treffer — [{"vorher":94,"nachher":84,"schlaege":10,"treffer":0},{"vorher":94,"nachher":88,"schlaege":6,"treffer":0}]
+OK   daemmermoor: Danach geht das Kapitel weiter, „gabe“ ist mit echter Bedienung getan — {"done":["auftakt","start","moorlichter","waechterin","gabe"],"step":"probe"}
+OK   daemmermoor: beide Welten sind danach gleich
+     daemmermoor: 58 s
+     37 Schritte mit echter Bedienung, 37 beim ersten Versuch
+     A: Der Figuren-Editor kommt in dieser alten Welt nicht
+     B: Der Figuren-Editor kommt in dieser alten Welt nicht
+Konsole: nichts Unerwartetes
+== 18 bestanden, 0 fehlgeschlagen

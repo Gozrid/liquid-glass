@@ -16,6 +16,10 @@
 //   steer(p) → lenken(richtung), jump()                  läuft, ohne sich umzudrehen: Tasten W A S D oder Knüppel. richtung in rad neben dem Blick, null hält an
 //   circle(p) → stop()                                   läuft im Kreis, bis stop() (nur Computer)
 //   faces(p)                                             Touch-Flächen und Leiste: Anzahl und was nicht frei im Bild liegt
+//   use(p, art, fertig) · goal(beide, kapitel, schritt)  „Benutzen“, sobald die Taste das Richtige täte · zu zweit am Leuchtpunkt zustimmen
+//   sleepTillMorning(beide)                              beide ins Bett auf dem Hof, sobald es sie nimmt (ab 12 Uhr), danach die Morgenkarte schließen
+//   scenes(beide, ms) · visit(p, person) · button(p, knopf, fertig)   Szene überspringen · jemanden ansprechen · Knopf im Dorffenster
+//   trade(p, 'buy' | 'sell', ware, anzahl)               im offenen Laden handeln, ohne Anzahl alles
 //   finish(t, run, werte, logs, aufruf)                  Messwerte und Protokoll schreiben, Zahl der Fehler
 
 import fs from 'node:fs';
@@ -144,8 +148,10 @@ export async function together(host, guest, world = 'Zu zweit') {
     await host.page.keyboard.type(world);
     await hit(host, `${WIN} [data-act="create"]`);
   } else await hit(host, `${WIN} .glim-world[data-world="${world.worldId}"] [data-act="open-world"]`);
-  // Eine Welt aus einer Datei fragt beim ersten Öffnen, wer man ist (S6)
-  if (world.figure) await hit(host, `${WIN} .glim-panel [data-act="figure-${world.figure}"]`);
+  // Eine Welt aus einer Datei fragt beim ersten Öffnen, wer man ist (S6). Kennt das Gerät sie schon, geht es gleich in die Lobby
+  const asked = `${WIN} .glim-panel [data-act="figure-${world.figure ?? 1}"]`;
+  await shown(host, `${WIN} .glim-lobby, ${asked}`, 20000);
+  if (await host.page.locator(asked).first().isVisible()) await hit(host, asked);
   await hit(guest, way('join'));
   await pasted(guest, await copied(host, 'invite'));
   await pasted(host, await copied(guest, 'answer'));
@@ -509,6 +515,120 @@ export async function breakBlock(p, cell) {
 }
 /** Sehen alle diesen Block an dieser Stelle? */
 export const allSee = async (all, cell, id) => (await Promise.all(all.map((p) => isBlock(p, cell, id, 10000)))).every(Boolean);
+
+// ---------- Geschichte und Dorf ----------
+/** Läuft eine Szene, überspringen beide sie über ihren Knopf. */
+export async function scenes(both, ms = 3000) {
+  const curtain = (p) => p.page.locator(`${WIN} .glim-scene[data-open="true"]`).first();
+  if (!await curtain(both[0]).waitFor({ state: 'visible', timeout: ms }).then(() => true, () => false)) return false;
+  await Promise.all(both.map((p) => tries(`${p.name}: Szene überspringen`, async () => {
+    if (!await curtain(p).isVisible()) return;
+    await hit(p, `${WIN} .glim-scene [data-act="skip"]`);
+    await curtain(p).waitFor({ state: 'hidden', timeout: 20000 });
+  })));
+  return true;
+}
+/** Wartet, bis done() etwas Wahres liefert. done liest selbst über read(). */
+async function until(done, ms = 6000) {
+  for (const end = Date.now() + ms; ;) { const v = await done(); if (v || Date.now() > end) return v || null; await sleep(40); }
+}
+/** Drückt „Benutzen“, sobald die Taste das Richtige täte, und wartet auf die Wirkung. */
+export async function use(p, kind, done) {
+  const offered = await seen(p, (d, kind) => { const u = d.use(); return (u?.kind ?? u?.panel) === kind && !d.pending(); }, kind, 3000);
+  if (!offered) throw new Error(`„Benutzen“ täte hier ${J(await read(p, (d) => d.use()))} statt ${kind}`);
+  await press(p, 'use');
+  if (!await until(done)) throw new Error(`${kind} bleibt ohne Wirkung: ${J(await read(p, (d) => d.lastResult()))}`);
+}
+/** Zustimmung zu zweit: Beide gehen zum Leuchtpunkt und drücken dort „Benutzen“, bis der Kapitelschritt weiter ist. */
+export async function goal(both, chapter, step) {
+  const at = await seen(both[0], (d, [id, step]) => (d.records().story[id]?.step === step ? d.step()?.mark : null), [chapter, step]);
+  if (!at) throw new Error(`Kein Ziel für ${step}: ${J(await read(both[0], (d, id) => [d.records().story[id], d.step()], chapter))}`);
+  await Promise.all(both.map((p) => walk(p, at.map(Math.floor), { near: 2.2 })));
+  // Steht jemand in einer Lücke, sagt es die Schrittkarte („Tritt einen Schritt …“): dann wie gebeten zur Seite, neben den Leuchtpunkt
+  const inGap = (p) => p.page.locator(`${WIN} [data-ready="stuck"]`).first().textContent({ timeout: 800 }).then((t) => t.startsWith('Tritt'), () => false);
+  for (const [i, p] of both.entries()) await tries(`${p.name}: aus der Lücke treten`, async () => {
+    if (!await inGap(p)) return;
+    await walk(p, [Math.floor(at[0]) - 1 + i, Math.floor(at[1]), Math.floor(at[2]) - 1]);
+    await sleep(600);
+    if (await inGap(p)) throw new Error('steht weiter in der Lücke');
+  });
+  const moved = (p) => read(p, (d, [id, step]) => d.records().story[id].step !== step, [chapter, step]);
+  await Promise.all(both.map((p) => tries(`${p.name}: am Ziel „${step}“ zustimmen`, async () => {
+    const agreed = async () => await moved(p) || await read(p, (d) => !!d.use()?.none);
+    if (await moved(p)) return;
+    await turn(p, [at[0] + 0.5, at[1] + 0.5, at[2] + 0.5], { tol: 0.03 });
+    if (!await agreed()) await use(p, 'story.agree', agreed);
+  })));
+  if (!await until(() => moved(both[0]), 10000)) throw new Error(`Der Schritt ${step} geht nicht weiter: ${J(await read(both[0], (d, id) => d.records().story[id], chapter))}`);
+}
+
+const BEDS = [[-5, 20, -11], [-5, 20, -9]], BED_FROM = 720;
+/** Beide gehen ins Bett, sobald es sie nimmt, und lesen am Morgen die Karte. morning(p) sieht sie sich vor dem Schließen an. → Kam sie? je Gerät */
+export async function sleepTillMorning(both, morning = null) {
+  const today = await read(both[0], (d) => d.day());
+  await Promise.all(both.map((p, i) => walk(p, [BEDS[i][0] + 1, BEDS[i][1], BEDS[i][2]])));
+  await until(() => read(both[0], (d, from) => d.time().minute > from, BED_FROM), 900000);
+  const woke = (p) => read(p, (d, day) => d.day() > day, today), lies = async (p) => await woke(p) || await read(p, (d) => !!d.records().rest?.[d.actorId]);
+  await Promise.all(both.map((p, i) => tries(`${p.name}: ins Bett`, async () => {
+    if (await lies(p)) return;
+    const [x, y, z] = BEDS[i];
+    await aim(p, BEDS[i], [x + 0.7, y + 0.5, z + 0.5]);
+    await use(p, 'rest.start', () => lies(p));
+  })));
+  if (!(await Promise.all(both.map((p) => until(() => woke(p), 20000)))).every(Boolean)) throw new Error(`Nach Tag ${today} wird es nicht Morgen`);
+  const cards = await Promise.all(both.map((p) => view(p, 'summary', 8000)));
+  if (morning) for (const [i, p] of both.entries()) if (cards[i]) await morning(p);
+  await Promise.all(both.map(free));
+  for (const p of both) if (await view(p, 'summary')) throw new Error(`${p.name}: Die Morgenkarte bleibt offen`);
+  return cards;
+}
+export const key$ = (k) => `${WIN} [data-view="village"][data-open="true"] [data-key="${k}"]`;
+/** Freie Zellen, von denen man der Person ins Gesicht sieht, die nächste zuerst: Am Markt stehen Pfosten und Theken dazwischen. */
+const clearSpots = (p, at) => read(p, (d, at) => {
+  const me = d.me().pos, y = Math.round(at[1]), air = (x, h, z) => d.block(Math.floor(x), h, Math.floor(z)) === 'block.air', out = [];
+  for (let x = Math.floor(at[0]) - 3; x <= at[0] + 3; x++) for (let z = Math.floor(at[2]) - 3; z <= at[2] + 3; z++) {
+    const [cx, cz] = [x + 0.5, z + 0.5], far = Math.hypot(cx - at[0], cz - at[2]);
+    if (far < 1.2 || far > 3 || !air(cx, y, cz) || !air(cx, y + 1, cz) || ['block.air', 'block.water'].includes(d.block(x, y - 1, z))) continue;
+    // Auch bei ungenauem Stand frei: drei Strahlen nebeneinander auf Augenhöhe
+    const free = [-0.3, 0, 0.3].every((side) => Array.from({ length: 20 }, (_, i) => i / 20).every((k) => air(cx + (at[0] - cx) * k + side * (at[2] - cz) / far * (1 - k), y + 1, cz + (at[2] - cz) * k - side * (at[0] - cx) / far * (1 - k))));
+    if (free) out.push([[x, y, z], Math.hypot(cx - me[0], cz - me[2])]);
+  }
+  return out.sort((a, b) => a[1] - b[1]).map(([cell]) => cell);
+}, at);
+/** Geht zu einer Person und spricht sie an, das Dorffenster steht danach offen. */
+export async function visit(p, id) {
+  await free(p);
+  // Nachts stehen alle hinter ihren Häusern, bis neun sind sie unterwegs zum Markt: erst warten, bis die Person dort steht
+  await tries(`${p.name}: ${id} ansprechen`, async (n) => {
+    const at = await seen(p, (d, id) => new Promise((r) => { const a = d.people().find((x) => x.id === id)?.pos; setTimeout(() => { const b = d.people().find((x) => x.id === id)?.pos; r(a && b && d.time().minute >= 540 && Math.hypot(a[0] - b[0], a[2] - b[2]) < 0.05 ? b : null); }, 400); }), id, 240000);
+    if (!at) throw new Error(`${id} steht nirgends still`);
+    const spots = await clearSpots(p, at);
+    if (!spots.length) throw new Error(`nirgends freie Sicht auf ${id}`);
+    await walk(p, spots[Math.min(n - 1, spots.length - 1)]);
+    await turn(p, [at[0], at[1] + 1.2, at[2]], { tol: 0.02 });
+    if (!await seen(p, (d, id) => d.use()?.panel === 'village' && d.use().personId === id, id, 3000)) throw new Error(`im Blick liegt ${J(await read(p, (d) => d.use()))}`);
+    await press(p, 'use');
+    if (!await view(p, 'village', 5000)) throw new Error('Das Dorffenster geht nicht auf');
+  });
+}
+export async function button(p, k, done) {
+  await tries(`${p.name}: Knopf ${k}`, async () => {
+    if (await done()) return;
+    await hit(p, key$(k));
+    if (!await until(done)) throw new Error(`ohne Wirkung: ${J(await read(p, (d) => d.lastResult()))}`);
+  });
+}
+/** Kauft oder verkauft im offenen Laden. count null: alles, was geht. */
+export async function trade(p, how, id, count = null) {
+  const have = () => read(p, (d, id) => d.items()[id] ?? 0, id), before = await have(), want = how === 'buy' ? before + count : before - (count ?? before);
+  await hit(p, key$(how));
+  await hit(p, key$(`shop.${how}:${id}`));
+  const box = `${WIN} [data-view="village"] .glim-village-pick`;
+  if (count === null && before > 1) await hit(p, `${box} [data-act="max"]`);
+  for (let i = 1; i < (count ?? 1); i++) await hit(p, `${box} [data-act="more"]`);
+  await hit(p, `${box} [data-act="trade"]`);
+  if (!await seen(p, (d, [id, want]) => (d.items()[id] ?? 0) === want && !d.pending(), [id, want], 6000)) throw new Error(`${p.name}: Handel mit ${id} gelingt nicht: ${await have()} statt ${want}`);
+}
 
 // ---------- Bericht ----------
 export async function finish(t, run, metrics, logs, call) {

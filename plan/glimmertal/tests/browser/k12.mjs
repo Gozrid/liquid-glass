@@ -9,6 +9,7 @@ import { ORDER, atStart, movedWorld } from '../fixtures/ausgewichen.mjs';
 import { open } from '../szenen/welt.mjs';
 
 const { encodeWorld } = await import(mod('glimmer/save/codec.js'));
+const { FRIEND_UNLOCKS } = await import(mod('glimmer/content/people/unlocks.js'));
 const { newWorld } = await import(mod('glimmer/state.js'));
 const { STORY_CHAPTERS, WORLD, storyWorld } = await import(mod('glimmer/content/catalog.js'));
 const { SIDE_STORIES } = await import(mod('glimmer/content/people/index.js'));
@@ -188,7 +189,7 @@ await part('dorf', () => {
       return { width: innerWidth, head: body.innerText.includes('Geschichten: 2 von 12 erzählt'), rows: [...body.querySelectorAll('[data-id="stories"] li')].map((e) => e.innerText), over: body.scrollWidth - body.clientWidth,
         small: small.length, fine: small.every((e) => { const r = e.getBoundingClientRect(); return e.textContent.length > 10 && r.height > 10 && r.left >= box.left && r.right <= box.right && e.scrollWidth <= e.clientWidth; }), titles: body.querySelectorAll('[title]').length };
     });
-    t.check(`B19 · ${who}: Alle 24 Erklärsätze stehen lesbar im Reiter „Dorf“, ohne Mauszeiger-Tipp`, got.small === 24 && got.fine && got.titles === 0 && got.over <= 0, J({ ...got, rows: undefined }));
+    t.check(`B19 · ${who}: Alle ${FRIEND_UNLOCKS.length} Erklärsätze stehen lesbar im Reiter „Dorf“, ohne Mauszeiger-Tipp`, got.small === FRIEND_UNLOCKS.length && got.fine && got.titles === 0 && got.over <= 0, J({ ...got, rows: undefined }));
     t.check(`G12 · ${who}: Übersicht mit offenen Geschichten oben`, got.head && got.rows.length === 12 && got.rows.includes('Hedda · Eine Tafel am Rathaus · Schritt 2 von 3 · braucht 6 × Holzplanke')
       && got.rows.includes('Lotte · Ein Brot für alle · Schritt 3 von 3 · kommt beide') && got.rows.includes('Brannik · Eine Klinge, die leuchtet · noch 2 Herzen')
       && got.rows.includes('Fabius · Ein Licht für den Wagen · Schritt 1 von 2 · wieder da am 8. Frühling') && got.rows.slice(-2).every((r) => r.endsWith('erzählt')), J(got.rows));

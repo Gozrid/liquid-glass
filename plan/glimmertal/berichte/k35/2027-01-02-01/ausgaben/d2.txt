@@ -1,0 +1,20 @@
+     Last 2.1 2.4 2.5 · Ruhe {"bilder":183,"luecken":[125],"kontext":0,"ton":{"bloecke":[],"groesster":1.5,"summe":3}}
+     erste Eingabe {"bilder":304,"luecken":[59,131],"kontext":126.2,"ton":{"bloecke":[],"groesster":1.5,"summe":4.6},"erste":true}
+     Weg in den Stollen {"bilder":937,"luecken":[48],"kontext":0,"ton":{"bloecke":[],"groesster":1.5,"summe":12.8}}
+OK   der Weg führt vom Stück des Hofs in das der Höhle — {"place":"hoehle","season":"summer","weather":"sun","night":true}
+OK   erste Eingabe: kein Stück Tonberechnung über 50 ms im Hauptfaden — größtes 1.5 ms, zusammen 4.6 ms, dazu 126.2 ms für das Tongerät
+OK   Weg in den Stollen: ebenso — größtes 1.5 ms, zusammen 12.8 ms
+OK   der Worker rechnet, der Hauptfaden keinen Musikton — {"mode":"worker","why":null,"waiting":0,"done":90,"errors":0,"slices":0}
+OK   kein Musikton kam zu spät, das Stück läuft — 20 geplant, 0 zu spät, 13.7 MB
+OK   alle Klänge liegen bereit — 67 fertig, davon 0 vorab im Hauptfaden
+OK   es klingt (Pegel vor der Stummschaltung) — -40.4 dBFS
+OK   ohne Worker rechnet der Hauptfaden in Scheiben, Musik und Klänge sind da — {"mode":"main","why":"kein Ton-Worker (Prüfung)","waiting":3,"done":77,"errors":0,"slices":77}, -41.3 dBFS
+OK   Rundgang durch alle Orte und Jahreszeiten: Musikpuffer unter 32 MB — Spitze 32.0 MB, 627 Töne gerechnet
+OK   dabei kommt kein Ton zu spät, alle aus dem Worker — 1438 geplant, 0 zu spät
+     Beginn eines neuen Stücks nach 55 bis 258 ms · größte Bildlücke 18 ms
+OK   jedes Stück beginnt vor der Frist von vier Sekunden
+OK   fünf schnelle Wechsel: Es gilt der letzte — {"ms":37,"place":"lindhain","lead":"lute","late":0}
+OK   eine Stimme kommt aus dem Worker — nach 15 ms
+Konsole: nichts Unerwartetes
+== 13 bestanden, 0 fehlgeschlagen
+Bericht: ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k35-m/plan/glimmertal/berichte/d2/2027-01-02-01
