@@ -417,10 +417,14 @@ try {
     }
     throw new Error('Huhn am Trog außer Sicht: ' + j(target.pos));
   };
-  // Das Huhn läuft umher: neu zielen, wenn es vor dem Tastendruck weitergegangen ist
-  const atAnimal = async (p, kind) => { for (let n = 0; n < 5; n++) { await aimAnimal(p); if (await until(p, (d, kind) => d.use()?.kind === kind, kind, 500)) return; } };
-  await atAnimal(A, 'animal.pet');
-  await action(A, null, 'animal.pet', 'Streicheln', 'animal.chicken');
+  // Das Huhn läuft umher, dicht vor den Füßen ist es in einem Augenblick aus dem Bild: Der Blick folgt ihm, bis die Taste gewirkt hat
+  const atAnimal = async (p, kind, hint, sound) => {
+    await aimAnimal(p);
+    let busy = true;
+    const follow = (async () => { while (busy) { const { pos } = animalPose(animal, await dbg(p, (d) => d.tick())); await face(p, [pos[0], pos[1] + 0.45, pos[2]]); await sleep(30); } })();
+    try { return await action(p, null, kind, hint, sound); } finally { busy = false; await follow; }
+  };
+  await atAnimal(A, 'animal.pet', 'Streicheln', 'animal.chicken');
   const [aAnimal, bAnimal] = await Promise.all([A, B].map((p) => dbg(p, (d) => d.scene().props.find((q) => q.kind === 'animal'))));
   t.check('beide Geräte zeichnen dasselbe Tier am Trog', aAnimal?.key === animal.id && bAnimal?.key === animal.id &&
     Math.hypot(...aAnimal.pos.map((v, i) => v - bAnimal.pos[i])) < 0.5, j([aAnimal, bAnimal]));
@@ -436,8 +440,7 @@ try {
   t.check('wach durch die Nacht · 60 Kraft und eigener Hinweis', Number(awake?.energy) === 60 && awake?.note === 'awake' && Number(rested?.energy) === 100, j({ awake, rested }));
   await shot(A, '09-wach-am-morgen');
   await Promise.all([A, B].map(dismiss));
-  await atAnimal(A, 'animal.collect');
-  await action(A, null, 'animal.collect', 'Einsammeln', 'animal.chicken');
+  await atAnimal(A, 'animal.collect', 'Einsammeln', 'animal.chicken');
   t.check('Ei im Inventar', await items(A, 'item.egg') >= 1);
   await go(A, [13.5, -7.5], [13.5, -4.8], [-7.3, 0.4]);
   await slot(A, seed);
