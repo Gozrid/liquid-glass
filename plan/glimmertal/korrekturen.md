@@ -1918,7 +1918,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
 
 ## Stufe 5 · Abnahme mit echter Bedienung
 
-- [ ] <a id="p1"></a>**P1 · Fünf Prüftore spielen zu zweit mit echter Bedienung: Maus, Touch, Codetausch, Stoff, Kampf, Dorf**
+- [x] <a id="p1"></a>**P1 · Fünf Prüftore spielen zu zweit mit echter Bedienung: Maus, Touch, Codetausch, Stoff, Kampf, Dorf** · 02.01.2027 · c8aece0d
   - **Behebt:** [GES-11](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-11--wichtige-spielwege-hat-keine-prüfung-mit-echter-bedienung-gespielt) (mittel)
   - **Lösung:** Neue Tore unter `plan/glimmertal/tests/browser/`, alle mit zwei Profilen über den Store. Eine gemeinsame Hilfsdatei legt fest, was als echte Bedienung gilt.
     - [x] **Hilfsdatei `echt.mjs`.** · 27.12.2026 · fef73c64 · Sie liest über `debug` nur (Haltung, Ziel, Datensätze). Bedient wird allein mit `page.mouse`, `page.keyboard`, `page.locator(…).click()` und bei Touch mit CDP `Input.dispatchTouchEvent`. Funktionen: `turnMouse(p, punkt)`, `walkKeys(p, zelle)`, `turnTouch(p, punkt)`, `walkStick(p, zelle)`, `press(p, akt)` für die Touch-Flächen und `tries()`. Die Wegsuche `route` kommt aus `6i-hilfen.mjs`, sie rechnet nur. `debug.look`, `lookAt`, `aimCell`, `go`, `stride`, `clockTo`, `replaceWorld` und direkte Aufrufe von Spielaktionen sind in den neuen Toren verboten. Ein kleiner Test `unit/echt.test.mjs` durchsucht die Dateien `echt*.mjs` nach diesen Namen. Jede Wiederholung zählt `tries()` und steht im Bericht. Braucht ein Schritt mehr als drei Versuche, ist er rot.
