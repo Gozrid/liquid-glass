@@ -1,6 +1,6 @@
 # k35 · Abnahme der Korrekturen Stufe 3 bis 5 · 02.01.2027
 
-Ergebnis: Alle Tore sind auf dem Endstand grün. Das Ziel war `6cf6838b` mit allen 34 anderen Paketen. Ab `f148f386` änderten sich nur noch Prüfungen und Unterlagen, kein Spielcode. [Jedes Tor mit Stand und Zahl](tore.md) · [Ausgaben](ausgaben/)
+Ergebnis: Jedes Tor ist grün, alle mit dem Spielcode des Endstands. Das Ziel war `6cf6838b` mit allen 34 anderen Paketen. Ab `f148f386` änderten sich nur noch Prüfungen und Unterlagen, kein Spielcode. [Jedes Tor mit Stand und Zahl](tore.md) · [Ausgaben](ausgaben/)
 
 | Prüfung | Ergebnis |
 | --- | --- |
