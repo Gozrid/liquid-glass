@@ -35,6 +35,30 @@ Ergebnis: Jedes Tor ist grün, alle mit dem Spielcode des Endstands. Das Ziel wa
 | `k34` | Die Morgenkarte bleibt bei drei Sätzen |
 | `cs-abnahme` | Das Bild des Dorfs (G25) ist auf diesen Wegen nicht erreichbar, `k34` spielt es. Ole ging weiter, bevor B „Reden“ traf: Der Helfer geht jetzt hinterher |
 
+## Nachbesserung nach der ersten Prüfrunde
+
+Alle Läufe mit dem Code von `c8aece0d`, danach änderten sich nur Unterlagen.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Reine Prüfungen | 1358 von 1358 |
+| `pruefen.mjs alle` | alles in Ordnung |
+| `echt-kampf` mit der neuen Station „waffen“ | 42 von 42 |
+| `k34`, `k32` | 24 von 24, 72 von 72 |
+| `cs-abnahme --weg friedlich` | 370 von 370 |
+| `cs-abnahme --weg kampf` | 376 von 376 |
+| `cs-abnahme --weg alt` | 27 von 27 |
+
+Mittagsgang in `cs-abnahme`, nur die Nebengeschichten, ab demselben Spielstand:
+
+| Beginn jeder Geschichte | Stand vorher (`2d805382`) | Jetzt |
+| --- | --- | --- |
+| 11:20 Uhr | 85 von 85 | 85 von 85, die Uhr springt in zehn Geschichten mittendrin auf 14:30 Uhr |
+| 11:50 Uhr | 85 von 85 | nicht gelaufen |
+| 11:59 Uhr | rot bei Mira (Ole, Mira, Pim ausgewählt), um 12:55 Uhr abgebrochen | 85 von 85, alle zwölf |
+
+Der alte Stand fällt also nur, wenn ein Schritt genau in den Gang fällt. Für die Startzeit und die Auswahl der Personen bekam er vorübergehend zwei Aufrufoptionen, sonst lief er unverändert.
+
 ## Aufgefallen
 
 - Geht eine Person weiter, während ihr Dorffenster offen ist, schließt das Spiel es ab der Reichweite. Das war schon immer so. Ob sie beim Reden stehen bleiben soll, ist eine Geschmacksfrage.
