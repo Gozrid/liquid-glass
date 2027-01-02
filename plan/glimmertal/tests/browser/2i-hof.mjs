@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import { BASE, PLAN, ROOT, WHERE, assertServer, desktop, storeInstall, openProfile, runDir, sleep, tally, mod, catalogEntry } from '../lib.mjs';
+import { BASE, PLAN, ROOT, WHERE, assertServer, desktop, storeInstall, openProfile, runDir, tally, mod, catalogEntry } from '../lib.mjs';
 import { WIN, dbg, until, frames, way, stateIs, newWorld, connect, probe } from './1i-licht-mess.mjs';
 import { aim, face, go, slot, rev, records, audio, items, hud, invoke, change, toMenu, openSaved, shared, panel, click, board, tab, select } from './2i-hof-hilfen.mjs';
 
@@ -417,14 +417,9 @@ try {
     }
     throw new Error('Huhn am Trog außer Sicht: ' + j(target.pos));
   };
-  // Das Huhn läuft umher, dicht vor den Füßen ist es in einem Augenblick aus dem Bild: Der Blick folgt ihm, bis die Taste gewirkt hat
-  const atAnimal = async (p, kind, hint, sound) => {
-    await aimAnimal(p);
-    let busy = true;
-    const follow = (async () => { while (busy) { const { pos } = animalPose(animal, await dbg(p, (d) => d.tick())); await face(p, [pos[0], pos[1] + 0.45, pos[2]]); await sleep(30); } })();
-    try { return await action(p, null, kind, hint, sound); } finally { busy = false; await follow; }
-  };
-  await atAnimal(A, 'animal.pet', 'Streicheln', 'animal.chicken');
+  await slot(A, 'block.fence');          // mit der Hacke in der Hand ginge das Beet dem Tier vor (H20)
+  await aimAnimal(A);
+  await action(A, null, 'animal.pet', 'Streicheln', 'animal.chicken');
   const [aAnimal, bAnimal] = await Promise.all([A, B].map((p) => dbg(p, (d) => d.scene().props.find((q) => q.kind === 'animal'))));
   t.check('beide Geräte zeichnen dasselbe Tier am Trog', aAnimal?.key === animal.id && bAnimal?.key === animal.id &&
     Math.hypot(...aAnimal.pos.map((v, i) => v - bAnimal.pos[i])) < 0.5, j([aAnimal, bAnimal]));
@@ -440,7 +435,8 @@ try {
   t.check('wach durch die Nacht · 60 Kraft und eigener Hinweis', Number(awake?.energy) === 60 && awake?.note === 'awake' && Number(rested?.energy) === 100, j({ awake, rested }));
   await shot(A, '09-wach-am-morgen');
   await Promise.all([A, B].map(dismiss));
-  await atAnimal(A, 'animal.collect', 'Einsammeln', 'animal.chicken');
+  await aimAnimal(A);
+  await action(A, null, 'animal.collect', 'Einsammeln', 'animal.chicken');
   t.check('Ei im Inventar', await items(A, 'item.egg') >= 1);
   await go(A, [13.5, -7.5], [13.5, -4.8], [-7.3, 0.4]);
   await slot(A, seed);
