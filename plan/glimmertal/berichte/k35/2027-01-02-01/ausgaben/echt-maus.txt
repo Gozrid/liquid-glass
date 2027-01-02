@@ -1,0 +1,17 @@
+OK   Beide laden Glimmertal aus dem Store und spielen nach dem Codetausch zusammen
+OK   Beide laufen mit W und der gefangenen Maus auf die Hofwiese — [[6.26,20,-1.54],[10.21,20,-1.54]]
+OK   A: zwei Blöcke gesetzt, einen abgebaut, beide Geräte zeigen dasselbe — [[6,20,0],[7,20,0]]
+OK   B: zwei Blöcke gesetzt, einen abgebaut, beide Geräte zeigen dasselbe — [[10,20,0],[11,20,0]]
+OK   Esc öffnet das Menü und gibt die Maus frei
+OK   „Weiter“ schließt das Menü
+OK   Karte: 20 von 20 Klicks auf die eigene Position kommen an, während die andere läuft — {"angekommen":20,"gelaufen":20,"neuGezeichnet":10,"von":20}
+OK   Die Karte zeichnete sich bei mindestens 5 dieser Klicks während des Drucks neu — 10 von 20
+OK   Inventar: 20 von 20 Klicks auf einen Gegenstand wählen um, während die andere läuft — {"angekommen":20,"gelaufen":19,"neuGezeichnet":0,"von":20}
+OK   Die andere lief dabei ohne Pause — 20 und 19 von 20
+OK   Danach haben beide denselben Stand
+     30 Schritte mit echter Bedienung, 30 beim ersten Versuch
+     A: Der Figuren-Editor kommt beim ersten Betreten
+     B: Der Figuren-Editor kommt beim ersten Betreten
+Konsole: nichts Unerwartetes
+== 11 bestanden, 0 fehlgeschlagen
+Lauf 2027-01-02-01: plan/glimmertal/berichte/echt-maus/2027-01-02-01

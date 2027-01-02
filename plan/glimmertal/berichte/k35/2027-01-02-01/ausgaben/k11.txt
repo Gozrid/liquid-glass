@@ -1,0 +1,72 @@
+OK   G1 · niemand ist bereit: Zeile unter dem Schritt mit Taste — "Geht beide hin:\nQ\nUmsehen"
+OK   G1 · am Fadenkreuz steht, was Q tut — "Q\nUmsehen · Landeplatz"
+OK   G1 · Zustimmung steht auf dem anderen Gerät innerhalb einer Sekunde — 21 ms
+OK   G1 · die andere liest den Namen in der Zeile und einmal als Meldung — ["Lena ist bereit und wartet auf dich.","Lena ist bereit und wartet auf dich."]
+OK   G1 · am Knopf „Tagebuch“ steht ein Punkt, nur bei der anderen
+OK   G1 · wer bereit ist, liest, wer fehlt — "Du bist bereit. Jetzt fehlt noch Tom."
+OK   G1 · noch einmal Q sendet nichts
+OK   G1 · die Fläche „Benutzen“ sagt, was sie tut — "Benutzen\nUmsehen · Landeplatz"
+OK   G1 · beide bereit: der nächste Schritt läuft auf beiden Geräten
+OK   G1 · die Tagebücher blieben zu
+OK   G1 · computer: der Kasten mit dem Schritt berührt keine Fläche — []
+OK   G1 · tablet: der Kasten mit dem Schritt berührt keine Fläche — []
+OK   G1 · quer: der Kasten mit dem Schritt berührt keine Fläche — []
+OK   G1 · hoch: der Kasten mit dem Schritt berührt keine Fläche — []
+OK   G1 · hoch, 120 Zeichen: der Kasten mit dem Schritt berührt keine Fläche — []
+OK   B1 · W2: das Tagebuch erklärt den Kampf und hat keinen Knopf zum Schlagen — Tagebuch
+×
+Kapitel
+Karte
+Verlauf
+Dorf
+Inschriften
+Der Wurzelwächter
+
+Das flüsternde Holz
+
+Er erkennt euch nicht und schlägt um sich. Wen er ansieht, die weicht aus. Die andere trifft das Licht in seiner Brust.
+
+Runde 1 von 3.
+
+Lieber mit Köpfchen? Stellt auf Friedlich um.
+
+Spielweise
+Friedlich: aus
+
+OK   B1 · W2: vor der offenen Phase kommt kein Schlag und keine Ablehnung
+OK   B1 · W2: eine liest „Weg da!“, die andere „Mach dich bereit.“ — ["Er sieht Tom an. Mach dich bereit.","Er sieht dich an. Weg da!"]
+OK   B1 · die andere ist nicht am Wächter: er wartet, und der Satz sagt es — "Er wartet, bis ihr beide da seid."
+OK   G2 · wer am Leuchtpunkt zugestimmt hat, ist bereit — "Tom ist bereit und wartet auf dich."
+     Tom ging 7.8 Blöcke weg
+OK   G2 · geht sie danach weg, verschwindet „ist bereit und wartet“ — "Geht beide hin:\nQ\nBereit melden"
+OK   B1 · Platz verlassen: die Meldung nennt den Grund — [{"actionId":1,"accepted":false,"reason":"partner_away","rev":6},"Tom ist noch zu weit weg. Kommt beide zum Leuchtpunkt."]
+OK   G2 · kommt sie zurück, gilt ihre Zustimmung wieder — "Tom ist bereit und wartet auf dich."
+OK   B16 · Gerät Lena: alle 5 Reiter nennen Tom, nirgends „Andere Figur“ oder „von der anderen“ — ""
+OK   B16 · Gerät Tom: alle 5 Reiter nennen Lena, nirgends „Andere Figur“ oder „von der anderen“ — ""
+OK   G24 · wer im Korb steht, liest es, bevor jemand zustimmt — "Tritt einen Schritt aus dem Korb, sonst passt kein Brett hinein."
+OK   G24 · die andere liest, wer im Korb steht — "Lena steht noch im Korb."
+OK   G24 · nach einem Schritt zur Seite verschwindet der Satz auf beiden Geräten — ["Geht beide hin:\nQ\nFlicken","Geht beide hin:\nFlicken"]
+OK   G24 · danach gelingt das Flicken — "aufstieg"
+OK   G7 · beim Laden erscheint keine Karte
+OK   G7 · das Kapitelende öffnet auf jedem Gerät eine Karte: geschafft, Gabe mit Bedienung, Andenken, Wegweiser — [{"id":"altwald","text":"Das flüsternde Holz · geschafft\n\nDie Vögel sind zurück. Der Wächter sagt, die Wurzeln führen zum Baum. Eine verschwindet unter dem See.\n\nEURE GABE\n\nIhr habt den Formstab. Im Tagebuch unter Gaben benutzen: Er setzt ganze Linien und Flächen.\n\nANDENKEN\n\nNeu im Kleiderschrank: Blattkranz.\n\nAnziehen\n\nWeiter geht es bei Ole in Lindhain. Lindhain liegt vom Hof aus im Nordwesten.\n\nWeiter"},{"id":"altwald","text":"Das flüsternde Holz · geschafft\n\nDie Vögel sind zurück. Der Wächter sagt, die Wurzeln führen zum Baum. Eine verschwindet unter dem See.\n\nEURE GABE\n\nIhr habt den Formstab. Im Tagebuch unter Gaben benutzen: Er setzt ganze Linien und Flächen.\n\nANDENKEN\n\nNeu im Kleiderschrank: Blattkranz.\n\nAnziehen\n\nWeiter geht es bei Ole in Lindhain. Lindhain liegt vom Hof aus im Nordwesten.\n\nWeiter"}]
+OK   G7 · nach neun Sekunden steht sie noch
+OK   G7 · solange sie steht, liegt kein Hinweis darüber
+OK   G7 · computer: „Weiter“ ist zu erreichen
+OK   G7 · tablet: „Weiter“ ist zu erreichen
+OK   G7 · quer: „Weiter“ ist zu erreichen
+OK   G7 · hoch: „Weiter“ ist zu erreichen
+OK   G7 · „Weiter“ schließt nur die eigene Karte
+OK   G7 · „Anziehen“ öffnet den Editor mit dem Stück, Speichern übernimmt es — ["blattkranz",{"body":"mittel","bottomColor":0,"extra":"blattkranz","eyes":0,"hair":"kurz","hairColor":0,"name":"Lena","skin":0,"top":"hemd","topColor":0}]
+     Schritt ["glimmerfaden","step"]
+OK   G7 · Prologkarte: Bedienung des Fadens je Gerät und der Satz zu den Hälften — [{"id":"prolog","text":"Bruchlandung · geschafft\n\nWeidenhang ist euer Zuhause, und zwischen euch spannt sich ein Licht. Aber im Altwald ist es still geworden.\n\nEURE GABE\n\nIhr habt den Glimmerfaden. Taste T spannt ihn auf die Stelle, die du ansiehst.\n\nKommt euch nahe, dann leuchten eure Hälften.\n\nANDENKEN\n\nNeu im Kleiderschrank: Fliegerbrille.\n\nAnziehen\n\nWeiter geht es bei Jorin in Lindhain. Lindhain liegt vom Hof aus im Norden.\n\nWeiter"},{"id":"prolog","text":"Bruchlandung · geschafft\n\nWeidenhang ist euer Zuhause, und zwischen euch spannt sich ein Licht. Aber im Altwald ist es still geworden.\n\nEURE GABE\n\nIhr habt den Glimmerfaden. Fläche „Faden“ spannt ihn auf die Stelle, die du ansiehst.\n\nKommt euch nahe, dann leuchten eure Hälften.\n\nANDENKEN\n\nNeu im Kleiderschrank: Fliegerbrille.\n\nAnziehen\n\nWeiter geht es bei Jorin in Lindhain. Lindhain liegt vom Hof aus im Norden.\n\nWeiter"}]
+OK   G7 · solange die Karte steht, wartet die Meldung zu den Anhängern
+OK   G7 · im Dunkeln nah beieinander: „Schau auf eure Anhänger.“ auf beiden Geräten — ["Schau auf eure Anhänger.","Schau auf eure Anhänger."]
+OK   G7 · nach dem letzten Gespräch läuft zuerst die Szene, ohne Karte — "altwald.heimkehr"
+OK   G7 · danach kommt die Karte auf beiden Geräten
+OK   G7 · im Inventar steht der Hut unter „Kleidung“ — "Inventar\nVon Hand herstellen\n×\n\nWähle einen Gegenstand und dann einen Platz der Leiste. Zwei Plätze nacheinander tauschen. Am Computer gehen auch die Ziffern 1–9.\n\nBLÖCKE\nNatur\nGras\n12 Stück · Platz 3\nStein\n24 Stück · Platz 2\nBaustoff\nHolzplanke\n48 Stück · Platz 1\nLicht\nLaterne\n4 Stück · Platz 4\nSAAT\nMöhrensaat\n6 Stück · Platz 7\nWERKZEUGE\nHolzkanne\n1 Stück · Platz 6\nHolzhacke\n1 Stück · Platz 5\nKLE"
+OK   G7 · Strohhut gekauft und über das Inventar angezogen, ohne das Menü — {"body":"mittel","bottomColor":0,"extra":"strohhut","eyes":0,"hair":"kurz","hairColor":0,"name":"Lena","skin":0,"top":"hemd","topColor":0}
+OK   Zusatz · „Steuerung“ öffnet sich in der Partie
+OK   Zusatz · über „Das Bild ist weg“ öffnet sie sich nicht
+Konsole: nichts Unerwartetes
+== 48 bestanden, 0 fehlgeschlagen
+Belege: berichte/k11/2027-01-01-01/

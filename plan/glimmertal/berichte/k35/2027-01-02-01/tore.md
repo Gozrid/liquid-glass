@@ -34,7 +34,7 @@ Letztes Ergebnis je Tor. Zwischen den genannten Ständen änderten sich nur Prü
 | 2u | f148f386 | 155 bestanden, 0 fehlgeschlagen | 54s |
 | 2u-symbole | f148f386 | 25 bestanden, 0 fehlgeschlagen | 8s |
 | 2i-wasser | f148f386 | 36 bestanden, 0 fehlgeschlagen | 83s |
-| 2i-hof | 9f1dbc21 | ROT · 112 bestanden, 1 fehlgeschlagen | 145s |
+| 2i-hof | a4b73b1d | 187 bestanden, 0 fehlgeschlagen | 177s |
 | 3i-dorf | f148f386 | 9 bestanden, 0 fehlgeschlagen | 37s |
 | 3i-fest | f148f386 | 9 bestanden, 0 fehlgeschlagen | 44s |
 | 3m | f148f386 | 6 bestanden, 0 fehlgeschlagen | 62s |
@@ -99,8 +99,6 @@ Letztes Ergebnis je Tor. Zwischen den genannten Ständen änderten sich nur Prü
 | k25 | d1cfe06f | 34 bestanden, 0 fehlgeschlagen | 45s |
 | k26 | d1cfe06f | 11 bestanden, 0 fehlgeschlagen | 28s |
 | k27 | d1cfe06f | 56 bestanden, 0 fehlgeschlagen | 264s |
-| k28 | d1cfe06f | 35 bestanden, 0 fehlgeschlagen | 228s |
-| k29 | d1cfe06f | 44 bestanden, 0 fehlgeschlagen | 161s |
 | k30 | d1cfe06f | 37 bestanden, 0 fehlgeschlagen | 133s |
 | k31 | d1cfe06f | 38 bestanden, 0 fehlgeschlagen | 76s |
 | k32 | d1cfe06f | 72 bestanden, 0 fehlgeschlagen | 297s |
@@ -120,3 +118,7 @@ Letztes Ergebnis je Tor. Zwischen den genannten Ständen änderten sich nur Prü
 | szene kammgebirge.tiefmine neben.anselm neben.brannik neben.fabius neben.gerda neben.hedda neben.jorin neben.jorin.hof | 9f1dbc21 | 144 bestanden, 0 fehlgeschlagen | 385s |
 | szene neben.lotte neben.mira neben.ole neben.pim neben.rosweth neben.selma prolog.empfang prolog.glimmstein | 9f1dbc21 | 144 bestanden, 0 fehlgeschlagen | 446s |
 | szene prolog.lindhain spiegelsee.gabe spiegelsee.glocke spiegelsee.heimkehr spiegelsee.nachricht spiegelsee.schleuse spiegelsee.waechter umarmung himmelsinseln.ankunft | 9f1dbc21 | 154 bestanden, 0 fehlgeschlagen | 404s |
+| cs-abnahme | d5ca0b0b | 773 bestanden, 0 fehlgeschlagen | 5864s |
+| echt-stoff | c0690a20 | 9 bestanden, 0 fehlgeschlagen | 1828s |
+| k28 | b60fa3c2 | 35 bestanden, 0 fehlgeschlagen | 228s |
+| k29 | b60fa3c2 | 44 bestanden, 0 fehlgeschlagen | 161s |

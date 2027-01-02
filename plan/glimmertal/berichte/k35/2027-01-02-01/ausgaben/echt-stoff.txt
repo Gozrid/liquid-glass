@@ -1,0 +1,26 @@
+OK   Beginn: Tag 1, 100 Münzen, kein Stoff — {"day":1,"minute":782,"coins":100,"energy":100}
+OK   Hedda beginnt das Finale
+OK   Jorins Auftrag: zwei Planken gegen seinen Proviant — [37,1]
+OK   18 Beete gehackt, gesät und gegossen — 18
+   Tag 1: 68 Münzen, 0 Stoff
+   Tag 2: 68 Münzen, 0 Stoff
+   Tag 3: 123 Münzen, 0 Stoff
+OK   Hedda bekommt eine eigene Ringelblume geschenkt, der Ruf steigt — Tag 4
+   Tag 4: 123 Münzen, 0 Stoff
+   Tag 5: 323 Münzen, 0 Stoff
+   Tag 6: 349 Münzen, 0 Stoff
+   Tag 7: 445 Münzen, 0 Stoff
+OK   Zwei Stoff aus eigener Ernte gekauft, spätestens an Tag 14 — Tag 8, danach 25 Münzen
+OK   Unterwegs ein Geschenk überreicht
+OK   Der Ballon nimmt den Stoff an: „Flicken für Hülle und Korb“ ist erledigt — {"done":["auftakt","start","ballon"],"step":"aufstieg","planken":[77,71]}
+OK   Beide Welten sind am Ende gleich
+     Dauer 30 Minuten. Abende: Tag 1: 68 Münzen, Tag 2: 68 Münzen, Tag 3: 123 Münzen, Tag 4: 123 Münzen, Tag 5: 323 Münzen, Tag 6: 349 Münzen, Tag 7: 445 Münzen
+     680 Schritte mit echter Bedienung, 677 beim ersten Versuch
+     B: Der Figuren-Editor kommt beim ersten Betreten
+     A: Der Figuren-Editor kommt beim ersten Betreten
+     2 Versuche: A: Weg nach -15,20,-29 — steht bei -14.2,21.0,-28.5 statt -14.5,20,-28.5
+     2 Versuche: A: Weg nach -15,20,-29 — steht bei -14.2,21.0,-28.5 statt -14.5,20,-28.5
+     2 Versuche: A: Weg nach 27,20,-25 — steht bei 26.2,21.0,-23.5 statt 26.5,20,-23.5
+Konsole: nichts Unerwartetes
+== 9 bestanden, 0 fehlgeschlagen
+Lauf 2027-01-02-01: plan/glimmertal/berichte/echt-stoff/2027-01-02-01

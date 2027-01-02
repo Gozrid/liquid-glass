@@ -1,0 +1,77 @@
+OK   A: Lobby wartet auf Antwort, Zustand im Klartext — Wartet auf Antwort. Schick den Einladungscode an deine Mitspielerin und füge dann ihren Antwortcode ein.
+OK   A: Einladungscode einzeilig mit Präfix, Art und ID — 402 Zeichen
+OK   A: Restzeit steht unter dem Code — Gilt noch 14 Minuten.
+OK   B: Antwortcode einzeilig, gleiche Einladungs-ID — 398 Zeichen
+OK   B: Lobby wartet auf die Gastgeberin, Zustand im Klartext — Wartet auf die Gastgeberin. Schick ihr den Antwortcode – sie fügt ihn bei sich ein.
+OK   B: Restzeit steht unter dem Antwortcode — Gilt noch 14 Minuten.
+OK   zweimal eingefügt: Der zweite Versuch wird still übergangen
+OK   beide Lobbys zeigen „Verbunden.“
+     Einladung erzeugt → open: 577 ms, → beide bereit: 588 ms (Testtreiber, ohne Messenger-Wechsel)
+OK   Zeit Einladung → open unter 10 s (technischer Anteil des Minutenziels) — 577 ms
+OK   Abgleich: gleicher Kopf auf beiden Seiten — d28ceac04de8
+OK   Abgleich: neuer Gast erhielt den Zwischenstand in mehreren Teilen
+OK   Figuren: Gastgeberin a, neuer Gast b — a/b
+OK   keine Pause im Abgleich
+OK   Runde 1: zuverlässig A→B
+OK   Runde 1: schnell A→B
+OK   Runde 1: zuverlässig B→A
+OK   Runde 1: schnell B→A
+     Rollentausch: Einladung → open 253 ms, → bereit 254 ms
+OK   Rollentausch: B ist Gastgeberin und spielt weiter Figur b, A spielt a
+OK   Rollentausch: gleicher Kopf, keine Übertragung
+OK   Rollentausch: zuverlässig A→B
+OK   Rollentausch: schnell A→B
+OK   Rollentausch: zuverlässig B→A
+OK   Rollentausch: schnell B→A
+OK   Abbruch: B meldet „abgebrochen“ samt „Neue Einladung“ — Die Verbindung ist abgebrochen. Erstelle eine neue Einladung, um weiterzuspielen. · 1 ms
+OK   Abbruch: der Abgleich meldet onPause closed
+OK   neue Einladung hat eine neue ID
+OK   alte Antwort zur vorigen Einladung → „andere Einladung“ — Diese Antwort gehört zu einer anderen Einladung. Deine Mitspielerin braucht deinen aktuellen Einladungscode – oder du erstellst eine neue Einladung.
+OK   neuer Gast nach Abbruch: verbunden und abgeglichen
+OK   neuer Gast übernimmt die freie Figur a
+OK   nach Abbruch: zuverlässig A→B
+OK   nach Abbruch: schnell A→B
+OK   nach Abbruch: zuverlässig B→A
+OK   nach Abbruch: schnell B→A
+OK   Gastgeberin: kein Code → foreign mit Meldung und „Neue Einladung“ — foreign: Das ist kein Glimmertal-Code. Ein Glimmertal-Code beginnt mit „GLIM“.
+OK   Gastgeberin: eigene Einladung ins Antwortfeld → kind mit Meldung und „Neue Einladung“ — kind: Das ist ein Einladungscode. Hier gehört der Antwortcode deiner Mitspielerin hinein.
+OK   Gastgeberin: abgeschnittene Antwort → broken mit Meldung und „Neue Einladung“ — broken: Der Code ist beschädigt oder unvollständig. Kopiere ihn bitte noch einmal ganz – bis zum „=“ am Ende.
+OK   Gastgeberin: Antwort zu einer anderen Einladung → mismatch mit Meldung und „Neue Einladung“ — mismatch: Diese Antwort gehört zu einer anderen Einladung. Deine Mitspielerin braucht deinen aktuellen Einladungscode – oder du erstellst eine neue Einladung.
+OK   Gast: fremder Code → foreign mit Meldung und „Neuen Code einfügen“ — foreign: Das ist kein Glimmertal-Code. Ein Glimmertal-Code beginnt mit „GLIM“.
+OK   Gast: Antwort statt Einladung → kind mit Meldung und „Neuen Code einfügen“ — kind: Das ist ein Antwortcode. Hier gehört der Einladungscode der Gastgeberin hinein.
+OK   Gast: Code einer anderen Fassung → version mit Meldung und „Neuen Code einfügen“ — version: Dieser Code stammt aus einer anderen Glimmertal-Fassung. Aktualisiert beide Glimmertal im App Store.
+OK   nach den Fehlversuchen gilt die Einladung weiter: C und D verbunden
+OK   dritte Antwort bei der Gastgeberin → „schon zu zweit“ — Ihr seid schon zu zweit verbunden. Glimmertal verbindet genau zwei Geräte – ein drittes kann nicht dazukommen.
+OK   dritte Antwort: bestehende Verbindung bleibt offen
+OK   nach dritter Antwort: zuverlässig A→B
+OK   nach dritter Antwort: schnell A→B
+OK   nach dritter Antwort: zuverlässig B→A
+OK   nach dritter Antwort: schnell B→A
+OK   dritter Gast: Meldung „Einladung schon vergeben“ samt „Neuen Code einfügen“ — answer: Die Gastgeberin hat deine Antwort nicht eingelöst. Vielleicht ist die Einladung schon vergeben – Glimmertal verbindet genau zwei Geräte. Bitte um eine neue Einladung.
+OK   Fassung: F (älter) erhält Update-Hinweis für sich — Eure Glimmertal-Fassungen passen nicht zusammen. Aktualisiere Glimmertal im App Store und versucht es dann noch einmal.
+OK   Fassung: G (neuer) erfährt, dass die Mitspielerin aktualisieren muss — Eure Glimmertal-Fassungen passen nicht zusammen. Deine Mitspielerin muss Glimmertal im App Store aktualisieren, dann versucht ihr es noch einmal.
+OK   Fassung: kein Abgleich, keine Bereitschaft
+OK   Fassung: „Neue Einladung“ und beim Gast „Neuen Code einfügen“ werden angeboten
+OK   gescheiterter Aufbau: Meldung mit erreichtem Schritt samt „Neue Einladung“ — ice: Die Verbindung kam nicht zustande (Schritt: Verbindung herstellen). Erstelle eine neue Einladung und versucht es noch einmal.
+OK   gescheiterter Aufbau: Einladungscode wird nicht mehr angezeigt
+OK   nach „Neue Einladung“ wartet die Lobby wieder
+OK   ein Fehlschlag: noch kein Rat zum Anschluss
+OK   zweiter Fehlschlag in derselben Lobby: Rat statt der allgemeinen Meldung — Eure Anschlüsse lassen gerade keine direkte Verbindung zu. Das hilft oft: beide ins selbe WLAN, ein Gerät über den Hotspot des Handys, ein VPN ausschalten.
+OK   abgelaufene Einladung (1) nennt den Ablauf, kein Rat zum Anschluss — Die Einladung ist abgelaufen. Erstelle eine neue Einladung.
+OK   abgelaufene Einladung (2) nennt den Ablauf, kein Rat zum Anschluss — Die Einladung ist abgelaufen. Erstelle eine neue Einladung.
+OK   Restzeit unter zwei Minuten — Gilt noch eine Minute.
+OK   Restzeit in der letzten Minute — Gilt noch weniger als eine Minute.
+OK   wartender Gast: „Einfügen“ ist gesperrt, der laufende Code bleibt stehen
+OK   Gast kann aus dem Warten heraus einen neuen Code einfügen
+OK   Aufbau: derselbe Code noch einmal bleibt ohne Meldung
+OK   Aufbau: zuerst „Verbindet …“, keine Restzeit mehr
+OK   Aufbau: nach 15 s sagt der Status, was hilft — 15039 ms
+OK   STUN-Dienst stumm: beide warnen unter dem eigenen Code — Dieses Gerät hat keinen Weg ins Internet gefunden. So klappt es nur im selben WLAN. Prüfe die Verbindung oder schalte ein VPN aus.
+OK   trotz Warnung bleibt der Code nutzbar (selbes Netz), danach ist die Warnung weg
+OK   STUN-Dienst antwortet: Weg ins Internet, keine Warnung — internet
+OK   ohne iceServers: nie eine Warnung
+OK   harter Verlust: C meldet „abgebrochen“, Abgleich pausiert — 8382 ms
+OK   Lobby entfernen: Ansicht weg, Peer bleibt in seinem Zustand; close() mehrfach — {"left":0,"state":"inviting","closed":"closed"}
+Konsole: nichts Unerwartetes
+== 72 bestanden, 0 fehlgeschlagen
+Lauf 2027-01-01-01: plan/glimmertal/berichte/0d-n/2027-01-01-01

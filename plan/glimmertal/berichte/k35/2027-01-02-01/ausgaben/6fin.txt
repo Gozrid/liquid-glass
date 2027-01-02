@@ -1,0 +1,5 @@
+OK   regular · Ballon, Aufstieg, Harfen, Wächter, Krone, Abspann, Fahrten und Rollentausch
+OK   peaceful · Ballon, Aufstieg, Harfen, Wächter, Krone, Abspann, Fahrten und Rollentausch
+OK   Identischer Abschluss beider Spielweisen
+Konsole: nichts Unerwartetes
+== 3 bestanden, 0 fehlgeschlagen

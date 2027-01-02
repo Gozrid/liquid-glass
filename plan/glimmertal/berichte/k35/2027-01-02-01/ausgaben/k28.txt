@@ -1,0 +1,43 @@
+     --- ole
+OK   G8 · beim Ansprechen steht Oles Gruß — Hm. Morgen.
+OK   G4 · Ole schickt beide zum See, das Kapitel rückt vor — Unter dem See läutet es. Ich fische hier seit vierzig Jahren, und Fische läuten nicht.
+OK   G8 · B hört am selben Tag denselben Satz wie A
+OK   G8 · A: Der Knopf sagt, dass heute schon geredet ist — {"text":"Heute schon geredet","off":true}
+OK   G8 · A: Oles Satz steht noch da
+OK   G8 · B: Der Knopf sagt, dass heute schon geredet ist — {"text":"Heute schon geredet","off":true}
+OK   G8 · B: Oles Satz steht noch da
+OK   G8 · mitten im Kapitel spricht Ole vom Steg — Mein Steg führt bis über das alte Dorf. Geht langsam. Das Wasser hört zu.
+OK   G4 · nach der Gabe und dem ersten Versuch am Hof (G5) schickt das Kapitel beide zu Ole
+OK   G8 · Ole sagt vor, während und nach dem Spiegelsee drei verschiedene Sätze — ["Unter dem See läutet es. Ich fische hier seit vierzig Jahren, und Fische läuten nicht.","Mein Steg führt bis über das alte Dorf. Geht langsam. Das Wasser hört zu.","Gestern klang die Glocke, als wäre jemand nach Hause gekommen. Danke, ihr zwei."]
+OK   G4 · auf beiden Geräten schickt die Karte zum Kapitelende weiter zu Brannik — [["Was der See vergisst · geschafftDas alte Dorf ruht wieder, und der See erinnert sich. Die Wurzel führt weiter, tief unter den Berg.Eure GabeIhr habt die Wasserform. Im Tagebuch unter Gaben benutzen: Setzen legt eine Quelle, Abbauen nimmt sie fort.AndenkenNeu im Kleiderschrank: Muschelkette.AnziehenWeiter geht es bei Brannik in Lindhain. Lindhain liegt vom Hof aus im Norden.Weiter"],["Was der See vergisst · geschafftDas alte Dorf ruht wieder, und der See erinnert sich. Die Wurzel führt weiter, tief unter den Berg.Eure GabeIhr habt die Wasserform. Im Tagebuch unter Gaben benutzen: Setzen legt eine Quelle, Abbauen nimmt sie fort.AndenkenNeu im Kleiderschrank: Muschelkette.AnziehenWeiter geht es bei Brannik in Lindhain. Lindhain liegt vom Hof aus im Norden.Weiter"]]
+OK   G4 · der nächste Schritt steht auf beiden Geräten
+OK   ole: beide Welten sind danach gleich
+     --- brannik
+OK   G4 · A sieht Brannik an: „Geben · Glimmererz“ geht dem Ansprechen vor — Geben · Glimmererz
+OK   G4 · eine Zustimmung reicht nicht, das Erz ist noch da — [0,2]
+OK   G4 · B sieht Brannik an: „Geben · Glimmererz“ geht dem Ansprechen vor — Geben · Glimmererz
+OK   G4 · genau ein Stück Glimmererz ist übergeben — [0,1]
+OK   G4 · danach kommt die Karte zum Kapitelende auf beiden Geräten
+OK   G4 · danach dankt Brannik im Gespräch, das Erz bleibt im Gepäck — ["Seht euch die Flamme an. Weiß im Kern. So hat sie zuletzt bei meinem Vater gebrannt.",[0,1]]
+OK   brannik: beide Welten sind danach gleich
+     --- fest
+OK   G11 · zwei Tage vorher steht das Fest auf beiden Morgenkarten — [["Übermorgen ist Blütenfest, 11 bis 17 Uhr auf dem Marktplatz.","In der Ferne hat etwas gefunkelt. Schaut auf die Karte."],["Übermorgen ist Blütenfest, 11 bis 17 Uhr auf dem Marktplatz.","In der Ferne hat etwas gefunkelt. Schaut auf die Karte."]]
+OK   G11 · A: Die Dorfseite nennt das nächste Fest und Fabius' Tage — ["Nächstes Fest: Blütenfest am 12. Frühling, in 2 Tagen, 11 bis 17 Uhr auf dem Marktplatz.","Fabius kommt am 3., 8. und 12. Tag jeder Jahreszeit."]
+OK   G11 · B: Die Dorfseite nennt das nächste Fest und Fabius' Tage — ["Nächstes Fest: Blütenfest am 12. Frühling, in 2 Tagen, 11 bis 17 Uhr auf dem Marktplatz.","Fabius kommt am 3., 8. und 12. Tag jeder Jahreszeit."]
+OK   G11 · am Tag dazwischen schweigt die Karte — [[],[]]
+OK   G11 · Hedda spricht am Tag vor dem Fest davon — Morgen ist es so weit. Ich habe die Leiter schon bereitgestellt.
+OK   G11 · am Festtag steht es wieder auf beiden Karten — [["Heute ist Blütenfest! Ab 11 Uhr auf dem Marktplatz in Lindhain.","In drei Tagen beginnt der Sommer."],["Heute ist Blütenfest! Ab 11 Uhr auf dem Marktplatz in Lindhain.","In drei Tagen beginnt der Sommer."]]
+OK   G11 · gefeiert wird wirklich von 11 bis 17 Uhr — [[0,0],[12,12],[0,0]]
+OK   fest: beide Welten sind danach gleich
+     --- jahr
+OK   G19 · Jahr 1: Beim Ansprechen steht die Festbeschreibung dieses Jahres — Die Blüten am Brunnen leuchten von selbst. Lindhain feiert den ersten Frühling nach dem Leuchten.
+OK   G19 · Jahr 1: mira sagt den Satz dieses Jahres — Am Brunnenrand ist ein Former-Zeichen aufgetaucht, das ich nie gesehen habe. Erst seit heute Morgen. Für ein Fest.
+OK   jahr: beide Welten sind danach gleich
+     --- jahr zwei
+OK   G19 · Jahr 2: Beim Ansprechen steht die Festbeschreibung dieses Jahres — Die Blüten am Brunnen leuchten von selbst. Lindhain feiert den Frühling, wie es sich gehört: zu laut.
+OK   G19 · Jahr 2: mira sagt den Satz dieses Jahres — Das Zeichen am Brunnenrand ist noch da. Inzwischen kann ich es lesen: Es heißt ‚wieder‘.
+OK   G19 · beide Jahre klingen verschieden — [{"year":1,"id":"mira","greets":"Die Blüten am Brunnen leuchten von selbst. Lindhain feiert den ersten Frühling nach dem Leuchten.","line":"Am Brunnenrand ist ein Former-Zeichen aufgetaucht, das ich nie gesehen habe. Erst seit heute Morgen. Für ein Fest."},{"year":2,"id":"mira","greets":"Die Blüten am Brunnen leuchten von selbst. Lindhain feiert den Frühling, wie es sich gehört: zu laut.","line":"Das Zeichen am Brunnenrand ist noch da. Inzwischen kann ich es lesen: Es heißt ‚wieder‘."}]
+OK   jahr zwei: beide Welten sind danach gleich
+Konsole: nichts Unerwartetes
+== 35 bestanden, 0 fehlgeschlagen
+~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k35-m/plan/glimmertal/berichte/k28/2027-01-02-02

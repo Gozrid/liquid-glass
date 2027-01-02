@@ -1,0 +1,18 @@
+OK   Store · A: installiert 1.2, 193 Dateien wie ausgeliefert, alle im Offline-Cache
+OK   Store · B: installiert 1.2, 193 Dateien wie ausgeliefert, alle im Offline-Cache
+OK   Finale im Kampf · Ballon, Fahrt, Harfen, vier Treffer abwechselnd, Krone, Herz, Abspann je Gerät einmal, Wiedersehen im Tagebuch — Revision 191
+OK   Finale friedlich · 0.9-Musterwelt auf Inhaltsstand 5, alle Schritte über Benutzen, Zustimmen, Faden und Abspann — Revision 132
+OK   Beide Wege enden mit denselben Fortschrittskennungen — {"done":["auftakt","start","ballon","aufstieg","inseln","krone","vereint","gabe","abspann"],"step":"frei"}
+OK   Freies Formen · Bauwerk kopiert, als Blaupause gespeichert, gedreht und gespiegelt gesetzt, Zellen und Material auf beiden Geräten, Löschen fragt nach — bp143 bei 22,20,5
+OK   Rollenwechsel · gleicher Fingerabdruck auf beiden Geräten, B öffnet ihn als Gastgeberin, Kapitel folgejahr läuft, Blaupause da — gemeinsam gesichert 145/7cbb89196441, nach dem Verlassen A 146/b98c4aac880d · B 146/b98c4aac880d, geöffnet 146/b98c4aac880d, laufend 146
+OK   Rollenwechsel · beide besuchen den Hof und fahren mit dem Ballon zu den Himmelsinseln und zurück
+OK   Folgejahr · Blütenfest des Folgejahrs, gemeinsame Gabe, Heddas Nebengeschichte einen Schritt weiter, Musik wechselt zum Fest — Musik lindhain,lindhain → fest,fest, Gabe {"item.seed.strawberry":3}
+OK   Musterwelt 1.0 · Export aus dem Startmenü trägt Bs Kopf nach dem gemeinsamen Sichern und Verlassen, A hält den gesicherten oder denselben — gemeinsam gesichert 172/7beeb00b1052, A 172/7beeb00b1052, B 173/e31a534da3ad, Datei 173/e31a534da3ad
+OK   Neue Welt · Generator 3, Inhaltsstand 5, beide am Hof, Prolog beginnt — w-4u205m07240w6g Startwert 1010386897
+OK   Neue Welt · Schatzkiste der Wildnis geöffnet und Inschrift gelesen, Beute und Datensätze auf beiden Geräten, Meldungen lesbar — Gefunden: Eisenbarren ×1 · Laterne ×2 · Der erste Block: „Am Anfang war das Tal nur Fels und Nebel. …
+OK   Neue Welt · nach Sichern und erneutem Öffnen bleiben Kiste, Beute und Inschrift
+OK   Entfernen · bei einer anderen App gilt der bisherige Text — „Kalender“ entfernen? Die App und ihre gespeicherten Daten werden von diesem Gerät gelöscht. Du kannst sie jederzeit wieder aus dem App Store laden. Abbrechen Entfernen
+OK   Entfernen · Glimmertal sagt, dass Welten und Entwürfe auf dem Gerät bleiben — „Glimmertal“ entfernen? Die App wird entfernt, eure Welten und Baumeister-Entwürfe bleiben auf diesem Gerät. Lädst du Glimmertal wieder, sind sie noch da. Willst du sie loswerden, lösche sie vorher im Startmenü des Spiels. Abbrechen Entfernen
+OK   Entfernen · nach dem erneuten Laden stehen alle Welten unverändert in der Liste — 5 Welten
+Konsole: nichts Unerwartetes
+== 16 bestanden, 0 fehlgeschlagen

@@ -1,0 +1,36 @@
+     --- wasser
+OK   neue Geschichtswelt mit Generator 3 — 3
+OK   A · fällt ins Wasser und liest, wie es wieder hinaufgeht — {"top":20,"low":[3.939999999999999,18.039999999999996,50.5],"text":"Halte die Leertaste gedrückt, um aufzutauchen.\n\nHinweise aus"}
+OK   A · hält die Taste und taucht auf — {"ground":15,"held":18.033119717162908,"ms":371}
+OK   A · steigt aus und steht wieder oben — {"tries":1,"ms":371,"dry":{"pos":[9.129999999999999,20,50.5],"wasser":0}}
+OK   B · fällt ins Wasser und liest, wie es wieder hinaufgeht — {"top":20,"low":[4.010089999999997,17.991099999999996,41.5],"text":"Halte Springen gedrückt, um aufzutauchen.\n\nHinweise aus"}
+OK   B · hält die Taste und taucht auf — {"ground":15,"held":20.194276571655696,"ms":372}
+OK   B · steigt aus und steht wieder oben — {"tries":1,"ms":372,"dry":{"pos":[5.13,20,41.5],"wasser":0}}
+OK   wasser: beide Welten sind danach gleich
+     --- fund
+OK   A · die Morgenkarte am Tag 6 meldet den Fund — ["In der Ferne hat etwas gefunkelt. Schaut auf die Karte."]
+OK   A · die Kiste liegt da, wo die Platzwahl sie hinlegt — [[53,24,12],"block.former_cache"]
+OK   B · die Morgenkarte am Tag 6 meldet den Fund — ["In der Ferne hat etwas gefunkelt. Schaut auf die Karte."]
+OK   B · die Kiste liegt da, wo die Platzwahl sie hinlegt — [[53,24,12],"block.former_cache"]
+OK   Karte computer: ein runder Kreis, ganz im Bild, die Kiste liegt darin, aber nicht in der Mitte — {"mitte":[59,24,7],"b":99,"h":99,"drin":true,"zeile":"Etwas glitzert hier 5 Blöcke Richtung Norden irgendwo im Kreis","far":7.810249675906656}
+OK   Karte computer: Die Zeile nennt keine Koordinaten — Etwas glitzert hier 5 Blöcke Richtung Norden irgendwo im Kreis
+OK   Karte tablet: ein runder Kreis, ganz im Bild, die Kiste liegt darin, aber nicht in der Mitte — {"mitte":[59,24,7],"b":101,"h":101,"drin":true,"zeile":"Etwas glitzert hier 8 Blöcke Richtung Norden irgendwo im Kreis","far":7.810249675906656}
+OK   Karte tablet: Die Zeile nennt keine Koordinaten — Etwas glitzert hier 8 Blöcke Richtung Norden irgendwo im Kreis
+OK   Karte hoch: ein runder Kreis, ganz im Bild, die Kiste liegt darin, aber nicht in der Mitte — {"mitte":[59,24,7],"b":65,"h":65,"drin":true,"zeile":"Etwas glitzert hier 8 Blöcke Richtung Norden irgendwo im Kreis","far":7.810249675906656}
+OK   Karte hoch: Die Zeile nennt keine Koordinaten — Etwas glitzert hier 8 Blöcke Richtung Norden irgendwo im Kreis
+OK   Karte quer: ein runder Kreis, ganz im Bild, die Kiste liegt darin, aber nicht in der Mitte — {"mitte":[59,24,7],"b":48,"h":48,"drin":true,"zeile":"Etwas glitzert hier 8 Blöcke Richtung Norden irgendwo im Kreis","far":7.810249675906656}
+OK   Karte quer: Die Zeile nennt keine Koordinaten — Etwas glitzert hier 8 Blöcke Richtung Norden irgendwo im Kreis
+OK   B · steht vor der Kiste und kann sie öffnen — [{"kind":"cache.open","payload":{"pos":[53,24,12]},"verb":"Öffnen","what":"Schatzkiste der Former"},[55.53630262420909,24,13.44769274312132]]
+OK   B · bekommt 2 Eisenbarren und 4 Glimmerfunken — [["item.ingot.iron",0,2],["item.glimmer.funke",0,4]]
+OK   A · der Kreis ist fort
+OK   B · der Kreis ist fort
+OK   A · am Tag 7 steht nichts davon auf der Karte — []
+OK   B · am Tag 7 steht nichts davon auf der Karte — []
+OK   A · am Tag 10 kommt der nächste — ["Übermorgen ist Blütenfest, 11 bis 17 Uhr auf dem Marktplatz.","In der Ferne hat etwas gefunkelt. Schaut auf die Karte."]
+OK   B · am Tag 10 kommt der nächste — ["Übermorgen ist Blütenfest, 11 bis 17 Uhr auf dem Marktplatz.","In der Ferne hat etwas gefunkelt. Schaut auf die Karte."]
+OK   A · die offene Kiste ist fort, die neue liegt woanders — {"alt":"block.air","find":{"n":3,"pos":[35,21,73]}}
+OK   B · die offene Kiste ist fort, die neue liegt woanders — {"alt":"block.air","find":{"n":3,"pos":[35,21,73]}}
+OK   fund: beide Welten sind danach gleich
+Konsole: nichts Unerwartetes
+== 31 bestanden, 0 fehlgeschlagen
+plan/glimmertal/berichte/k24/2027-01-02-01

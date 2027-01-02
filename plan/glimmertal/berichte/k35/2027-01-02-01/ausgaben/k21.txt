@@ -1,0 +1,21 @@
+OK   Einladungscode aus 1.1: Meldung nennt die andere Fassung und den App Store
+OK   ohne Platz für die Kopie beginnt keine Partie, die Tafel nennt den Grund
+OK   danach liegt dieselbe eine Welt in der Liste, keine halbe Kopie — [{"id":"w-112f4q6x546r55","name":"Ein Jahr in Lindhain"}]
+OK   die Welt steht noch auf Inhaltsstand 5, alle Bauten da — {"rev":2603,"content":5,"edits":380}
+OK   beide Geräte auf Inhaltsstand 6, gleicher Fingerabdruck, genau eine Umstellung als erste Revision — ["sys.content","aktion","sys.pace","sys.wish","sys.village","sys.village","sys.village","sys.village","sys.village","sys.village"]
+OK   eigene Bauten auf beiden Geräten Block für Block gleich — 0,0
+OK   die Gastgeberin liest, wo der Stand von vorher liegt
+OK   Kopie „(vor dem Update)“ einmal bei der Gastgeberin, beim Gast keine — {"la":[{"id":"w-112f4q6x546r55","name":"Ein Jahr in Lindhain"},{"id":"v-5665e55f6b2b2b41f1af","name":"Ein Jahr in Lindhain (vor dem Update)"}],"lb":[{"id":"w-112f4q6x546r55","name":"Ein Jahr in Lindhain"}]}
+OK   zweites Öffnen: gespeichert auf dem neuen Stand, keine zweite Umstellung — {"before":{"rev":2613,"content":6,"edits":593},"later":["sim.flush"]}
+OK   und keine zweite Kopie
+OK   ein Schritt, der eine Figur versetzt: Tafel statt Partie und keine Meldung „umgestellt“
+OK   nach dem gescheiterten Versuch steht die Welt unverändert auf Stand 5 — {"rev":185,"content":5,"edits":12}
+OK   der Gast geht mitten in der Sicherung: nichts umgestellt, keine Partie — {"rev":185,"content":5,"edits":12}
+OK   das Schreiben nach der Umstellung scheitert: keine Meldung „umgestellt“ — true,false
+OK   Umstellung ist die erste Revision, auch wenn der Gast vorher gebaut hat — ["sys.content",{"actionId":11,"actorId":"p-195k3y6p6t0r0f"},{"actionId":162,"actorId":"p-035t1m5f5y4y32"}]
+OK   kein angenommener Block des Gasts verschwindet, der freie Platz ist bebaut — {"accepted":[{"blockId":"block.plank","pos":[-5,20,-19]}],"gone":[]}
+OK   der Schritt hat gewirkt, beide Geräte gleich
+OK   trotz drei Versuchen genau eine Kopie — [{"id":"w-5a6m0f4r365l6l","name":"Früher Abend"},{"id":"v-350cb5d9e3cf5c9d08a2","name":"Früher Abend (vor dem Update)"},{"id":"w-112f4q6x546r55","name":"Ein Jahr in Lindhain"},{"id":"v-5665e55f6b2b2b41f1af","name":"Ein Jahr in Lindhain (vor dem Update)"}]
+OK   die weitergespielte Kopie heißt auf beiden Geräten anders, die neue Sicherung ist erkennbar, kein Name doppelt — {"na":[{"id":"v-350cb5d9e3cf5c9d08a2","name":"Früher Abend (weitergespielt)"},{"id":"v-f0de128257b6ed8515b1","name":"Früher Abend (vor dem Update 2)"},{"id":"w-5a6m0f4r365l6l","name":"Früher Abend"},{"id":"w-112f4q6x546r55","name":"Ein Jahr in Lindhain"},{"id":"v-5665e55f6b2b2b41f1af","name":"Ein Jahr in Lindhain (vor dem Update)"}],"nb":[{"id":"v-350cb5d9e3cf5c9d08a2","name":"Früher Abend (weitergespielt)"},{"id":"w-5a6m0f4r365l6l","name":"Früher Abend"},{"id":"w-112f4q6x546r55","name":"Ein Jahr in Lindhain"}]}
+Konsole: nichts Unerwartetes
+== 19 bestanden, 0 fehlgeschlagen
