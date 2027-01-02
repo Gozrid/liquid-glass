@@ -46,8 +46,8 @@ const NEBEN = [...PEOPLE].sort((a, b) => opensAfter(a.id) - opensAfter(b.id));
 // Wohin Jorins Linden kommen, entscheidet die Szene: friedlich im Dorf (S39), im Kampf am Hofweg (S55)
 const linden = () => (weg === 'kampf' ? 'hof' : 'dorf');
 const sideScene = (id) => (id === 'jorin' && linden() === 'hof' ? 'neben.jorin.hof' : `neben.${id}`);
-/** Die Szene der anderen Antwort bleibt in dieser Welt ungesehen. */
-const playable = () => allScenes().filter((s) => s.id !== (linden() === 'hof' ? 'neben.jorin' : 'neben.jorin.hof'));
+/** Die Szene der anderen Antwort bleibt in dieser Welt ungesehen, ebenso das Bild nach zwanzig Wünschen (G25): Dessen Auslöser spielt k34. */
+const playable = () => allScenes().filter((s) => s.id !== 'dorf.bild' && s.id !== (linden() === 'hof' ? 'neben.jorin' : 'neben.jorin.hof'));
 const other = (p) => (p === A ? B : A);
 let weg = '', host = A, worldId = null, order = [];
 const check = (name, ok, more = '') => t.check(`${weg} · ${name}`, ok, more);

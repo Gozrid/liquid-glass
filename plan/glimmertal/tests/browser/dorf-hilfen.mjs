@@ -56,8 +56,13 @@ export async function talkTo(p, personId, { walk = go, open = true } = {}) {
 }
 
 export async function say(p, personId, { walk = go } = {}) {
-  await talkTo(p, personId, { walk });
-  await confirmed(p, () => node(p, `${village} [data-key="village.talk:"]`).click());
+  // Wer gerade unterwegs ist, geht weiter: Ab der Reichweite schließt das Spiel das Fenster. Dann hinterher und noch einmal ansprechen
+  for (let n = 1; ; n++) {
+    await talkTo(p, personId, { walk });
+    const gone = await confirmed(p, () => node(p, `${village} [data-key="village.talk:"]`).click({ timeout: 4000 })).then(() => null, (err) => err);
+    if (!gone) break;
+    if (n === 3 || await node(p, village).isVisible()) throw gone;
+  }
   const text = await dbg(p, (d) => d.records().villageTalk?.[d.actorId]?.text ?? '');
   // Löst das Gespräch eine Szene aus, schließt sie das Fenster selbst
   if (await node(p, village).isVisible()) await node(p, `${village} [data-act="close"]`).click({ timeout: 3000 }).catch(() => {});
