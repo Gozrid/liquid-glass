@@ -210,6 +210,9 @@ test('Zwei Vorhaben am selben Tag: Beide stehen am nächsten Morgen, und die Mor
   for (let n = 1; n <= 4; n += 1) for (let i = 0; i + n <= 4; i += 1) {
     const done = Object.fromEntries(W.FUNDS.slice(0, i + n).map((f, k) => [f.id, k < i ? 20 : 30])), note = V.wishNote(31, { ...records, villageFund: { main: { coins: 0, done } }, villageBuild: {} });
     assert.ok(note.match(/\./g).length <= 3, `${i}, ${n}: ${note}`);
+    // Ist das Bild dabei, lädt die Karte noch am selben Morgen für 18 Uhr ein
+    assert.equal(note.includes('Heute Abend um 18 Uhr warten alle im Pavillon.'), i + n === 4, `${i}, ${n}: ${note}`);
+    if (i + n === 4 && n > 2) assert.equal(note, 'Heute Abend um 18 Uhr warten alle im Pavillon. Rund um den Marktplatz blüht es. Am Ende des Marktwegs steht der Pavillon.');
   }
 });
 

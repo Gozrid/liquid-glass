@@ -59,7 +59,7 @@ import { SHARED_BONUS, craftRules, sharedMeal } from './sim/crafting.js';
 import { MAX_COUNT as STORAGE_MAX, tradeRules, tradeSystem, chestRules, shopRules, shopView, orderCatalog } from './sim/trade.js';
 import { festDecor } from './content/people/festschmuck.js';
 import { creditsWait, fairSky, feastDay, rideOf } from './finale.js';
-import { FEST_SHARE, festGifts, festLight, festShow, momentText, MOMENT_TIME, sortsOf } from './content/people/festbeitrag.js';
+import { FEST_SHARE, festGifts, festLight, festShow, momentText, MOMENT_TIME, sortsOf, withoutWell } from './content/people/festbeitrag.js';
 import { WELL_FROM_MARKET } from './content/places/lindhain.js';
 import { boardAt, boardText, landmarks } from './content/people/builds.js';
 import { FUNDS } from './content/people/wishes.js';
@@ -619,9 +619,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (!panel) return null;
     if (panel.kind === 'village') {
       const state = { records: rec, clock: { tick: lastTick } };
-      const fest = villageFestival(lastTick, rec), here = atFestival();                      // G21: Was fehlt, steht auch in der Tafel einer Person
+      const event = villageFestival(lastTick, rec), here = atFestival(), well = hasWell();   // G21: Was fehlt, steht auch in der Tafel einer Person
+      const fest = event && !well ? { ...event, description: withoutWell(event.description) } : event;
       const festival = fest && { ...fest, here, share: shareNow(), description: addressText(fest.description, playerNames(state, actorId)) };   // 7N: Anrede
-      const conversation = villageConversation(state, panel.personId, actorId);
+      const conversation = villageConversation(state, panel.personId, actorId, { well });
       const blueprint = panel.personId === 'hedda' && conversation
         ? (chestPlanUnlocked(rec) ? 'Bauplan für die Gemeinschaftstruhe freigeschaltet. Ihr baut sie an der Werkbank.' : CHEST_PLAN_HINT)
         : '';
@@ -1059,9 +1060,12 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const near = (c) => Math.hypot(c[0] + 0.5 - pos[0], c[1] + 0.5 - pos[1] - BODY.eye, c[2] + 0.5 - pos[2]) <= config.reach;
     return !!market && (near(market) || (wellAt(market) && near(market.map((v, i) => v + WELL_FROM_MARKET[i]))));
   }
-  function shareNow() {
+  function hasWell() {
     const market = village?.marketAt();
-    return festShare({ records: rec, clock: { tick: lastTick }, actors: cur }, actorId, { well: !market || wellAt(market) });
+    return !market || wellAt(market);
+  }
+  function shareNow() {
+    return festShare({ records: rec, clock: { tick: lastTick }, actors: cur }, actorId, { well: hasWell() });
   }
   const wellAt = (market) => world.getBlock(...market.map((v, i) => v + WELL_FROM_MARKET[i])) === 'block.water';
   /** G21: am Brunnen oder auf der Platzmitte etwas zum Fest beitragen. Was eindeutig ist, geht ohne Tafel: der passende Gegenstand

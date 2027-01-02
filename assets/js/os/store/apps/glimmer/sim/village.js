@@ -29,7 +29,7 @@
 //   SideView = { id, personId, title, stage: 'locked' | 'active' | 'completed', requiredReputation, reward, count,
 //                index (ab 1), step: { id, kind, text, label?, request?, choices?, votes? } oder null, text }
 //   votes = { [actorId]: Wahl } bei kind 'choose'. villageConversation macht daraus mine und theirs (Wahl der eigenen und der anderen Figur)
-// villageConversation(state, id, actorId) → { …, text, talkOpen, giftOpen, side: SideView oder null }
+// villageConversation(state, id, actorId, { well }) → { …, text, talkOpen, giftOpen, side: SideView oder null }
 //   text      der letzte Satz dieser Person an actorId, solange er von heute ist, sonst ihr Gruß (am Fest die Festbeschreibung)
 //   talkOpen  ob „Reden“ noch etwas bringt: einmal je Tag, Person und Figur. Ein Anlass (Geschichte, Fest) öffnet es noch einmal.
 //   giftOpen  ob ein Geschenk noch zählt: eines je Woche und Person, für beide zusammen. Ruf: Reden einmal je Woche +1, Geschenk +2 (G23).
@@ -576,7 +576,7 @@ function talkOf(state, person, actorId, tick, day) {
 
 const voicesOf = (votes, actorId) => ({ mine: votes[actorId] ?? null, theirs: Object.entries(votes).find(([id]) => id !== actorId)?.[1] ?? null });
 
-export function villageConversation(state, id, actorId) {
+export function villageConversation(state, id, actorId, { well = true } = {}) {
   const person = personDef(id);
   if (!person) return null;
   const { name, role, gift, alsoLikes, quest } = person;
@@ -589,7 +589,8 @@ export function villageConversation(state, id, actorId) {
   const { day } = timeOf(tick, dayLengthOf(state)), event = villageFestival(tick, state?.records);
   // Heute gesprochen, am Fest erst nach seinem Beginn: Dann gilt das Gesagte. Sonst grüßt das Fest (G15) oder die Person (G8)
   const spoke = recent?.personId === id && timeOf(recent.tick, dayLengthOf(state)).day === day && (!event || recent.tick >= festivalToday(tick, state.records).from);
-  const text = spoke ? recent.text : event?.description ?? linesOf(id).hello;
+  const words = spoke ? recent.text : event?.description ?? linesOf(id).hello;
+  const text = event && !well ? withoutWell(words) : words;      // Ohne Brunnen nennt auch die Festbeschreibung den Marktplatz
   const side = villageSideStory(state, id);
   return {
     id, name, role, text: fill(text), talkOpen: talkOf({ ...state, records: state?.records ?? {} }, person, actorId, tick, day) !== null, giftOpen: !sameWeek(state?.records?.villageDaily?.[id]?.giftDay, day), gift: { ...gift, text: fill(gift.text) }, alsoLikes: { ...alsoLikes, text: fill(alsoLikes.text) },
@@ -939,8 +940,11 @@ export const wishSystem = Object.freeze({
 export function wishNote(day, records) {
   const main = records?.villageWish?.main, done = records?.villageFund?.main?.done ?? {}, last = Math.max(...Object.values(done).filter((d) => d < day));
   const fresh = FUNDS.filter(({ id }) => done[id] === last && (records.villageBuild?.[id]?.day ?? day) === day);
-  // Höchstens drei Sätze: Von mehreren Vorhaben an einem Morgen kommt je der erste, bei zweien das letzte ganz
-  if (fresh.length) return fresh.slice(-3).map(({ note }, i) => (fresh.length < 3 && i === fresh.length - 1 ? note : note.split('. ')[0].replace(/\.?$/, '.'))).join(' ');
+  // Höchstens drei Sätze: Von mehreren Vorhaben an einem Morgen kommt je der erste, bei zweien das letzte ganz.
+  // Ab dreien steht für das Bild nur die Einladung für heute Abend, und zwar zuerst
+  const first = ({ note }) => note.split('. ')[0].replace(/\.?$/, '.'), end = fresh.at(-1);
+  if (fresh.length > 2) return (end.id === 'bild' ? [end.note.split('. ')[1], ...fresh.slice(-3, -1).map(first)] : fresh.map(first)).join(' ');
+  if (fresh.length) return [...fresh.slice(0, -1).map(first), end.note].join(' ');
   // Den Abend im Pavillon verpasst niemand: Er wartet, bis ihr kommt
   if (records?.villageBuild?.bild && records.scene?.meta && !records.sceneSeen?.['dorf.bild']) return 'Abends ab 18 Uhr warten alle im Pavillon auf euch.';
   return main?.day === day && main.done === 0 && main.open.length && main.open.length === main.n ? 'Am Rathaus hängen die ersten Wünsche aus. Hedda weiß mehr.' : '';
