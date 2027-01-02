@@ -590,14 +590,14 @@ try {
   const content = await until(A, (d, c) => d.sim.readState().records.world.info.content === c && c, CONTENT);
   const lift = await shared(host, guest);
   // Ursachen der Revisionen seit dem Laden aus dem Journal der Gastgeberin. 7A: Neben der Hebung (sys.content) schreiben die
-  // Systeme der Phase 7 schon in den ersten Schritten (sys.map vermerkt besuchte Flächen, sys.creature, sys.friendship).
+  // Systeme der Phase 7 schon in den ersten Schritten (sys.map vermerkt besuchte Flächen, sys.creature, sys.friendship), seit G22 auch sys.pace.
   // Gehoben wird genau einmal, und zwar in der ersten Revision nach dem Laden.
   const causes = lift ? await A.page.evaluate(async ([w, from, to]) => {
     const store = document.querySelector(`${w} .glim`)._glimmer.session.net?.store;
     const list = await store?.deltas(from, to);
     return list ? list.map((x) => (typeof x.cause === 'string' ? x.cause : x.cause?.kind ?? 'aktion')) : null;
   }, [WIN, sample.rev, lift.rev]) : null;
-  const LATER = ['sys.map', 'sys.creature', 'sys.friendship'];
+  const LATER = ['sys.map', 'sys.creature', 'sys.friendship', 'sys.pace'];
   t.check(`ältere Welt einmal auf Inhalt ${CONTENT} gehoben, mit Bach und Hofausstattung`, content === CONTENT &&
     causes?.[0] === 'sys.content' && causes.slice(1).every((c) => LATER.includes(c)) &&
     await dbg(A, (d, cell) => d.block(...cell), brook) === 'block.water' &&
