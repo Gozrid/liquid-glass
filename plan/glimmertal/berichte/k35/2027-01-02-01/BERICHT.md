@@ -19,6 +19,7 @@ Ergebnis: Jedes Tor ist grün, alle mit dem Spielcode des Endstands. Das Ziel wa
 
 | Tor | Ursache |
 | --- | --- |
+| `1i-licht` | G6: Das Ballonwrack liegt auf dem Hofweg über den Messpunkten. Gemessen wird daneben, und es weicht, sobald jemand dort baut |
 | `1k` | H8: Der erste Schlag auf ein besätes Beet fragt nach |
 | `2b` | S6: Beim Heben entsteht eine Kopie „(vor dem Update)“. Der Stand wurde außerdem auf beiden Geräten nacheinander gelesen |
 | `2r` | Hocker und Mosaiktisch stehen auf gleichen Beinen, gemessen wurde nur dort. Jetzt zählt auch die Oberseite, die Schwelle ist gleich |
